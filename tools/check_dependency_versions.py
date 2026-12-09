@@ -14,13 +14,9 @@ sys.path.insert(0, PY3_DIR)
 
 packages = [
     ("numpy", "numpy"),
-    ("pandas", "pandas"),
     ("openpyxl", "openpyxl"),
     ("pythonnet", "pythonnet"),
     ("ezdxf", "ezdxf"),
-    ("shapely", "shapely"),
-    ("xlwings", "xlwings"),
-    ("requests", "requests"),
 ]
 
 print("Python:", sys.version)
