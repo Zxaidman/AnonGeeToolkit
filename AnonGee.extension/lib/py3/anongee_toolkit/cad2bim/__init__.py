@@ -40,4 +40,4 @@ statically inspected and unit-tested outside Revit.
 # The version moves with EVERY commit that changes this package -- it is a
 # tracking number, not a release or a tag. A user reporting "0.69.2 did X"
 # names one commit; three commits all answering "0.68.1" name nothing.
-__version__ = "1.0.6"  # Columns build again; a zone named as the storey is still a zone.
+__version__ = "1.0.7"  # Footings report a rolled-back commit; a setting that did nothing is gone.

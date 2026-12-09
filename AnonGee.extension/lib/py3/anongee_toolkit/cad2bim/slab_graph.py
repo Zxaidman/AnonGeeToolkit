@@ -44,6 +44,9 @@ _SNAP_MM = 50.0          # endpoint snap grid for the beam graph (junction slop)
 
 
 _HEAL_MM = 600.0         # extend a beam end up to this far to meet the junction
+# Read only by slab_outlines.slab_loops_from_beam_graph, which runs in tests and
+# offline replays, never in a real run. It was an Advanced setting ("Beam-end
+# heal reach") until 2026-12; changing it there had no effect, so it was removed.
 
 
 _MIN_FACE_AREA_M2 = 1.0  # a bounded face smaller than this is a junction sliver

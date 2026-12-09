@@ -79,10 +79,6 @@ REGISTRY = (
             "this."),
 
     # --- the slab face graph ------------------------------------------------
-    Tunable("beam_heal_mm", "slab_graph", "_HEAL_MM", "mm", 600.0,
-            "Beam-end heal reach",
-            "A beam end is extended up to this far to meet the junction it "
-            "was drawn short of."),
     Tunable("slab_min_face_area_m2", "slab_graph", "_MIN_FACE_AREA_M2", "m2",
             1.0, "Smallest slab bay",
             "A bounded face smaller than this is a junction sliver, not a "

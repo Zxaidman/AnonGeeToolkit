@@ -12,7 +12,7 @@ module snapshots every named control in the window instead:
      "layers": {"S-COLS": "Column", ...},
      "texts":  {"S-TEXT": "Column mark", ...},
      "hatches": {"S-FND-FOLD": "fold", "HAT|ANGLE": "sunk", ...},
-     "advanced": {"beam_heal_mm": 400.0, ...}}
+     "advanced": {"joint_tol_mm": 5.0, ...}}
 
 Two rules make the snapshot safe to reload into a DIFFERENT model:
 

@@ -7,6 +7,27 @@ only the comment markers and the 24-column indent were removed.
 The version moves with every commit that changes the package: it is a
 tracking number, not a release.
 
+## 1.0.7 — Footings report a rolled-back commit; a setting that did nothing is gone.
+
+Fixed: the footings pass threw away the status of its commit. When Revit rolled
+the transaction back at commit time (error-severity failures), the run still
+said "Footings -- created: N" and the JSON export counted N footings that were
+not in the model. It now checks both statuses with `_persisted`, as every other
+builder already did, and shows the same rollback alert. A new test,
+`tests/test_commit_status.py`, holds every builder in `run_builders.py` that
+commits a transaction group to that rule.
+
+Removed: the Advanced setting "Beam-end heal reach" (`beam_heal_mm`). It
+rebound `slab_graph._HEAL_MM`, which only `slab_loops_from_beam_graph` reads,
+and that function runs in tests and offline replays, never in a real run, so
+changing the setting changed nothing. A preferences file that still carries the
+key loads as if it were not there.
+
+Removed, no behaviour change: `export.format_summary`, `format_column_sections`,
+`format_beam_segments`, `transform.build_dxf_to_internal` with its private
+helpers, `unit_convert.internal_to_mm` and `limits.DEFAULT_LIMITS_KEYS`, none of
+which had a caller. This changelog moved here from `cad2bim/__init__.py`.
+
 ## 1.0.6 — Columns build again; a zone named as the storey is still a zone.
 
 
