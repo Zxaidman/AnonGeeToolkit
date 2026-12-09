@@ -25,9 +25,3 @@ def mm_to_internal(value_mm):
         raise ValueError("mm_to_internal expected a number, got: {0!r}".format(value_mm))
 
 
-def internal_to_mm(value_ft):
-    """Convert a Revit internal-unit (feet) value to millimetres."""
-    try:
-        return UnitUtils.ConvertFromInternalUnits(float(value_ft), UnitTypeId.Millimeters)
-    except (TypeError, ValueError):
-        raise ValueError("internal_to_mm expected a number, got: {0!r}".format(value_ft))

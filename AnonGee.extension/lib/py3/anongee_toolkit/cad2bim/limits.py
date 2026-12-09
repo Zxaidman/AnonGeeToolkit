@@ -11,13 +11,8 @@ from config.
 carries ("230x230, 300x600, ..."), which snaps a drawn 298 onto the 300 it is.
 """
 
-import re
 
 from . import config
-
-DEFAULT_LIMITS_KEYS = ("beam_width_min_mm", "beam_width_max_mm",
-                       "col_b_min_mm", "col_b_max_mm",
-                       "col_h_min_mm", "col_h_max_mm")
 
 
 # Acceptance limits (mm) -- the subset of config used as the UI's defaults.

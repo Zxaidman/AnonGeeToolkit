@@ -41,8 +41,7 @@ from .beam_segments import build_beam_segments        # noqa: E402,F401
 from .beam_cleanup import (split_beams_at_columns,
                            snap_beam_ends_to_columns,
                            dedupe_beam_segments)      # noqa: E402,F401
-from .export import (build_layer_counts, build_category_counts, format_summary,
-                     format_column_sections, format_beam_segments,
+from .export import (build_layer_counts, build_category_counts,
                      format_console, build_export_payload, export_json,
                      export_storeys_json)          # noqa: E402,F401
 
