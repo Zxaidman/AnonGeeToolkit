@@ -7,7 +7,6 @@ parser is the shape of an actual file, and a fixture written from the schema
 would only ever confirm the schema I read.
 """
 
-import glob
 import json
 import os
 import sys
@@ -35,8 +34,28 @@ _EXPORTS = os.path.join(
 
 
 def real_export():
-    matches = sorted(glob.glob(os.path.join(_EXPORTS, "*_with_textmode.json")))
-    return matches[-1] if matches else None
+    """The cad2bim export under _EXPORTS with the MOST storeys, or None.
+
+    These tests were written against a 13-storey run and picked "the newest
+    file". Since the export purge the newest file is a single-storey run
+    (test17), which has no "storeys" list, so test_every_storey_is_read failed
+    with KeyError 'storey_count'. The multi-storey runs that remain sit in a
+    subfolder whose name starts with a dot, which glob skips, so the search
+    walks the tree. Ties go to the later file name.
+    """
+    found = []
+    paths = [os.path.join(root, name)
+             for root, _dirs, names in os.walk(_EXPORTS)
+             for name in names if name.endswith("_with_textmode.json")]
+    for path in paths:
+        try:
+            with open(path) as handle:
+                storeys = json.load(handle).get("storeys")
+        except Exception:
+            continue
+        if isinstance(storeys, list) and len(storeys) > 1:
+            found.append((len(storeys), os.path.basename(path), path))
+    return sorted(found)[-1][2] if found else None
 
 
 cad2bim_marks = _loader.load_cad2bim("classify.marks")
@@ -330,7 +349,7 @@ class SidecarTests(unittest.TestCase):
 
 
 class RealExportTests(unittest.TestCase):
-    """Stage D against a genuine 13-storey cad2bim export."""
+    """Stage D against a genuine multi-storey cad2bim export."""
 
     @classmethod
     def setUpClass(cls):
