@@ -1,0 +1,25 @@
+<!--
+  The AnonGee design system for every C# window. Merge it once per window:
+
+    <Window.Resources>
+      <ResourceDictionary>
+        <ResourceDictionary.MergedDictionaries>
+          <ResourceDictionary Source="pack://application:,,,/AnonGee.UI;component/Themes/Theme.xaml"/>
+        </ResourceDictionary.MergedDictionaries>
+      </ResourceDictionary>
+    </Window.Resources>
+
+  The five dictionaries are copied unchanged from AnonGee.extension/Resources so
+  pyRevit and C# windows look identical during the migration. Edit both until the
+  pyRevit copy is deleted at 3.0.0.
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="pack://application:,,,/AnonGee.UI;component/Themes/Colors.xaml"/>
+        <ResourceDictionary Source="pack://application:,,,/AnonGee.UI;component/Themes/Typography.xaml"/>
+        <ResourceDictionary Source="pack://application:,,,/AnonGee.UI;component/Themes/Controls.xaml"/>
+        <ResourceDictionary Source="pack://application:,,,/AnonGee.UI;component/Themes/Panels.xaml"/>
+        <ResourceDictionary Source="pack://application:,,,/AnonGee.UI;component/Themes/Icons.xaml"/>
+    </ResourceDictionary.MergedDictionaries>
+</ResourceDictionary>

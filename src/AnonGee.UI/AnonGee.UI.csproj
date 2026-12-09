@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    WPF layer shared by every tool window: the AnonGee theme, the window manager
+    (modeless, owned by Revit, one instance per tool), dialogs and status messages.
+    References Core only, never Revit (see docs/dev/csharp-addin.md). A WebView2
+    panel can be hosted later as ordinary WPF content; nothing here assumes a
+    particular content type.
+  -->
+  <PropertyGroup>
+    <TargetFramework>$(RevitTargetFramework)</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>AnonGee.UI</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\AnonGee.Core\AnonGee.Core.csproj" />
+  </ItemGroup>
+</Project>

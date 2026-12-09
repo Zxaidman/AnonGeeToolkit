@@ -1,0 +1,50 @@
+# Builds the C# add-in for every supported Revit year and runs the Revit-free tests.
+# Revit is not needed: the Revit API comes from reference packages on NuGet.
+name: C# add-in
+
+on:
+  pull_request:
+    paths: ["src/**", "tests/**", "*.props", "global.json", "AnonGee.sln", ".github/workflows/csharp-addin.yml"]
+  push:
+    branches: [dev, main]
+    tags: ["v3.*"]
+
+permissions:
+  contents: read
+
+jobs:
+  core-tests:
+    name: Core tests (Linux)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # MinVer reads the version from git tags
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+          dotnet-version: 8.0.x
+      - run: dotnet test tests/AnonGee.Core.Tests -c Release
+
+  build:
+    name: Revit ${{ matrix.revit }}
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        revit: [2025, 2026, 2027]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+          dotnet-version: 8.0.x # runtime for the net8.0 test builds
+      # Builds every project and runs every test project (Core and the WPF view models).
+      - run: dotnet test AnonGee.sln -c Release -p:RevitVersion=${{ matrix.revit }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AnonGee-Revit${{ matrix.revit }}
+          path: bin/AnonGee.App/R${{ matrix.revit }}/Release/*/deploy/
+          if-no-files-found: error

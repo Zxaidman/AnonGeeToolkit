@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Revit API helpers shared by every feature: the dispatcher that lets modeless
+    windows reach the model, document identity, and the command base class.
+    No WPF here (see the layering table in docs/dev/csharp-addin.md).
+  -->
+  <PropertyGroup>
+    <TargetFramework>$(RevitTargetFramework)</TargetFramework>
+    <RootNamespace>AnonGee.Revit</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Nice3point.Revit.Api.RevitAPI" />
+    <PackageReference Include="Nice3point.Revit.Api.RevitAPIUI" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\AnonGee.Core\AnonGee.Core.csproj" />
+  </ItemGroup>
+</Project>

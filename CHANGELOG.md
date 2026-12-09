@@ -37,6 +37,26 @@ of view of someone using the thing rather than someone reading the diff:
 
 ---
 
+## Unreleased — C# add-in 3.0.0-alpha.1
+
+The first tools of the C# add-in, shown on a separate **AnonGee Beta** ribbon tab
+for Revit 2025, 2026 and 2027. The pyRevit tab is unchanged. Build and try it:
+[`docs/dev/csharp-addin.md`](docs/dev/csharp-addin.md).
+
+### Added
+- Solution skeleton: `AnonGee.Core`, `AnonGee.Revit` (ExternalEvent dispatcher for
+  modeless windows), `AnonGee.UI` (theme, window manager), `AnonGee.App` (ribbon,
+  dependency injection), one build per Revit year.
+- **Toggle Revit Links**, ported from ToggleLinked.
+- **Bulk Delete** and **Bulk Rename** for fill patterns, line patterns and line
+  styles, now modeless: the window stays open while you work.
+- Bulk Rename reports renames that would duplicate an existing name before trying
+  them, instead of skipping them silently.
+- Ribbon icons at 16 and 32 px generated from the brand masters, with dark-theme
+  variants where the tool has one.
+
+---
+
 ## Unreleased — 2.1.0 candidate
 
 > Not a release. Adding a tool is a **MINOR** extension change under the table

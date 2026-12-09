@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Revit add-in manifest for AnonGee. One copy per Revit year, in
+  %APPDATA%\Autodesk\Revit\Addins\<year>\ next to the AnonGee\ folder.
+  The AddInId never changes: Revit uses it to remember the user's
+  "Always load" choice.
+-->
+<RevitAddIns>
+  <AddIn Type="Application">
+    <Name>AnonGee BIM Toolkit</Name>
+    <Assembly>AnonGee\AnonGee.App.dll</Assembly>
+    <AddInId>8C5F2B4E-6A1D-4E3B-9F27-5D0C8A1B7E43</AddInId>
+    <FullClassName>AnonGee.App.AnonGeeApplication</FullClassName>
+    <VendorId>AnonGee</VendorId>
+    <VendorDescription>AnonGee BIM Tools</VendorDescription>
+  </AddIn>
+</RevitAddIns>

@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Bottom layer. No Revit, no WPF: everything here runs and is tested on any OS.
+    Multi-targeted so the .NET 8 Revit builds and the .NET 10 tests both use it.
+  -->
+  <PropertyGroup>
+    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
+    <RootNamespace>AnonGee.Core</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="AnonGee.Core.Tests" />
+  </ItemGroup>
+</Project>

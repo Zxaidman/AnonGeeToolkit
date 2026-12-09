@@ -1,0 +1,60 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    The Revit entry point: IExternalApplication, DI container, ribbon. The only
+    project that knows every feature. Output layout ready to copy into Revit:
+
+      bin/AnonGee.App/R<year>/<config>/<tfm>/deploy/
+        AnonGee.addin        manifest Revit reads
+        AnonGee/             this DLL and every dependency
+
+    Debug builds on Windows also copy that layout into
+    %APPDATA%\Autodesk\Revit\Addins\<year>\ so the next Revit start loads it.
+  -->
+  <PropertyGroup>
+    <TargetFramework>$(RevitTargetFramework)</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>AnonGee.App</RootNamespace>
+    <!-- Copy NuGet dependencies (MVVM, DI) next to the DLL; Revit does not restore packages. -->
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Nice3point.Revit.Api.RevitAPI" />
+    <PackageReference Include="Nice3point.Revit.Api.RevitAPIUI" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\AnonGee.Core\AnonGee.Core.csproj" />
+    <ProjectReference Include="..\AnonGee.Revit\AnonGee.Revit.csproj" />
+    <ProjectReference Include="..\AnonGee.UI\AnonGee.UI.csproj" />
+    <ProjectReference Include="..\AnonGee.Features.Essentials\AnonGee.Features.Essentials.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="AnonGee.addin" />
+  </ItemGroup>
+
+  <Target Name="StageAddin" AfterTargets="Build">
+    <PropertyGroup>
+      <AddinStageDir>$(OutDir)deploy\</AddinStageDir>
+    </PropertyGroup>
+    <ItemGroup>
+      <AddinPayload Include="$(OutDir)*.dll;$(OutDir)*.pdb;$(OutDir)*.deps.json" />
+    </ItemGroup>
+    <RemoveDir Directories="$(AddinStageDir)" />
+    <Copy SourceFiles="AnonGee.addin" DestinationFolder="$(AddinStageDir)" />
+    <Copy SourceFiles="@(AddinPayload)" DestinationFolder="$(AddinStageDir)AnonGee\" />
+    <Message Importance="high" Text="AnonGee add-in for Revit $(RevitVersion) staged in $(AddinStageDir)" />
+  </Target>
+
+  <Target Name="DeployToRevit" AfterTargets="StageAddin"
+          Condition="'$(Configuration)' == 'Debug' And '$(OS)' == 'Windows_NT' And '$(CI)' != 'true'">
+    <PropertyGroup>
+      <RevitAddinsDir>$(AppData)\Autodesk\Revit\Addins\$(RevitVersion)\</RevitAddinsDir>
+    </PropertyGroup>
+    <ItemGroup>
+      <StagedFiles Include="$(OutDir)deploy\**\*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(StagedFiles)" DestinationFiles="@(StagedFiles->'$(RevitAddinsDir)%(RecursiveDir)%(Filename)%(Extension)')"
+          ContinueOnError="WarnAndContinue" />
+    <Message Importance="high" Text="Deployed to $(RevitAddinsDir) (close Revit first if the copy failed)" />
+  </Target>
+</Project>
