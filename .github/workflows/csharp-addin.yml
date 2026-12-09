@@ -41,8 +41,9 @@ jobs:
         with:
           global-json-file: global.json
           dotnet-version: 8.0.x # runtime for the net8.0 test builds
-      # Builds every project and runs every test project (Core and the WPF view models).
-      - run: dotnet test AnonGee.sln -c Release -p:RevitVersion=${{ matrix.revit }}
+      - run: dotnet build AnonGee.sln -c Release -p:RevitVersion=${{ matrix.revit }}
+      # Every test project: Core and the WPF view models.
+      - run: dotnet test AnonGee.sln -c Release --no-build -p:RevitVersion=${{ matrix.revit }}
       - uses: actions/upload-artifact@v4
         with:
           name: AnonGee-Revit${{ matrix.revit }}
