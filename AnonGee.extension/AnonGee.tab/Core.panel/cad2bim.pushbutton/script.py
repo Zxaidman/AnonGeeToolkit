@@ -117,10 +117,11 @@ _drop_stale_modules()
 import anongee_clr                      # noqa: F401  (imported for its lifetime)
 
 from anongee_toolkit import cad2bim
-from anongee_toolkit.cad2bim import (advanced, compat, config, floor_plans,
-                                     foundation_plan, legend, naming, prefs,
-                                     report, settings, slab_outlines,
-                                     stair_layout, views)
+from anongee_toolkit.cad2bim import (advanced, column_extent, compat, config,
+                                     floor_plans, foundation_plan, legend,
+                                     naming, prefs, report, settings,
+                                     slab_outlines, stair_layout, views,
+                                     zone_plan)
 from anongee_toolkit.cad2bim.geom import transform, compare
 from anongee_toolkit.cad2bim.classify import layers, marks
 from anongee_toolkit.cad2bim.readers import geometry_reader, dxf_reader, dxf_linker
@@ -601,6 +602,35 @@ def main():
                  "beam depth" if key == "beam_depth_mm" else "slab thickness",
                  ", ".join("{0:g}mm".format(v) for v in values)))
 
+    # FEAT-17: what each ELEMENT is read from, for the Multi-storey tab's table.
+    # Suggested by counting which zone box actually holds each category -- the
+    # drawing's own answer, which beats reading the zone names: it gets a
+    # `Stair-boundary` right, and an office that names its boxes in another
+    # language too.
+    zone_boxes = zone_plan.zones(dxf_result.records,
+                                 getattr(storey_detection, "boundary_layer",
+                                         None),
+                                 getattr(storey_detection, "origin_layer",
+                                         None))
+    zone_element_rows = []
+    zone_choices = []
+    suggested_element_zones = {}
+    if zone_boxes:
+        zone_choices = zone_plan.zone_choices(zone_boxes)
+        suggested_element_zones = zone_plan.suggest_element_zones(
+            dxf_result.records, zone_boxes)
+        counts = {}
+        for record in dxf_result.records:
+            counts[record.category] = counts.get(record.category, 0) + 1
+        zone_element_rows = [(category, counts.get(category, 0))
+                             for category in zone_plan.ZONED_CATEGORIES]
+        _say("Boundary zones: {0} found -- {1}".format(
+            len(zone_boxes), ", ".join(zone_choices[:-1])))
+        for category in zone_plan.ZONED_CATEGORIES:
+            if counts.get(category):
+                _say("  {0}: read from {1}".format(
+                    category, suggested_element_zones.get(category)))
+
     # The dialog can hand the view back so the user DRAWS the stair outlines:
     # it closes, the outlines are picked in the model, and it reopens with every
     # setting restored. Anything else falls straight through to the build.
@@ -609,7 +639,7 @@ def main():
     _close_progress()          # the read is done: the dialog is the user's turn
     while True:
         window = CadToBimWindow(dxf_result.source_name, layer_rows,
-                                list(layers.ALL_CATEGORIES), default_mapping,
+                                list(layers.MAPPABLE_CATEGORIES), default_mapping,
                                 column_symbols, level_options, beam_symbols,
                                 floor_type_options,
                                 text_layer_rows, list(layers.TEXT_CATEGORIES),
@@ -629,6 +659,9 @@ def main():
                                     layers.HATCH_CATEGORIES),
                                 default_hatch_mapping=default_hatch_mapping,
                                 hatch_notes=legend_notes,
+                                zone_element_rows=zone_element_rows,
+                                zone_choices=zone_choices,
+                                suggested_element_zones=suggested_element_zones,
                                 hatch_row_patterns=hatch_row_patterns,
                                 hatch_step_depths=hatch_step_depths,
                                 blanket_note=blanket_note)
@@ -671,6 +704,14 @@ def main():
         for record in list(revit_result.records) + list(dxf_result.records):
             if record.layer_key == layer_name:
                 record.category = category
+    # FEAT-17: BOUNDARY ZONES, folded before anything reads the drawing.
+    # One element family per zone box means no two families' outlines lie on
+    # top of one another, which is the only thing Revit's link eats -- and the
+    # merge that used to happen (badly) at import happens here instead, by
+    # shifting each zone onto the others by its own origin marker. The boxes and
+    # markers come from the DXF read, like every other marker in this pipeline;
+    # both record sets are folded so they stay in step.
+    _fold_zones(revit_result, dxf_result, selections)
     limits = selections.get("limits")
     standards = selections.get("standards")
     tolerances = selections.get("tolerances") or {}
@@ -697,6 +738,25 @@ def main():
                                                     config.DEFAULTS["compare_tol_mm"]))
     comparison = compare.diff(revit_result.records, dxf_result.records, compare_tol_ft)
     comparison["transform"] = {"method": transform_method}
+    # ...and WHERE it dropped them. "737 curves the link did not deliver" is a
+    # number nobody can act on; the layer names under it are the drawing the
+    # user is looking at. Same for the unmapped pile: a count is not a mapping.
+    for layer, link_count, drawn in compare.shortfall_by_layer(
+            revit_result.records, dxf_result.records):
+        _say("link: '{0}' -- Revit imported {1} of the drawing's {2} curve(s)"
+             .format(layer, link_count, drawn))
+    for layer, count in compare.unmapped_layers(revit_result.records,
+                                                layers.CATEGORY_UNMAPPED):
+        _say("unmapped: '{0}' -- {1} curve(s) no category claimed".format(
+            layer, count))
+    # ...and what the READER itself passed over. The two lines above compare
+    # what arrived with what is drawn; this one says whether the difference is
+    # geometry Revit never imported or geometry it imported as something this
+    # reader does not read -- a solid, a mesh, a region. They want opposite
+    # fixes and looked identical until now (BUG-36).
+    for kind, count in sorted((getattr(revit_result, "skipped", None) or {}).items(),
+                              key=lambda pair: -pair[1])[:8]:
+        _say("link: the reader passed over {0} {1}".format(count, kind))
 
     # MULTI-STOREY: one dxf holding several floor plans, each boxed on the
     # boundary layer with an origin marker inside. Each storey is built by the
@@ -734,6 +794,20 @@ def main():
         # the ladder is sized from the EXPANDED list, not the plan count.
         built = floor_plans.expand_repeats(storeys)
         level_pairs = _storey_level_pairs(doc, selections, built)
+        # FEAT-16: how far each column runs, read off its section and the
+        # `_START`/`_STOP` layers BEFORE the first storey is built. It has to be
+        # the whole stack at once -- a column's span is only knowable from every
+        # plan it appears on -- and the footprints are comparable across plans
+        # because `split_floors` has already shifted every storey so its own
+        # origin marker lands on the base storey's, putting all thirteen plans
+        # in one frame.
+        column_plans = [_column_footprints(region.records)
+                        for region, _lbl in built]
+        column_spans, column_list = column_extent.plan(column_plans)
+        top_ids = dict((i, pair[1]) for i, pair in enumerate(level_pairs))
+        _say_column_spans(column_spans, len(built),
+                          sum(len(plan) for plan in column_plans),
+                          plans=column_plans)
         storey_payloads = []
         all_outcomes = {}
         for index, (region, label) in enumerate(built):
@@ -747,6 +821,9 @@ def main():
             # a building has ONE set of foundations: only the lowest storey
             # lays them, on its own base level
             storey_selections["build_footings"] = (index == 0)
+            storey_selections["column_extents"] = {
+                "columns": column_list, "spans": column_spans,
+                "storey": index, "storeys": len(built), "top_ids": top_ids}
             storey_result = _StoreyResult(revit_result, region.records)
             outcomes = _build_one_storey(
                 doc, storey_result, region.texts, storey_selections,
@@ -787,12 +864,110 @@ def _report_elapsed(clicked_at, build_started):
                               "elapsed.xaml"), total, build)
 
 
+def _fold_zones(revit_result, dxf_result, selections):
+    """Fold the drawing's boundary zones onto one plan, in place (FEAT-17).
+
+    Silent and free when the drawing has no zone layer: `merge_zones` hands back
+    exactly what it was given, so every sheet drawn the old way reads as it did.
+
+    BOTH record sets are folded. The Revit records are what the build places;
+    the DXF records are what every marker reader downstream consults (a plan's
+    origin is a bare POINT the link does not always import), and a fold applied
+    to one and not the other would leave the two disagreeing about where the
+    building is.
+    """
+    storey_layer = selections.get("boundary_layer")
+    origin_layer = selections.get("origin_layer")
+    found = zone_plan.zones(dxf_result.records, storey_layer, origin_layer)
+    if not found:
+        return
+    element_zones = selections.get("zone_mapping")
+    records, texts, hatches, notes = zone_plan.merge_zones(
+        revit_result.records, dxf_result.texts, dxf_result.regions,
+        storey_layer=storey_layer, element_zones=element_zones,
+        marker_records=dxf_result.records, origin_layer=origin_layer)
+    dxf_records, _t, _h, _n = zone_plan.merge_zones(
+        dxf_result.records, storey_layer=storey_layer,
+        element_zones=element_zones, origin_layer=origin_layer)
+    revit_result.records = records
+    dxf_result.records = dxf_records
+    dxf_result.texts = texts
+    dxf_result.regions = hatches
+    _say("")
+    _say("Boundary zones: {0} zone(s) -- {1}".format(
+        len(found), ", ".join(sorted(set(zone.layer for zone in found)))))
+    for note in notes:
+        _say("  {0}".format(note))
+
+
 class _StoreyResult(object):
     """One storey's read result: the parent result with its records swapped."""
 
     def __init__(self, base_result, records):
         self.__dict__.update(base_result.__dict__)
         self.records = records
+
+
+def _column_footprints(records):
+    """[(centre, layer, size_mm)] for every closed COLUMN outline on one plan.
+
+    The bounding box of the drawn outline, twice over: its CENTRE says which
+    column this is (the records arrive shifted to their own plan's origin, so
+    the same column lands on the same point on every plan), and its SIZE says
+    whether the column is still the same section on this floor -- a column that
+    reduces up the building is two columns, and 126 of test17's 219 do.
+
+    The box, not the decomposition. Cheap on purpose: this runs for every storey
+    before the first one is built, and re-deriving the true sections thirteen
+    times over to learn thirteen positions would cost the run minutes. An
+    L-shaped column's box is bigger than the column, which does not matter here
+    -- the same L gives the same box on every floor, and a real change of
+    section still moves it.
+    """
+    out = []
+    for record in records or []:
+        if getattr(record, "category", None) != layers.CATEGORY_COLUMN:
+            continue
+        points = getattr(record, "points", None) or []
+        if len(points) < 3:
+            continue
+        xs = [p[0] for p in points]
+        ys = [p[1] for p in points]
+        out.append((((min(xs) + max(xs)) / 2.0, (min(ys) + max(ys)) / 2.0),
+                    getattr(record, "layer", ""),
+                    ((max(xs) - min(xs)) * 304.8, (max(ys) - min(ys)) * 304.8)))
+    return out
+
+
+def _say_column_spans(spans, storeys, footprints, plans=None):
+    """One line on how the stack was read, before a single column is placed.
+
+    Silent when nothing runs past its own floor, because then every column is
+    built exactly where it is drawn and there is nothing to report. When
+    something does, the number is worth seeing next to the drawing: a model
+    built one column per plan and one built column by column look identical
+    until somebody counts them.
+    """
+    multi = [span for span in (spans or {}).values() if span[0] != span[1]]
+    if not multi:
+        return
+    _say("columns: {0} outlines over {1} floors are {2} column(s) -- {3} of "
+         "them run through more than one storey (up to {4} floors), by their "
+         "section and their _START/_STOP layers, and each is built once".format(
+             footprints, storeys, len(spans), len(multi),
+             max(span[1] - span[0] + 1 for span in multi)))
+    # And how many of them were drawn on a floor they do not stand on. A plan is
+    # a section just over the floor, so where a column changes it shows both the
+    # one ending and the one going up; the second is built on the floor above,
+    # standing ON the first rather than IN it (BUG-37). Said out loud because it
+    # MOVES members between storeys, and a silent move is the kind of thing that
+    # is only noticed a release later.
+    lifted = sum(len(column_extent.starts_above_the_stop(plan))
+                 for plan in (plans or ())[:-1])
+    if lifted:
+        _say("columns: {0} of those outlines are drawn over a _STOP outline -- "
+             "they are the column carrying on above it, and are built on the "
+             "next floor up, not on the floor they are drawn on".format(lifted))
 
 
 def _storey_level_pairs(doc, selections, built):

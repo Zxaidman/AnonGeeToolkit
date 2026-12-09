@@ -1,8 +1,8 @@
 # AnonGee BIM Tools
 ## Brand & Design System
 
-> **Version 3.0** · June 2026 · Confidential — Internal Reference
-> Supersedes v2.0. Palette unchanged; document restructured to design-system standard and reconciled with the shipping `pyZaid.extension` codebase.
+> **Version 3.5** · September 2026 · Confidential — Internal Reference
+> Supersedes v3.0. The light palette is unchanged and remains the default. v3.3 added the **dark surface palette** (§3.8) and its controls (§9.10) for UI embedded in Revit's own chrome, and made §12.4's dockable-pane rules orientation-aware. **v3.4 re-bases that palette on Revit's own grey** — near-black read as a hole between two grey palettes — and lifts every token the move put under its floor, Vivid Red's accent use included (§3.8.5).
 
 ---
 
@@ -24,6 +24,7 @@ Every visual value in this document maps to a named token in `pyZaid.extension/R
 1. [Brand Identity](#1-brand-identity)
 2. [Logo & Wordmark](#2-logo--wordmark)
 3. [Color System](#3-color-system)
+    - [3.8 Dark Surfaces](#38-dark-surfaces) — the dark palette, and the rule for which surfaces wear it
 4. [Typography](#4-typography)
 5. [Spacing, Layout & Density](#5-spacing-layout--density)
 6. [Motion & Interaction](#6-motion--interaction)
@@ -32,6 +33,7 @@ Every visual value in this document maps to a named token in `pyZaid.extension/R
 **Components & Voice**
 8. [Voice & Tone](#8-voice--tone)
 9. [UI Component Guidelines](#9-ui-component-guidelines)
+    - [9.10 Dark-Surface Controls](#910-dark-surface-controls) — the `…OnDark` variants
 
 **Quality & Delivery**
 10. [Accessibility Standards](#10-accessibility-standards)
@@ -200,6 +202,91 @@ Used in tables, badges, and selection states. These are intentionally not part o
 - **Silver Steel is never text on white** (1.68:1 — fails AA). It is a border / dark-surface color only.
 - Semantic colors are never substituted for brand colors, and the reverse.
 - No off-palette colors in any designed output without versioned approval (§15).
+
+---
+
+### 3.8 Dark Surfaces
+
+Added **v3.3**, re-based on Revit's own grey in **v3.4**. The light palette above remains the default and is unchanged; nothing that ships on a light surface changes colour.
+
+**The rule, and it is a rule about context, not taste:**
+
+> A surface wears the **dark palette** when it is **embedded in Revit's own chrome** — that is, a dockable pane. A surface stays **light** when it is the user's foreground task — a modeless or modal tool window, a dialog, a report.
+
+An embedded pane is judged against its neighbours, not on its own. It sits in the same column as the Properties palette and the Project Browser, both of which follow Revit's theme. A white slab between two dark palettes does not read as "an AnonGee panel"; it reads as a control that failed to paint. A floating window has no neighbours — it is the thing the user is looking at, and the light palette's contrast and familiarity win there.
+
+This is a **surface** decision, not a *theme* setting. There is no user-facing dark mode toggle and none is planned: each surface is one or the other by what it is.
+
+#### 3.8.1 Which dark: Revit's grey, not the brand's Charcoal
+
+v3.3 built the ramp down from Charcoal Black and landed on `#1B1B1E`. In Revit it read as a **hole**, not as a darker panel — a near-black rectangle punched between two grey palettes. Matching the host is the entire point of an embedded surface, so v3.4 re-bases the canvas on **Revit 2025's dark palette background**.
+
+That move is not a repaint. Every token measured against the canvas had to move with it, because a lighter canvas is a *smaller* step from mid-tone colours:
+
+| What | v3.3 (near-black) | v3.4 (Revit grey) |
+|---|---|---|
+| Canvas | `#1B1B1E` | `#383838` |
+| Interactive border | `#6F707C` (3.51:1) | `#9EA1AB` (4.55:1) |
+| Muted text | `#9AA2B3` (6.70:1) | `#B4BBC8` (6.08:1) |
+| Error on dark | `#F87171` (6.21:1) | `#FF9A93` (5.75:1) |
+| Vivid Red as accent | 3.60:1 — usable | **2.46:1 — not usable**, see §3.8.5 |
+
+**Raised, not recessed.** Faces step *up* from the canvas, monotonically, so hover always reads as lighter than rest and pressed as lighter than hover. A recessed ramp was tried and abandoned: with the canvas in the middle of the range, hover crossed it and became invisible at 1.04:1.
+
+#### 3.8.2 Dark surface ramp
+
+| Name | Hex | Token | Role |
+|---|---|---|---|
+| **Dark Canvas** | `#383838` | `ColorDarkCanvas` | The pane's own background. The dark equivalent of Pure White. |
+| **Dark Surface** | `#434347` | `ColorDarkSurface` | Raised faces — buttons, cards, input fills. |
+| **Dark Surface Hover** | `#4E4E55` | `ColorDarkSurfaceHover` | Hover fill on a raised face. |
+| **Dark Surface Pressed** | `#5A5A63` | `ColorDarkSurfacePressed` | Pressed fill. |
+
+#### 3.8.3 Dark borders — two, and the difference is load-bearing
+
+| Name | Hex | Token | Role |
+|---|---|---|---|
+| **Dark Border** | `#4A4A4E` | `ColorDarkBorder` | **Decorative only** — dividers, rules, card outlines, disabled edges. |
+| **Dark Border Strong** | `#9EA1AB` | `ColorDarkBorderStrong` | **The boundary of an interactive control.** 4.55:1 on canvas, 3.82:1 on surface, **3.20:1 on hover** — clears WCAG 2.1 **1.4.11 Non-text Contrast** (3:1) on all three. |
+
+The fill step between a button and the canvas is about 1.19:1, which is invisible. The border is therefore the *only* thing telling the user where the control is, and it has to carry a real ratio — against the **hover** fill as well as the resting one, which is the tightest of the three and why Dark Border Strong is this light. **Never outline a control on dark with `ColorDarkBorder`** — it looks tidier and it is the accessibility defect.
+
+#### 3.8.4 Dark text
+
+| Name | Hex | Token | On canvas | Role |
+|---|---|---|---|---|
+| **Dark Text Primary** | `#F2F3F5` | `ColorDarkTextPrimary` | 10.56:1 | Body and control labels. |
+| Silver Steel | `#C0C8D8` | `BrushDarkTextSecondary` | 6.98:1 | Secondary text. Already the brand's on-dark colour — reused, not replaced. |
+| **Dark Text Muted** | `#B4BBC8` | `ColorDarkTextMuted` | 6.08:1 | Captions, metadata, status lines. |
+| **Dark Disabled** | `#8A8D96` | `ColorDarkDisabled` | 3.54:1 | Disabled labels (WCAG's inactive-component exception). |
+
+#### 3.8.5 Vivid Red on dark — accent and fill are different problems
+
+On Revit grey, **Vivid Red is 2.46:1** — under 1.4.11's 3:1. That is not a styling preference, it is a control with no legal boundary: an outlined button drawn in brand red on this canvas cannot be located by a low-vision user. So the accent use is lifted:
+
+| Name | Hex | Token | On canvas |
+|---|---|---|---|
+| **Vivid Red on Dark** | `#FF5F4C` | `ColorVividRedOnDark` | **3.90:1** (3.28:1 on a raised face) |
+
+**This is not a second brand colour.** It is the same hue at a lightness the host grey permits, and it applies to exactly two uses:
+
+- **Accents and borders on dark take `ColorVividRedOnDark`** — the 2px pane rule, a chip's left bar, an outlined button's border, a focus ring, a dragged scrollbar thumb.
+- **Fills keep `ColorVividRed`.** A Primary button is white-on-red at **4.78:1** whatever sits behind it, so the fill never needed lifting and lifting it would weaken the label.
+
+§3.7's ban still holds and is now doubly true: **Vivid Red is never body text on dark**, lifted or not. An outlined button on dark keeps the red border and takes `ColorDarkTextPrimary` for its label.
+
+#### 3.8.6 Semantic colours, lifted for dark
+
+On this canvas **all four light semantics fail AA** — Error Red at 2.43:1 and Info Blue at 2.27:1 are not even legal for large text. Hue is preserved so the meaning does not move; only lightness changes.
+
+| Light token (on canvas) | Dark token | Hex | On canvas |
+|---|---|---|---|
+| `ColorSuccessGreen` (3.56:1 ❌) | `ColorSuccessGreenOnDark` | `#4ADE80` | **6.73:1** |
+| `ColorCautionAmber` (3.68:1 ❌) | `ColorCautionAmberOnDark` | `#FBBF24` | **7.02:1** |
+| `ColorErrorRed` (2.43:1 ❌) | `ColorErrorRedOnDark` | `#FF9A93` | **5.75:1** |
+| `ColorInfoBlue` (2.27:1 ❌) | `ColorInfoBlueOnDark` | `#8FC1FF` | **6.28:1** |
+
+Every ratio in this section is computed from `Colors.xaml` by `tests/test_filterpane_ui.py`, not transcribed. Nudge a token and the arithmetic fails the build.
 
 ---
 
@@ -561,6 +648,39 @@ The **toggle switch is the required control for a binary on/off option** (Androi
 
 ---
 
+### 9.10 Dark-Surface Controls
+
+The dark variants of §9.1's hierarchy, for the surfaces §3.8 defines. They live in `Controls.xaml` beside the light ones and are keyed `…OnDark`. **A dark surface uses these; it does not restyle the light ones inline.**
+
+| Variant | Style key | Background | Text | Border |
+|---|---|---|---|---|
+| **Primary** | `ButtonPrimary` (unchanged) | Vivid Red | White | none |
+| **Secondary** | `ButtonSecondaryOnDark` | Transparent | `DarkTextPrimary` | 1.5px **`VividRedOnDark`** |
+| **Ghost** | `ButtonGhostOnDark` | Transparent | `DarkTextMuted` | 1px `DarkBorderStrong` |
+| **Rule chip** | `ButtonRuleOnDark` | `DarkSurface` + 3px **`VividRedOnDark`** left bar | `DarkTextPrimary` | 1px `DarkBorderStrong` |
+
+Primary needs no dark variant: white-on-Vivid-Red is 4.78:1 against any background, so the light Primary is already correct on dark.
+
+**Secondary on dark keeps a red border but not a red label, and the border is the lifted red** — §3.8.5. Brand red at 2.46:1 on Revit grey leaves the button with no boundary that satisfies 1.4.11. Ghost on dark gains a border it does not have on light, because a borderless transparent control on a near-black canvas has no boundary at all (§3.8.2).
+
+**The rule chip** is a list row that happens to be pressable. A pane holds many of them and §9.1 permits one Primary per view, so instead of a wall of red buttons it wears the 3px Vivid Red left bar the system already uses for a selected list row (§9.4). Implementation note: the bar is the *outer* border's background showing through a 3px left margin on the inner fill — the only way to get a flat edge inside a 5px radius without a clip. Its content is a `TextBlock` with `TextTrimming`, not a bare `ContentPresenter`, so a long rule name ellipsizes in a narrow dock instead of overflowing.
+
+**Scrollbars.** `ScrollBarOnDark` is keyed, not implicit. A dark container opts in with one line in its own resources and nothing on the canonical implicit style moves:
+
+```xml
+<Style TargetType="ScrollBar" BasedOn="{StaticResource ScrollBarOnDark}"/>
+```
+
+Track `DarkCanvas`, thumb `DarkBorderStrong` → Silver Steel (hover) → `VividRedOnDark` (drag).
+
+**Text.** `TextSmallOnDark` and `TextCaptionOnDark` join the existing `TextH2OnDark` / `TextH3OnDark` / `TextBodyOnDark` in `Typography.xaml`.
+
+**`InputTextBoxOnDark`** joins them in v3.5. Same geometry as `InputTextBox`; the palette is the difference. Its resting border is `DarkBorderStrong` rather than the decorative one — an input is an interactive control, so §3.8.3 makes that a 1.4.11 matter and not a preference — and its focus ring is `VividRedOnDark`, because Vivid Red proper at 2.46:1 is a focus ring a low-vision user cannot find (§3.8.5).
+
+> **Known gap (v3.5).** No dark `InputComboBox`, `InputCheckBox` or `InputListBox` yet. A style is added when a dark surface needs it and not before — `InputTextBoxOnDark` shipped alongside the panel search box that uses it, which is the bar. Specify here first.
+
+---
+
 ## 10. Accessibility Standards
 
 Accessibility is a release gate, not a nicety. Target: **WCAG 2.1 AA** for all UI.
@@ -577,8 +697,21 @@ Accessibility is a release gate, not a nicety. Target: **WCAG 2.1 AA** for all U
 | Vivid Red on White | **4.78:1** | ✅ | ✅ | Secondary button label |
 | Silver Steel on Charcoal Black | **10.96:1** | ✅ | ✅ | Secondary text/icons on dark |
 | **Silver Steel on White** | **1.68:1** | ❌ | ❌ | **Borders/dividers only — never text** |
+| Dark Text Primary on Dark Canvas | **10.56:1** | ✅ | ✅ | Body & labels on dark (§3.8) |
+| Silver Steel on Dark Canvas | **6.98:1** | ✅ | ✅ | Secondary text on dark |
+| Dark Text Muted on Dark Canvas | **6.08:1** | ✅ | ✅ | Captions, status lines on dark |
+| Error Red **on Dark** (`#FF9A93`) on Dark Canvas | **5.75:1** | ✅ | ✅ | Semantic text on dark |
+| Error Red (light `#DC2626`) on Dark Canvas | **2.43:1** | ❌ | ❌ | **Why the lifted set exists — not even legal for large text** |
+| Info Blue (light `#2563EB`) on Dark Canvas | **2.27:1** | ❌ | ❌ | Same — never a label on dark |
+| **Vivid Red on Dark Canvas** | **2.46:1** | ❌ | ❌ | **Not even a legal accent on Revit grey — use `ColorVividRedOnDark` (§3.8.5)** |
+| Vivid Red **on Dark** (`#FF5F4C`) on Dark Canvas | **3.90:1** | ❌ | ✅ | Accent & border only — never body text |
+| Dark Border Strong on Dark Canvas | **4.55:1** | — | — | Interactive boundary — WCAG **1.4.11** (needs 3:1) |
+| Dark Border Strong on Dark Surface | **3.82:1** | — | — | Interactive boundary — passes |
+| Dark Border Strong on Dark Surface **Hover** | **3.20:1** | — | — | The tightest of the three, and what sets the token |
 
 Consequences baked into the system: Mid Grey (not Silver Steel) is the body-text color on white; white (not Vivid Red) is text on Charcoal; Vivid Red backgrounds require white text at ≥14px.
+
+On dark the same shape of consequence holds one level down: the fill step between a control and the canvas is about 1.19:1, so the **border** is what satisfies 1.4.11, `ColorDarkBorder` is never that border (§3.8.3), and the token is sized against the **hover** fill rather than the resting one. And because Revit's grey is a small step from mid-tone colours, every light semantic **and Vivid Red itself** fall below 3:1 there — which is why §3.8.5 and §3.8.6 exist rather than being a preference about brightness.
 
 ### 10.2 Focus & Keyboard
 
@@ -669,7 +802,13 @@ Either way: **reference tokens by key** (`{DynamicResource BrushVividRed}`), nev
 - Always set `WindowStartupLocation="CenterOwner"` and assign the Revit main window as `Owner` (prevents the dialog appearing behind Revit).
 - Modeless tools that touch the model use a pyRevit `ExternalEvent` / handler — never mutate the document off the API context.
 - Wrap all model changes in a `Transaction` with a descriptive name matching the tool ("AnonGee · Obscured Rebar").
-- Dockable panels implement `IDockablePaneProvider`, stay single-column, and respect `MinWidth=240 / MaxWidth=360`.
+- Dockable panels implement `IDockablePaneProvider`. They wear the **dark palette** (§3.8) and the `…OnDark` controls (§9.10), because they sit inside Revit's chrome.
+- **A dockable pane has two shapes and must lay out for both.** Revit lets the user drag it to the top, the bottom, or either side, and it remembers. Docked left/right it is a narrow column (`MinWidth=240 / MaxWidth=360`): content stacks and **scrolls vertically**. Docked top/bottom it is a wide strip: content runs across and **scrolls horizontally**. Exactly one axis scrolls at a time — leaving the other on `Auto` puts a scrollbar under a column that does not need one.
+- **Do not expect a `WrapPanel` to do this for you.** It reflows but it does not re-align, and in a tall narrow pane it centres a short list in a column of dead space. Switch on the measured size in `SizeChanged` — gate the work on the orientation actually flipping, or a drag re-lays out on every pixel.
+- **The wheel must be pointed at the axis that is actually scrolling.** WPF's mouse wheel only ever drives the *vertical* axis. In a top or bottom dock there is no vertical axis, so the wheel is inert and everything past the fold is reachable only by dragging an 8px scrollbar. Handle `PreviewMouseWheel` and scroll horizontally yourself — and stand aside when a modifier is held, because Shift+wheel is already the platform's own "scroll sideways".
+- **Everything in a pane is `Top`/`Left` aligned.** The pane is given whatever height the user dragged it to; content that centres itself floats in the middle of an empty panel.
+- **`data.VisibleByDefault = False`** unless the pane is meant to appear on every Revit start. Registration and visibility are separate in the API but *not* in its defaults — the property starts `True`, and a pane that shows itself uninvited on first launch is the result.
+- **Revit takes the `FrameworkElement` once and will not take another.** A pyRevit reload therefore leaves the *old* control on screen, and an appearance change appears to need a full Revit restart. It does not: Revit holds the `UserControl`, not its contents, so a Refresh action can re-read the XAML and swap `Content` and `Resources` underneath it. Resolve the named controls from the fresh tree **before** detaching its content — re-parenting does not carry the name scope with it, and `FindName` returns `null` afterwards. Leave the live tree alone on any failure.
 
 ### 12.5 Bundle conventions
 
@@ -1595,6 +1734,26 @@ Non-negotiable across all touchpoints.
 | `BrushSecondaryHover` | `#1AE02020` | Outline-button hover fill |
 | `BrushGhostHover` | `#E8E8EC` | Ghost/neutral hover |
 | `BrushDisabledBackground` / `…Foreground` | `#E2E4EA` / `#C0C8D8` | Disabled controls |
+
+**Dark surfaces** (§3.8) — dockable panes only:
+
+| Key | Hex | Role |
+|---|---|---|
+| `BrushDarkCanvas` | `#383838` | Pane background — Revit's own panel grey |
+| `BrushDarkSurface` | `#434347` | Raised faces — buttons, cards |
+| `BrushDarkSurfaceHover` | `#4E4E55` | Hover fill |
+| `BrushDarkSurfacePressed` | `#5A5A63` | Pressed fill |
+| `BrushDarkBorder` | `#4A4A4E` | Decorative dividers only |
+| `BrushDarkBorderStrong` | `#9EA1AB` | Interactive control boundary (1.4.11) |
+| `BrushVividRedOnDark` | `#FF5F4C` | Accents & borders on dark — **never fills** (§3.8.5) |
+| `BrushDarkTextPrimary` | `#F2F3F5` | Body & labels on dark |
+| `BrushDarkTextSecondary` | `#C0C8D8` | Secondary text (Silver Steel) |
+| `BrushDarkTextMuted` | `#B4BBC8` | Captions, status |
+| `BrushDarkDisabled` | `#8A8D96` | Disabled labels on dark |
+| `BrushSuccessGreenOnDark` | `#4ADE80` | Success on dark |
+| `BrushCautionAmberOnDark` | `#FBBF24` | Warning on dark |
+| `BrushErrorRedOnDark` | `#FF9A93` | Error on dark |
+| `BrushInfoBlueOnDark` | `#8FC1FF` | Info on dark |
 
 ### 18.2 CSS Custom Properties (web / artifact use)
 

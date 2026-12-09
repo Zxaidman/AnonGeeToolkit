@@ -22,7 +22,9 @@ number is wrong.
 | Tool | Version | Changelog |
 | ---- | ------- | --------- |
 | Auto Level Manager | 2.0.0 | [`AutoLevel.pushbutton/CHANGELOG.md`](AnonGee.extension/AnonGee.tab/Essential.panel/AutoLevel.pushbutton/CHANGELOG.md) |
-| RC Automation | 0.7.0 | [`RC Automation.pushbutton/CHANGELOG.md`](AnonGee.extension/AnonGee.tab/Dev.panel/RC%20Automation.pushbutton/CHANGELOG.md) |
+| Filter View Manager | 0.8.0 | [`FilterViewManager.pushbutton/CHANGELOG.md`](AnonGee.extension/AnonGee.tab/Dev.panel/FilterViewManager.pushbutton/CHANGELOG.md) |
+| RC Automation | 0.7.0 | [`RC Automation.pushbutton/CHANGELOG.md`](AnonGee.extension/AnonGee.tab/Dev.panel/col2.stack/RC%20Automation.pushbutton/CHANGELOG.md) |
+| CAD2BIM Audit | 0.3.0 | [`CAD2BIM Audit.pushbutton/CHANGELOG.md`](AnonGee.extension/AnonGee.tab/Core.panel/CAD2BIM%20Audit.pushbutton/CHANGELOG.md) |
 
 Both levels use [semantic versioning](https://semver.org), read from the point
 of view of someone using the thing rather than someone reading the diff:
@@ -32,6 +34,69 @@ of view of someone using the thing rather than someone reading the diff:
 | **MAJOR** | A tool was removed or renamed, the tab was reorganised, or an installation step changed.          | The tool behaves differently on purpose — a workflow moved, or what it writes to the model changed shape. |
 | **MINOR** | A tool was added, or an existing one gained a capability.                                          | A new capability. Everything you already did still works.                        |
 | **PATCH** | Fixes only.                                                                                        | A fix. Nothing new to learn.                                                     |
+
+---
+
+## Unreleased — 2.1.0 candidate
+
+> Not a release. Adding a tool is a **MINOR** extension change under the table
+> above, so this is what `2.1.0` will say — but the product version is pinned to
+> the installer's `MyAppVersion` and to the signed-build identity by
+> `tests/test_installer_lifecycle_contract.py`, and `CONTRIBUTING.md` requires
+> explicit review for anything touching installer or deployment. The bump, the
+> `.iss` alignment and the contract update belong to a deliberate release step.
+>
+> The tool's own version moves independently and **is** released: Filter View
+> Manager 0.1.0.
+
+**Added**
+
+- **Filter View Manager** *(Dev panel, tool version 0.1.0)* — saved,
+  rule-based views. Build a rule down Category > Family > Type > Parameter,
+  name it, and pressing it temporarily isolates what it matches in the active
+  view. **It writes nothing to the project**: no view filter is created,
+  nothing appears in Manage > Filters, and a colleague opening the model sees
+  no trace. Rules live in `%APPDATA%` so they follow the user into the next
+  project, and a rules file beside the model is read alongside them.
+- **`AnonGee.extension/lib/anongee_filterrules`** — the tool's rule engine, and
+  the first package to live in `lib/` rather than `lib/py3`. It is written to
+  run on **both** engines, because the dockable panel that will hold the rule
+  buttons must be registered from `startup.py`, which pyRevit loads on
+  IronPython 2.7. `lib/` is the only folder both engines can import from. The
+  dual-engine contract is enforced statically, since no machine that runs the
+  test suite has IronPython on it.
+
+**Fixed**
+
+- **A stack holding one button is skipped by pyRevit entirely.**
+  `RibbonPanel.AddStackedItems()` has overloads for two items and three, and
+  none for one, so the stack and everything in it never reaches the ribbon —
+  with no error anywhere. Filter View Manager shipped into a `col3.stack` of its
+  own and was invisible in Revit because of it. It now sits directly on
+  `Dev.panel`, and `tests/test_repo_docs.py` refuses any stack that does not
+  hold two or three children.
+- **The README's tool count is held to the number of rows it lists.** It read
+  "30 tools" over 31 rows, because two branches each added a tool without
+  touching the number.
+- **Six dead links in this changelog.** The 2.0.0 ribbon reorganisation moved
+  `RC Automation.pushbutton` into `col2.stack` and every link to its changelog
+  kept pointing at the old path.
+- **`Dev.panel/bundle.yaml`'s `layout:` named nothing.** It listed three
+  *buttons* that live inside `Testing.stack`; pyRevit's layout names a panel's
+  direct children, so it resolved to nothing and ribbon order fell back to
+  discovery. It now names the four stacks, in the order discovery was already
+  producing, so nothing visible moves.
+
+**Testing**
+
+- `tests/` is a package, so `python3 -m unittest discover -s tests -t .` runs
+  the whole suite in one command. It previously failed outright, and sixteen
+  files had to be run one at a time.
+- Two new gates in `tests/test_repo_docs.py`: every markdown link into
+  `AnonGee.extension/` has to resolve, and every panel layout entry has to name
+  a direct child of its panel.
+- `tests/test_filterrules.py` (155) and `tests/test_filterview_ui.py` (28).
+  1260 tests in total.
 
 ---
 
@@ -1197,7 +1262,7 @@ first real job was in flight.
   parameters (`ID`, `ID_LIC`, `ID_V`, `ITEM`, `LEVEL_V`, plus `Host Category`
   and `Host Mark` on bars) are filled in — with a Parameters box choosing
   whether missing ones are created as shared parameters or left alone. See
-  [`RC Automation.pushbutton/CHANGELOG.md`](AnonGee.extension/AnonGee.tab/Dev.panel/RC%20Automation.pushbutton/CHANGELOG.md).
+  [`RC Automation.pushbutton/CHANGELOG.md`](AnonGee.extension/AnonGee.tab/Dev.panel/col2.stack/RC%20Automation.pushbutton/CHANGELOG.md).
 
 **Added**
 
@@ -1247,7 +1312,7 @@ first real job was in flight.
 - **RC Automation 0.4.0** bends the bars, keeps them inside the concrete, writes
   the scheduled cover onto the footing, and constrains the reinforcement to it so
   editing a footing updates its steel. Full history in its own
-  [changelog](AnonGee.extension/AnonGee.tab/Dev.panel/RC%20Automation.pushbutton/CHANGELOG.md).
+  [changelog](AnonGee.extension/AnonGee.tab/Dev.panel/col2.stack/RC%20Automation.pushbutton/CHANGELOG.md).
 
 ---
 
@@ -1265,7 +1330,7 @@ first real job was in flight.
   rather than demanded: `Ground` finds `00 Ground Lvl.` and `Level 1` finds
   `01 1st Floor Lvl.` by storey number, with an optional `LEVELS` sheet for the
   ones matching cannot reach. Full history in its own
-  [changelog](AnonGee.extension/AnonGee.tab/Dev.panel/RC%20Automation.pushbutton/CHANGELOG.md).
+  [changelog](AnonGee.extension/AnonGee.tab/Dev.panel/col2.stack/RC%20Automation.pushbutton/CHANGELOG.md).
 
 ---
 
@@ -1284,7 +1349,7 @@ first real job was in flight.
   rolls back its chunk and the rest carries on. A footing that already carries
   reinforcement is left alone, and "Replace mine" rebuilds only the bars this
   tool stamped. Full history in its own
-  [changelog](AnonGee.extension/AnonGee.tab/Dev.panel/RC%20Automation.pushbutton/CHANGELOG.md).
+  [changelog](AnonGee.extension/AnonGee.tab/Dev.panel/col2.stack/RC%20Automation.pushbutton/CHANGELOG.md).
 - **Delimited schedules in one file.** A `.csv` or `.txt` holding every sheet,
   separated by `#SHEET,<name>` rows, alongside the folder-of-sheets layout.
 
@@ -1311,7 +1376,7 @@ first real job was in flight.
   came from. Works out what the schedule would build without building it,
   including whether a layer can ship as one Revit element or has to be
   individual bars. Full history in its own
-  [changelog](AnonGee.extension/AnonGee.tab/Dev.panel/RC%20Automation.pushbutton/CHANGELOG.md).
+  [changelog](AnonGee.extension/AnonGee.tab/Dev.panel/col2.stack/RC%20Automation.pushbutton/CHANGELOG.md).
 - **`anongee_toolkit.rc_automation`** — the schedule layer, with no Revit in it:
   workbook reading, validation, reconciliation against a model, and bar
   geometry. 343 tests now run without Revit.

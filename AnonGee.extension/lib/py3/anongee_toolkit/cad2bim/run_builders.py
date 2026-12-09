@@ -25,8 +25,8 @@ from Autodesk.Revit.DB import Transaction, TransactionGroup
 
 import re
 
-from . import (config, fold_plan, foundation_plan, legend, naming, report,
-               slab_outlines, views, wall_plan)
+from . import (column_extent, config, fold_plan, foundation_plan, legend,
+               naming, report, slab_outlines, views, wall_plan)
 from .builders import (columns, beams, footings, grids, materials, slabs,
                        txn_failures, view_filters, walls)
 from . import stair_layout
@@ -41,6 +41,13 @@ from .ui_dialogs import _alert, _error, _persisted, _rollback_alert
 # outcomes are JSON-exported and an ElementId is not serialisable -- so they go
 # under a key that _strip_ids() removes before anything is written.
 _IDS = "_element_ids"
+# The same, for members this run built as WALLS. Separate from `_IDS` because
+# the two passes want different answers about them: a wall type has no
+# structural material parameter, so the MATERIAL pass must not see them -- but
+# the GRADE is a text parameter the user names (`S-ConcreteGrade`), which a wall
+# carries as happily as a column, and leaving them out of that stamped nothing
+# on all 171 of the owner's members (BUG-40).
+_WALL_IDS = "_wall_element_ids"
 
 
 _SKIP_DETAIL_KINDS = 12       # distinct reasons kept; the rest are counted
@@ -51,7 +58,8 @@ def _strip_ids(outcomes):
     clean = {}
     for key, value in (outcomes or {}).items():
         if isinstance(value, dict):
-            clean[key] = dict((k, v) for k, v in value.items() if k != _IDS)
+            clean[key] = dict((k, v) for k, v in value.items()
+                              if k not in (_IDS, _WALL_IDS))
         else:
             clean[key] = value
     return clean
@@ -353,12 +361,127 @@ def _create_grids(doc, records, grid_texts=None):
 
     _say("Grids -- created: {0}, skipped: {1}, errors: {2}".format(
         len(result["created"]), len(result["skipped"]), len(result["errors"])))
+    # WHY they were skipped, not just how many. "created: 0, skipped: 37" sent
+    # the owner looking for a bug in the reading when the answer was already
+    # known and benign -- his model has those 37 grids already, and the run
+    # declined to draw them twice. A count with no reason beside it reads as a
+    # failure whatever it actually was (BUG-44).
+    for reason in _skip_details(result["skipped"]):
+        _say("  grid: {0} -- {1}".format(reason["count"], reason["reason"]))
     for message in result["errors"]:
         _say_error("  grid: {0}".format(message))
     return {"created": len(result["created"]), "skipped": len(result["skipped"]),
             "errors": len(result["errors"]),
             "error_details": [str(e)[:220] for e in result["errors"][:8]],
             "skip_details": _skip_details(result["skipped"])}
+
+
+def _column_groups(sections, selections):
+    """[(sections for one top level, that top level's id)], plus a skip count.
+
+    FEAT-16. `column_extent` has already read the whole stack and knows, for
+    every column, which storey each RUN of it begins on and which it ends on --
+    a run being one stretch at one section, cut where the column reduces, at a
+    `_START` and after a `_STOP`. So a member is built ONCE, at the storey its
+    run begins on, reaching the top of the storey it ends on, rather than as one
+    column per floor stacked on itself.
+
+    `place_vertical_members` takes ONE top level for a whole call, so the
+    rectangles are grouped by the level they reach and the builder is called
+    once per group. A rectangle belonging to no column at all falls in the group
+    whose top is this storey's own, which is exactly what every column did
+    before.
+
+    Returns the storey's own single group untouched when there is no plan, so a
+    single-storey run and a drawing with neither layer are unchanged. It returns
+    NO groups when every member here was built lower down -- test17's terrace is
+    58 of 58 -- and that is an answer, not a failure to produce one.
+    """
+    plan = selections.get("column_extents")
+    top_id = selections.get("top_level_id")
+    if not plan:
+        return [(sections, top_id)], 0
+    columns = plan.get("columns") or []
+    spans = plan.get("spans") or {}
+    storey = plan.get("storey")
+    tops = plan.get("top_ids") or {}
+    source = sections.get("entries") or []
+    rects = [(number, rect) for number, entry in enumerate(source)
+             for rect in entry.get("rectangles") or []]
+    if not columns or not rects:
+        return [(sections, top_id)], 0
+    # BY POSITION AND SECTION, not by index. The footprints were gathered from
+    # the drawing's records; these rectangles come out of
+    # `decompose_to_rectangles`, which splits some and drops others, so the two
+    # never line up and nothing here may assume they do. A rectangle takes the
+    # column of its own size standing where it stands -- a grid point can hold
+    # two, one stopping and one carrying on above -- and failing that the
+    # smallest drawn box that holds it, which is what keeps every leg of an L
+    # with the L it came from.
+    keys = [column_extent.assign(columns, rect["center"],
+                                 (rect["width_mm"], rect["height_mm"]))
+            for _number, rect in rects]
+    # The layer each rectangle was DRAWN on, carried by the entry it came out
+    # of, so the stop rule can be asked of the rectangles as well as of the
+    # outlines they came from -- a leg is smaller than the flat outline that
+    # stops beside it, and `assign` can only measure boxes (BUG-37).
+    rows = [(rect["center"], source[number].get("layer") or "",
+             (rect["width_mm"], rect["height_mm"]))
+            for number, rect in rects]
+    built, skipped = column_extent.plan_storey(
+        keys, spans, storey, rows=rows, storeys=plan.get("storeys"))
+    by_top = {}
+    for index, reach in built.items():
+        number, rect = rects[index]
+        by_top.setdefault(tops.get(reach, top_id), {}).setdefault(
+            number, []).append(rect)
+    # Each group keeps the ENTRIES it came from, holding only the rectangles
+    # that reach this top. The entry is what carries the drawing's own layer and
+    # whether the outline was approximated, and a group that threw those away to
+    # become one nameless entry would take them out of everything downstream
+    # that reads them.
+    groups = []
+    for level_id, chosen in by_top.items():
+        entries = [dict(source[number], rectangles=kept)
+                   for number, kept in sorted(chosen.items())]
+        groups.append((dict(sections, entries=entries, circles=[]), level_id))
+    if groups:
+        # The circles ride with ONE group, and the storey's own top is where
+        # they belong: `_create_columns` places them itself, from the storey's
+        # own levels, and a copy on every group would count them again per
+        # group in the split's console line.
+        own = [index for index, group in enumerate(groups)
+               if group[1] == top_id]
+        groups[own[0] if own else 0][0]["circles"] = sections.get("circles", [])
+    return groups, len(skipped)
+
+
+def _merge_placed(first, second):
+    """Two `place_vertical_members` results as one.
+
+    FEAT-16 calls the builder once per top level, so the storey's outcome is the
+    sum of those calls. Lists join and counts add; anything else is taken from
+    the FIRST call, which is the storey's own group -- there is nothing sensible
+    to add two family ids together into.
+    """
+    merged = dict(first)
+    for key, value in (second or {}).items():
+        mine = merged.get(key)
+        if isinstance(value, list) and isinstance(mine, list):
+            merged[key] = mine + value
+        elif isinstance(value, dict) and isinstance(mine, dict):
+            joined = dict(mine)
+            for name, count in value.items():
+                if isinstance(count, int) and isinstance(joined.get(name), int):
+                    joined[name] = joined[name] + count
+                else:
+                    joined.setdefault(name, count)
+            merged[key] = joined
+        elif isinstance(value, int) and isinstance(mine, int):
+            merged[key] = mine + value
+        elif key not in merged:
+            merged[key] = value
+    return merged
 
 
 def _create_columns(doc, sections, selections):
@@ -385,9 +508,26 @@ def _create_columns(doc, sections, selections):
         # member is a column, a wall, or decided per member by its mark and its
         # L/B ratio. Column mode hands the same rectangles to the same builder
         # in the same order, so the default run is unchanged.
-        result = columns.place_vertical_members(
-            doc, sections, selections, family_id, base_id, top_id,
-            region_max_side_mm=region_max)
+        groups, carried = _column_groups(sections, selections)
+        if carried:
+            _say("  columns: {0} member(s) already built lower down and carried "
+                 "up to this storey -- each runs from where its section and its "
+                 "_START/_STOP layers say it begins, so it is not rebuilt here"
+                 .format(carried))
+        result = None
+        for group_sections, group_top in groups:
+            placed = columns.place_vertical_members(
+                doc, group_sections, selections, family_id, base_id,
+                group_top, region_max_side_mm=region_max)
+            result = placed if result is None else _merge_placed(result, placed)
+        if result is None:
+            # NOT a rebuild. A storey can legitimately have nothing of its own
+            # left to place -- test17's terrace is 58 members and every one of
+            # them was built lower down and carried up here -- and falling back
+            # to the whole storey then would put a second column inside each of
+            # them. Nothing to place is nothing placed.
+            result = {"created": [], "skipped": [], "errors": [], "notes": [],
+                      "wall_ids": [], "counts": {}}
         circles = sections.get("circles", [])
         circular_id = selections.get("circular_family_id")
         circular = {"created": [], "errors": []}
@@ -424,6 +564,7 @@ def _create_columns(doc, sections, selections):
     return {"rect": len(result["created"]), "circular": len(circular["created"]),
             "walls": len(result.get("wall_ids") or []),
             _IDS: result["created"] + circular["created"],
+            _WALL_IDS: list(result.get("wall_ids") or []),
             "skipped": len(result["skipped"]),
             "errors": len(result["errors"]) + len(circular["errors"]),
             "error_details": [str(e)[:220] for e
@@ -889,13 +1030,19 @@ def _apply_materials(doc, outcomes, selections):
             key = source.get(kind)
             ids = (outcomes.get(key) or {}).get(_IDS) if key else None
             elements = materials.elements_of(doc, ids)
-            if elements and grades.get(kind):
+            # The GRADE also goes on the members this run built as walls. It is
+            # a text parameter the user names, which a wall carries as happily
+            # as a column; the material below is the one a wall type has no slot
+            # for, and that is why the two read different lists (BUG-40).
+            wall_ids = (outcomes.get(key) or {}).get(_WALL_IDS) if key else None
+            graded = elements + materials.elements_of(doc, wall_ids)
+            if graded and grades.get(kind):
                 stamped, missed = materials.apply_grade(
-                    doc, elements, grades[kind],
+                    doc, graded, grades[kind],
                     selections.get("grade_parameter"),
                     append_to_name=bool(selections.get("grade_in_mark")))
                 _say("grade: {0} -- {1} of {2} element(s) stamped {3}".format(
-                    kind, stamped, len(elements), grades[kind]))
+                    kind, stamped, len(graded), grades[kind]))
                 summary.setdefault(kind, {})["graded"] = stamped
                 summary[kind]["grade_missed"] = missed
             if material_id is None:

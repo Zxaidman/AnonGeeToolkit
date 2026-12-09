@@ -61,6 +61,12 @@ def _body_iter(path):
     return walk(ET.parse(path).getroot())
 
 
+def _xaml_source():
+    """The dialog's .xaml as text, for pinning attributes rather than names."""
+    with open(_XAML, "rb") as handle:
+        return handle.read().decode("utf-8", "replace")
+
+
 def _xaml_names(*paths):
     """Every x:Name in the given .xaml files (all three dialogs by default)."""
     key = "{http://schemas.microsoft.com/winfx/2006/xaml}Name"
@@ -956,6 +962,57 @@ class TheWallsReachTheBuilder(unittest.TestCase):
         with open(_WALLS_BUILDER, "rb") as handle:
             return handle.read().decode("utf-8")
 
+    def test_the_run_says_what_the_link_reader_passed_over(self):
+        # BUG-36. Two lines already compare what arrived with what is drawn;
+        # this one says whether the difference is geometry Revit never imported
+        # or geometry it imported as something the reader does not read. They
+        # want opposite fixes and looked identical while it discarded silently.
+        script = _script_source()
+        self.assertIn('getattr(revit_result, "skipped", None)', script)
+        self.assertIn("the reader passed over", script)
+        reader = os.path.normpath(os.path.join(_HERE, "..", "readers",
+                                               "geometry_reader.py"))
+        with open(reader, "rb") as handle:
+            source = handle.read().decode("utf-8")
+        self.assertIn("_count(skipped, type(geom_obj).__name__)", source)
+        self.assertIn("ReadResult(source_name, records, skipped)", source)
+
+    def test_a_wall_is_NAMED_with_the_mark_the_split_carried(self):
+        # BUG-40. `wall_plan` has put the drawing's mark on every segment since
+        # it was written; this was the one end that never read it, so a drawing
+        # whose members all route to walls -- every one of the owner's 171 --
+        # came out with the schedule mark blank on all of them.
+        source = self._walls_source()
+        self.assertIn("from ..compat import get_element_name, set_element_mark",
+                      source)
+        # `set_element_mark`, NOT a `_set_mark` helper: that one lives in
+        # builders/columns.py, and calling it here is the NameError v1.0.4
+        # shipped -- 171 members planned, none placed (BUG-47). A text check
+        # cannot see that; test_names_resolve.py can, and does.
+        self.assertIn('set_element_mark(instance, segment.get("mark"))', source)
+        self.assertNotIn("_set_mark(", source)
+
+    def test_the_grade_reaches_those_walls_and_the_material_does_not(self):
+        # A wall type has no structural material parameter, which is why the
+        # wall ids were kept out in the first place. The grade is a text
+        # parameter the user names, and a wall carries it as happily as a
+        # column -- so the two passes read two different lists.
+        source = _builders_source()
+        self.assertIn("_WALL_IDS", source)
+        block = source.split("def _apply_materials(", 1)[1].split("\ndef ", 1)[0]
+        self.assertIn("_WALL_IDS", block)
+        self.assertIn("materials.apply_grade(\n                    doc, graded",
+                      block)
+        # the MATERIAL still goes only to what `_IDS` holds
+        material = block.split("if material_id is None:", 1)[1]
+        self.assertNotIn("_WALL_IDS", material)
+
+    def test_the_wall_ids_never_reach_the_export(self):
+        # Same reason `_IDS` is stripped: an ElementId is not serialisable.
+        block = _builders_source().split("def _strip_ids(", 1)[1]
+        block = block.split("\ndef ", 1)[0]
+        self.assertIn("(_IDS, _WALL_IDS)", block)
+
     def test_each_kind_lives_on_its_own_discipline_tab(self):
         # the user's tab set: structural walls belong to Structure, arch
         # walls give Architecture its first real content
@@ -1684,7 +1741,7 @@ class SettingsSaveAndLoad(unittest.TestCase):
         known = ("TextBox", "CheckBox", "RadioButton", "ComboBox", "Slider",
                  "TextBlock", "ListBox", "Button", "StackPanel", "Grid",
                  "Border", "Expander", "TabItem", "ScrollViewer", "Window",
-                 "Separator", "Label")
+                 "Separator", "Label", "ToggleButton")
         key = "{http://schemas.microsoft.com/winfx/2006/xaml}Name"
         unknown = []
         for element in _body_iter(_XAML):
@@ -2001,6 +2058,357 @@ class TheRunSaysHowLongItTook(unittest.TestCase):
         block = _dialogs_source().split("def show_elapsed(", 1)[1]
         block = block.split("\ndef ", 1)[0]
         self.assertIn("except Exception", block)
+
+
+class TheMappingTablesTakeManyRowsAtOnce(unittest.TestCase):
+    """FEAT-13, second attempt, pinned rather than run.
+
+    The first one hand-rolled Explorer's click rules on mouse events. The owner:
+    "without Ctrl hold i can select multiple which is not good. and i could not
+    unselect it with ctrl + click ... it should follow `OneFilterParameter.
+    pushbutton` reference". So WPF owns the clicking now -- real ListBoxItems in
+    a `SelectionMode="Extended"` ListBox, which is what that reference uses and
+    what this dialog's own storey table has used all along.
+
+    These hold what is left: that the tables really are multi-select lists, that
+    the one rule still ours goes through `selection.spread`, and that the
+    hand-rolled machinery is gone rather than merely bypassed.
+    """
+
+    def test_all_three_tables_are_extended_selection_lists(self):
+        xaml = _xaml_source()
+        for name in ("layer_rows", "text_rows", "hatch_rows"):
+            block = xaml.split('x:Name="%s"' % name, 1)[1][:400]
+            self.assertIn('SelectionMode="Extended"', block, name)
+            self.assertIn("ListBox", xaml.split('x:Name="%s"' % name, 1)[0][-120:],
+                          name)
+
+    def test_the_rows_are_real_list_items_so_wpf_can_select_them(self):
+        source = _window_source()
+        block = source.split("def _build_rows(", 1)[1].split("\n    def ", 1)[0]
+        self.assertIn("ListBoxItem()", block)
+        self.assertIn("panel.Items.Add(item)", block)
+
+    def test_nothing_hand_rolls_the_click_rules_any_more(self):
+        source = _window_source()
+        for gone in ("_ctrl_held", "_shift_held", "ModifierKeys",
+                     "_wire_selection", "bulk_bar"):
+            self.assertNotIn(gone, source, "%s survived the rewrite" % gone)
+
+    def test_no_apply_button_or_second_dropdown_is_left_in_the_xaml(self):
+        xaml = _xaml_source()
+        for gone in ("layer_bulk", "text_bulk", "hatch_bulk"):
+            self.assertNotIn(gone, xaml)
+
+    def test_changing_a_selected_row_spreads_through_selection_spread(self):
+        source = _window_source()
+        self.assertIn("selection.spread(", source)
+        self.assertIn("combo.SelectionChanged += self._spread_to_selection",
+                      source)
+
+    def test_the_spread_cannot_echo_itself(self):
+        # Setting the other combos raises SelectionChanged on each of them.
+        block = _window_source().split("def _spread_to_selection(", 1)[1]
+        block = block.split("\n    def ", 1)[0]
+        self.assertIn("_spreading", block)
+        self.assertIn("finally:", block)
+
+
+class AColumnIsBuiltOnceOverItsWholeRun(unittest.TestCase):
+    """FEAT-16, pinned rather than run: both ends of it import Revit.
+
+    A multi-storey sheet is built one plan per storey, so a column running
+    eleven floors came out as eleven one-storey columns stacked on each other.
+    `column_extent` decides where each one really begins and ends -- and it is
+    unit-tested on its own, standalone -- but the deciding is worthless unless
+    the run asks it BEFORE the first storey is built and the builder groups its
+    rectangles by the answer. Those two joints are what these hold.
+
+    Measured on test17: 2344 drawn outlines over 13 floors are 386 columns,
+    196 of them running through more than one storey.
+    """
+
+    def test_the_whole_stack_is_read_before_the_first_storey_is_built(self):
+        source = _script_source()
+        planned = source.index("column_extent.plan(")
+        loop = source.index("for index, (region, label) in enumerate(built)")
+        self.assertLess(planned, loop,
+                        "a column's span is only knowable from every plan it "
+                        "appears on, so the read cannot be inside the loop")
+
+    def test_every_storey_s_footprints_go_into_the_one_read(self):
+        source = _script_source()
+        self.assertIn("_column_footprints(region.records)", source)
+        self.assertIn("for region, _lbl in built", source)
+
+    def test_a_footprint_carries_its_drawn_section_not_just_its_place(self):
+        # Without the size a column that reduces up the building is one column
+        # at the bottom storey's section, and 126 of test17's 219 reduce.
+        block = _script_source().split("def _column_footprints(", 1)[1]
+        block = block.split("\ndef ", 1)[0]
+        self.assertIn("304.8", block)
+        self.assertIn("max(xs) - min(xs)", block)
+        self.assertIn("max(ys) - min(ys)", block)
+
+    def test_the_answer_reaches_the_builder_through_the_selections(self):
+        source = _script_source()
+        block = source.split('storey_selections["column_extents"]', 1)[1][:300]
+        for key in ('"columns"', '"spans"', '"storey"', '"top_ids"'):
+            self.assertIn(key, block, key)
+
+    def test_the_builder_groups_its_rectangles_by_the_level_they_reach(self):
+        source = _builders_source()
+        block = source.split("def _create_columns(", 1)[1].split("\ndef ", 1)[0]
+        self.assertIn("_column_groups(sections, selections)", block)
+        self.assertIn("for group_sections, group_top in groups:", block)
+        self.assertIn("_merge_placed(result, placed)", block)
+
+    def test_a_rectangle_finds_its_column_by_position_not_by_index(self):
+        # The footprints come from the drawing's records and the rectangles from
+        # `decompose_to_rectangles`, which splits some and drops others: the two
+        # lists never line up, and matching them by index would put spans on the
+        # wrong columns silently.
+        block = _builders_source().split("def _column_groups(", 1)[1]
+        block = block.split("\ndef ", 1)[0]
+        self.assertIn("column_extent.assign(columns, rect[\"center\"],", block)
+        # WITH ITS OWN SIZE. A grid point can hold two members -- one stopping
+        # on this floor, one carrying on above, concentric and a different
+        # section -- and position alone gives the rectangle to whichever of them
+        # the records happened to list first (BUG-35).
+        self.assertIn('(rect["width_mm"], rect["height_mm"])', block)
+        self.assertIn("column_extent.plan_storey(", block)
+        # AND WITH THE LAYER IT WAS DRAWN ON. A leg is smaller than the flat
+        # outline that stops beside it, so measuring boxes hands the leg to the
+        # column that stops; the layer is the drawing's own word (BUG-37).
+        self.assertIn('source[number].get("layer")', block)
+        self.assertIn('rows=rows, storeys=plan.get("storeys")', block)
+
+    def test_the_storey_plan_is_told_how_tall_the_stack_is(self):
+        # Without it the top plan would lift a column off itself, to nowhere.
+        block = _script_source().split("storey_selections[\"column_extents\"]", 1)[1]
+        block = block.split("\n\n", 1)[0]
+        self.assertIn('"storeys": len(built)', block)
+
+    def test_the_run_says_how_many_columns_it_moved_up_a_floor(self):
+        # The rule MOVES members between storeys. A silent move is the kind of
+        # thing that is noticed a release later, so the run says the number and
+        # the owner can hold it against the drawing (BUG-37).
+        block = _script_source().split("def _say_column_spans(", 1)[1]
+        block = block.split("\ndef ", 1)[0]
+        self.assertIn("column_extent.starts_above_the_stop(plan)", block)
+        # never the TOP plan: nothing there was lifted, and counting it would
+        # report members that were built exactly where they are drawn
+        self.assertIn("(plans or ())[:-1]", block)
+        self.assertIn("built on the", block)
+
+    def test_a_group_keeps_the_entries_it_came_from(self):
+        # The entry carries the drawing's own layer and whether the outline was
+        # approximated; a group that flattened them into one nameless entry
+        # would take both out of everything downstream that reads them.
+        block = _builders_source().split("def _column_groups(", 1)[1]
+        block = block.split("\ndef ", 1)[0]
+        self.assertIn("dict(source[number], rectangles=kept)", block)
+
+    def test_a_single_storey_run_is_left_exactly_as_it_was(self):
+        block = _builders_source().split("def _column_groups(", 1)[1]
+        block = block.split("\ndef ", 1)[0]
+        self.assertIn("if not plan:", block)
+        self.assertIn("return [(sections, top_id)], 0", block)
+
+    def test_a_storey_with_nothing_left_of_its_own_places_nothing(self):
+        # test17's terrace is 58 members and every one was built lower down and
+        # carried up to it. Rebuilding the storey when no group came back would
+        # put a second column inside each of them.
+        block = _builders_source().split("def _create_columns(", 1)[1]
+        block = block.split("\ndef ", 1)[0]
+        after = block.split("if result is None:", 1)[1][:600]
+        self.assertNotIn("place_vertical_members", after)
+        self.assertIn('"created": []', after)
+
+    def test_what_was_carried_up_from_below_is_said_out_loud(self):
+        block = _builders_source().split("def _create_columns(", 1)[1]
+        block = block.split("\ndef ", 1)[0]
+        self.assertIn("carried", block)
+        self.assertIn("_START/_STOP", block)
+
+
+class TheBoundaryZonesAreFoldedBeforeAnythingReadsThem(unittest.TestCase):
+    """FEAT-17, pinned: the fold itself is unit-tested, the wiring is not.
+
+    One element family per zone box means no two families' outlines lie on top
+    of one another, which is the only thing Revit's link eats. The fold has to
+    happen BEFORE the storeys are split and before anything is compared, or
+    every pass downstream sees four copies of the drawing -- which is exactly
+    what the owner's 0.97.1 run of the zone file did: 346 columns, 178 of them
+    a second copy from the combine zone.
+    """
+
+    def test_the_fold_runs_before_the_storeys_are_split(self):
+        source = _script_source()
+        folded = source.index("_fold_zones(revit_result, dxf_result")
+        split = source.index("floor_plans.split_floors(")
+        self.assertLess(folded, split)
+
+    def test_it_runs_before_the_link_is_compared_with_the_dxf(self):
+        # The diff is a reading of the same drawing; comparing a folded set
+        # with an unfolded one would report every zone as missing geometry.
+        source = _script_source()
+        self.assertLess(source.index("_fold_zones(revit_result, dxf_result"),
+                        source.index("comparison = compare.diff("))
+
+    def test_both_record_sets_are_folded(self):
+        # The Revit records are what gets built; the DXF records are what every
+        # marker reader consults. Folding one and not the other would leave the
+        # two disagreeing about where the building is.
+        block = _script_source().split("def _fold_zones(", 1)[1]
+        block = block.split("\nclass ", 1)[0]
+        self.assertIn("revit_result.records = records", block)
+        self.assertIn("dxf_result.records = dxf_records", block)
+        self.assertIn("dxf_result.texts = texts", block)
+        self.assertIn("dxf_result.regions = hatches", block)
+
+    def test_the_boxes_come_from_the_dxf_read(self):
+        # A plan's origin is a bare POINT and the link does not always import
+        # one, which is why every marker in this pipeline is read from the DXF.
+        block = _script_source().split("def _fold_zones(", 1)[1]
+        block = block.split("\nclass ", 1)[0]
+        self.assertIn("zone_plan.zones(dxf_result.records", block)
+        self.assertIn("marker_records=dxf_result.records", block)
+
+    def test_a_drawing_with_no_zones_is_left_alone(self):
+        block = _script_source().split("def _fold_zones(", 1)[1]
+        block = block.split("\nclass ", 1)[0]
+        self.assertIn("if not found:", block)
+        self.assertIn("return", block.split("if not found:", 1)[1][:40])
+
+    def test_what_the_fold_decided_is_said_out_loud(self):
+        block = _script_source().split("def _fold_zones(", 1)[1]
+        block = block.split("\nclass ", 1)[0]
+        self.assertIn("Boundary zones:", block)
+        self.assertIn("for note in notes:", block)
+
+
+class TheSectionsAreARailNotATabStrip(unittest.TestCase):
+    """FEAT-18. The owner sent a before-and-after: the six sections move from a
+    strip across the top to a rail down the left, collapsible to icons.
+
+    The PAGES did not move. Every TabItem is still here with the header it had,
+    so every check about which control lives on which section still reads the
+    same file the same way -- only the strip is gone, and the rail drives the
+    pages instead.
+    """
+
+    def test_the_rail_lists_every_section_the_pages_have(self):
+        xaml = _xaml_source()
+        rail = xaml.split('x:Name="nav_list"', 1)[1].split("</ListBox>", 1)[0]
+        for header, _home in _tab_outline():
+            # the outline is parsed XML, the rail is raw source
+            escaped = header.replace("&", "&amp;")
+            self.assertIn('ToolTip="%s"' % escaped, rail,
+                          "%s is a page with no rail item" % header)
+
+    def test_the_rail_drives_the_pages(self):
+        xaml = _xaml_source()
+        self.assertIn("SelectedIndex=\"{Binding SelectedIndex, "
+                      "ElementName=nav_list", xaml)
+
+    def test_the_strip_is_gone_from_the_pages(self):
+        # The headless template is what removes it; a TabPanel left in would
+        # draw the old strip down the side of the rail.
+        block = _xaml_source().split('x:Key="HeadlessTabControl"', 1)[1]
+        block = block.split("</Style>", 1)[0]
+        self.assertNotIn("TabPanel", block)
+        self.assertIn("ContentSource=\"SelectedContent\"", block)
+
+    def test_every_rail_item_has_an_icon_and_a_label(self):
+        rail = _xaml_source().split('x:Name="nav_list"', 1)[1]
+        rail = rail.split("</ListBox>", 1)[0]
+        self.assertEqual(rail.count("<Path Data="), len(_tab_outline()))
+        self.assertEqual(rail.count("<TextBlock Text="), len(_tab_outline()))
+
+    def test_the_collapse_is_animated_rather_than_a_jump(self):
+        """The owner: "can you add smooth transition to the collapse and
+        reopening action?" It needs a width of its OWN to animate between --
+        a column that sizes itself to its labels has nothing to tween."""
+        block = _xaml_source().split('x:Name="rail_panel"', 1)[1]
+        block = block.split("</Border.Style>", 1)[0]
+        self.assertIn('Width="176"', block[:200])
+        self.assertIn("ClipToBounds", block[:200])
+        self.assertIn("DoubleAnimation", block)
+        self.assertIn("EnterActions", block)
+        self.assertIn("ExitActions", block)
+        self.assertIn("ElementName=btn_rail", block)
+
+    def test_collapsing_the_rail_is_remembered_like_any_other_setting(self):
+        # It is a ToggleButton with a name, so the settings capture reads it --
+        # which is why ToggleButton had to become a kind it understands.
+        self.assertIn('x:Name="btn_rail"', _xaml_source())
+        self.assertIn("ToggleButton", _dialogs_source())
+
+    def test_each_page_says_what_it_is_for(self):
+        xaml = _xaml_source()
+        self.assertEqual(xaml.count("{StaticResource PageTitle}"),
+                         len(_tab_outline()))
+
+
+class TheZoneTableIsWired(unittest.TestCase):
+    """FEAT-17's dialog half: one row per boundary zone, saying what it holds."""
+
+    def test_the_table_is_on_the_multi_storey_page(self):
+        self.assertEqual(_tab_homes().get("zone_rows"), "Multi-storey")
+
+    def test_it_selects_and_spreads_like_the_other_tables(self):
+        # Eight zones is eight clicks, not eight trips (FEAT-13).
+        xaml = _xaml_source()
+        block = xaml.split('x:Name="zone_rows"', 1)[1][:400]
+        self.assertIn('SelectionMode="Extended"', block)
+        source = _window_source()
+        self.assertIn('self._build_rows(find("zone_rows")', source)
+
+    def test_the_rows_are_elements_and_the_dropdown_is_zones(self):
+        # The owner: "make left side independent of each element. like don't do
+        # beam+slab+stairs there. only do the beam, slab and stair separately."
+        source = _script_source()
+        self.assertIn("zone_plan.ZONED_CATEGORIES", source)
+        self.assertIn("zone_plan.zone_choices(zone_boxes)", source)
+        xaml = _xaml_source()
+        block = xaml.split('x:Name="zone_rows"', 1)[0][-700:]
+        self.assertIn('Text="Element"', block)
+        self.assertIn('Text="Read from"', block)
+
+    def test_the_answer_reaches_the_fold(self):
+        window = _window_source()
+        self.assertIn('"zone_mapping": zone_mapping', window)
+        block = _script_source().split("def _fold_zones(", 1)[1]
+        block = block.split("\nclass ", 1)[0]
+        self.assertIn('selections.get("zone_mapping")', block)
+
+    def test_the_table_is_filled_in_from_the_drawing_not_the_names(self):
+        # Counting which zone actually holds each element gets a
+        # `Stair-boundary` right, and no naming convention would.
+        source = _script_source()
+        self.assertIn("zone_plan.suggest_element_zones(", source)
+
+    def test_the_run_says_which_layers_the_link_dropped(self):
+        # "737 dxf-only" is a number nobody can act on; the layer names under
+        # it are the drawing the user is looking at.
+        source = _script_source()
+        self.assertIn("compare.shortfall_by_layer(", source)
+        self.assertIn("compare.unmapped_layers(", source)
+        self.assertLess(source.index("comparison = compare.diff("),
+                        source.index("compare.shortfall_by_layer("))
+
+    def test_the_boundary_and_origin_layers_are_the_multi_storey_tab_s_alone(self):
+        """FEAT-19. The owner: "we don't require `floor boundary` and `floor
+        origin` on layer mapping so i want all the origin and boundary thing to
+        be on multi storey tab only then." They were the same setting asked
+        twice, and the Multi-storey pickers already won."""
+        self.assertIn("list(layers.MAPPABLE_CATEGORIES)", _script_source())
+        self.assertEqual(_tab_homes().get("cb_boundary_layer"), "Multi-storey")
+        self.assertEqual(_tab_homes().get("cb_origin_layer"), "Multi-storey")
+
+    def test_a_drawing_with_no_zones_says_so_rather_than_showing_nothing(self):
+        self.assertIn('find("zone_note").Text', _window_source())
 
 
 if __name__ == "__main__":

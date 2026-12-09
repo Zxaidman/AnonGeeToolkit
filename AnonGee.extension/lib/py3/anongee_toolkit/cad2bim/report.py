@@ -365,6 +365,20 @@ def _pts_mm(points):
 _TEXT_SIZE_OK_MM = 80.0   # a single column already this close to its label is left as-is
 _CLIP_TOL_MM = 20.0       # ...unless geometry is shorter than the label by more than this
 #                           (a real clip), in which case it is resized up to the label
+# What `parse_column_polyline` calls a ring the drawing CLOSED: "rectangle" is
+# one decomposed to a single rectangle, "composite" one decomposed to the legs
+# of an L, a C or a T. Either way the drawing stated that member's size by
+# drawing it round, and a size label may NAME it but not resize it (BUG-34 for
+# the first, BUG-39 for the second).
+#
+# "oriented_rect" is deliberately NOT here: it is the tightest box round a ring
+# that would not lie on the axes, and the entry carries approx=True saying so. A
+# label knows that member's size better than a bounding box does.
+#
+# Everything else this pass sees is a real PIECE -- a fragment the recovery
+# reassembled out of a column a beam sliced, a spine derived from bare lines --
+# and a piece is exactly what a size label exists to correct.
+_CLOSED_RINGS = ("rectangle", "composite")
 _SPLIT_CENTRE_SLACK_MM = 80.0      # split fragments' centres lie within (long side + this)
 _SPLIT_NO_SIZE_MAX_CENTRE_MM = 800.0   # no label size: only fuse pieces this close
 
@@ -397,8 +411,11 @@ def correct_columns_with_text(sections, column_texts, radius_ft, schedule=None,
     A label supplies a SIZE (inline "600x750"), a MARK ("C1"), or both. The size
     used for a column is resolved: inline label size > schedule[mark] > geometry.
     For each label, gather the placed column rectangles within radius_ft:
+      * one rectangle the drawing closed as a WHOLE RING -> kept exactly as drawn,
+        mark stamped. Its outline already states its size and a label does not
+        overrule it in either direction (BUG-34; see `_whole_rings`);
       * one rectangle already the right size -> left as-is (mark stamped);
-      * one CLIPPED rectangle with a known size -> resized + snapped to the grid;
+      * one clipped PIECE with a known size -> resized + snapped to the grid;
       * two split pieces -> merged into one column (sized to the label/schedule, or
         their combined footprint when no size is known) + snapped to the grid;
       * a single mark-only piece (no size anywhere) -> kept as geometry, mark only.
@@ -408,6 +425,7 @@ def correct_columns_with_text(sections, column_texts, radius_ft, schedule=None,
     schedule = schedule or {}
     entries = sections.get("entries", [])
     rects = [rect for entry in entries for rect in entry["rectangles"]]
+    whole = _whole_rings(entries)   # the ones the drawing sized by drawing them
     labels = [t for t in (column_texts or []) if t.point_internal and
               ((t.b_mm is not None and t.h_mm is not None) or t.mark)]
     used = set()
@@ -438,12 +456,21 @@ def correct_columns_with_text(sections, column_texts, radius_ft, schedule=None,
             continue   # none, or a multi-leg lift/stair core: leave the geometry
         size = _label_size(text, schedule)   # (small, big) mm, or None
 
-        if len(near) == 2 and not _is_split_pair(near, size):
+        if len(near) == 2 and (not _is_split_pair(near, size)
+                               or all(id(rect) in whole for rect in near)):
             # One label per column, but an offset label on a tight grid bay (e.g.
             # grids ~1500mm apart) can reach a NEIGHBOURING column too. These are
             # two complete, separate columns -- bind this label to its OWN
             # (nearest) column and leave the other for its own label, instead of
             # fusing them into one column mid-bay with its orientation lost.
+            #
+            # TWO CLOSED RINGS are never a split pair, however much they look
+            # like one (BUG-39). A split pair is a column a beam CUT, whose
+            # pieces the recovery reassembled from open paths; a ring the
+            # drawing closed is a whole member. Fusing two of them spans the gap
+            # BETWEEN them and builds a member where the drawing has nothing --
+            # the bars with no outline under them in the owner's screenshots.
+            # Seven labels did this on the drawing he ran.
             near = [min(near, key=lambda r:
                         (r["center"][0] - tx) ** 2 + (r["center"][1] - ty) ** 2)]
 
@@ -455,8 +482,9 @@ def correct_columns_with_text(sections, column_texts, radius_ft, schedule=None,
             outputs.append(out)
             continue
         if size is not None and len(near) == 1:
-            if _fills_size(near[0], size) and not _is_clipped(near[0], size):
-                out = _copy_rect(near[0])      # already right size: just name it
+            if id(near[0]) in whole or (_fills_size(near[0], size)
+                                        and not _is_clipped(near[0], size)):
+                out = _copy_rect(near[0])      # keep the geometry: just name it
                 out["mark"] = text.mark
                 used.add(id(near[0]))
                 outputs.append(out)
@@ -560,6 +588,61 @@ def _fills_size(rect, size):
     big_g = max(rect["width_mm"], rect["height_mm"])
     return (abs(small_g - size[0]) <= _TEXT_SIZE_OK_MM and
             abs(big_g - size[1]) <= _TEXT_SIZE_OK_MM)
+
+
+def _whole_rings(entries):
+    """The ids of rectangles whose own outline states their size (BUG-34/39).
+
+    A ring the drawing CLOSED: the drawing said how big that member is by
+    drawing it round, so a size label may NAME it but not resize it. That holds
+    whether the ring came out as one rectangle or as the legs of an L.
+
+    **The legs too, since v1.0.3.** BUG-34 protected only the one-rectangle kind
+    and said of the rest that "a leg really is smaller than the column its label
+    states". On the owner's own drawing that is the corner, counted twice:
+    `decompose_to_rectangles` gives the corner to ONE leg, so the other stops at
+    its face, while the label measures the arm to the outer face. Resizing the
+    leg up to the label puts the corner back on:
+
+        drawn leg 1300 -> label 1500  (+200)    the other leg is 200 thick
+        drawn leg 1325 -> label 1525  (+200)    the other leg is 200 thick
+        drawn leg 1950 -> label 2150  (+200)    the other leg is 200 thick
+
+    MEASURED: 11 of the 13 legs a label resized on
+    `StructuralPlan-Test17-separate-boundary-zones.dxf` grow by exactly another
+    leg's thickness, and 59 of 86 on `StructuralPlan-Test17-clean.dxf`. It is
+    not a clip being corrected, and the result is a member standing outside the
+    outline it was drawn with -- which is what the owner photographed.
+
+    A fragment the recovery reassembled, or a spine derived from bare lines, is
+    a real piece and is still exactly what a label is allowed to correct.
+
+    The owner: "in some place column size and its outline is not matching with
+    Linked cad." Resizing to a label is deliberate -- DONE-22 built it so a
+    CLIPPED column could be snapped up to its authoritative size -- but the
+    decision was taken on a flat list of rectangles, so a column the drawing
+    closed as ONE complete ring got the same treatment as a sliver.
+
+    MEASURED on `StructuralPlan-Test17-clean.dxf`, first three storeys, texts
+    routed as the build routes them:
+
+        the member came from       left as drawn   grown to a label   shrunk
+        one closed ring                      496                127       14
+        a leg of an L or a C                  58                 31        3
+
+    About 42 whole columns per storey were being inflated past the outline they
+    were drawn with -- 250x1200 built as 250x1500 -- and 152 of the 158 grown
+    had a drawn size that is a round 25 mm on BOTH sides. A junction clip leaves
+    an arbitrary sliver (187, 213); a round number is a section somebody drew on
+    purpose. The 31 legs read then as the case the pass exists for; v1.0.3 says
+    they are not, for the reason above.
+
+    The mark is stamped either way -- keeping the size must not cost the naming,
+    which the schedule, the naming template and the abutment recovery all use.
+    """
+    return set(id(rect) for entry in entries or ()
+               if entry.get("status") in _CLOSED_RINGS
+               for rect in entry.get("rectangles") or ())
 
 
 def _is_clipped(rect, size):
@@ -734,6 +817,14 @@ def _filter_column_entries(entries, limits, standards, snap_tol_mm):
 
     Snapping preserves which stored dimension (width/height) is the short side, so
     the placement rotation stays correct. Returns the number dropped.
+
+    THE SHARED FACE IS HELD HERE TOO, for the reason spelled out on
+    `_apply_column_marks`: this is the second of the two places that rewrite a
+    rectangle's size and leave its centre where it was, so a snapped piece of a
+    composite column drifted off the piece it was drawn against. Measured on
+    test14, this site accounts for the last 3 of the 21 broken columns -- one per
+    plan, a 601 x 350 leg snapped 25 mm into its neighbour with no label anywhere
+    near it, which is what proves the two sites are separate faults.
     """
     dims = [d / _MM for d in _standard_dims_mm(standards.get("column", []))]
     tol = snap_tol_mm / _MM
@@ -742,7 +833,8 @@ def _filter_column_entries(entries, limits, standards, snap_tol_mm):
     dropped = 0
     for entry in entries:
         kept = []
-        for rect in entry["rectangles"]:
+        anchors = _shared_faces(entry["rectangles"])
+        for rect, (x_anchor, y_anchor) in zip(entry["rectangles"], anchors):
             w_mm, h_mm = rect["width_mm"], rect["height_mm"]
             small, big = min(w_mm, h_mm), max(w_mm, h_mm)
             small = shapes.snap_to_standard(small / _MM, dims, tol) * _MM
@@ -750,10 +842,12 @@ def _filter_column_entries(entries, limits, standards, snap_tol_mm):
             if not (b_min <= small <= b_max and h_min <= big <= h_max):
                 dropped += 1
                 continue
-            if w_mm <= h_mm:
-                rect["width_mm"], rect["height_mm"] = small, big
-            else:
-                rect["width_mm"], rect["height_mm"] = big, small
+            box = _rect_box(rect)
+            new_w, new_h = (small, big) if w_mm <= h_mm else (big, small)
+            _cx, _cy, cz = rect["center"]
+            cx = _resized(rect, box, x_anchor, "width", new_w)
+            cy = _resized(rect, box, y_anchor, "height", new_h)
+            rect["center"] = [cx, cy, cz]
             kept.append(rect)
         entry["rectangles"] = kept
     return dropped
@@ -847,28 +941,162 @@ def _polyline_length_ft(points):
 
 
 
+_FACE_TOL_FT = 1.0 / 304.8      # a millimetre: drawn-to-meet counts as meeting
+
+
+def _rect_box(rect):
+    """(x_min, y_min, x_max, y_max) in feet, off a rectangle dict."""
+    cx, cy, _cz = rect["center"]
+    half_w = rect["width_mm"] / (2.0 * 304.8)
+    half_h = rect["height_mm"] / (2.0 * 304.8)
+    return (cx - half_w, cy - half_h, cx + half_w, cy + half_h)
+
+
+def _shared_faces(rects):
+    """[(x_anchor, y_anchor)] per rect -- the face that must not move on resize.
+
+    "min", "max", "both", or None. A piece touching a sibling on ONE side is
+    anchored to that side and grows or shrinks away from it. Touching on NEITHER
+    it keeps its centre, as it always did.
+
+    "both" means the piece is boxed in, and then the drawn extent WINS over the
+    label: no translation can hold two opposite faces still while the distance
+    between them changes, so the only ways out are to overlap a neighbour, leave
+    a gap, or leave the dimension alone. The drawing decides where concrete meets
+    concrete -- the neighbours were drawn against those faces -- so the size is
+    left alone on that axis. Measured, this is the last 3 of test14's 21 broken
+    columns: a 300 mm blade with a leg drawn on each side, relabelled 350, spread
+    25 mm into both of them.
+
+    Read off the ORIGINAL boxes, before anything is resized: the tiling of the
+    drawn outline is what says which pieces meet, and a piece already moved is
+    no longer evidence of it.
+    """
+    boxes = [_rect_box(rect) for rect in rects]
+    out = []
+    for index, box in enumerate(boxes):
+        low_x = high_x = low_y = high_y = False
+        for other_index, other in enumerate(boxes):
+            if other_index == index:
+                continue
+            overlap_y = min(box[3], other[3]) - max(box[1], other[1])
+            overlap_x = min(box[2], other[2]) - max(box[0], other[0])
+            if overlap_y > _FACE_TOL_FT:
+                low_x = low_x or abs(box[0] - other[2]) <= _FACE_TOL_FT
+                high_x = high_x or abs(box[2] - other[0]) <= _FACE_TOL_FT
+            if overlap_x > _FACE_TOL_FT:
+                low_y = low_y or abs(box[1] - other[3]) <= _FACE_TOL_FT
+                high_y = high_y or abs(box[3] - other[1]) <= _FACE_TOL_FT
+        out.append((_anchor(low_x, high_x), _anchor(low_y, high_y)))
+    return out
+
+
+def _anchor(low, high):
+    """Which face a resize must hold: "min", "max", "both" or None."""
+    if low and high:
+        return "both"
+    if low:
+        return "min"
+    if high:
+        return "max"
+    return None
+
+
+def _resized(rect, box, anchor, key, new_mm):
+    """Set one dimension and return the centre coordinate that keeps its faces.
+
+    "both" is the pinned case: the drawn extent stays, because a neighbour is
+    drawn against each face and the label cannot move either of them.
+    """
+    if anchor == "both":
+        return (box[0] + box[2]) / 2.0 if key == "width" else (box[1] + box[3]) / 2.0
+    rect[key + "_mm"] = new_mm
+    rect[key + "_ft"] = new_mm / _MM
+    half = rect[key + "_ft"] / 2.0
+    if key == "width":
+        if anchor == "min":
+            return box[0] + half
+        if anchor == "max":
+            return box[2] - half
+        return (box[0] + box[2]) / 2.0
+    if anchor == "min":
+        return box[1] + half
+    if anchor == "max":
+        return box[3] - half
+    return (box[1] + box[3]) / 2.0
+
+
 def _apply_column_marks(entries, texts, radius_ft):
     """Refine each column rectangle from the nearest sized DXF mark, in place.
 
     Adopts the mark's magnitudes but preserves the geometry's orientation (which
     side is short vs long), so placement rotation stays correct. Returns the count
     refined.
+
+    A RESIZED PIECE KEEPS THE FACE IT SHARES WITH ITS NEIGHBOURS. This changed
+    the size and left `center` alone, so every piece grew or shrank about its own
+    middle and both its faces moved -- which is fine for a column that is one
+    rectangle and wrong for every column that is more than one. The pieces of an
+    L or a T come out of `decompose_to_rectangles`, which is an exact cover:
+    measured, all 111 of test14's composite rings tile perfectly before this runs
+    and 21 of them are broken after it. The owner, in Revit: "in some places it
+    create perfectly column as per outline but in other places it leaves gap
+    between junctions or overlap does not follow outline properly or
+    discounted."
+
+    Both his symptoms are this one arithmetic, to the millimetre:
+
+        a 249 x 350 stub sized to 200 x 600 kept its centre, so the face it
+        shared with its blade moved 24 mm off it -- a GAP;
+        a 399 x 350 stub sized to 600 x 200 kept its centre, so its inner face
+        went 101 mm INTO the blade -- an OVERLAP.
+
+    Anchoring the shared face makes the piece grow or shrink away from the
+    column it belongs to, which is the only direction with room for it.
+
+    `width_ft`/`height_ft` are updated with the millimetres, which they were not:
+    `column_geom._bbox_half` reads the FEET, so a trim footprint was being
+    computed from the drawn size while the column was placed at the labelled one.
+
+    A RING THE DRAWING CLOSED IS NAMED HERE, NOT RESIZED (BUG-39). This is where
+    the owner's screenshots come from, and it is the same rule `_whole_rings`
+    states for the later pass -- which was the whole of BUG-34's fix, and had no
+    effect on what he saw, because this pass runs FIRST and had already resized
+    everything by the time that one looked. Measured on the drawing he ran: of
+    342 rectangles, NONE reach outside the outlines they were drawn with until
+    this pass runs, and 76 do afterwards -- median 12% of the rectangle outside,
+    56% at worst. A leg is not clipped; it stops at the face of the leg holding
+    the corner, while the label measures the arm to the outer face.
+
+    A recovered fragment or a derived spine is still refined, which is the case
+    this exists for: there the geometry really is a piece of the member and the
+    label really does know better.
     """
     candidates = marks.sized_texts(texts or [])
     if not candidates:
         return 0
     count = 0
     for entry in entries:
-        for rect in entry["rectangles"]:
-            cx, cy, _cz = rect["center"]
+        rects = entry["rectangles"]
+        closed = entry.get("status") in _CLOSED_RINGS
+        anchors = _shared_faces(rects)
+        for rect, (x_anchor, y_anchor) in zip(rects, anchors):
+            cx, cy, cz = rect["center"]
             hit = marks.nearest_sized_text(cx, cy, candidates, radius_ft)
             if hit is None:
                 continue
+            if closed:
+                rect["mark"] = hit.mark    # named by the label, sized by itself
+                continue
             small_t, big_t = min(hit.b_mm, hit.h_mm), max(hit.b_mm, hit.h_mm)
+            box = _rect_box(rect)
             if rect["width_mm"] <= rect["height_mm"]:
-                rect["width_mm"], rect["height_mm"] = small_t, big_t
+                new_w, new_h = small_t, big_t
             else:
-                rect["width_mm"], rect["height_mm"] = big_t, small_t
+                new_w, new_h = big_t, small_t
+            cx = _resized(rect, box, x_anchor, "width", new_w)
+            cy = _resized(rect, box, y_anchor, "height", new_h)
+            rect["center"] = [cx, cy, cz]
             rect["mark"] = hit.mark
             count += 1
     return count

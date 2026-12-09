@@ -28,8 +28,9 @@ from System.Windows.Controls import (Grid as WpfGrid, ColumnDefinition, TextBloc
                                      ComboBox, TextBox, CheckBox, ListBoxItem)
 from System.Windows.Media import Brushes
 
-from . import (advanced, config, floor_plans, naming, prefs, report, settings,
-               stair_layout, wall_plan)
+from . import (advanced, config, floor_plans, naming, prefs, report, selection,
+               settings,
+               stair_layout, wall_plan, zone_plan)
 from .builders import materials
 from .classify import layers
 from .readers import dxf_linker
@@ -299,11 +300,15 @@ class CadToBimWindow(object):
                  hatch_layer_rows=None, hatch_categories=None,
                  default_hatch_mapping=None, hatch_notes=None,
                  hatch_row_patterns=None, hatch_step_depths=None,
-                 wall_type_options=None, blanket_note=None):
+                 wall_type_options=None, blanket_note=None,
+                 zone_element_rows=None, zone_choices=None,
+                 suggested_element_zones=None):
         self.result = None
+        self._spreading = False
         self._combos = []
         self._text_combos = []
         self._hatch_combos = []
+        self._zone_combos = []
         # The legend's step depths, keyed by PATTERN ({ANSI37: -75.0, ...} on
         # test14) -- the grain the drawing states them at. The boxes below
         # edit them; the seed stands wherever a box is empty or unreadable.
@@ -335,6 +340,22 @@ class CadToBimWindow(object):
                          self._hatch_combos, row_notes=hatch_notes,
                          row_patterns=hatch_row_patterns,
                          depth_store=self._hatch_depth_boxes)
+
+        # FEAT-17: one row per ELEMENT, saying which boundary zone it is read
+        # from. The owner asked for it this way round -- "only do the beam, slab
+        # and stair separately [...] because sometimes user can also separate
+        # those in each boundaries" -- so a drawing that splits beams from slabs
+        # says so on two rows and one that keeps them together points both at
+        # the same zone. The same builder as the three mapping tables, so it
+        # selects and spreads the same way (FEAT-13). Empty on an ordinary
+        # drawing, and it says so rather than showing a blank box.
+        self._build_rows(find("zone_rows"), zone_element_rows or [],
+                         zone_choices or [], suggested_element_zones or {},
+                         self._zone_combos)
+        find("zone_note").Text = (
+            "" if zone_element_rows else
+            "This drawing has no zone layers -- nothing here to set. Every "
+            "element is read from the plan as a whole, exactly as before.")
 
         self.cb_family = find("cb_family")
         self.cb_circular_family = find("cb_circular_family")
@@ -669,6 +690,7 @@ class CadToBimWindow(object):
         combo_style = _theme_style(self.window, "InputComboBox")
         box_style = _theme_style(self.window, "InputTextBox")
         widths = (None, 70, 180) if depth_store is None else (None, 70, 180, 70)
+        rows = []
         for layer, count in layer_rows:
             row = WpfGrid()
             row.Margin = Thickness(0, 2, 0, 2)
@@ -713,8 +735,72 @@ class CadToBimWindow(object):
                 if depth_box is not None:
                     WpfGrid.SetColumn(depth_box, 3)
                     row.Children.Add(depth_box)
-            panel.Children.Add(row)
+            item = ListBoxItem()
+            item.Content = row
+            item.Padding = Thickness(4, 1, 4, 1)
+            # A REAL ListBoxItem in an Extended-selection ListBox, which is how
+            # this dialog's own storey table works and how the reference
+            # `OneFilterParameter.pushbutton` does its grid. WPF then owns the
+            # clicking and Explorer's rules come for nothing: a plain click takes
+            # one row, ctrl-click toggles one, shift-click takes the run between.
+            # The first attempt hand-rolled those on mouse events and got them
+            # wrong -- plain clicks accumulated and ctrl-click would not take a
+            # row back out.
+            #
+            # NO preview handler, deliberately, unlike the storey table: that one
+            # forces selection on any click because it is SINGLE-select, and
+            # forcing it here would override the modifiers and put the same bug
+            # back. So a click on the row selects it and a click on the combo is
+            # the combo's -- which is what makes changing one row on its own
+            # still work.
+            panel.Items.Add(item)
             combo_store.append((layer, combo))
+            rows.append((item, combo))
+            # THE INDEX, bound now. Matching the control that raised the event
+            # cannot work under pythonnet -- a .NET object reaches a callback as
+            # a fresh managed wrapper, so `combo is sender` is False every time
+            # and the spread silently did nothing.
+            combo.SelectionChanged += self._spread_to_selection(
+                rows, len(rows) - 1)
+
+    def _spread_to_selection(self, rows, owner):
+        """One combo changed: if its row is selected, every selected row follows.
+
+        The owner's rule, and it replaces the Apply button this had before:
+        "instead of having apply to selected button and separate dropdown, it
+        should use any selected item dropdown if one change all the select
+        should also change."
+
+        A change on an UNSELECTED row is that row's own business and spreads to
+        nothing, which is what keeps single-row editing working exactly as it
+        did.
+
+        `_spreading` stops the echo: setting the other combos raises
+        SelectionChanged on each of them, and without the guard the first change
+        would fan out and every echo would fan out again.
+
+        `owner` is the row's INDEX, bound when the row is built. The first
+        version matched the combo that raised the event against the stored one,
+        which under pythonnet is never the same object -- so nothing ever
+        spread, and the owner reported exactly that.
+        """
+        def handler(sender, _args):
+            if getattr(self, "_spreading", False):
+                return
+            value = sender.SelectedItem
+            if value is None:
+                return
+            following = selection.spread(
+                [item.IsSelected for item, _combo in rows], owner)
+            if not following:
+                return
+            self._spreading = True
+            try:
+                for index in following:
+                    rows[index][1].SelectedItem = value
+            finally:
+                self._spreading = False
+        return handler
 
     def _depth_box(self, patterns, depth_store, box_style):
         """The step-depth box for one hatch row, or None where there is none.
@@ -1067,6 +1153,10 @@ class CadToBimWindow(object):
             for layer, combo in self._text_combos:
                 text_mapping[layer] = (combo.SelectedItem
                                        or layers.CATEGORY_TEXT_IGNORE)
+        # {element category: the zone it is read from}
+        zone_mapping = {}
+        for category, combo in self._zone_combos:
+            zone_mapping[category] = (combo.SelectedItem or zone_plan.ANY_ZONE)
         if hatch_mapping is None:
             hatch_mapping = {}
             for layer, combo in self._hatch_combos:
@@ -1079,6 +1169,7 @@ class CadToBimWindow(object):
             "text_mapping": text_mapping,
             "hatch_mapping": hatch_mapping,
             "hatch_step_depths": self._read_hatch_depths(),
+            "zone_mapping": zone_mapping,
             "create_grids": bool(self.chk_grids.IsChecked),
             "create_columns": bool(self.chk_columns.IsChecked),
             # ...and, of the members that tick builds, which of them are
