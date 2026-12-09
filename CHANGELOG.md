@@ -25,6 +25,7 @@ number is wrong.
 | Filter View Manager | 0.8.0 | [`FilterViewManager.pushbutton/CHANGELOG.md`](AnonGee.extension/AnonGee.tab/Dev.panel/FilterViewManager.pushbutton/CHANGELOG.md) |
 | RC Automation | 0.7.0 | [`RC Automation.pushbutton/CHANGELOG.md`](AnonGee.extension/AnonGee.tab/Dev.panel/col2.stack/RC%20Automation.pushbutton/CHANGELOG.md) |
 | CAD2BIM Audit | 0.3.0 | [`CAD2BIM Audit.pushbutton/CHANGELOG.md`](AnonGee.extension/AnonGee.tab/Core.panel/CAD2BIM%20Audit.pushbutton/CHANGELOG.md) |
+| cad2bim | 1.0.7 | [`cad2bim.pushbutton/CHANGELOG.md`](AnonGee.extension/AnonGee.tab/Core.panel/cad2bim.pushbutton/CHANGELOG.md) |
 
 Both levels use [semantic versioning](https://semver.org), read from the point
 of view of someone using the thing rather than someone reading the diff:
@@ -66,8 +67,33 @@ of view of someone using the thing rather than someone reading the diff:
   dual-engine contract is enforced statically, since no machine that runs the
   test suite has IronPython on it.
 
+**Removed**
+
+- **Three Dev panel buttons:** CPython3 engine, Brand Guidelines (the
+  component gallery) and Create Button. They are kept, as they were, on the
+  `backup/dev-test-buttons` branch. Removing a tool is a **MAJOR** extension
+  change under the table above; whether Dev panel buttons count as shipped
+  tools is for the release step to decide. Modeless stays, standalone on
+  `Dev.panel`, because its window is the reference theme the tests check.
+- **`anongee_toolkit` 2.0.0:** the unused `io` (Excel COM writer) and
+  `operations` (an older copy of `lib/anongee_bulktools`) subpackages, and
+  every re-export from the package root. Import names from their subpackage.
+- **Dead cad2bim code:** functions and constants with no caller anywhere; and
+  the 1,405-line comment changelog in `cad2bim/__init__.py`, which now lives in
+  [`cad2bim.pushbutton/CHANGELOG.md`](AnonGee.extension/AnonGee.tab/Core.panel/cad2bim.pushbutton/CHANGELOG.md).
+- **Root clean-up:** working notes and reference documents moved into `docs/`
+  (`docs/cad2bim`, `docs/planning`, `docs/research`, `docs/brand`).
+
 **Fixed**
 
+- **cad2bim 1.0.7: footings reported elements a rolled-back commit never
+  kept.** See the cad2bim changelog. The Advanced setting "Beam-end heal
+  reach" is gone, because it had no effect on a real run.
+- **`tools/verify_toolkit.py` is green again** (361 passed). Three cad2bim
+  checks imported `marks` and `layers` from where they lived before
+  `classify/` existed.
+- **CAD2BIM Audit's real-export tests read a multi-storey export.** They took
+  the newest file, which is now a single-storey run, and errored.
 - **A stack holding one button is skipped by pyRevit entirely.**
   `RibbonPanel.AddStackedItems()` has overloads for two items and three, and
   none for one, so the stack and everything in it never reaches the ribbon —
