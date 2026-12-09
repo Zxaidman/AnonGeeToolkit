@@ -3,7 +3,7 @@
 
 openpyxl is vendored in lib/py3, so no Excel installation is needed -- which
 matters because the audit has to run on whatever machine Revit is on, and the
-COM writer in `anongee_toolkit.io.excel` requires Excel itself.
+COM route (Excel automation) requires Excel itself.
 
 Everything about WHAT the report says lives in `sheets.py`. This module only
 turns tables into a formatted workbook: header styling, frozen panes, autofilter,

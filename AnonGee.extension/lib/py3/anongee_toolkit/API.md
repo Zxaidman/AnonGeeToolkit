@@ -1,6 +1,6 @@
 # AnonGee Toolkit — Public API Reference
 
-**Version:** 1.1.0  
+**Version:** 2.0.0  
 **Runtime:** CPython 3 (pyRevit engine)  
 **Target:** Autodesk Revit 2024 / 2025  
 
@@ -26,10 +26,8 @@
    - [dialogs](#uidialogs)
    - [xaml](#uixaml)
    - [forms](#uiforms)
-6. [io — External I/O](#io)
-7. [operations — Bulk Operations](#operations)
-8. [utils — Utilities](#utils)
-9. [cad2bim — CAD-to-BIM Pipeline](#cad2bim)
+6. [utils — Utilities](#utils)
+7. [cad2bim — CAD-to-BIM Pipeline](#cad2bim)
    - [Root modules](#cad2bim-root)
    - [geom — geometry](#cad2bimgeom)
    - [classify — text & layers](#cad2bimclassify)
@@ -52,8 +50,9 @@ crash or require boilerplate in CPython 3:
 - **Native .NET dialogs** instead of `pyrevit.forms` (which also crashes under CPython 3)
 - **Revit 2024 compatibility shims** for the `ElementId` Int32 → Int64 change
 
-Everything in this document is importable directly from `anongee_toolkit` **or**
-from the specific subpackage. Both styles are supported.
+Import every name from the subpackage that owns it (`anongee_toolkit.revit`,
+`anongee_toolkit.ui`, ...). Since toolkit 2.0.0 the package root re-exports
+nothing, so importing one subpackage does not load the others.
 
 ---
 
@@ -61,7 +60,8 @@ from the specific subpackage. Both styles are supported.
 
 ```python
 # ── Flat import from the package root (recommended for scripts) ──────────────
-from anongee_toolkit import get_current_doc, RevitTransaction, alert
+from anongee_toolkit.revit import get_current_doc, RevitTransaction
+from anongee_toolkit.ui import alert
 
 # ── Subpackage import (preferred inside library code) ────────────────────────
 from anongee_toolkit.revit import get_current_doc, RevitTransaction
@@ -76,8 +76,7 @@ from anongee_toolkit.revit.transactions import RevitTransaction
 
 ## `revit`
 
-All functions here are also importable as `from anongee_toolkit.revit import …`
-or directly as `from anongee_toolkit import …`.
+All functions here are also importable as `from anongee_toolkit.revit import …`.
 
 ### `revit.application`
 
@@ -126,7 +125,7 @@ Return the active `Document`.
 **Example:**
 
 ```python
-from anongee_toolkit import get_current_doc
+from anongee_toolkit.revit import get_current_doc
 
 doc = get_current_doc()
 print(doc.Title)
@@ -171,7 +170,7 @@ Context manager for a single Revit `Transaction`.
 **Example:**
 
 ```python
-from anongee_toolkit import RevitTransaction, get_current_doc
+from anongee_toolkit.revit import RevitTransaction, get_current_doc
 
 doc = get_current_doc()
 with RevitTransaction("Set Mark", doc):
@@ -199,7 +198,7 @@ exception.
 **Example:**
 
 ```python
-from anongee_toolkit import RevitTransaction, RevitTransactionGroup
+from anongee_toolkit.revit import RevitTransaction, RevitTransactionGroup
 
 with RevitTransactionGroup("Batch Place"):
     with RevitTransaction("Place Columns"):
@@ -262,7 +261,7 @@ Returns `None` if the parameter does not exist.
 **Example:**
 
 ```python
-from anongee_toolkit import get_parameter_value
+from anongee_toolkit.revit import get_parameter_value
 
 mark = get_parameter_value(column, "Mark")            # → "C1"
 area = get_parameter_value(floor, "Area", as_string=False)  # → 42.5 (float, sq ft)
@@ -378,7 +377,7 @@ Returns an empty list if no matching categories are found.
 **Example:**
 
 ```python
-from anongee_toolkit import get_elements_by_categories
+from anongee_toolkit.revit import get_elements_by_categories
 
 columns = get_elements_by_categories(["Structural Columns"])
 ```
@@ -560,7 +559,7 @@ whole-document collect.
 **Example:**
 
 ```python
-from anongee_toolkit import get_rebars
+from anongee_toolkit.structural import get_rebars
 
 rebars, from_selection = get_rebars()
 if not from_selection:
@@ -614,7 +613,8 @@ Subclass it and call `super().__init__(ui_dir)` to get:
 
 ```python
 import os
-from anongee_toolkit import WpfDialogBase, RevitTransaction, get_current_doc
+from anongee_toolkit.ui import WpfDialogBase
+from anongee_toolkit.revit import RevitTransaction, get_current_doc
 
 class MyDialog(WpfDialogBase):
     def __init__(self):
@@ -656,7 +656,7 @@ trigger `callback` once, after `delay_ms` milliseconds of silence.
 **Example:**
 
 ```python
-from anongee_toolkit import DebounceTimer
+from anongee_toolkit.ui import DebounceTimer
 
 def _on_filter_changed():
     self._rebuild_list(self._search_box.Text)
@@ -705,7 +705,8 @@ item is auto-selected.
 **Example:**
 
 ```python
-from anongee_toolkit import fill_combo, get_eligible_views, get_view_label
+from anongee_toolkit.ui import fill_combo
+from anongee_toolkit.revit import get_eligible_views, get_view_label
 
 pairs = [(get_view_label(v), v.Id) for v in get_eligible_views()]
 view_map = fill_combo(self._combo_views, pairs)
@@ -785,7 +786,7 @@ cancelled.
 **Example:**
 
 ```python
-from anongee_toolkit import pick_file
+from anongee_toolkit.ui import pick_file
 
 path = pick_file("Select DXF", "DXF files (*.dxf)|*.dxf|All files (*.*)|*.*")
 if path:
@@ -805,194 +806,6 @@ def save_file(
 ```
 
 Open a native `SaveFileDialog`. Returns the chosen path, or `None` if cancelled.
-
----
-
-## `io`
-
-Also importable as `from anongee_toolkit.io import …`.
-
----
-
-### `ExcelComWriter`
-
-```python
-class ExcelComWriter:
-    def __init__(self, visible: bool = False)
-```
-
-Late-bound COM wrapper for Microsoft Excel. Uses `System.Reflection` as a
-fallback for method calls that strict pythonnet bindings reject, making the
-class robust across Excel versions.
-
-**Raises:** `RuntimeError` — if Excel is not installed or COM instantiation fails.
-
-#### Methods
-
----
-
-##### `add_sheet(name) → Worksheet`
-
-Add a new worksheet named `name` after the last existing sheet.
-
----
-
-##### `write_array(ws, top_row, left_col, data) → Range | None`
-
-Write a 2-D Python list to an Excel range in a single COM call.
-
-| Parameter | Description |
-|---|---|
-| `ws` | Excel Worksheet COM object. |
-| `top_row` | 1-based row index of the top-left cell. |
-| `left_col` | 1-based column index of the top-left cell. |
-| `data` | `list[list]` — rows of values. |
-
----
-
-##### `autofit_columns(ws)`
-
-Auto-fit all column widths on `ws`.
-
----
-
-##### `format_page_landscape(ws)`
-
-Set the worksheet to landscape orientation, fit-to-1-page-wide.
-
----
-
-##### `export_as_pdf(pdf_path)`
-
-Export the active workbook as a PDF to `pdf_path`.
-
----
-
-##### `save_and_show(filepath)`
-
-Save the workbook as `.xlsx`, release COM locks, then make Excel visible.
-
-**Raises:** `IOError` — if saving fails.
-
----
-
-##### `close_without_saving()`
-
-Discard the workbook and terminate the Excel process silently.
-
----
-
-**Full example:**
-
-```python
-from anongee_toolkit import ExcelComWriter
-
-writer = ExcelComWriter(visible=False)
-try:
-    ws = writer.add_sheet("Schedule")
-    writer.write_array(ws, 1, 1, [
-        ["Mark", "Level", "Width", "Depth"],
-        ["C1",   "L1",   400,     400],
-        ["C2",   "L1",   600,     400],
-    ])
-    writer.autofit_columns(ws)
-    writer.format_page_landscape(ws)
-    writer.save_and_show(r"C:\output\schedule.xlsx")
-except Exception as exc:
-    writer.close_without_saving()
-    raise
-```
-
----
-
-## `operations`
-
-Also importable as `from anongee_toolkit.operations import …`.
-
-Both classes follow the same constructor signature and provide a `.show()`
-method that opens a modal WPF dialog.
-
----
-
-### `GenericBulkDeleteDialog`
-
-```python
-class GenericBulkDeleteDialog:
-    def __init__(
-        self,
-        target_type: str,
-        ui_dir: str,
-        doc: Document = None,
-    )
-```
-
-Reusable WPF dialog for bulk-deleting graphic style elements.
-
-| `target_type` | Deletes |
-|---|---|
-| `"fillpattern"` | Fill Pattern Elements |
-| `"linepattern"` | Line Pattern Elements |
-| `"linestyle"` | Line Style sub-categories |
-
-**Raises:** `ValueError` — if `target_type` is not one of the three keys above.
-
-**UI features:**
-- Live search box (filters list as you type)
-- Select All / Select None buttons
-- Live count badge showing `"N of M selected"`
-- Confirmation dialog before deleting
-- Badge feedback (info / success / error) after the operation
-- Locked / in-use elements are skipped and counted separately
-
-**Example (from a pushbutton `script.py`):**
-
-```python
-import os
-from anongee_toolkit import GenericBulkDeleteDialog
-
-GenericBulkDeleteDialog(
-    target_type="fillpattern",
-    ui_dir=os.path.dirname(__file__),
-).show()
-```
-
----
-
-### `GenericBulkRenameDialog`
-
-```python
-class GenericBulkRenameDialog:
-    def __init__(
-        self,
-        target_type: str,
-        ui_dir: str,
-        doc: Document = None,
-    )
-```
-
-Reusable WPF dialog for bulk-renaming graphic style elements via find-and-replace.
-
-Accepts the same `target_type` values as `GenericBulkDeleteDialog`.
-
-**UI features:**
-- Find / Replace text boxes with placeholder text
-- Case-sensitive toggle checkbox
-- Live match count badge
-- Names ComboBox showing all current names in the model
-- Badge feedback after the operation
-- Locked / duplicate-name items are skipped and counted separately
-
-**Example:**
-
-```python
-import os
-from anongee_toolkit import GenericBulkRenameDialog
-
-GenericBulkRenameDialog(
-    target_type="linestyle",
-    ui_dir=os.path.dirname(__file__),
-).show()
-```
 
 ---
 
@@ -1040,7 +853,7 @@ Useful for reading native Revit Schedule exports (`.txt` TSV format).
 **Example:**
 
 ```python
-from anongee_toolkit import read_tsv
+from anongee_toolkit.utils import read_tsv
 
 rows = read_tsv(r"C:\exports\schedule.txt")
 header, *data = rows
@@ -1126,7 +939,7 @@ from anongee_toolkit.cad2bim.builders import columns, grids
 | `config` | `DEFAULTS`, `mm_to_ft(mm)`, `merged(overrides)` | Central tunables — acceptance limits (`col_b_min_mm`, …) and tolerances. `merged()` overlays caller overrides on `DEFAULTS`. |
 | `model` | `CurveRecord`, `TextRecord`, `DxfReadResult`, `ReadResult` | Plain data holders shared by readers, geometry and report. |
 | `compat` | `element_id_value(id)`, `get_element_name(el)`, `runtime_summary()` | Revit 2024/2025 version-robustness helpers (the `ElementId` Int32→Int64 change, etc.). |
-| `unit_convert` | `mm_to_internal(mm)`, `internal_to_mm(ft)` | mm ↔ Revit internal feet via `ForgeTypeId`/`UnitTypeId`. |
+| `unit_convert` | `mm_to_internal(mm)` | mm → Revit internal feet via `ForgeTypeId`/`UnitTypeId`. |
 | `report` | `build_column_sections`, `correct_columns_with_text`, `build_beam_segments`, `format_console`, `export_json`, … | Orchestration: turn parsed records into placed/dropped sections, refine sizes from text, and emit the console summary + JSON report. |
 
 <a name="cad2bimgeom"></a>
