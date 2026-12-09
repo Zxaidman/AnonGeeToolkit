@@ -132,7 +132,7 @@ AppDomain and any emitted CLR types outlive the press. Three rules
 
 The session-state module is also where the live window reference goes, so
 re-pressing the button activates the open window instead of stacking a second
-one. `Dev.panel/Testing.stack/Modeless.pushbutton/script.py` is the trimmed
+one. `Dev.panel/Modeless.pushbutton/script.py` is the trimmed
 reference implementation; `OneFilterParameter` is the full one.
 
 ### 3.3 Revit objects cannot cross threads

@@ -388,7 +388,7 @@ asserted about and one that is exercised.
 ## 8. The window
 
 Modeless, per §12.8, and the two reference implementations
-(`Dev.panel/Testing.stack/Modeless.pushbutton` and `OneFilterParameter`) are the
+(`Dev.panel/Modeless.pushbutton` and `OneFilterParameter`) are the
 pattern — not a starting point to improve on.
 
 - `Show()`, not `ShowDialog()`.

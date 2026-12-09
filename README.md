@@ -13,7 +13,7 @@ A professional suite of structural and architectural BIM automation tools for **
 
 ## ✨ Tools Overview
 
-The extension adds an **AnonGee** tab to the Revit ribbon with four panels and 32 tools.
+The extension adds an **AnonGee** tab to the Revit ribbon with four panels and 29 tools.
 
 ### 🟢 Essential Panel
 
@@ -87,11 +87,8 @@ Generators, the design system, and the reference patterns new tools are built fr
 | Tool | Description |
 | --- | --- |
 | **BBS Generator** | **Bar Bending Schedule** generator. Reads native `DB.Rebar` elements and exports formatted Excel workbooks (BBS, Calculation, Summary sheets). Supports **IS 2502:2019**, **BS 8666:2020** and **ACI 318-19 / CRSI**, with revision tracking. |
-| **Brand Guidelines** | Living component gallery for the design system — brand colours, typography, buttons, inputs, selection controls, lists and status badges, exactly as they render inside Revit. |
 | **Bridge Check** | Asks the AnonGee Bridge whether it is running, from inside Revit, and reports what answered. |
 | **Bridge Listener** | The half of the bridge that does the work: a small modeless window that watches for bridge jobs and runs them on Revit's own thread, showing what it is doing. |
-| **CPython3 engine** | Engine health check. Reports whether the CPython 3 engine is a fresh load or a reused instance (and how many runs this session), which third-party libraries resolve, and whether the Revit API bridge responds. |
-| **Create Button** | Scaffold a new pyRevit pushbutton: collects the tab / panel / group / metadata in a brand-themed dialog, writes the folder, script, icon and `bundle.yaml`, then asks pyRevit to reload. |
 | **Extract Template** | Writes everything the open model contains to a Markdown file, so a `.rvt` can be read, diffed and discussed by anyone who does not have Revit open. |
 | **Filter View Manager** *(v0.2.1 · [changelog](AnonGee.extension/AnonGee.tab/Dev.panel/FilterViewManager.pushbutton/CHANGELOG.md))* | Saved, rule-based views. Build a rule down **Category > Family > Type > Parameter**, name it, and pressing it shows only what the rule matches in the active view. It **writes nothing to the project** — the matches are temporarily isolated, so no view filter is created and a colleague opening the model sees no trace. Any parameter may be used; the ones Revit would refuse in a native view filter are marked rather than hidden. Rules are stored per machine, so they follow you into the next project, and a rules file beside the model is read alongside them. A dockable panel holds the saved rules as buttons, under the ribbon or docked to an edge like Properties. Modeless — Revit stays interactive. |
 | **Modeless Window** | Reference implementation of the modeless (non-blocking) window pattern — `window.Show()`, an `IExternalEventHandler` bridge marshalling every Revit call onto Revit's primary thread, and the session-state rules that go with it. |
