@@ -98,8 +98,6 @@ of view of someone using the thing rather than someone reading the diff:
 - `tests/test_filterrules.py` (155) and `tests/test_filterview_ui.py` (28).
   1260 tests in total.
 
----
-
 ### CAD QA 1.0.0 — check the drawing before converting it
 
 A new Core panel tool, and the first of the QA utilities. It reads a structural
@@ -169,6 +167,8 @@ handler, a VBA macro and a workbook button, and the envelope deliberately
 carries *which sheet* to read and never a payload — a DXF path is neither, so
 wiring this up is a change to the envelope format and not a registry line. It
 belongs with the cross-checker that will drive it.
+
+---
 
 ## 2.0.0
 
