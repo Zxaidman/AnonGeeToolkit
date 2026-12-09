@@ -139,6 +139,10 @@ files, so there is no stub and no second implementation to drift.
 
 ## Tests
 
+The corpus drawings are on the `backup/dxf-fixtures` branch; run
+`python tools/fetch_test_drawings.py` from the repository root before
+`regression_corpus`, which otherwise skips and says so.
+
 ```
 cd cad_qa/tests
 python3 -m unittest discover -p "test_*.py"        # ~0.4s, no DXF, no Revit

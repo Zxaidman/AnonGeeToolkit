@@ -84,6 +84,8 @@ def _measure():
 
 @unittest.skipUnless(ezdxf_available(),
                      "ezdxf is not importable; the corpus cannot be read")
+@unittest.skipUnless(_fixtures(),
+                     "no corpus drawings: the test drawings are not in this checkout -- they live on the backup/dxf-fixtures branch; run `python tools/fetch_test_drawings.py` from the repository root to restore them")
 class CorpusRegressionTests(unittest.TestCase):
 
     def test_the_corpus_is_there(self):

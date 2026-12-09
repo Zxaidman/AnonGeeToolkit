@@ -269,6 +269,7 @@ class _FixtureTable(unittest.TestCase):
         if not dxf_reader.ezdxf_available():
             self.skipTest("ezdxf is not importable -- `pip install ezdxf` "
                           "(the bundled lib/py3 copy is a Windows build)")
+        _loader.require_drawing(self, self._path)
 
     def _table(self):
         """The rows, the seeded defaults and the marks, assembled exactly as

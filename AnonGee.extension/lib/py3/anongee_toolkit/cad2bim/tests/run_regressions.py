@@ -97,7 +97,20 @@ def _moved_lines(trace, cap=_CAP):
     return lines
 
 
+def _drawings_present():
+    """True when the fixture DXFs the sweep and storey legs replay are here."""
+    folder = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                          "fixtures", "cad")
+    return os.path.isdir(folder) and any(
+        name.lower().endswith(".dxf") for name in os.listdir(folder))
+
+
 def main(argv):
+    if not _drawings_present():
+        # Not a pass: two of the three legs would measure nothing, and the
+        # slab leg alone is not the release gate.
+        print("NOT RUN: the test drawings are not in this checkout -- they live on the backup/dxf-fixtures branch; run `python tools/fetch_test_drawings.py` from the repository root to restore them." )
+        return 2
     if "--bless" in argv:
         os.environ["CAD2BIM_BLESS"] = "1"
         print("RE-RECORDING baselines (CAD2BIM_BLESS=1)\n")

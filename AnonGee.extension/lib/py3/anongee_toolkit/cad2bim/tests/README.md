@@ -16,6 +16,13 @@ corpus alone — nothing that runs in a second can.
 
 ## Release gate — the three regression legs
 
+> **Test drawings are not on this branch.** The DXF fixtures (about 98 MB) live on
+> the `backup/dxf-fixtures` branch. Restore them into your working tree with
+> `python tools/fetch_test_drawings.py` from the repository root; they are
+> git-ignored, so nothing gets committed. Without them the unit tests that read a
+> drawing skip with that instruction, and `run_regressions.py` prints NOT RUN
+> and exits 2 instead of reporting a pass.
+
 ```
 python3 run_regressions.py            # check against the stored baselines
 python3 run_regressions.py --bless    # re-record them, deliberately

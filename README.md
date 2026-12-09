@@ -183,7 +183,7 @@ python3 tests/test_repo_docs.py               # one file, unchanged
 - every interactive control carries a tooltip;
 - the tool's version agrees across `__init__.py`, `bundle.yaml`, `CHANGELOG.md` and the window header.
 
-CAD2BIM additionally maintains a large regression corpus. Heavy CAD fixtures used only for development are excluded from packaged release payloads by `installer/build_payload.py`.
+CAD2BIM additionally maintains a large regression corpus. Its DXF drawings are kept on the `backup/dxf-fixtures` branch to keep clones small; restore them with `python tools/fetch_test_drawings.py` before running the regression legs. Heavy CAD fixtures used only for development are excluded from packaged release payloads by `installer/build_payload.py`.
 
 ### Project Structure
 

@@ -569,6 +569,7 @@ class _FixtureLegend(unittest.TestCase):
         if not dxf_reader.ezdxf_available():
             self.skipTest("ezdxf is not importable -- `pip install ezdxf` "
                           "(the bundled lib/py3 copy is a Windows build)")
+        _loader.require_drawing(self, self._path)
 
     def _read(self):
         return _read_fixture(self._path)
