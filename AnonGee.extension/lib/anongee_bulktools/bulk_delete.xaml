@@ -1,7 +1,7 @@
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:sys="clr-namespace:System;assembly=mscorlib"
-        Title="Delete Line Styles"
+        Title="AG_DIALOG_TITLE"
         Height="560" Width="460"
         MinHeight="460" MinWidth="380"
         WindowStartupLocation="CenterScreen"
@@ -401,7 +401,7 @@
 
         <!-- ── Header ── -->
         <Border DockPanel.Dock="Top" Background="{StaticResource BrushCharcoalBlack}" Padding="16,14">
-            <TextBlock Text="Delete Line Styles" Style="{StaticResource TextH2OnDark}" Margin="0"/>
+            <TextBlock Text="AG_DIALOG_TITLE" Style="{StaticResource TextH2OnDark}" Margin="0"/>
         </Border>
 
         <!-- ── Error Red accent rule (destructive tool) ── -->
