@@ -13,7 +13,7 @@ A professional suite of structural and architectural BIM automation tools for **
 
 ## ✨ Tools Overview
 
-The extension adds an **AnonGee** tab to the Revit ribbon with four panels and 31 tools.
+The extension adds an **AnonGee** tab to the Revit ribbon with four panels and 32 tools.
 
 ### 🟢 Essential Panel
 
