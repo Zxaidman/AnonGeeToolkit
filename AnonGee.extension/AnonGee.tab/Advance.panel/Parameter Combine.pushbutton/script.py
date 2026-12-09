@@ -54,7 +54,7 @@ def _make_brush(r, g, b):
     return brush
 
 
-# AnonGee brand brushes for run-time styling (see AnonGee_BIM_Tools_Brand_Guidelines.md §3)
+# AnonGee brand brushes for run-time styling (see docs/brand/AnonGee_BIM_Tools_Brand_Guidelines.md §3)
 BRUSH_TEXT   = _make_brush(0x14, 0x14, 0x14)  # Charcoal Black — primary text / formula body
 BRUSH_MUTED  = _make_brush(0x6B, 0x72, 0x80)  # Mid Grey — secondary text / placeholders
 BRUSH_ERROR  = _make_brush(0xDC, 0x26, 0x26)  # Error Red — failures

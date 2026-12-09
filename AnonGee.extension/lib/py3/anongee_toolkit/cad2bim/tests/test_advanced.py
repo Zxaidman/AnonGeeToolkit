@@ -102,14 +102,14 @@ class ApplyAndReset(unittest.TestCase):
         self.assertEqual(advanced.effective(), expected)
 
     def test_apply_is_idempotent_two_runs_never_inherit_each_other(self):
-        advanced.apply({"beam_heal_mm": 400.0})
+        advanced.apply({"slab_min_face_area_m2": 4.0})
         advanced.apply({"joint_tol_mm": 5.0})
         expected = advanced.defaults()
         expected["joint_tol_mm"] = 5.0
         self.assertEqual(advanced.effective(), expected)
 
     def test_reset_restores_every_default(self):
-        advanced.apply({"beam_heal_mm": 400.0, "plan_min_region_m2": 9.0})
+        advanced.apply({"slab_min_face_area_m2": 4.0, "plan_min_region_m2": 9.0})
         advanced.reset()
         self.assertEqual(advanced.effective(), advanced.defaults())
 
@@ -120,17 +120,17 @@ class ApplyAndReset(unittest.TestCase):
 
     def test_a_value_that_is_not_a_number_keeps_the_default_and_says_so(self):
         # a wrong NUMBER here fails quietly by design; a non-number must not
-        advanced.apply({"beam_heal_mm": "six hundred"})
-        self.assertEqual(advanced._MODULES["slab_graph"]._HEAL_MM, 600.0)
-        self.assertTrue(any("beam_heal_mm" in p for p in advanced.problems()))
+        advanced.apply({"slab_min_face_area_m2": "one"})
+        self.assertEqual(advanced._MODULES["slab_graph"]._MIN_FACE_AREA_M2, 1.0)
+        self.assertTrue(any("slab_min_face_area_m2" in p for p in advanced.problems()))
 
     def test_a_key_the_registry_does_not_know_is_ignored(self):
         advanced.apply({"not_a_tunable": 1.0})
         self.assertEqual(advanced.effective(), advanced.defaults())
 
     def test_a_text_number_from_a_hand_edited_file_still_lands(self):
-        advanced.apply({"beam_heal_mm": "400"})
-        self.assertEqual(advanced._MODULES["slab_graph"]._HEAL_MM, 400.0)
+        advanced.apply({"slab_min_face_area_m2": "4"})
+        self.assertEqual(advanced._MODULES["slab_graph"]._MIN_FACE_AREA_M2, 4.0)
 
 
 class AcrossSessions(unittest.TestCase):
@@ -147,9 +147,9 @@ class AcrossSessions(unittest.TestCase):
         advanced.reset()
 
     def test_overrides_come_back_next_session(self):
-        advanced.save({"beam_heal_mm": 400.0, "fold_probe_mm": 25.0})
+        advanced.save({"slab_min_face_area_m2": 4.0, "fold_probe_mm": 25.0})
         self.assertEqual(advanced.load(),
-                         {"beam_heal_mm": 400.0, "fold_probe_mm": 25.0})
+                         {"slab_min_face_area_m2": 4.0, "fold_probe_mm": 25.0})
 
     def test_only_the_changed_values_are_stored(self):
         # a file of defaults is the same as no file -- deleting it must stay
@@ -159,9 +159,17 @@ class AcrossSessions(unittest.TestCase):
         self.assertEqual(prefs.load().get("advanced"), {})
 
     def test_unknown_keys_and_rubbish_values_never_reach_the_file(self):
-        advanced.save({"beam_heal_mm": "not a number", "who_knows": 3.0,
+        advanced.save({"slab_min_face_area_m2": "not a number", "who_knows": 3.0,
                        "joint_tol_mm": 5.0})
         self.assertEqual(prefs.load().get("advanced"), {"joint_tol_mm": 5.0})
+
+    def test_a_retired_setting_in_an_old_file_is_dropped_on_load(self):
+        # "beam_heal_mm" was a setting until 2026-12 and had no effect on a
+        # real run. A preferences file saved before then still carries it; it
+        # must load as if it were not there, not fail and not reach apply().
+        prefs.save({"advanced": {"beam_heal_mm": 400.0, "joint_tol_mm": 5.0}})
+        self.assertEqual(advanced.load(), {"joint_tol_mm": 5.0})
+        self.assertNotIn("beam_heal_mm", advanced.defaults())
 
     def test_the_round_trip_actually_changes_the_module(self):
         advanced.save({"plan_min_region_m2": 9.0})

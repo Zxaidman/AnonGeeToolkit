@@ -483,8 +483,6 @@ def _register_mocks():
         "anongee_toolkit.revit":      os.path.join(_toolkit_root, "revit"),
         "anongee_toolkit.structural": os.path.join(_toolkit_root, "structural"),
         "anongee_toolkit.ui":         os.path.join(_toolkit_root, "ui"),
-        "anongee_toolkit.io":         os.path.join(_toolkit_root, "io"),
-        "anongee_toolkit.operations": os.path.join(_toolkit_root, "operations"),
         "anongee_toolkit.utils":      os.path.join(_toolkit_root, "utils"),
     }
     for _pkg_name, _pkg_path in _toolkit_packages.items():
@@ -702,22 +700,23 @@ def test_views():
 
 
 # ---------------------------------------------------------------------------
-# 8. operations.bulk_rename string helpers (pure Python, no Revit)
+# 8. anongee_bulktools.bulk_rename string helpers (pure Python, no Revit)
 # ---------------------------------------------------------------------------
 
 def test_bulk_rename_helpers():
-    section("operations.bulk_rename (string helpers)")
-    # Ensure dependencies for bulk_rename are pre-loaded
-    if "anongee_toolkit.revit.application" not in sys.modules:
-        load_module("revit/application.py")
-    if "anongee_toolkit.revit.transactions" not in sys.modules:
-        load_module("revit/transactions.py")
-    if "anongee_toolkit.ui.xaml" not in sys.modules:
-        load_module("ui/xaml.py")
-    m = load_module("operations/bulk_rename.py")
+    section("anongee_bulktools.bulk_rename (string helpers)")
+    path = os.path.join(os.path.dirname(TOOLKIT_DIR), "anongee_bulktools", "bulk_rename.py")
+    # The module imports WPF at the top, so compile only the two pure helpers.
+    import ast
+    with open(path, encoding="utf-8") as fh:
+        tree = ast.parse(fh.read())
+    wanted = [n for n in tree.body
+              if isinstance(n, ast.FunctionDef) and n.name in ("_replace_cs", "_replace_ci")]
+    scope = {}
+    exec(compile(ast.Module(body=wanted, type_ignores=[]), path, "exec"), scope)
 
-    cs = m.replace_case_sensitive
-    ci = m.replace_case_insensitive
+    cs = scope["_replace_cs"]
+    ci = scope["_replace_ci"]
 
     check("cs match",             lambda: cs("Hello World", "World", "Revit") == ("Hello Revit", True))
     check("cs no match",          lambda: cs("Hello World", "world", "X") == ("Hello World", False))
@@ -729,34 +728,22 @@ def test_bulk_rename_helpers():
 
 
 # ---------------------------------------------------------------------------
-# 9. __init__.__all__ completeness
+# 9. The package root re-exports nothing (toolkit 2.0.0)
 # ---------------------------------------------------------------------------
 
 def test_all_completeness():
-    section("__init__.__all__ completeness")
+    section("__init__ re-exports nothing")
     import ast
 
     init_path = os.path.join(TOOLKIT_DIR, "anongee_toolkit", "__init__.py")
     with open(init_path, encoding="utf-8") as fh:
         tree = ast.parse(fh.read())
 
-    # Collect names in __all__
-    all_names = set()
-    for node in ast.walk(tree):
-        if isinstance(node, ast.Assign):
-            for t in node.targets:
-                if isinstance(t, ast.Name) and t.id == "__all__":
-                    for elt in node.value.elts:
-                        if isinstance(elt, ast.Constant):
-                            all_names.add(elt.value)
-
-    check("__all__ has entries", lambda: len(all_names) > 30)
-    check("__version__ in __all__", lambda: "__version__" in all_names)
-    check("RevitTransaction in __all__", lambda: "RevitTransaction" in all_names)
-    check("WpfDialogBase in __all__", lambda: "WpfDialogBase" in all_names)
-    check("GenericBulkDeleteDialog in __all__", lambda: "GenericBulkDeleteDialog" in all_names)
-    check("ExcelComWriter in __all__", lambda: "ExcelComWriter" in all_names)
-    check("get_rebars in __all__", lambda: "get_rebars" in all_names)
+    imports = [n for n in tree.body if isinstance(n, (ast.Import, ast.ImportFrom))]
+    check("no imports in the package root", lambda: imports == [])
+    check("__version__ is set", lambda: any(
+        isinstance(n, ast.Assign) and any(getattr(t, "id", "") == "__version__" for t in n.targets)
+        for n in tree.body))
 
 
 # ---------------------------------------------------------------------------
@@ -851,7 +838,7 @@ def test_dialogs_import():
 def test_schedule():
     section("cad2bim column-schedule parser")
     try:
-        from anongee_toolkit.cad2bim import marks, layers
+        from anongee_toolkit.cad2bim.classify import marks, layers
         from anongee_toolkit.cad2bim.model import TextRecord
     except Exception as e:
         fail("cad2bim.marks / layers import", e)
@@ -936,7 +923,8 @@ def test_schedule():
 def test_column_split_guard():
     section("cad2bim column split-vs-separate guard")
     try:
-        from anongee_toolkit.cad2bim import report, config, marks
+        from anongee_toolkit.cad2bim import report, config
+        from anongee_toolkit.cad2bim.classify import marks
         from anongee_toolkit.cad2bim.model import TextRecord
     except Exception as e:
         fail("cad2bim.report import", e)
@@ -996,7 +984,7 @@ def test_junction_recovery():
     try:
         from anongee_toolkit.cad2bim import report, config
         from anongee_toolkit.cad2bim.model import CurveRecord
-        from anongee_toolkit.cad2bim.layers import CATEGORY_COLUMN
+        from anongee_toolkit.cad2bim.classify.layers import CATEGORY_COLUMN
     except Exception as e:
         fail("cad2bim.report import", e)
         return

@@ -1511,7 +1511,7 @@ This engine ships a **partial stdlib path** — confirmed *missing*: `csv`, `re`
 
 ### 12.9.5 Engine health-check tool
 
-`AnonGee.tab\dev.panel\CPython3 engine.pushbutton` is the canonical diagnostic: it reports **fresh-vs-reused** engine (a counter stashed on `sys` survives across runs, resets on engine restart), lib + stdlib availability, and a live Revit-bridge probe. If you see *any* output the engine is alive; a high reuse count when a tool misbehaves points at accumulated state — reload the engine.
+`CPython3 engine.pushbutton` (on the `backup/dev-test-buttons` branch since 2026-12; check it out into `Dev.panel` to use it) is the canonical diagnostic: it reports **fresh-vs-reused** engine (a counter stashed on `sys` survives across runs, resets on engine restart), lib + stdlib availability, and a live Revit-bridge probe. If you see *any* output the engine is alive; a high reuse count when a tool misbehaves points at accumulated state — reload the engine.
 
 ---
 

@@ -241,7 +241,7 @@ Riser on it` — four for four.
 `StairsConstructionMethod`'s member names **read at runtime** because they could not be confirmed —
 guessing a name is what caused this in the first place.
 
-**And the real fix.** [`REVIT_API_RESEARCH.md`](../../REVIT_API_RESEARCH.md) is now a general reference
+**And the real fix.** [`REVIT_API_RESEARCH.md`](../research/REVIT_API_RESEARCH.md) is now a general reference
 rather than a rebar note, with §0 carrying the five rules that have each cost a round. The owner
 asked for *"each and every Revit API"*; that is not a document anybody can write or check, so what
 is there instead is **coverage by contact** — a member earns a place when this repository calls it —

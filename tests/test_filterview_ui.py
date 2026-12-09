@@ -341,7 +341,7 @@ class XamlTests(unittest.TestCase):
         """
         reference = _read(os.path.join(
             _ROOT, "AnonGee.extension", "AnonGee.tab", "Dev.panel",
-            "Testing.stack", "Modeless.pushbutton", "ui.xaml"))
+            "Modeless.pushbutton", "ui.xaml"))
         for key in sorted(resource_uses()):
             self.assertIn('x:Key="{0}"'.format(key), reference,
                           "{0} is not in the sanctioned theme".format(key))

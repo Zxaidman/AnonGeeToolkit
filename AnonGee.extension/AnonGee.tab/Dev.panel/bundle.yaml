@@ -1,5 +1,5 @@
 title: Dev
-# The panel's direct children are three stacks and one standalone button, so
+# The panel's direct children are two stacks and two standalone buttons, so
 # the layout names those. It listed three BUTTONS until 2026-09-09 -- all three
 # inside Testing.stack -- so it named nothing at panel level and the order fell
 # to discovery.
@@ -8,8 +8,12 @@ title: Dev
 # has overloads for two and three items only, so a one-item stack cannot be
 # built: pyRevit skips it and the button never reaches the ribbon. It had its
 # own col3.stack for one build and was invisible in Revit because of it.
+#
+# Modeless is also standalone: Testing.stack held it with the CPython3 engine
+# check and the Brand Guidelines gallery until 2026-12, when those two moved to
+# the backup/dev-test-buttons branch and a one-item stack could not remain.
 layout:
-  - Testing
+  - Modeless
   - col1
   - col2
   - FilterViewManager

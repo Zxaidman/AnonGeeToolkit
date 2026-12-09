@@ -711,8 +711,8 @@ def _create_footings(doc, sections, selections, records=None, texts=None,
             region_max_side_mm=(selections.get("tolerances") or {}).get(
                 "col_region_max_side_mm"),
             outlines=outlines, steps=steps["steps"])
-        transaction.Commit()
-        group.Assimilate()
+        tstatus = transaction.Commit()
+        gstatus = group.Assimilate()
     except Exception as creation_error:
         if transaction.HasStarted() and not transaction.HasEnded():
             transaction.RollBack()
@@ -721,6 +721,13 @@ def _create_footings(doc, sections, selections, records=None, texts=None,
         _error("Footing creation failed", "Footing creation failed.",
                str(creation_error))
         return {"created": 0, "skipped": 0, "errors": 1}
+
+    # Every other builder checks this; the footings pass ignored both statuses
+    # and reported "created: N" even when Revit rolled the commit back, so the
+    # summary and the JSON export counted footings that were not in the model.
+    if not _persisted(tstatus, gstatus):
+        _rollback_alert("Footings", tstatus, gstatus)
+        return {"created": 0, "skipped": 0, "errors": 0, "rolled_back": True}
 
     _say("Footings -- created: {0}, skipped: {1}, errors: {2}".format(
         len(result["created"]), len(result["skipped"]), len(result["errors"])))
