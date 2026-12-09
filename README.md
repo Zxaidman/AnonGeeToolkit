@@ -195,7 +195,13 @@ pyRevit-addons/
 ├── tests/                          # Revit-free tests
 ├── tools/                          # dependency provisioning
 ├── installer/                      # payload builder + Inno Setup sources
-├── AnonGee_BIM_Tools_Brand_Guidelines.md
+├── docs/
+│   ├── brand/                      # AnonGee_BIM_Tools_Brand_Guidelines.md
+│   ├── cad2bim/                    # cad2bim findings, progress, task plan
+│   ├── planning/                   # todo/done lists, pushbutton ideas
+│   ├── research/                   # Revit API research notes
+│   ├── specs/                      # design specs
+│   └── archive/
 └── AnonGee.extension/
     ├── AnonGee.tab/                # Revit ribbon tab definition
     │   ├── Essential.panel/

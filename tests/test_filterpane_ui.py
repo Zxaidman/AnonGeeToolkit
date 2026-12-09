@@ -48,7 +48,7 @@ _PANE = os.path.join(_ROOT, "AnonGee.extension", "lib", "anongee_filterpane")
 _XAML = os.path.join(_PANE, "pane.xaml")
 _PROVIDER = os.path.join(_PANE, "provider.py")
 _RESOURCES = os.path.join(_ROOT, "AnonGee.extension", "Resources")
-_GUIDELINES = os.path.join(_ROOT, "AnonGee_BIM_Tools_Brand_Guidelines.md")
+_GUIDELINES = os.path.join(_ROOT, "docs", "brand", "AnonGee_BIM_Tools_Brand_Guidelines.md")
 
 #: The canonical dictionaries the pane's inline theme is lifted from (S12.3).
 _CANONICAL = ("Colors.xaml", "Typography.xaml", "Controls.xaml")
