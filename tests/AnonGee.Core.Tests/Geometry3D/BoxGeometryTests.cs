@@ -123,4 +123,19 @@ public sealed class BoxGeometryTests
     {
         Assert.Equal(new ViewRectangle(1, 2, 3, 4), ViewPlane.Plan(5).Project([new Point3(1, 2, 0), new Point3(3, 4, 9)]));
     }
+
+    [Fact]
+    public void View_rectangle_offset_moves_both_corners() =>
+        Assert.Equal(new ViewRectangle(2, -1, 6, 1), new ViewRectangle(0, 0, 4, 2).Offset(2, -1));
+
+    [Fact]
+    public void Depth_is_the_distance_toward_the_viewer_and_round_trips_through_ToModel()
+    {
+        var plane = ViewPlane.Plan(5);
+        var point = new Point3(3, 4, 12);
+
+        Assert.Equal(7, plane.Depth(point));
+        var (u, v) = plane.ToPlane(point);
+        Assert.Equal(point, plane.ToModel(u, v, plane.Depth(point)));
+    }
 }

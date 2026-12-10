@@ -1,4 +1,5 @@
 using AnonGee.Core.Geometry3D;
+using AnonGee.Revit.Annotation;
 using Autodesk.Revit.DB;
 
 namespace AnonGee.Revit.Geometry;
@@ -20,7 +21,6 @@ public static class ViewGeometry
     public static bool CanHostCallout(View view)
     {
         ArgumentNullException.ThrowIfNull(view);
-        return !view.IsTemplate && view.ViewType is ViewType.FloorPlan or ViewType.CeilingPlan or ViewType.EngineeringPlan
-            or ViewType.AreaPlan or ViewType.Section or ViewType.Elevation or ViewType.Detail;
+        return ViewCapabilities.CanAnnotate(view); // Same views as tags and dimensions; one list.
     }
 }

@@ -1,11 +1,12 @@
 using AnonGee.Core.Annotation;
 using AnonGee.Core.Geometry2D;
+using AnonGee.Core.Geometry3D;
 
 namespace AnonGee.Core.Tests.Annotation;
 
 public class TagPlacementTests
 {
-    private static readonly ViewRect Door = new(0, 0, 10, 4);
+    private static readonly ViewRectangle Door = new(0, 0, 10, 4);
 
     [Theory]
     [InlineData(TagPosition.Center, 5, 2)]
@@ -30,17 +31,4 @@ public class TagPlacementTests
     [Fact]
     public void Paper_distance_rejects_a_zero_scale() =>
         Assert.Throws<ArgumentOutOfRangeException>(() => TagPlacement.PaperToModelMm(5, 0));
-
-    [Fact]
-    public void Rect_around_points_spans_them_all()
-    {
-        var rect = ViewRect.Around([new Point2(3, -1), new Point2(-2, 4), new Point2(1, 1)]);
-        Assert.Equal(new ViewRect(-2, -1, 3, 4), rect);
-        Assert.Equal(5, rect.Width);
-        Assert.Equal(new Point2(0.5, 1.5), rect.Center);
-    }
-
-    [Fact]
-    public void Rect_around_nothing_is_an_error() =>
-        Assert.Throws<ArgumentException>(() => ViewRect.Around([]));
 }

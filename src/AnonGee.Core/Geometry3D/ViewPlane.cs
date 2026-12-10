@@ -16,6 +16,9 @@ public readonly record struct ViewRectangle(double MinU, double MinV, double Max
     /// <summary>Centre, as (U, V).</summary>
     public (double U, double V) Center => ((MinU + MaxU) / 2, (MinV + MaxV) / 2);
 
+    /// <summary>The rectangle moved by (<paramref name="du"/>, <paramref name="dv"/>).</summary>
+    public ViewRectangle Offset(double du, double dv) => new(MinU + du, MinV + dv, MaxU + du, MaxV + dv);
+
     /// <summary>The rectangle grown by <paramref name="margin"/> on every side (shrunk when negative, never past its centre).</summary>
     public ViewRectangle Expand(double margin)
     {
@@ -51,6 +54,9 @@ public readonly record struct ViewPlane(Point3 Origin, Point3 Right, Point3 Up)
         var d = point - Origin;
         return (d.Dot(Right), d.Dot(Up));
     }
+
+    /// <summary>How far <paramref name="point"/> lies toward the viewer from the plane (the depth <see cref="ToModel"/> takes).</summary>
+    public double Depth(Point3 point) => (point - Origin).Dot(Toward);
 
     /// <summary>The model point at (<paramref name="u"/>, <paramref name="v"/>), <paramref name="depth"/> toward the viewer from the plane.</summary>
     public Point3 ToModel(double u, double v, double depth = 0) =>
