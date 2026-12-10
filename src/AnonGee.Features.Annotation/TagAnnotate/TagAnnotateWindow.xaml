@@ -1,0 +1,267 @@
+<!--
+  Tag and Annotate (Workspace): three tabs over the active view. Each tab has option cards on
+  the left and what is in the view on the right. Only the tables scroll. Every run is one Undo.
+-->
+<win:ToolWindow Kind="Workspace" x:Class="AnonGee.Features.Annotation.TagAnnotate.TagAnnotateWindow"
+                xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                xmlns:local="clr-namespace:AnonGee.Features.Annotation.TagAnnotate"
+                xmlns:win="clr-namespace:AnonGee.UI.Windows;assembly=AnonGee.UI"
+                xmlns:ctl="clr-namespace:AnonGee.UI.Controls;assembly=AnonGee.UI"
+                xmlns:conv="clr-namespace:AnonGee.UI.Converters;assembly=AnonGee.UI"
+                mc:Ignorable="d"
+                d:DataContext="{d:DesignInstance Type=local:TagAnnotateViewModel}"
+                Title="{Binding Title}">
+    <win:ToolWindow.Resources>
+        <conv:EnumToBoolConverter x:Key="EnumToBool"/>
+        <conv:InverseBoolConverter x:Key="InverseBool"/>
+    </win:ToolWindow.Resources>
+    <ctl:ToolFrame Header="{Binding Title}" Subtitle="{Binding ViewLabel}" Status="{Binding Status}" IsBusy="{Binding IsBusy}">
+        <ctl:ToolFrame.Footer>
+            <StackPanel Orientation="Horizontal">
+                <Button Content="Refresh" Style="{StaticResource ButtonSecondary}" MinWidth="90" Command="{Binding LoadCommand}"
+                        ToolTip="Read the active view and selection again (after switching views or selecting tags or walls)"/>
+                <Button Content="Close" Style="{StaticResource ButtonGhost}" MinWidth="80" Margin="8,0,0,0" Click="OnCloseClick" IsCancel="True"/>
+                <Button Content="{Binding RunText}" Style="{StaticResource ButtonPrimary}" MinWidth="130" Margin="8,0,0,0"
+                        Command="{Binding RunCommand}" ToolTip="{Binding RunToolTip}"/>
+            </StackPanel>
+        </ctl:ToolFrame.Footer>
+
+        <TabControl SelectedIndex="{Binding ModeIndex}">
+            <!-- 1. Tag untagged elements -->
+            <TabItem Header="Tag">
+                <Grid Margin="0,10,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="5*" MinWidth="280"/>
+                        <ColumnDefinition Width="12"/>
+                        <ColumnDefinition Width="7*" MinWidth="360"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <Expander Header="Placement" Style="{StaticResource CardExpander}" IsExpanded="True"
+                                  Tag="Room, space and area tags go on their element">
+                            <StackPanel>
+                                <WrapPanel>
+                                    <RadioButton Content="Above" Style="{StaticResource TagRadio}" GroupName="TagPosition"
+                                                 IsChecked="{Binding Position, Converter={StaticResource EnumToBool}, ConverterParameter=Above}"/>
+                                    <RadioButton Content="Below" Style="{StaticResource TagRadio}" GroupName="TagPosition"
+                                                 IsChecked="{Binding Position, Converter={StaticResource EnumToBool}, ConverterParameter=Below}"/>
+                                    <RadioButton Content="Left" Style="{StaticResource TagRadio}" GroupName="TagPosition"
+                                                 IsChecked="{Binding Position, Converter={StaticResource EnumToBool}, ConverterParameter=Left}"/>
+                                    <RadioButton Content="Right" Style="{StaticResource TagRadio}" GroupName="TagPosition"
+                                                 IsChecked="{Binding Position, Converter={StaticResource EnumToBool}, ConverterParameter=Right}"/>
+                                    <RadioButton Content="Centre" Style="{StaticResource TagRadio}" GroupName="TagPosition"
+                                                 IsChecked="{Binding Position, Converter={StaticResource EnumToBool}, ConverterParameter=Center}"/>
+                                </WrapPanel>
+                                <TextBlock Text="Gap from element (printed mm)" Style="{StaticResource TextCaption}" Margin="0,8,0,3"/>
+                                <TextBox Style="{StaticResource InputTextBox}" AutomationProperties.Name="Gap from element"
+                                         Text="{Binding OffsetPaperMm}" HorizontalAlignment="Left" MinWidth="90"
+                                         ToolTip="Measured on the printed sheet, so it reads the same at 1:50 and 1:200"/>
+                            </StackPanel>
+                        </Expander>
+                        <Expander Header="Leader and text" Style="{StaticResource CardExpander}" IsExpanded="True">
+                            <StackPanel>
+                                <CheckBox Content="Add a leader" Style="{StaticResource InputCheckBox}" IsChecked="{Binding Leader}"/>
+                                <WrapPanel Margin="0,8,0,0">
+                                    <RadioButton Content="Horizontal" Style="{StaticResource TagRadio}" GroupName="TagOrientation"
+                                                 IsChecked="{Binding Orientation, Converter={StaticResource EnumToBool}, ConverterParameter=Horizontal}"/>
+                                    <RadioButton Content="Vertical" Style="{StaticResource TagRadio}" GroupName="TagOrientation"
+                                                 IsChecked="{Binding Orientation, Converter={StaticResource EnumToBool}, ConverterParameter=Vertical}"/>
+                                    <RadioButton Content="Along element" Style="{StaticResource TagRadio}" GroupName="TagOrientation"
+                                                 IsChecked="{Binding Orientation, Converter={StaticResource EnumToBool}, ConverterParameter=Model}"/>
+                                </WrapPanel>
+                            </StackPanel>
+                        </Expander>
+                    </StackPanel>
+
+                    <DockPanel Grid.Column="2">
+                        <TextBlock DockPanel.Dock="Top" Text="Untagged in this view" Style="{StaticResource TextH3}" Margin="0,0,0,2"/>
+                        <TextBlock DockPanel.Dock="Top" Text="{Binding Summary}" Style="{StaticResource TextCaption}" Margin="0,0,0,8"
+                                   TextTrimming="CharacterEllipsis" ToolTip="{Binding Summary}"/>
+                        <DataGrid ItemsSource="{Binding Categories}" AutoGenerateColumns="False" HeadersVisibility="Column"
+                                  GridLinesVisibility="Horizontal" CanUserAddRows="False" CanUserDeleteRows="False"
+                                  EnableRowVirtualization="True">
+                            <DataGrid.Columns>
+                                <DataGridTemplateColumn Header="" Width="Auto">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <CheckBox Style="{StaticResource InputCheckBox}" IsEnabled="{Binding CanTag}" Margin="4,0"
+                                                      IsChecked="{Binding IsChecked, UpdateSourceTrigger=PropertyChanged}"
+                                                      AutomationProperties.Name="{Binding Name}"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTextColumn Header="Category" Binding="{Binding Name}" Width="3*" IsReadOnly="True"/>
+                                <DataGridTextColumn Header="Untagged" Binding="{Binding Untagged}" Width="Auto" IsReadOnly="True"/>
+                                <DataGridTextColumn Header="In view" Binding="{Binding Total}" Width="Auto" IsReadOnly="True"/>
+                                <DataGridTemplateColumn Header="Tag type" Width="4*">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <ComboBox Style="{StaticResource InputComboBox}" ItemsSource="{Binding TagTypes}"
+                                                      SelectedItem="{Binding SelectedTagType, UpdateSourceTrigger=PropertyChanged}"
+                                                      DisplayMemberPath="Name" IsEnabled="{Binding CanTag}" Margin="0,1"
+                                                      AutomationProperties.Name="Tag type"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Header="" Width="Auto">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <ContentControl Content="{Binding State}" Margin="4,0">
+                                                <ContentControl.Style>
+                                                    <Style TargetType="ContentControl" BasedOn="{StaticResource Tag}">
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsWarning}" Value="True">
+                                                                <Setter Property="Foreground" Value="{StaticResource AG.Brush.Status.Danger}"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </ContentControl.Style>
+                                            </ContentControl>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </DockPanel>
+                </Grid>
+            </TabItem>
+
+            <!-- 2. Arrange existing tags -->
+            <TabItem Header="Arrange">
+                <Grid Margin="0,10,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="5*" MinWidth="280"/>
+                        <ColumnDefinition Width="12"/>
+                        <ColumnDefinition Width="7*" MinWidth="360"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <Expander Header="Align" Style="{StaticResource CardExpander}" IsExpanded="True">
+                            <WrapPanel>
+                                <RadioButton Content="Left" Style="{StaticResource TagRadio}" GroupName="Arrange"
+                                             IsChecked="{Binding ArrangeMode, Converter={StaticResource EnumToBool}, ConverterParameter=AlignLeft}"/>
+                                <RadioButton Content="Centre" Style="{StaticResource TagRadio}" GroupName="Arrange"
+                                             IsChecked="{Binding ArrangeMode, Converter={StaticResource EnumToBool}, ConverterParameter=AlignCenter}"/>
+                                <RadioButton Content="Right" Style="{StaticResource TagRadio}" GroupName="Arrange"
+                                             IsChecked="{Binding ArrangeMode, Converter={StaticResource EnumToBool}, ConverterParameter=AlignRight}"/>
+                                <RadioButton Content="Top" Style="{StaticResource TagRadio}" GroupName="Arrange"
+                                             IsChecked="{Binding ArrangeMode, Converter={StaticResource EnumToBool}, ConverterParameter=AlignTop}"/>
+                                <RadioButton Content="Middle" Style="{StaticResource TagRadio}" GroupName="Arrange"
+                                             IsChecked="{Binding ArrangeMode, Converter={StaticResource EnumToBool}, ConverterParameter=AlignMiddle}"/>
+                                <RadioButton Content="Bottom" Style="{StaticResource TagRadio}" GroupName="Arrange"
+                                             IsChecked="{Binding ArrangeMode, Converter={StaticResource EnumToBool}, ConverterParameter=AlignBottom}"/>
+                            </WrapPanel>
+                        </Expander>
+                        <Expander Header="Space out" Style="{StaticResource CardExpander}" IsExpanded="True">
+                            <StackPanel>
+                                <WrapPanel>
+                                    <RadioButton Content="Even across" Style="{StaticResource TagRadio}" GroupName="Arrange"
+                                                 IsChecked="{Binding ArrangeMode, Converter={StaticResource EnumToBool}, ConverterParameter=DistributeHorizontally}"
+                                                 ToolTip="Equal gaps left to right; the outermost tags stay"/>
+                                    <RadioButton Content="Even down" Style="{StaticResource TagRadio}" GroupName="Arrange"
+                                                 IsChecked="{Binding ArrangeMode, Converter={StaticResource EnumToBool}, ConverterParameter=DistributeVertically}"
+                                                 ToolTip="Equal gaps top to bottom; the outermost tags stay"/>
+                                    <RadioButton Content="Stack in a column" Style="{StaticResource TagRadio}" GroupName="Arrange"
+                                                 IsChecked="{Binding ArrangeMode, Converter={StaticResource EnumToBool}, ConverterParameter=StackColumn}"/>
+                                    <RadioButton Content="Stack in a row" Style="{StaticResource TagRadio}" GroupName="Arrange"
+                                                 IsChecked="{Binding ArrangeMode, Converter={StaticResource EnumToBool}, ConverterParameter=StackRow}"/>
+                                </WrapPanel>
+                                <TextBlock Text="Gap between stacked tags (printed mm)" Style="{StaticResource TextCaption}" Margin="0,8,0,3"/>
+                                <TextBox Style="{StaticResource InputTextBox}" AutomationProperties.Name="Gap between stacked tags"
+                                         Text="{Binding GapPaperMm}" HorizontalAlignment="Left" MinWidth="90" IsEnabled="{Binding UsesGap}"/>
+                            </StackPanel>
+                        </Expander>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="2">
+                        <Expander Header="Which tags" Style="{StaticResource CardExpander}" IsExpanded="True">
+                            <StackPanel>
+                                <WrapPanel>
+                                    <RadioButton Content="Selected tags" Style="{StaticResource TagRadio}" GroupName="ArrangeScope"
+                                                 IsChecked="{Binding ArrangeScope, Converter={StaticResource EnumToBool}, ConverterParameter=Selected}"/>
+                                    <RadioButton Content="Every tag in the view" Style="{StaticResource TagRadio}" GroupName="ArrangeScope"
+                                                 IsChecked="{Binding ArrangeScope, Converter={StaticResource EnumToBool}, ConverterParameter=AllInView}"/>
+                                </WrapPanel>
+                                <TextBlock Text="{Binding Summary}" Style="{StaticResource TextBody}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                            </StackPanel>
+                        </Expander>
+                        <Expander Header="How it works" Style="{StaticResource CardExpander}" IsExpanded="True">
+                            <TextBlock Style="{StaticResource TextCaption}" TextWrapping="Wrap"
+                                       Text="Select tags in Revit (the window can stay open), click Refresh, pick a layout and click Arrange Tags. Tags move by their head; leaders stay attached. Selection is read again when you run, and pinned tags are skipped."/>
+                        </Expander>
+                    </StackPanel>
+                </Grid>
+            </TabItem>
+
+            <!-- 3. Dimension grids, levels and walls -->
+            <TabItem Header="Dimension">
+                <Grid Margin="0,10,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="5*" MinWidth="280"/>
+                        <ColumnDefinition Width="12"/>
+                        <ColumnDefinition Width="7*" MinWidth="360"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <Expander Header="Grids and levels" Style="{StaticResource CardExpander}" IsExpanded="True">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="8"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <WrapPanel Grid.ColumnSpan="3">
+                                    <CheckBox Content="Grids" Style="{StaticResource InputCheckBox}" IsChecked="{Binding Grids}" Margin="0,0,16,0"/>
+                                    <CheckBox Content="Levels" Style="{StaticResource InputCheckBox}" IsChecked="{Binding Levels}" Margin="0,0,16,0"/>
+                                </WrapPanel>
+                                <WrapPanel Grid.Row="1" Grid.ColumnSpan="3" Margin="0,6,0,0">
+                                    <CheckBox Content="Overall string" Style="{StaticResource InputCheckBox}" IsChecked="{Binding Overall}" Margin="0,0,16,0"
+                                              ToolTip="Adds a first-to-last string outside each chain of 3 or more"/>
+                                    <CheckBox Content="Both ends" Style="{StaticResource InputCheckBox}" IsChecked="{Binding BothEnds}"
+                                              ToolTip="Strings near both ends of the grids instead of the top or right end only"/>
+                                </WrapPanel>
+                                <TextBlock Grid.Row="2" Text="In from ends (printed mm)" Style="{StaticResource TextCaption}" Margin="0,8,0,3"/>
+                                <TextBlock Grid.Row="2" Grid.Column="2" Text="Between strings (printed mm)" Style="{StaticResource TextCaption}" Margin="0,8,0,3"/>
+                                <TextBox Grid.Row="3" Style="{StaticResource InputTextBox}" AutomationProperties.Name="In from ends"
+                                         Text="{Binding InsetPaperMm}"/>
+                                <TextBox Grid.Row="3" Grid.Column="2" Style="{StaticResource InputTextBox}" AutomationProperties.Name="Between strings"
+                                         Text="{Binding StringGapPaperMm}" IsEnabled="{Binding Overall}"/>
+                            </Grid>
+                        </Expander>
+                        <Expander Header="Walls" Style="{StaticResource CardExpander}" IsExpanded="True" Tag="Same rule as AutoDIM">
+                            <StackPanel>
+                                <CheckBox Content="Dimension wall thickness" Style="{StaticResource InputCheckBox}" IsChecked="{Binding WallThickness}"/>
+                                <WrapPanel Margin="0,8,0,0" IsEnabled="{Binding WallThickness}">
+                                    <RadioButton Content="Selected walls" Style="{StaticResource TagRadio}" GroupName="WallScope"
+                                                 IsChecked="{Binding SelectedWallsOnly}"/>
+                                    <RadioButton Content="Every wall in the view" Style="{StaticResource TagRadio}" GroupName="WallScope"
+                                                 IsChecked="{Binding SelectedWallsOnly, Converter={StaticResource InverseBool}}"/>
+                                </WrapPanel>
+                            </StackPanel>
+                        </Expander>
+                    </StackPanel>
+
+                    <DockPanel Grid.Column="2">
+                        <TextBlock DockPanel.Dock="Top" Text="In this view" Style="{StaticResource TextH3}" Margin="0,0,0,2"/>
+                        <TextBlock DockPanel.Dock="Top" Text="{Binding Summary}" Style="{StaticResource TextCaption}" Margin="0,0,0,8"
+                                   TextTrimming="CharacterEllipsis" ToolTip="{Binding Summary}"/>
+                        <DataGrid ItemsSource="{Binding DimensionRows}" AutoGenerateColumns="False" IsReadOnly="True"
+                                  HeadersVisibility="Column" GridLinesVisibility="Horizontal">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="What" Binding="{Binding Name}" Width="2*"/>
+                                <DataGridTextColumn Header="In view" Binding="{Binding Count}" Width="Auto"/>
+                                <DataGridTextColumn Header="Result" Binding="{Binding Note}" Width="4*"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </DockPanel>
+                </Grid>
+            </TabItem>
+        </TabControl>
+    </ctl:ToolFrame>
+</win:ToolWindow>

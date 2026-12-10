@@ -1,4 +1,5 @@
 using AnonGee.Core.Results;
+using AnonGee.Revit.Annotation;
 using AnonGee.Revit.Documents;
 using AnonGee.Revit.Hosting;
 using AnonGee.Revit.Selection;
@@ -26,12 +27,6 @@ public sealed class AutoDimCommand : AnonGeeCommand
     /// <summary>The tool name, as dialogs and the Undo menu show it.</summary>
     public const string Title = "AutoDIM";
 
-    private static readonly ViewType[] NoDimensionViews =
-    [
-        ViewType.Schedule, ViewType.DrawingSheet, ViewType.Legend, ViewType.ThreeD,
-        ViewType.Walkthrough, ViewType.Rendering, ViewType.Undefined,
-    ];
-
     /// <inheritdoc />
     protected override string ToolName => Title;
 
@@ -42,9 +37,9 @@ public sealed class AutoDimCommand : AnonGeeCommand
         var document = app.RequireActiveDocument();
         var dialogs = ServiceHost.Provider.GetRequiredService<IDialogService>();
         var view = document.ActiveView;
-        if (view is null || Array.IndexOf(NoDimensionViews, view.ViewType) >= 0)
+        if (!ViewCapabilities.CanAnnotate(view))
         {
-            dialogs.Alert(Title, "This view type can't host dimensions.\nOpen a plan, elevation or section and try again.", MessageKind.Warning);
+            dialogs.Alert(Title, ViewCapabilities.NotAnnotatableMessage, MessageKind.Warning);
             return Result.Cancelled;
         }
 

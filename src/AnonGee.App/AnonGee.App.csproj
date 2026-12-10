@@ -33,6 +33,10 @@
     <ProjectReference Include="..\AnonGee.Features.Filters\AnonGee.Features.Filters.csproj" />
     <ProjectReference Include="..\AnonGee.Features.Modeling\AnonGee.Features.Modeling.csproj" />
     <ProjectReference Include="..\AnonGee.Features.Documentation\AnonGee.Features.Documentation.csproj" />
+    <ProjectReference Include="..\AnonGee.Features.Data\AnonGee.Features.Data.csproj" />
+    <ProjectReference Include="..\AnonGee.Features.Views\AnonGee.Features.Views.csproj" />
+    <ProjectReference Include="..\AnonGee.Features.Annotation\AnonGee.Features.Annotation.csproj" />
+    <ProjectReference Include="..\AnonGee.Features.ModelHealth\AnonGee.Features.ModelHealth.csproj" />
   </ItemGroup>
   <ItemGroup>
     <None Include="AnonGee.addin" />
