@@ -44,6 +44,13 @@ jobs:
           dotnet-version: 8.0.x # runtime for the net8.0 test builds
       - run: dotnet build AnonGee.sln -c Release -p:RevitVersion=${{ matrix.revit }}
       # Every test project: Core and the WPF view models.
+      # Windows will not size a window past the screen; the runner starts at 1024x768. The UI
+      # tests lay windows out at 1920x1080 either way, but screenshots are only whole when
+      # the screen is that large.
+      - name: Screen to 1920x1080
+        shell: pwsh
+        continue-on-error: true
+        run: Set-DisplayResolution -Width 1920 -Height 1080 -Force
       - run: dotnet test AnonGee.sln -c Release --no-build -p:RevitVersion=${{ matrix.revit }}
         env:
           # The UI tests render every window (light, dark, laptop) and write a fit report here.
