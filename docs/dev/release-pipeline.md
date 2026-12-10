@@ -79,10 +79,10 @@ Revit 2027 no longer loads add-ins from machine-wide `ProgramData`.
 - Silent: `AnonGee-Addin-Setup-<v>.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART [/COMPONENTS="r2025,r2027"] [/LOG="setup.log"]`.
 
 **Look.** The wizard uses the Blockwork Soft design system as far as Inno Setup
-allows: the canvas colours, Space Grotesk (loaded privately, never installed into
+allows: the canvas colours (generated into `installer/addin/theme.iss`, checked by `tests/test_installer_theme.py`), Space Grotesk Medium 10 pt (loaded privately, never installed into
 Windows), wizard images drawn from the theme tokens by
 `installer/addin/make_wizard_images.py` (slate title block, numbered step blocks
-with the offset shadow), and it follows the Windows light/dark setting. Buttons,
+with the offset shadow), a styled title bar and border (`includetitlebar`, no white Windows frame), and it follows the Windows light/dark setting. Buttons,
 check boxes and edit fields are drawn by Inno's built-in `windows11` style; the
 red primary button and 1.5 px graphite borders would need a custom VCL style file
 (`WizardStyleFile`, made with Embarcadero's Bitmap Style Designer) or a WPF

@@ -42,6 +42,9 @@
   #define OutputDir "output"
 #endif
 
+; Colours generated from the AnonGee.UI tokens by make_wizard_images.py.
+#include "theme.iss"
+
 #define AppName      "AnonGee Revit Add-in"
 #define Publisher    "Zxaidman"
 ; Never change AppGuid: Windows and Inno use it to recognise upgrades.
@@ -73,16 +76,18 @@ MinVersion=10.0
 
 ; Blockwork Soft look (AnonGee.UI tokens 1.1.1). Follows the Windows light/dark
 ; setting like the add-in follows Revit's. Images come from make_wizard_images.py.
-WizardStyle=modern dynamic windows11
-WizardBackColor=#ECEEF1
-WizardBackColorDynamicDark=#16181C
+; includetitlebar: the style draws the title bar and border too, so there is no
+; white Windows title bar or frame around the dark wizard.
+WizardStyle=modern dynamic windows11 includetitlebar
+WizardBackColor={#ThemeBackLight}
+WizardBackColorDynamicDark={#ThemeBackDark}
 WizardImageFile=assets\welcome-light.png
 WizardImageFileDynamicDark=assets\welcome-dark.png
 WizardSmallImageFile=assets\small-light.png
 WizardSmallImageFileDynamicDark=assets\small-dark.png
 ; The mark is transparent; fill its box with the header colour so no grey square shows.
-WizardSmallImageBackColor=#ECEEF1
-WizardSmallImageBackColorDynamicDark=#16181C
+WizardSmallImageBackColor={#ThemeBackLight}
+WizardSmallImageBackColorDynamicDark={#ThemeBackDark}
 ; Show the Welcome page: it carries the Blockwork Soft side panel.
 DisableWelcomePage=no
 SetupIconFile=..\assets\anongee-setup.ico
@@ -111,8 +116,9 @@ RestartApplications=no
 ; Space Grotesk is the add-in's UI font. It is not installed on Windows, so
 ; [Code] loads the copy shipped with Setup privately (for this process only)
 ; before the wizard is created. If that fails Windows substitutes a system font.
-DialogFontName=Space Grotesk
-DialogFontSize=9
+; Medium weight at 10 pt: Regular at 9 pt rendered too thin to read in GDI.
+DialogFontName=Space Grotesk Medium
+DialogFontSize=10
 WelcomeFontName=Space Grotesk
 WelcomeFontSize=14
 
@@ -143,6 +149,7 @@ Source: "..\legal\EULA.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "THIRD_PARTY_NOTICES.txt"; DestDir: "{app}"; Flags: ignoreversion
 ; Wizard font (SIL OFL 1.1), kept in {app} so the uninstaller can use it too.
 Source: "..\..\src\AnonGee.UI\Themes\Fonts\SpaceGrotesk-Regular.ttf"; DestDir: "{app}\fonts"; Flags: ignoreversion
+Source: "..\..\src\AnonGee.UI\Themes\Fonts\SpaceGrotesk-Medium.ttf"; DestDir: "{app}\fonts"; Flags: ignoreversion
 Source: "..\..\src\AnonGee.UI\Themes\Fonts\SpaceGrotesk-SemiBold.ttf"; DestDir: "{app}\fonts"; Flags: ignoreversion
 Source: "..\..\src\AnonGee.UI\Themes\Fonts\SpaceGrotesk-Bold.ttf"; DestDir: "{app}\fonts"; Flags: ignoreversion
 Source: "..\..\src\AnonGee.UI\Themes\Fonts\OFL.txt"; DestDir: "{app}\fonts"; Flags: ignoreversion
@@ -285,7 +292,7 @@ end;
 
 const
   FR_PRIVATE = $10;
-  FontFiles  = 'SpaceGrotesk-Regular.ttf,SpaceGrotesk-SemiBold.ttf,SpaceGrotesk-Bold.ttf';
+  FontFiles  = 'SpaceGrotesk-Regular.ttf,SpaceGrotesk-Medium.ttf,SpaceGrotesk-SemiBold.ttf,SpaceGrotesk-Bold.ttf';
 
 function AddFontResourceEx(FileName: String; Flags: Cardinal; Reserved: Cardinal): Integer;
   external 'AddFontResourceExW@gdi32.dll stdcall';
