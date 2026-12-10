@@ -259,6 +259,12 @@ public static class ParameterCombination
         }
     }
 
+    /// <summary>
+    /// A number as a formula sees it: Python's <c>str(float)</c> ("600.0", "0.1"), which is what
+    /// the Python tool substituted for {Param} when the target was numeric.
+    /// </summary>
+    public static string NumberText(double value) => PyText.Float(value);
+
     /// <summary>Python's <c>"{:g}".format(round(value, 6))</c>: six significant digits.</summary>
     public static string FormatG(double value)
     {
