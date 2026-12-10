@@ -137,7 +137,9 @@ public partial class WindowKindTests
                 continue;
             }
 
-            if (current is FrameworkElement element && element != root)
+            // A stretched Shape (chevrons, icons) reports its geometry's size as ActualHeight,
+            // which is smaller than the box it asked for without anything being cut.
+            if (current is FrameworkElement element && element != root && element is not System.Windows.Shapes.Shape)
             {
                 var asked = element.DesiredSize.Height - element.Margin.Top - element.Margin.Bottom;
                 if (asked > element.ActualHeight + 1 && element.ActualHeight > 0)
