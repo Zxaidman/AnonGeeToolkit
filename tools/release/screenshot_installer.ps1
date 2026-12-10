@@ -7,7 +7,7 @@
 .EXAMPLE
   ./tools/release/screenshot_installer.ps1 -Setup installer/addin/output/AnonGee-Addin-Setup-3.0.0.exe -OutDir shots
 
-  Version 1.0.0. Windows PowerShell 5.1 or PowerShell 7.
+  Version 1.0.1. Windows PowerShell 5.1 or PowerShell 7.
 #>
 [CmdletBinding()]
 param(
@@ -33,13 +33,30 @@ public static class Win32 {
 New-Item -ItemType Directory -Force $OutDir | Out-Null
 $shell = New-Object -ComObject WScript.Shell
 
+function Save-Screen([string] $name) {
+    $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+    $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+    $g = [System.Drawing.Graphics]::FromImage($bmp)
+    $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+    $bmp.Save((Join-Path $OutDir "$name.png"), [System.Drawing.Imaging.ImageFormat]::Png)
+    $g.Dispose(); $bmp.Dispose()
+}
+
+# The wizard belongs to the unpacked "<name>.tmp" process, not setup.exe, so
+# look for any Setup process with a visible window; the title is a fallback.
 function Wait-Window {
     for ($i = 0; $i -lt 60; $i++) {
+        $proc = Get-Process | Where-Object {
+            $_.ProcessName -like 'AnonGee-Addin-Setup*' -and $_.MainWindowHandle -ne [IntPtr]::Zero
+        } | Select-Object -First 1
+        if ($proc) { Start-Sleep -Milliseconds 800; Write-Host "window: '$($proc.MainWindowTitle)'"; return $proc.MainWindowHandle }
         $hwnd = [Win32]::FindWindow($null, $WindowTitle)
         if ($hwnd -ne [IntPtr]::Zero) { Start-Sleep -Milliseconds 800; return $hwnd }
         Start-Sleep -Milliseconds 500
     }
-    throw "Setup window '$WindowTitle' did not appear"
+    Save-Screen 'no-window-desktop'
+    Get-Process | Where-Object { $_.MainWindowTitle } | ForEach-Object { Write-Host "visible: $($_.ProcessName) '$($_.MainWindowTitle)'" }
+    throw "Setup window did not appear"
 }
 
 function Save-Window([IntPtr] $hwnd, [string] $name) {
@@ -81,6 +98,7 @@ function Capture-Pages([string] $mode) {
 
 $personalize = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize'
 New-Item -Force $personalize | Out-Null
+Write-Host "session: $([Environment]::UserInteractive) user=$env:USERNAME"
 foreach ($mode in 'light', 'dark') {
     $value = if ($mode -eq 'light') { 1 } else { 0 }
     Set-ItemProperty $personalize -Name AppsUseLightTheme -Value $value -Type DWord
