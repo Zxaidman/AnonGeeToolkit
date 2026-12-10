@@ -1,3 +1,4 @@
+using AnonGee.Features.Modeling.RcAutomation;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace AnonGee.Features.Modeling;
@@ -9,6 +10,7 @@ public static class ModelingServiceCollectionExtensions
     public static IServiceCollection AddModelingTools(this IServiceCollection services)
     {
         ArgumentNullException.ThrowIfNull(services);
+        services.AddSingleton<IRcAutomationService, RevitRcAutomationService>();
         return services;
     }
 }
