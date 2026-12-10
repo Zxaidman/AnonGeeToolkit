@@ -39,7 +39,7 @@ public static class IconLoader
         {
             var image = new BitmapImage();
             image.BeginInit();
-            image.UriSource = new Uri($"pack://application:,,,/{assemblyName};component/Resources/Icons/{relative}", UriKind.Absolute);
+            image.UriSource = PackScheme.Component(assemblyName, $"Resources/Icons/{relative}");
             image.CacheOption = BitmapCacheOption.OnLoad;
             image.EndInit();
             image.Freeze();

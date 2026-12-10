@@ -21,6 +21,7 @@ internal static class XamlFile
     public static object Load(string relativePath)
     {
         var project = RepoFiles.ProjectOf(relativePath);
+        PackScheme.EnsureRegistered(); // as every AnonGee window does before it loads
         Assembly.Load(project); // so the schema context can see the project's types
         var document = XDocument.Load(Path.Combine(RepoFiles.Root, relativePath));
         var root = document.Root ?? throw new InvalidOperationException(relativePath + " is empty");
@@ -32,7 +33,7 @@ internal static class XamlFile
         var context = new ParserContext
         {
             // Relative pack URIs in the XAML resolve against the file's own component path.
-            BaseUri = new Uri($"pack://application:,,,/{project};component/{string.Join('/', relativePath.Split('/').Skip(2))}", UriKind.Absolute),
+            BaseUri = PackScheme.Component(project, string.Join('/', relativePath.Split('/').Skip(2))),
         };
         return System.Windows.Markup.XamlReader.Parse(document.ToString(SaveOptions.DisableFormatting), context);
     }
