@@ -17,13 +17,22 @@ global.json                  .NET 10 SDK (builds the net8 and net10 targets)
 assets/brand/icons/          96 px icon masters, one folder per tool key
 tools/icons/                 make_ribbon_icons.py: masters -> 16/32 px ribbon icons
 src/
-  AnonGee.Core/              no Revit, no WPF: text rules, results, logging
-  AnonGee.Revit/             dispatcher (ExternalEvent), document key, transactions, command base
-  AnonGee.UI/                theme, window manager, dialogs, status badge, icon loader
-  AnonGee.Features.Essentials/   Essential panel tools, each with its icons
+  AnonGee.Core/              no Revit, no WPF: text rules, units, results, settings, logging,
+                             and each tool's pure rules under <Domain>/ folders
+  AnonGee.Excel/             .xlsx read/write (ClosedXML); no Revit, no WPF
+  AnonGee.Revit/             dispatcher (ExternalEvent), document key, transactions,
+                             selection, collectors, parameters, warning swallower, command base
+  AnonGee.UI/                theme, ToolWindow + ToolFrame, dialogs, progress, check lists, icons
+  AnonGee.Features.Essentials/   Essential panel: bulk tools, links, joins, columns, dims, schedules
+  AnonGee.Features.Rebar/        Copy Rebar Visibility, Obscured Rebar, BBS Generator
+  AnonGee.Features.Structural/   Round Element Distance, Draw Floor, Convert Floor, AutoLevel
+  AnonGee.Features.Filters/      One/Multi Filter Parameter, Parameter Combine, Filter View Manager
+  AnonGee.Features.Modeling/     BIM Generation, FramewinToBIM, RC Automation
+  AnonGee.Features.Dev/          Bridge Check, Bridge Listener, Extract Template
   AnonGee.App/               IExternalApplication, DI container, ribbon, .addin manifest
 tests/
   AnonGee.Core.Tests/        xUnit, runs on any OS
+  AnonGee.Excel.Tests/       xUnit, runs on any OS
   AnonGee.Features.Essentials.Tests/   view models with a fake repository (Windows, no Revit)
 ```
 
@@ -32,9 +41,10 @@ tests/
 | Project | May reference | Must not reference |
 | --- | --- | --- |
 | AnonGee.Core | nothing | Revit, WPF |
+| AnonGee.Excel | Core | Revit, WPF |
 | AnonGee.Revit | Core | WPF |
 | AnonGee.UI | Core | Revit |
-| AnonGee.Features.* | Core, Revit, UI | other Features |
+| AnonGee.Features.* | Core, Excel, Revit, UI | other Features |
 | AnonGee.App | everything | |
 
 ## Build
@@ -103,6 +113,49 @@ in any window or dockable pane later without changing this structure. Revit ship
 its own WebView2 runtime and loader; when that work starts, match Revit's
 `Microsoft.Web.WebView2` version rather than bundling a different one.
 
+## Shared building blocks (use these; do not re-write them in a tool)
+
+| Need | Use | Project |
+| --- | --- | --- |
+| Message, yes/no, warning | `IDialogService.Alert / Confirm / ConfirmWarning` | UI |
+| Pick from a list (pyRevit `SelectFromList`) | `IDialogService.Pick(new PickListRequest<T>(...))` | UI |
+| A few big choices (pyRevit `CommandSwitchWindow`) | `IDialogService.Choose` | UI |
+| Result summary with failures and Copy | build a `RunReport`, then `IDialogService.ShowReport` | Core + UI |
+| Open / save file, pick folder | `IDialogService.OpenFile / SaveFile / PickFolder` | UI |
+| Progress bar with Cancel (pyRevit `ProgressBar`) | `IProgressService.Run(title, scope => ...)` | UI |
+| Searchable tick list inside a window | `CheckList<T>` + `<ctl:CheckListBox/>` | UI |
+| Window chrome (header, accent, status, footer) | derive from `ToolWindow`, wrap content in `<ctl:ToolFrame>` | UI |
+| Selection or pick (pyRevit `get_selection`/`pick_elements`) | `uiDoc.SelectedOrPick(predicate, prompt)` | Revit |
+| Typed queries | `doc.InstancesOf<T>()`, `doc.InstancesOf(category, view)`, `doc.TypesOf<T>(category)`, `doc.LevelsByElevation()` | Revit |
+| Parameter text get/set | `param.DisplayValue()`, `param.TrySetFromText(text)`, `elem.LookupOnInstanceOrType(name)` | Revit |
+| Category tests | `elem.IsCategory(...)`, `elem.CategoryName()`, `CategoryExtensions.Columns` | Revit |
+| Transaction (one Ctrl+Z) | `doc.Change(name, ...)` | Revit |
+| Batch transaction without warning pop-ups (pyRevit `swallow_errors`) | `doc.ChangeQuietly(name, ..., out warnings)` | Revit |
+| mm / ft / degrees, parse "1200 mm" | `Length`, `Angle` | Core |
+| "Level 2" before "Level 10" | `NaturalComparer.Instance` | Core |
+| Cluster by coordinate with tolerance | `Grouping.ClusterBy` | Core |
+| Remember last inputs (pyRevit `script.get_config`) | `ISettingsStore.Load<T>(key) / Save` | Core |
+| Excel export / import | `WorkbookWriter.Write(path, SheetTable...)`, `WorkbookReader` | Excel |
+| Log | `FileLog.Info / Error` (%LOCALAPPDATA%\AnonGee\logs) | Core |
+
+When two tools need the same logic, it goes into the lowest project both can see
+(Core first), never copied. A helper used by one tool stays in that tool's folder.
+
+## Theme contract (how a new design system is applied)
+
+Every window derives from `AnonGee.UI.Windows.ToolWindow` and wraps its content in
+`AnonGee.UI.Controls.ToolFrame`. Tool XAML may use only:
+
+- the frame (`Header`, `Subtitle`, `Accent` = Primary / Danger / Neutral, `Status`, `IsBusy`, `Footer`);
+- the named styles in `Themes/Controls.xaml` and `Themes/Typography.xaml`
+  (`ButtonPrimary`, `ButtonSecondary`, `ButtonGhost`, `ButtonDanger`, `InputTextBox`,
+  `InputComboBox`, `InputCheckBox`, `InputListBox`, `TextH3`, `TextBody`, `TextCaption`, ...);
+- the shared controls (`CheckListBox`, `StatusBadge`) and converters.
+
+No colours, fonts or header layouts in tool XAML. A new design system replaces the
+dictionaries in `src/AnonGee.UI/Themes/` (keeping the keys) and `Frame.xaml`, and
+every tool window follows without being edited.
+
 ## Porting a tool: checklist
 
 1. Read the pyRevit tool (`script.py`, `bundle.yaml`, any shared lib) and its tests.
@@ -118,9 +171,10 @@ its own WebView2 runtime and loader; when that work starts, match Revit's
    `python tools/icons/make_ribbon_icons.py src/<FeatureProject> <ToolKey>`.
    Ribbon buttons get 16 px and 32 px; the dark variant is used when Revit's theme
    is dark.
-6. **Ribbon:** add the button to `src/AnonGee.App/Ribbon/RibbonLayout.cs` in the
-   same panel and stack as the pyRevit tab, with the tooltip and long description
-   from `bundle.yaml`.
+6. **Ribbon:** define the button in the feature's fragment file
+   `src/AnonGee.App/Ribbon/Features/<Feature>Ribbon.cs` (tooltip and long description
+   from `bundle.yaml`), and place it in `RibbonLayout.cs` in the same panel and
+   stack as the pyRevit tab.
 7. Add a thin command class (`[Transaction(TransactionMode.Manual)]`, derived from
    `AnonGeeCommand`) and register services in the feature's `Add...()` method.
 8. Build for 2025, 2026 and 2027; test in Revit.

@@ -19,8 +19,8 @@ public class BulkDeleteViewModelTests
     {
         var (vm, _, _) = await LoadedAsync();
 
-        Assert.Equal(["AG-Center", "AG-Hidden", "Thin Lines"], vm.Items.Select(i => i.Name));
-        Assert.Equal("0 of 3 selected", vm.CountText);
+        Assert.Equal(["AG-Center", "AG-Hidden", "Thin Lines"], vm.List.Items.Select(i => i.Label));
+        Assert.Equal("0 of 3 selected", vm.List.CountText);
         Assert.Equal(StatusKind.Info, vm.Status.Kind);
     }
 
@@ -29,11 +29,11 @@ public class BulkDeleteViewModelTests
     {
         var (vm, _, _) = await LoadedAsync();
 
-        vm.SearchText = "ag-";
-        vm.SelectAllCommand.Execute(null);
+        vm.List.SearchText = "ag-";
+        vm.List.SelectAllCommand.Execute(null);
 
-        Assert.Equal(2, vm.Items.Count(i => i.IsChecked));
-        Assert.Equal("2 of 3 selected", vm.CountText);
+        Assert.Equal(2, vm.List.Items.Count(i => i.IsChecked));
+        Assert.Equal("2 of 3 selected", vm.List.CountText);
     }
 
     [Fact]
@@ -42,7 +42,7 @@ public class BulkDeleteViewModelTests
         var (vm, _, _) = await LoadedAsync();
 
         Assert.False(vm.DeleteCommand.CanExecute(null));
-        vm.Items[0].IsChecked = true;
+        vm.List.Items[0].IsChecked = true;
         Assert.True(vm.DeleteCommand.CanExecute(null));
     }
 
@@ -50,7 +50,7 @@ public class BulkDeleteViewModelTests
     public async Task Delete_asks_first_and_does_nothing_on_no()
     {
         var (vm, repo, dialogs) = await LoadedAsync(confirm: false);
-        vm.Items[0].IsChecked = true;
+        vm.List.Items[0].IsChecked = true;
 
         await vm.DeleteCommand.ExecuteAsync(null);
 
@@ -62,12 +62,12 @@ public class BulkDeleteViewModelTests
     public async Task Delete_removes_ticked_items_and_reloads()
     {
         var (vm, repo, _) = await LoadedAsync();
-        vm.Items.Single(i => i.Name == "Thin Lines").IsChecked = true;
+        vm.List.Items.Single(i => i.Label == "Thin Lines").IsChecked = true;
 
         await vm.DeleteCommand.ExecuteAsync(null);
 
         Assert.Equal([3L], repo.Deleted);
-        Assert.Equal(["AG-Center", "AG-Hidden"], vm.Items.Select(i => i.Name));
+        Assert.Equal(["AG-Center", "AG-Hidden"], vm.List.Items.Select(i => i.Label));
         Assert.Equal(StatusMessage.Success("Deleted 1 line style"), vm.Status);
     }
 
@@ -75,13 +75,13 @@ public class BulkDeleteViewModelTests
     public async Task Delete_refuses_when_the_user_switched_models()
     {
         var (vm, repo, _) = await LoadedAsync();
-        vm.Items[0].IsChecked = true;
+        vm.List.Items[0].IsChecked = true;
         repo.ActiveModel = new("Tower B", @"C:\Models\Tower B.rvt");
 
         await vm.DeleteCommand.ExecuteAsync(null);
 
         Assert.Empty(repo.Deleted);
         Assert.Equal(StatusKind.Error, vm.Status.Kind);
-        Assert.Equal("0 of 3 selected", vm.CountText); // reloaded from the new model
+        Assert.Equal("0 of 3 selected", vm.List.CountText); // reloaded from the new model
     }
 }

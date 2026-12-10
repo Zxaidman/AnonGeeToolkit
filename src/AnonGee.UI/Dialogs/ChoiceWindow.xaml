@@ -1,0 +1,24 @@
+<win:ToolWindow x:Class="AnonGee.UI.Dialogs.ChoiceWindow"
+                xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:win="clr-namespace:AnonGee.UI.Windows"
+                xmlns:ctl="clr-namespace:AnonGee.UI.Controls"
+                SizeToContent="Height" Width="400" ResizeMode="NoResize">
+    <ctl:ToolFrame x:Name="Frame">
+        <ctl:ToolFrame.Footer>
+            <Button Content="Cancel" Style="{StaticResource ButtonGhost}" Width="84" IsCancel="True"/>
+        </ctl:ToolFrame.Footer>
+        <StackPanel>
+            <TextBlock x:Name="MessageText" Style="{StaticResource TextBody}" TextWrapping="Wrap" Margin="0,0,0,12"/>
+            <ItemsControl x:Name="Options" Focusable="False">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Button Content="{Binding Text}" Tag="{Binding Index}" Style="{StaticResource ButtonSecondary}"
+                                HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Margin="0,0,0,8"
+                                Padding="14,8" Click="OnOptionClick"/>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </ctl:ToolFrame>
+</win:ToolWindow>

@@ -18,6 +18,9 @@
          the reverse. -->
     <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="8.0.1" />
 
+    <!-- Excel read/write (MIT). Pulls DocumentFormat.OpenXml (MIT). -->
+    <PackageVersion Include="ClosedXML" Version="0.105.1" />
+
     <!-- Versioning from git tags (Apache-2.0). -->
     <PackageVersion Include="MinVer" Version="7.0.0" />
 

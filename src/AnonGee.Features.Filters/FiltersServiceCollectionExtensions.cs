@@ -1,0 +1,14 @@
+using Microsoft.Extensions.DependencyInjection;
+
+namespace AnonGee.Features.Filters;
+
+/// <summary>Registers the services of the Filters tools.</summary>
+public static class FiltersServiceCollectionExtensions
+{
+    /// <summary>Adds the services the Filters tools need. Called once by the add-in at startup.</summary>
+    public static IServiceCollection AddFilterTools(this IServiceCollection services)
+    {
+        ArgumentNullException.ThrowIfNull(services);
+        return services;
+    }
+}

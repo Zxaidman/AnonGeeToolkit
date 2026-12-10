@@ -1,94 +1,72 @@
-<Window x:Class="AnonGee.Features.Essentials.BulkTools.BulkRenameWindow"
-        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:local="clr-namespace:AnonGee.Features.Essentials.BulkTools"
-        xmlns:ui="clr-namespace:AnonGee.UI.Controls;assembly=AnonGee.UI"
-        xmlns:conv="clr-namespace:AnonGee.UI.Converters;assembly=AnonGee.UI"
-        mc:Ignorable="d"
-        d:DataContext="{d:DesignInstance Type=local:BulkRenameViewModel}"
-        Title="{Binding Title}"
-        Height="470" Width="460" MinHeight="420" MinWidth="380"
-        WindowStartupLocation="CenterOwner" ResizeMode="CanResize"
-        ShowInTaskbar="False" UseLayoutRounding="True">
-    <Window.Resources>
-        <ResourceDictionary>
-            <ResourceDictionary.MergedDictionaries>
-                <ResourceDictionary Source="pack://application:,,,/AnonGee.UI;component/Themes/Theme.xaml"/>
-            </ResourceDictionary.MergedDictionaries>
-            <conv:EmptyToVisibleConverter x:Key="EmptyToVisible"/>
-        </ResourceDictionary>
-    </Window.Resources>
-
-    <DockPanel LastChildFill="True" Background="{StaticResource BrushPureWhite}">
-        <Border DockPanel.Dock="Top" Background="{StaticResource BrushCharcoalBlack}" Padding="16,14">
-            <TextBlock Text="{Binding Title}" Style="{StaticResource TextH2OnDark}" Margin="0"/>
-        </Border>
-        <Rectangle DockPanel.Dock="Top" Height="3" Fill="{StaticResource BrushVividRed}"/>
-
-        <Border DockPanel.Dock="Bottom" Background="{StaticResource BrushOffWhite}"
-                BorderBrush="{StaticResource BrushLightBorder}" BorderThickness="0,1,0,0" Padding="16,7">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
-                <ui:StatusBadge Grid.Column="0" Message="{Binding Status}" HorizontalAlignment="Left" VerticalAlignment="Center"/>
-                <TextBlock Grid.Column="1" Text="{Binding CountText}" Style="{StaticResource TextCaption}"
-                           VerticalAlignment="Center" Margin="12,0"/>
-                <Button Grid.Column="2" Content="Close" Style="{StaticResource ButtonGhost}" Width="80"
-                        Click="OnCloseClick" IsCancel="True"/>
+<win:ToolWindow x:Class="AnonGee.Features.Essentials.BulkTools.BulkRenameWindow"
+                xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                xmlns:local="clr-namespace:AnonGee.Features.Essentials.BulkTools"
+                xmlns:win="clr-namespace:AnonGee.UI.Windows;assembly=AnonGee.UI"
+                xmlns:ctl="clr-namespace:AnonGee.UI.Controls;assembly=AnonGee.UI"
+                xmlns:conv="clr-namespace:AnonGee.UI.Converters;assembly=AnonGee.UI"
+                mc:Ignorable="d"
+                d:DataContext="{d:DesignInstance Type=local:BulkRenameViewModel}"
+                Title="{Binding Title}"
+                Height="470" Width="460" MinHeight="420" MinWidth="380">
+    <win:ToolWindow.Resources>
+        <conv:EmptyToVisibleConverter x:Key="EmptyToVisible"/>
+    </win:ToolWindow.Resources>
+    <ctl:ToolFrame Header="{Binding Title}" Status="{Binding Status}" IsBusy="{Binding IsBusy}">
+        <ctl:ToolFrame.Footer>
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="{Binding CountText}" Style="{StaticResource TextCaption}" VerticalAlignment="Center" Margin="12,0"/>
+                <Button Content="Close" Style="{StaticResource ButtonGhost}" Width="80" Click="OnCloseClick" IsCancel="True"/>
+            </StackPanel>
+        </ctl:ToolFrame.Footer>
+        <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+    
+                <TextBlock Grid.Row="0" Text="Find &amp; Replace" Style="{StaticResource TextH3}" Margin="0,0,0,10"/>
+    
+                <TextBlock Grid.Row="1" Text="Existing names (reference)" Style="{StaticResource TextCaption}" Margin="0,0,0,4"/>
+                <ComboBox Grid.Row="2" Style="{StaticResource InputComboBox}" ItemsSource="{Binding Names}"
+                          Margin="0,0,0,12" ToolTip="Every current name, for reference"/>
+    
+                <TextBlock Grid.Row="3" Text="Find text" Style="{StaticResource TextCaption}" Margin="0,0,0,4"/>
+                <Grid Grid.Row="4" Margin="0,0,0,8">
+                    <TextBox Style="{StaticResource InputTextBox}" AutomationProperties.Name="Find text"
+                             Text="{Binding FindText, UpdateSourceTrigger=PropertyChanged}"/>
+                    <TextBlock Text="Text to find in names..." IsHitTestVisible="False" Margin="10,0" VerticalAlignment="Center"
+                               FontFamily="{StaticResource FontSans}" FontSize="{StaticResource FontSizeBody}"
+                               Foreground="{StaticResource BrushMidGrey}"
+                               Visibility="{Binding FindText, Converter={StaticResource EmptyToVisible}}"/>
+                </Grid>
+    
+                <TextBlock Grid.Row="5" Text="Replace with" Style="{StaticResource TextCaption}" Margin="0,0,0,4"/>
+                <Grid Grid.Row="6" Margin="0,0,0,10">
+                    <TextBox Style="{StaticResource InputTextBox}" AutomationProperties.Name="Replace with"
+                             Text="{Binding ReplaceText, UpdateSourceTrigger=PropertyChanged}"/>
+                    <TextBlock Text="Leave empty to delete the found text..." IsHitTestVisible="False" Margin="10,0"
+                               VerticalAlignment="Center" FontFamily="{StaticResource FontSans}"
+                               FontSize="{StaticResource FontSizeBody}" Foreground="{StaticResource BrushMidGrey}"
+                               Visibility="{Binding ReplaceText, Converter={StaticResource EmptyToVisible}}"/>
+                </Grid>
+    
+                <CheckBox Grid.Row="7" Style="{StaticResource InputCheckBox}" Content="Match case"
+                          IsChecked="{Binding MatchCase}" ToolTip="When on, the search is case-sensitive"/>
+    
+                <Button Grid.Row="9" Content="Rename" Style="{StaticResource ButtonPrimary}" Width="140"
+                        HorizontalAlignment="Right" Command="{Binding RenameCommand}"
+                        ToolTip="Rename every matching item"/>
             </Grid>
-        </Border>
-
-        <Grid Margin="20,14,20,12">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="*"/>
-                <RowDefinition Height="Auto"/>
-            </Grid.RowDefinitions>
-
-            <TextBlock Grid.Row="0" Text="Find &amp; Replace" Style="{StaticResource TextH3}" Margin="0,0,0,10"/>
-
-            <TextBlock Grid.Row="1" Text="Existing names (reference)" Style="{StaticResource TextCaption}" Margin="0,0,0,4"/>
-            <ComboBox Grid.Row="2" Style="{StaticResource InputComboBox}" ItemsSource="{Binding Names}"
-                      Margin="0,0,0,12" ToolTip="Every current name, for reference"/>
-
-            <TextBlock Grid.Row="3" Text="Find text" Style="{StaticResource TextCaption}" Margin="0,0,0,4"/>
-            <Grid Grid.Row="4" Margin="0,0,0,8">
-                <TextBox Style="{StaticResource InputTextBox}" AutomationProperties.Name="Find text"
-                         Text="{Binding FindText, UpdateSourceTrigger=PropertyChanged}"/>
-                <TextBlock Text="Text to find in names..." IsHitTestVisible="False" Margin="10,0" VerticalAlignment="Center"
-                           FontFamily="{StaticResource FontSans}" FontSize="{StaticResource FontSizeBody}"
-                           Foreground="{StaticResource BrushMidGrey}"
-                           Visibility="{Binding FindText, Converter={StaticResource EmptyToVisible}}"/>
-            </Grid>
-
-            <TextBlock Grid.Row="5" Text="Replace with" Style="{StaticResource TextCaption}" Margin="0,0,0,4"/>
-            <Grid Grid.Row="6" Margin="0,0,0,10">
-                <TextBox Style="{StaticResource InputTextBox}" AutomationProperties.Name="Replace with"
-                         Text="{Binding ReplaceText, UpdateSourceTrigger=PropertyChanged}"/>
-                <TextBlock Text="Leave empty to delete the found text..." IsHitTestVisible="False" Margin="10,0"
-                           VerticalAlignment="Center" FontFamily="{StaticResource FontSans}"
-                           FontSize="{StaticResource FontSizeBody}" Foreground="{StaticResource BrushMidGrey}"
-                           Visibility="{Binding ReplaceText, Converter={StaticResource EmptyToVisible}}"/>
-            </Grid>
-
-            <CheckBox Grid.Row="7" Style="{StaticResource InputCheckBox}" Content="Match case"
-                      IsChecked="{Binding MatchCase}" ToolTip="When on, the search is case-sensitive"/>
-
-            <Button Grid.Row="9" Content="Rename" Style="{StaticResource ButtonPrimary}" Width="140"
-                    HorizontalAlignment="Right" Command="{Binding RenameCommand}"
-                    ToolTip="Rename every matching item"/>
-        </Grid>
-    </DockPanel>
-</Window>
+    </ctl:ToolFrame>
+</win:ToolWindow>

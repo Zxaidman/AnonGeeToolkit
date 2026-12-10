@@ -2,9 +2,16 @@ using System.Reflection;
 using AnonGee.App.Hosting;
 using AnonGee.App.Ribbon;
 using AnonGee.Core.Diagnostics;
+using AnonGee.Core.Settings;
 using AnonGee.Features.Essentials;
+using AnonGee.Features.Rebar;
+using AnonGee.Features.Structural;
+using AnonGee.Features.Filters;
+using AnonGee.Features.Modeling;
+using AnonGee.Features.Dev;
 using AnonGee.Revit.Hosting;
 using AnonGee.Revit.Threading;
+using AnonGee.UI.Progress;
 using AnonGee.UI.Windows;
 using Autodesk.Revit.UI;
 using Autodesk.Revit.UI.Events;
@@ -89,9 +96,16 @@ public sealed class AnonGeeApplication : IExternalApplication
         services.AddSingleton<IOwnerWindowProvider>(new RevitOwnerWindowProvider(application.MainWindowHandle));
         services.AddSingleton<IWindowManager, WindowManager>();
         services.AddSingleton<IDialogService, DialogService>();
+        services.AddSingleton<IProgressService, ProgressService>();
+        services.AddSingleton<ISettingsStore>(new JsonSettingsStore());
 
         // Features, one line per feature project.
         services.AddEssentials();
+        services.AddRebarTools();
+        services.AddStructuralTools();
+        services.AddFilterTools();
+        services.AddModelingTools();
+        services.AddDevTools();
 
         return services;
     }

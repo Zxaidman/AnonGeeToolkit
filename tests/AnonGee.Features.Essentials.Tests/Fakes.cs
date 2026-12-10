@@ -2,6 +2,7 @@ using AnonGee.Core.Results;
 using AnonGee.Core.Text;
 using AnonGee.Features.Essentials.BulkTools;
 using AnonGee.Revit.Documents;
+using AnonGee.UI.Dialogs;
 using AnonGee.UI.Windows;
 
 namespace AnonGee.Features.Essentials.Tests;
@@ -52,7 +53,7 @@ internal sealed class FakeRepository(params string[] names) : IBulkTargetReposit
     }
 }
 
-/// <summary>Answers every confirmation with a fixed choice.</summary>
+/// <summary>Answers every confirmation with a fixed choice; anything else is not expected in these tests.</summary>
 internal sealed class FakeDialogs(bool answer) : IDialogService
 {
     public int Asked { get; private set; }
@@ -62,4 +63,24 @@ internal sealed class FakeDialogs(bool answer) : IDialogService
         Asked++;
         return answer;
     }
+
+    public bool Confirm(string title, string message, string confirmText = "OK", MessageKind kind = MessageKind.Info)
+    {
+        Asked++;
+        return answer;
+    }
+
+    public void Alert(string title, string message, MessageKind kind = MessageKind.Info) => throw new NotSupportedException();
+
+    public int Choose(string title, string message, IReadOnlyList<string> options) => throw new NotSupportedException();
+
+    public IReadOnlyList<T>? Pick<T>(PickListRequest<T> request) => throw new NotSupportedException();
+
+    public void ShowReport(RunReport report) => throw new NotSupportedException();
+
+    public string? OpenFile(string title, string filter, string? initialDirectory = null) => throw new NotSupportedException();
+
+    public string? SaveFile(string title, string filter, string defaultFileName, string? initialDirectory = null) => throw new NotSupportedException();
+
+    public string? PickFolder(string title, string? initialDirectory = null) => throw new NotSupportedException();
 }

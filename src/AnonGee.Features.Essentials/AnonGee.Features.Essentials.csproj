@@ -22,5 +22,6 @@
     <ProjectReference Include="..\AnonGee.Core\AnonGee.Core.csproj" />
     <ProjectReference Include="..\AnonGee.Revit\AnonGee.Revit.csproj" />
     <ProjectReference Include="..\AnonGee.UI\AnonGee.UI.csproj" />
+    <ProjectReference Include="..\AnonGee.Excel\AnonGee.Excel.csproj" />
   </ItemGroup>
 </Project>

@@ -1,13 +1,11 @@
 <!--
-  The AnonGee design system for every C# window. Merge it once per window:
+  The AnonGee design system for every C# window. Windows derived from
+  AnonGee.UI.Windows.ToolWindow get it automatically; anything else merges it:
 
-    <Window.Resources>
-      <ResourceDictionary>
-        <ResourceDictionary.MergedDictionaries>
-          <ResourceDictionary Source="pack://application:,,,/AnonGee.UI;component/Themes/Theme.xaml"/>
-        </ResourceDictionary.MergedDictionaries>
-      </ResourceDictionary>
-    </Window.Resources>
+    <ResourceDictionary Source="pack://application:,,,/AnonGee.UI;component/Themes/Theme.xaml"/>
+
+  Frame.xaml styles the shared ToolFrame (header, accent, footer). Swapping the
+  design system means replacing these dictionaries, keeping their keys.
 
   The five dictionaries are copied unchanged from AnonGee.extension/Resources so
   pyRevit and C# windows look identical during the migration. Edit both until the
@@ -21,5 +19,6 @@
         <ResourceDictionary Source="pack://application:,,,/AnonGee.UI;component/Themes/Controls.xaml"/>
         <ResourceDictionary Source="pack://application:,,,/AnonGee.UI;component/Themes/Panels.xaml"/>
         <ResourceDictionary Source="pack://application:,,,/AnonGee.UI;component/Themes/Icons.xaml"/>
+        <ResourceDictionary Source="pack://application:,,,/AnonGee.UI;component/Themes/Frame.xaml"/>
     </ResourceDictionary.MergedDictionaries>
 </ResourceDictionary>

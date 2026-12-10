@@ -84,6 +84,7 @@ internal sealed class RibbonBuilder
     private static RibbonItemData ToData(RibbonEntry entry) => entry switch
     {
         ButtonEntry button => ToButtonData(button),
+        SplitEntry split => new SplitButtonData(split.Key, split.Text),
         PulldownEntry pulldown => new PulldownButtonData(pulldown.Key, pulldown.Text) { ToolTip = pulldown.ToolTip },
         _ => throw new InvalidOperationException($"{entry.GetType().Name} cannot be placed here."),
     };
@@ -99,6 +100,17 @@ internal sealed class RibbonBuilder
     {
         switch (item, entry)
         {
+            case (SplitButton split, SplitEntry definition):
+                _iconTargets.Add((split, definition.Key, definition.IconAssembly));
+                foreach (var child in definition.Buttons)
+                {
+                    var button = split.AddPushButton(ToButtonData(child));
+                    _iconTargets.Add((button, child.Key, child.IconAssembly));
+                }
+
+                split.IsSynchronizedWithCurrentItem = true;
+                break;
+
             case (PulldownButton pulldown, PulldownEntry definition):
                 _iconTargets.Add((pulldown, definition.Key, definition.IconAssembly));
                 foreach (var child in definition.Buttons)

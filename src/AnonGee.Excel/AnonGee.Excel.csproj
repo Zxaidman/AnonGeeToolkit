@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Excel read/write for every tool, on ClosedXML (MIT). No Revit, no WPF, so it is
+    tested on any OS. Tools describe sheets as plain tables; only this project knows
+    ClosedXML, so the library can be swapped without touching a tool.
+
+    Limits to know: ClosedXML reads and writes .xlsx/.xlsm only (not legacy .xls), and
+    does not evaluate VBA. Read .xlsm data is fine; macros are preserved on save only
+    when the original file is opened and saved back.
+  -->
+  <PropertyGroup>
+    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
+    <RootNamespace>AnonGee.Excel</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="ClosedXML" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\AnonGee.Core\AnonGee.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="AnonGee.Excel.Tests" />
+  </ItemGroup>
+</Project>

@@ -14,7 +14,7 @@
     <TargetFramework>$(RevitTargetFramework)</TargetFramework>
     <UseWPF>true</UseWPF>
     <RootNamespace>AnonGee.App</RootNamespace>
-    <!-- Copy NuGet dependencies (MVVM, DI) next to the DLL; Revit does not restore packages. -->
+    <!-- Copy NuGet dependencies (MVVM, DI, ClosedXML) next to the DLL; Revit does not restore packages. -->
     <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
   </PropertyGroup>
   <ItemGroup>
@@ -26,7 +26,13 @@
     <ProjectReference Include="..\AnonGee.Core\AnonGee.Core.csproj" />
     <ProjectReference Include="..\AnonGee.Revit\AnonGee.Revit.csproj" />
     <ProjectReference Include="..\AnonGee.UI\AnonGee.UI.csproj" />
+    <ProjectReference Include="..\AnonGee.Excel\AnonGee.Excel.csproj" />
     <ProjectReference Include="..\AnonGee.Features.Essentials\AnonGee.Features.Essentials.csproj" />
+    <ProjectReference Include="..\AnonGee.Features.Rebar\AnonGee.Features.Rebar.csproj" />
+    <ProjectReference Include="..\AnonGee.Features.Structural\AnonGee.Features.Structural.csproj" />
+    <ProjectReference Include="..\AnonGee.Features.Filters\AnonGee.Features.Filters.csproj" />
+    <ProjectReference Include="..\AnonGee.Features.Modeling\AnonGee.Features.Modeling.csproj" />
+    <ProjectReference Include="..\AnonGee.Features.Dev\AnonGee.Features.Dev.csproj" />
   </ItemGroup>
   <ItemGroup>
     <None Include="AnonGee.addin" />

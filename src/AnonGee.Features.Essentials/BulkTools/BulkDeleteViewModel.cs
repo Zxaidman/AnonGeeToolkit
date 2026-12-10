@@ -1,9 +1,7 @@
-using System.Collections.ObjectModel;
-using System.ComponentModel;
-using System.Windows.Data;
 using AnonGee.Core.Diagnostics;
 using AnonGee.Core.Text;
 using AnonGee.Revit.Documents;
+using AnonGee.UI.Lists;
 using AnonGee.UI.Status;
 using AnonGee.UI.Windows;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -14,7 +12,10 @@ namespace AnonGee.Features.Essentials.BulkTools;
 /// <summary>
 /// Bulk Delete window: search, tick, delete in one transaction.
 /// </summary>
-/// <remarks>Behaviour matches <c>lib/anongee_bulktools/bulk_delete.py</c> (1.0.0).</remarks>
+/// <remarks>
+/// Behaviour matches <c>lib/anongee_bulktools/bulk_delete.py</c> (1.0.0). Search, ticking
+/// and counting come from the shared <see cref="CheckList{T}"/>.
+/// </remarks>
 public sealed partial class BulkDeleteViewModel : ObservableObject
 {
     private readonly IBulkTargetRepository _repository;
@@ -27,8 +28,7 @@ public sealed partial class BulkDeleteViewModel : ObservableObject
         _repository = repository ?? throw new ArgumentNullException(nameof(repository));
         _dialogs = dialogs ?? throw new ArgumentNullException(nameof(dialogs));
         Info = BulkTargetInfo.For(target);
-        ItemsView = CollectionViewSource.GetDefaultView(Items);
-        ItemsView.Filter = o => o is SelectableItem row && (SearchText.Length == 0 || NameReplacer.Matches(row.Name, SearchText, matchCase: false));
+        List.CheckedChanged += (_, _) => DeleteCommand.NotifyCanExecuteChanged();
     }
 
     /// <summary>What the tool works on.</summary>
@@ -37,23 +37,12 @@ public sealed partial class BulkDeleteViewModel : ObservableObject
     /// <summary>Window title, for example "Delete Line Styles".</summary>
     public string Title => $"Delete {Info.Title}";
 
-    /// <summary>Every element of the target kind.</summary>
-    public ObservableCollection<SelectableItem> Items { get; } = [];
-
-    /// <summary>The rows the search box lets through.</summary>
-    public ICollectionView ItemsView { get; }
-
-    /// <summary>Search text; filters the list as the user types.</summary>
-    [ObservableProperty]
-    private string _searchText = string.Empty;
+    /// <summary>Every element of the target kind, by id, searchable and tickable.</summary>
+    public CheckList<long> List { get; } = new();
 
     /// <summary>Footer badge.</summary>
     [ObservableProperty]
     private StatusMessage _status = StatusMessage.Info("Loading...");
-
-    /// <summary>Footer count, for example "3 of 12 selected".</summary>
-    [ObservableProperty]
-    private string _countText = string.Empty;
 
     /// <summary>True while a call into Revit is running.</summary>
     [ObservableProperty]
@@ -68,7 +57,7 @@ public sealed partial class BulkDeleteViewModel : ObservableObject
         try
         {
             await ReloadAsync().ConfigureAwait(true);
-            Status = StatusMessage.Info($"{Plural.Of(Items.Count, Info.Noun)}, none selected");
+            Status = StatusMessage.Info($"{Plural.Of(List.Items.Count, Info.Noun)}, none selected");
         }
 #pragma warning disable CA1031 // Show every failure in the window; an exception escaping an async command would reach Revit.
         catch (Exception ex)
@@ -83,33 +72,13 @@ public sealed partial class BulkDeleteViewModel : ObservableObject
         }
     }
 
-    /// <summary>Ticks every row the search currently shows.</summary>
-    [RelayCommand]
-    private void SelectAll()
-    {
-        foreach (var row in ItemsView.Cast<SelectableItem>())
-        {
-            row.IsChecked = true;
-        }
-    }
-
-    /// <summary>Unticks every row, shown or not.</summary>
-    [RelayCommand]
-    private void SelectNone()
-    {
-        foreach (var row in Items)
-        {
-            row.IsChecked = false;
-        }
-    }
-
-    private bool CanDelete() => !IsBusy && Items.Any(r => r.IsChecked);
+    private bool CanDelete() => !IsBusy && List.CheckedCount > 0;
 
     /// <summary>Asks for confirmation, then deletes the ticked rows.</summary>
     [RelayCommand(CanExecute = nameof(CanDelete))]
     private async Task DeleteAsync()
     {
-        var selected = Items.Where(r => r.IsChecked).Select(r => r.Item.Id).ToList();
+        var selected = List.CheckedValues;
         if (selected.Count == 0 || _document is null)
         {
             Status = StatusMessage.Error($"Select at least one {Info.Noun} to delete.");
@@ -148,12 +117,6 @@ public sealed partial class BulkDeleteViewModel : ObservableObject
         }
     }
 
-    partial void OnSearchTextChanged(string value)
-    {
-        ItemsView.Refresh();
-        UpdateCount();
-    }
-
     /// <summary>Reloads after a model switch; a failure here only leaves the old list.</summary>
     private async Task TryReloadAsync()
     {
@@ -173,34 +136,6 @@ public sealed partial class BulkDeleteViewModel : ObservableObject
     {
         var snapshot = await _repository.LoadAsync(Info.Target).ConfigureAwait(true);
         _document = snapshot.Document;
-
-        foreach (var row in Items)
-        {
-            row.PropertyChanged -= OnRowChanged;
-        }
-
-        Items.Clear();
-        foreach (var item in snapshot.Items)
-        {
-            var row = new SelectableItem(item);
-            row.PropertyChanged += OnRowChanged;
-            Items.Add(row);
-        }
-
-        UpdateCount();
-    }
-
-    private void OnRowChanged(object? sender, PropertyChangedEventArgs e)
-    {
-        if (e.PropertyName == nameof(SelectableItem.IsChecked))
-        {
-            UpdateCount();
-        }
-    }
-
-    private void UpdateCount()
-    {
-        CountText = $"{Items.Count(r => r.IsChecked)} of {Items.Count} selected";
-        DeleteCommand.NotifyCanExecuteChanged();
+        List.Reset(snapshot.Items.Select(i => new SelectableItem<long>(i.Id, i.Name)), keepOrder: true);
     }
 }

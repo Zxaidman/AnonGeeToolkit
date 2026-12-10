@@ -1,99 +1,27 @@
-<Window x:Class="AnonGee.Features.Essentials.BulkTools.BulkDeleteWindow"
-        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:local="clr-namespace:AnonGee.Features.Essentials.BulkTools"
-        xmlns:ui="clr-namespace:AnonGee.UI.Controls;assembly=AnonGee.UI"
-        xmlns:conv="clr-namespace:AnonGee.UI.Converters;assembly=AnonGee.UI"
-        mc:Ignorable="d"
-        d:DataContext="{d:DesignInstance Type=local:BulkDeleteViewModel}"
-        Title="{Binding Title}"
-        Height="560" Width="460" MinHeight="460" MinWidth="380"
-        WindowStartupLocation="CenterOwner" ResizeMode="CanResize"
-        ShowInTaskbar="False" UseLayoutRounding="True">
-    <Window.Resources>
-        <ResourceDictionary>
-            <ResourceDictionary.MergedDictionaries>
-                <ResourceDictionary Source="pack://application:,,,/AnonGee.UI;component/Themes/Theme.xaml"/>
-            </ResourceDictionary.MergedDictionaries>
-            <conv:EmptyToVisibleConverter x:Key="EmptyToVisible"/>
-        </ResourceDictionary>
-    </Window.Resources>
-
-    <DockPanel LastChildFill="True" Background="{StaticResource BrushPureWhite}">
-        <!-- Header -->
-        <Border DockPanel.Dock="Top" Background="{StaticResource BrushCharcoalBlack}" Padding="16,14">
-            <TextBlock Text="{Binding Title}" Style="{StaticResource TextH2OnDark}" Margin="0"/>
-        </Border>
-        <!-- Error Red accent rule: this tool deletes -->
-        <Rectangle DockPanel.Dock="Top" Height="3" Fill="{StaticResource BrushErrorRed}"/>
-
-        <!-- Footer -->
-        <Border DockPanel.Dock="Bottom" Background="{StaticResource BrushOffWhite}"
-                BorderBrush="{StaticResource BrushLightBorder}" BorderThickness="0,1,0,0" Padding="16,7">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
-                <ui:StatusBadge Grid.Column="0" Message="{Binding Status}" HorizontalAlignment="Left" VerticalAlignment="Center"/>
-                <TextBlock Grid.Column="1" Text="{Binding CountText}" Style="{StaticResource TextCaption}"
-                           VerticalAlignment="Center" Margin="12,0"/>
-                <Button Grid.Column="2" Content="Close" Style="{StaticResource ButtonGhost}" Width="80"
-                        Click="OnCloseClick" IsCancel="True"/>
-            </Grid>
-        </Border>
-
-        <!-- Content -->
-        <Grid Margin="20,14,20,12">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="*"/>
-                <RowDefinition Height="Auto"/>
-            </Grid.RowDefinitions>
-
-            <TextBlock Grid.Row="0" Text="Select items to delete" Style="{StaticResource TextH3}" Margin="0,0,0,6"/>
-
-            <Grid Grid.Row="1" Margin="0,0,0,8">
-                <TextBox Style="{StaticResource InputTextBox}"
-                         Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
-                         AutomationProperties.Name="Search names"/>
-                <TextBlock Text="Search names..." IsHitTestVisible="False" Margin="10,0" VerticalAlignment="Center"
-                           FontFamily="{StaticResource FontSans}" FontSize="{StaticResource FontSizeBody}"
-                           Foreground="{StaticResource BrushMidGrey}"
-                           Visibility="{Binding SearchText, Converter={StaticResource EmptyToVisible}}"/>
-            </Grid>
-
-            <ListBox Grid.Row="2" Style="{StaticResource InputListBox}" ItemsSource="{Binding ItemsView}"
-                     SelectionMode="Single" VirtualizingPanel.IsVirtualizing="True"
-                     VirtualizingPanel.VirtualizationMode="Recycling">
-                <ListBox.ItemTemplate>
-                    <DataTemplate DataType="{x:Type local:SelectableItem}">
-                        <CheckBox IsChecked="{Binding IsChecked}" Margin="2">
-                            <TextBlock Text="{Binding Name}"/>
-                        </CheckBox>
-                    </DataTemplate>
-                </ListBox.ItemTemplate>
-            </ListBox>
-
-            <Grid Grid.Row="3" Margin="0,12,0,0">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
-                <StackPanel Grid.Column="0" Orientation="Horizontal">
-                    <Button Content="All" Style="{StaticResource ButtonSecondary}" Width="72"
-                            Command="{Binding SelectAllCommand}" ToolTip="Select all listed items"/>
-                    <Button Content="None" Style="{StaticResource ButtonSecondary}" Width="72" Margin="8,0,0,0"
-                            Command="{Binding SelectNoneCommand}" ToolTip="Deselect all items"/>
-                </StackPanel>
-                <Button Grid.Column="2" Content="Delete Selected" Style="{StaticResource ButtonDanger}" Width="150"
+<win:ToolWindow x:Class="AnonGee.Features.Essentials.BulkTools.BulkDeleteWindow"
+                xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                xmlns:local="clr-namespace:AnonGee.Features.Essentials.BulkTools"
+                xmlns:win="clr-namespace:AnonGee.UI.Windows;assembly=AnonGee.UI"
+                xmlns:ctl="clr-namespace:AnonGee.UI.Controls;assembly=AnonGee.UI"
+                mc:Ignorable="d"
+                d:DataContext="{d:DesignInstance Type=local:BulkDeleteViewModel}"
+                Title="{Binding Title}"
+                Height="560" Width="460" MinHeight="460" MinWidth="380">
+    <!-- Danger accent: this tool deletes. Layout and colours come from the shared ToolFrame. -->
+    <ctl:ToolFrame Header="{Binding Title}" Accent="Danger" Status="{Binding Status}" IsBusy="{Binding IsBusy}">
+        <ctl:ToolFrame.Footer>
+            <StackPanel Orientation="Horizontal">
+                <Button Content="Close" Style="{StaticResource ButtonGhost}" Width="80" Click="OnCloseClick" IsCancel="True"/>
+                <Button Content="Delete Selected" Style="{StaticResource ButtonDanger}" Width="150" Margin="8,0,0,0"
                         Command="{Binding DeleteCommand}" ToolTip="Permanently delete the checked items"/>
-            </Grid>
-        </Grid>
-    </DockPanel>
-</Window>
+            </StackPanel>
+        </ctl:ToolFrame.Footer>
+        <DockPanel>
+            <TextBlock DockPanel.Dock="Top" Text="Select items to delete" Style="{StaticResource TextH3}" Margin="0,0,0,6"/>
+            <ctl:CheckListBox DataContext="{Binding List}" SearchHint="Search names..."/>
+        </DockPanel>
+    </ctl:ToolFrame>
+</win:ToolWindow>
