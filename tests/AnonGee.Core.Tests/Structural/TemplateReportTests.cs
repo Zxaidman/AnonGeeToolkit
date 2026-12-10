@@ -1,3 +1,5 @@
+using AnonGee.Core.Geometry2D;
+using Segment2 = AnonGee.Core.Structural.Segment2;
 using AnonGee.Core.RcAutomation;
 using AnonGee.Core.Structural;
 using FamilyParameter = AnonGee.Core.RcAutomation.FamilyParameter;

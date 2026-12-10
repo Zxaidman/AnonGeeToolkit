@@ -1,3 +1,4 @@
+using AnonGee.Core.Geometry2D;
 using AnonGee.Core.Structural;
 
 namespace AnonGee.Core.RcAutomation;

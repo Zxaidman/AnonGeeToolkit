@@ -341,7 +341,7 @@ public sealed class RevitRcAutomationService : IRcAutomationService
     {
         try
         {
-            BatchTransactions.InGroup(doc, UndoName, () =>
+            doc.ChangeAsOne(UndoName, () =>
             {
                 work();
                 return true;

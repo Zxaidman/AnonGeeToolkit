@@ -49,6 +49,10 @@ public sealed class AnonGeeApplication : IExternalApplication
                 new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
             ServiceHost.Initialize(_services);
 
+            // Dockable panes can only be registered while Revit starts. Never throws;
+            // a failure is reported when the user opens the pane.
+            AnonGee.Features.Filters.FilterViewManager.FilterViewPane.Register(application, _services);
+
             _ribbon = new RibbonBuilder(application);
             _ribbon.Build(RibbonLayout.TabName, RibbonLayout.Panels);
             application.ThemeChanged += OnThemeChanged;

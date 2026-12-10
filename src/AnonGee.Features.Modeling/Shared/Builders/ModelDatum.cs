@@ -1,3 +1,5 @@
+using AnonGee.Core.Geometry2D;
+using Segment2 = AnonGee.Core.Structural.Segment2;
 using System.Globalization;
 using AnonGee.Core.Structural;
 using AnonGee.Core.Units;

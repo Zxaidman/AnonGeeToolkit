@@ -39,6 +39,18 @@ of view of someone using the thing rather than someone reading the diff:
 
 ## Unreleased — C# add-in 3.0.0-alpha.1
 
+### 3.0.0-alpha.2 (C# add-in)
+- Ported to C#: Rotate Column, AutoDIM, Export Schedule, Join Priority, Unjoin by Category,
+  Copy Rebar Visibility, Obscured Rebar, BBS Generator, Convert Floor, Draw Floor,
+  Round Element Distance, AutoLevel (reads DWG as well as DXF, via ACadSharp), One/Multi
+  Filter Parameter, Parameter Combine, Filter View Manager (with its dockable rule pane),
+  RC Automation and Extract Template. The pyRevit buttons stay until each is checked in Revit.
+- Shared building blocks so tools do not duplicate code: themed dialogs, pick lists, report and
+  progress windows, a shared window frame (one swappable theme layer), selection, units,
+  settings, Excel read/write (ClosedXML), structural element builders.
+- Python bugs fixed on the way are noted in the code (for example BBS floor totals and the
+  Beam/Column host swap).
+
 The first tools of the C# add-in, shown on a separate **AnonGee Beta** ribbon tab
 for Revit 2025, 2026 and 2027. The pyRevit tab is unchanged. Build and try it:
 [`docs/dev/csharp-addin.md`](docs/dev/csharp-addin.md).

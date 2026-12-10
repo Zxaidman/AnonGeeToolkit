@@ -1,9 +1,8 @@
+using AnonGee.Core.Geometry2D;
+
 namespace AnonGee.Core.Structural;
 
-/// <summary>A point in plan, in millimetres.</summary>
-/// <param name="X">Easting.</param>
-/// <param name="Y">Northing.</param>
-public readonly record struct Point2(double X, double Y);
+// Plan points are the shared AnonGee.Core.Geometry2D.Point2 (in millimetres throughout this namespace).
 
 /// <summary>A point in a host's own frame, in millimetres; Z up from the bottom face.</summary>
 /// <param name="X">Along X.</param>

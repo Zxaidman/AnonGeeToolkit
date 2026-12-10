@@ -1,3 +1,4 @@
+using AnonGee.Core.Geometry2D;
 using AnonGee.Core.Diagnostics;
 using AnonGee.Core.Structural;
 using AnonGee.Core.Units;

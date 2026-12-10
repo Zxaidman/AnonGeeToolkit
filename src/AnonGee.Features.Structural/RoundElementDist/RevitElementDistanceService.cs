@@ -1,3 +1,4 @@
+using AnonGee.Core.Geometry2D;
 using System.Globalization;
 using AnonGee.Core.Diagnostics;
 using AnonGee.Core.DistanceRounding;

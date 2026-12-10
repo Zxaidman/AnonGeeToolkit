@@ -41,8 +41,9 @@ public sealed class WarningOnlySwallower : IFailuresPreprocessor
 }
 
 /// <summary>
-/// The transaction shape every batch tool uses: one <c>TransactionGroup</c> the user
-/// undoes with one Ctrl+Z, holding chunk transactions that each fail on their own.
+/// The transaction shape every batch tool uses: chunk transactions that each fail on their
+/// own, run inside <c>document.ChangeAsOne(...)</c> (AnonGee.Revit) so the user undoes the
+/// whole run with one Ctrl+Z.
 /// </summary>
 /// <remarks>
 /// A run of four hundred footings in one transaction loses everything to the last one's error;
@@ -53,34 +54,6 @@ public static class BatchTransactions
 {
     /// <summary>How many items one chunk transaction holds by default.</summary>
     public const int DefaultChunkSize = 25;
-
-    /// <summary>
-    /// Runs <paramref name="work"/> inside a transaction group named <paramref name="name"/>
-    /// ("AnonGee · Tool") and assimilates it into one undo step. If <paramref name="work"/>
-    /// throws, the group is rolled back and the exception rethrown.
-    /// </summary>
-    public static T InGroup<T>(Document document, string name, Func<T> work)
-    {
-        ArgumentNullException.ThrowIfNull(document);
-        ArgumentNullException.ThrowIfNull(work);
-        using var group = new TransactionGroup(document, name);
-        group.Start();
-        try
-        {
-            var result = work();
-            group.Assimilate();
-            return result;
-        }
-        catch
-        {
-            if (group.HasStarted() && !group.HasEnded())
-            {
-                group.RollBack();
-            }
-
-            throw;
-        }
-    }
 
     /// <summary>
     /// One chunk transaction with warnings swallowed. Returns null when it committed, else why it

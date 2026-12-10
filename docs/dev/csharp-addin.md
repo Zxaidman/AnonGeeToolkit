@@ -189,3 +189,11 @@ every tool window follows without being edited.
 | Essential › Modify › ToggleLinked | `ToggleRevitLinksCommand` | 3.0.0-alpha.1 |
 | Essential › Bulk Tool › Bulk Delete (3 buttons) | `BulkDelete*Command` | 3.0.0-alpha.1 |
 | Essential › Bulk Tool › Bulk Rename (3 buttons) | `BulkRename*Command` | 3.0.0-alpha.1 |
+| Essential › Action › Rotate Column, AutoDIM, Export Schedule | `RotateColumnCommand`, `AutoDimCommand`, `ExportScheduleCommand` | 3.0.0-alpha.2 |
+| Essential › Modify › JoinPriority, UnjoinByCategory | `JoinPriorityCommand`, `UnjoinByCategoryCommand` | 3.0.0-alpha.2 |
+| Essential › Rebar › Copy Rebar Visibility, Obscured Rebar | `CopyRebarVisibilityCommand`, `ObscuredRebarCommand` | 3.0.0-alpha.2 |
+| Essential › StrucBIM › Convert Floor, Draw Floor, Round Element Distance | `ConvertFloorCommand`, `DrawFloorCommand`, `RoundElementDistCommand` | 3.0.0-alpha.2 |
+| Essential › AutoLevel (now also DWG) | `AutoLevelCommand` | 3.0.0-alpha.2 |
+| Advance › One / Multi Filter Parameter, Parameter Combine | `OneFilterParameterCommand`, `MultiFilterParameterCommand`, `ParameterCombineCommand` | 3.0.0-alpha.2 |
+| Dev › Filter View Manager (+ dockable rule pane) | `FilterViewManagerCommand` | 3.0.0-alpha.2 |
+| Dev › BBS Generator, Extract Template, RC Automation | `BbsGeneratorCommand`, `ExtractTemplateCommand`, `RcAutomationCommand` | 3.0.0-alpha.2 |

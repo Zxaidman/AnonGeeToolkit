@@ -1,3 +1,4 @@
+using AnonGee.Core.Geometry2D;
 using AnonGee.Core.RcAutomation;
 using AnonGee.Core.Structural;
 using AnonGee.Features.Modeling.Shared.Builders;

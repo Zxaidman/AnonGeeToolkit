@@ -24,8 +24,22 @@ internal static class RibbonLayout
     [
         new PanelEntry("Essential",
         [
-            new StackEntry([EssentialsRibbon.BulkRename, EssentialsRibbon.BulkDelete]),
-            new StackEntry([EssentialsRibbon.ToggleRevitLinks]),
+            new StackEntry([RebarRibbon.Rebar, EssentialsRibbon.BulkRename, EssentialsRibbon.BulkDelete]),
+            new StackEntry([EssentialsRibbon.AutoDim, EssentialsRibbon.ExportSchedule, EssentialsRibbon.RotateColumn]),
+            new StackEntry([EssentialsRibbon.JoinPriority, EssentialsRibbon.ToggleRevitLinks, EssentialsRibbon.UnjoinByCategory]),
+            new StackEntry([StructuralRibbon.ConvertFloor, StructuralRibbon.DrawFloor, StructuralRibbon.RoundElementDist]),
+            AutoLevelRibbon.AutoLevel,
+        ]),
+        new PanelEntry("Advance",
+        [
+            FiltersRibbon.FilterParameter,
+            FiltersRibbon.ParameterCombine,
+        ]),
+        new PanelEntry("Dev",
+        [
+            new StackEntry([RebarRibbon.BbsGenerator, ModelingRibbon.ExtractTemplate]),
+            ModelingRibbon.RcAutomation,
+            FiltersRibbon.FilterViewManager,
         ]),
     ];
 }

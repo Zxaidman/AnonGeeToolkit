@@ -1,3 +1,4 @@
+using AnonGee.Core.Geometry2D;
 namespace AnonGee.Core.Structural;
 
 /// <summary>What a datum or placement plan decided for one row.</summary>
