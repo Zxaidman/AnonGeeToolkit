@@ -15,6 +15,7 @@
     <PackageReference Include="Nice3point.Revit.Api.RevitAPIUI" />
     <PackageReference Include="CommunityToolkit.Mvvm" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <PackageReference Include="ACadSharp" />
   </ItemGroup>
   <ItemGroup>
     <Resource Include="Resources\Icons\**\*.png" />

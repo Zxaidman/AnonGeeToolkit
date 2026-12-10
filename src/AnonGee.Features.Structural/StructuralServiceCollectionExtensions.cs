@@ -18,6 +18,12 @@ public static class StructuralServiceCollectionExtensions
         services.AddSingleton<RegionScanner>(); // Holds Draw Floor's scan cache for the session.
         services.AddSingleton<ISlabConversionService, RevitSlabConversionService>();
 
+        // ── Auto Level Manager (AutoLevel/) ──
+        // The model behind the level window, and the DXF/DWG text reader (ACadSharp).
+        services.AddSingleton<AutoLevel.IAutoLevelRepository, AutoLevel.RevitAutoLevelRepository>();
+        services.AddSingleton<AutoLevel.ICadTextReader, AutoLevel.AcadTextReader>();
+        // ── end Auto Level Manager ──
+
         return services;
     }
 }
