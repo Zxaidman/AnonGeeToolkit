@@ -1,0 +1,68 @@
+# Builds the C# add-in for every supported Revit year and runs the Revit-free tests.
+# Revit is not needed: the Revit API comes from reference packages on NuGet.
+name: C# add-in
+
+on:
+  pull_request:
+    paths: ["src/**", "tests/**", "*.props", "global.json", "AnonGee.sln", ".github/workflows/csharp-addin.yml"]
+  push:
+    branches: [dev, main]
+    tags: ["v3.*"]
+
+permissions:
+  contents: read
+
+jobs:
+  core-tests:
+    name: Core tests (Linux)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # MinVer reads the version from git tags
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+          dotnet-version: 8.0.x
+      - run: dotnet test tests/AnonGee.Core.Tests -c Release
+      - run: dotnet test tests/AnonGee.Excel.Tests -c Release
+
+  build:
+    name: Revit ${{ matrix.revit }}
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        revit: [2025, 2026, 2027]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+          dotnet-version: 8.0.x # runtime for the net8.0 test builds
+      - run: dotnet build AnonGee.sln -c Release -p:RevitVersion=${{ matrix.revit }}
+      # Every test project: Core and the WPF view models.
+      # Windows will not size a window past the screen; the runner starts at 1024x768. The UI
+      # tests lay windows out at 1920x1080 either way, but screenshots are only whole when
+      # the screen is that large.
+      - name: Screen to 1920x1080
+        shell: pwsh
+        continue-on-error: true
+        run: Set-DisplayResolution -Width 1920 -Height 1080 -Force
+      - run: dotnet test AnonGee.sln -c Release --no-build -p:RevitVersion=${{ matrix.revit }}
+        env:
+          # The UI tests render every window (light, dark, laptop) and write a fit report here.
+          ANONGEE_UI_SNAPSHOTS: ${{ github.workspace }}/ui-snapshots
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.revit == 2026
+        with:
+          name: ui-snapshots
+          path: ui-snapshots/
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AnonGee-Revit${{ matrix.revit }}
+          path: bin/AnonGee.App/R${{ matrix.revit }}/Release/*/deploy/
+          if-no-files-found: error

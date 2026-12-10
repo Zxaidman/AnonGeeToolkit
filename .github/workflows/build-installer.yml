@@ -1,0 +1,215 @@
+# Reusable: builds the add-in for every Revit year at a given version, runs the
+# tests, and compiles the per-user setup.exe. Called by release.yml (publishes)
+# and installer-check.yml (pull request dry run, publishes nothing).
+#
+# Code signing is optional: it runs when the caller passes sign: true AND the
+# repository variable ARTIFACT_SIGNING_ACCOUNT is set; see docs/dev/release-pipeline.md.
+# Callers must grant id-token: write (used only by the signing login).
+name: Build installer
+
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: Commit to build
+        type: string
+        required: true
+      version:
+        description: Semantic version, e.g. 3.0.0-alpha.1
+        type: string
+        required: true
+      file-version:
+        description: Four-part Windows file version, e.g. 3.0.0.0
+        type: string
+        required: true
+      sign:
+        description: Sign when the signing variables are configured (releases only)
+        type: boolean
+        default: false
+      screenshots:
+        description: Run setup.exe on the runner and capture its pages (PR review only)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: "true"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+  # Pinned for reproducible installers; Chocolatey verifies the download checksum.
+  INNO_SETUP_VERSION: "6.7.1"
+
+jobs:
+  build:
+    name: Build Revit ${{ matrix.revit }}
+    runs-on: windows-latest
+    strategy:
+      fail-fast: true # one broken year means no installer, so stop early
+      matrix:
+        revit: [2025, 2026, 2027]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+          dotnet-version: 8.0.x # runtime for the net8.0 test builds
+
+      # MinVerVersionOverride stamps the exact release version into every
+      # assembly, independent of which tags this checkout can see.
+      - name: Build
+        run: >
+          dotnet build AnonGee.sln -c Release
+          -p:RevitVersion=${{ matrix.revit }}
+          -p:MinVerVersionOverride=${{ inputs.version }}
+
+      - name: Test
+        run: dotnet test AnonGee.sln -c Release --no-build -p:RevitVersion=${{ matrix.revit }}
+
+      - name: Locate staged add-in
+        id: stage
+        shell: pwsh
+        run: |
+          $dirs = @(Get-ChildItem "bin/AnonGee.App/R${{ matrix.revit }}/Release/*/deploy" -Directory)
+          if ($dirs.Count -ne 1) { throw "Expected one deploy folder, found $($dirs.Count)" }
+          "path=$($dirs[0].FullName)" >> $env:GITHUB_OUTPUT
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: addin-R${{ matrix.revit }}
+          path: ${{ steps.stage.outputs.path }}
+          if-no-files-found: error
+          retention-days: 7
+
+  installer:
+    name: Installer
+    needs: build
+    runs-on: windows-latest
+    permissions:
+      contents: read
+      id-token: write # only used by the optional Azure signing login
+    env:
+      SIGNING_ENABLED: ${{ inputs.sign && vars.ARTIFACT_SIGNING_ACCOUNT != '' }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: addin-R*
+          path: installer/addin/payload-download
+
+      - name: Arrange payload as R<year>
+        shell: pwsh
+        run: |
+          $payload = "installer/addin/payload"
+          New-Item -ItemType Directory -Force $payload | Out-Null
+          foreach ($year in 2025, 2026, 2027) {
+            Move-Item "installer/addin/payload-download/addin-R$year" "$payload/R$year"
+          }
+          Get-ChildItem $payload -Recurse -File | ForEach-Object { $_.FullName.Substring((Resolve-Path $payload).Path.Length) }
+
+      - name: Check payload
+        run: python tools/release/check_payload.py installer/addin/payload --years 2025 2026 2027 --notices installer/addin/THIRD_PARTY_NOTICES.txt
+
+      # ---- optional code signing (Azure Artifact Signing) ----------------------
+      - name: Azure login for signing
+        if: env.SIGNING_ENABLED == 'true'
+        uses: azure/login@v3
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: List AnonGee assemblies to sign
+        id: own-dlls
+        if: env.SIGNING_ENABLED == 'true'
+        shell: pwsh
+        run: |
+          # Only our own assemblies; third-party DLLs keep their publishers' signatures.
+          $files = Get-ChildItem installer/addin/payload -Recurse -Filter 'AnonGee.*.dll' | ForEach-Object FullName
+          "files=$($files -join ',')" >> $env:GITHUB_OUTPUT
+
+      - name: Sign add-in assemblies
+        if: env.SIGNING_ENABLED == 'true'
+        uses: azure/artifact-signing-action@v2
+        with:
+          endpoint: ${{ vars.ARTIFACT_SIGNING_ENDPOINT }}
+          signing-account-name: ${{ vars.ARTIFACT_SIGNING_ACCOUNT }}
+          certificate-profile-name: ${{ vars.ARTIFACT_SIGNING_PROFILE }}
+          files: ${{ steps.own-dlls.outputs.files }}
+          file-digest: SHA256
+          timestamp-rfc3161: http://timestamp.acs.microsoft.com
+          timestamp-digest: SHA256
+      # ---------------------------------------------------------------------------
+
+      - name: Install Inno Setup ${{ env.INNO_SETUP_VERSION }}
+        shell: pwsh
+        run: |
+          choco install innosetup --version $env:INNO_SETUP_VERSION -y --no-progress --allow-downgrade
+          if ($LASTEXITCODE -ne 0) { throw "choco install innosetup failed ($LASTEXITCODE)" }
+
+      - name: Compile setup.exe
+        shell: pwsh
+        env:
+          APP_VERSION: ${{ inputs.version }}
+          FILE_VERSION: ${{ inputs.file-version }}
+        run: |
+          $iscc = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
+          if (-not (Test-Path $iscc)) { throw "ISCC.exe not found at $iscc" }
+          & $iscc /Qp "/DAppVersion=$env:APP_VERSION" "/DFileVersion=$env:FILE_VERSION" installer/addin/AnonGeeAddin.iss
+          if ($LASTEXITCODE -ne 0) { throw "ISCC failed ($LASTEXITCODE)" }
+
+      - name: Sign setup.exe
+        if: env.SIGNING_ENABLED == 'true'
+        uses: azure/artifact-signing-action@v2
+        with:
+          endpoint: ${{ vars.ARTIFACT_SIGNING_ENDPOINT }}
+          signing-account-name: ${{ vars.ARTIFACT_SIGNING_ACCOUNT }}
+          certificate-profile-name: ${{ vars.ARTIFACT_SIGNING_PROFILE }}
+          files-folder: ${{ github.workspace }}\installer\addin\output
+          files-folder-filter: exe
+          file-digest: SHA256
+          timestamp-rfc3161: http://timestamp.acs.microsoft.com
+          timestamp-digest: SHA256
+
+      - name: Checksum
+        shell: pwsh
+        run: |
+          Get-ChildItem installer/addin/output -Filter *.exe | ForEach-Object {
+            $hash = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+            "$hash  $($_.Name)" | Set-Content -NoNewline -Encoding ascii "$($_.FullName).sha256"
+            "$($_.Name)  $hash" >> $env:GITHUB_STEP_SUMMARY
+          }
+
+      # Lets reviewers see the wizard without downloading it. Best effort: a
+      # runner without a usable desktop only loses the screenshots.
+      - name: Screenshot the wizard
+        if: inputs.screenshots
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          $exe = (Get-ChildItem installer/addin/output -Filter *.exe | Select-Object -First 1).FullName
+          & "$env:GITHUB_WORKSPACE/tools/release/screenshot_installer.ps1" -Setup $exe -OutDir "$env:RUNNER_TEMP/installer-screenshots"
+
+      - uses: actions/upload-artifact@v7
+        if: inputs.screenshots
+        continue-on-error: true
+        with:
+          name: installer-screenshots
+          path: ${{ runner.temp }}/installer-screenshots/
+          if-no-files-found: warn
+          retention-days: 14
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: installer
+          path: installer/addin/output/
+          if-no-files-found: error
+          retention-days: 30

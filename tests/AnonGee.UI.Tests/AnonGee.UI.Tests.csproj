@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Headless WPF smoke tests: every theme style and every tool window XAML is loaded and
+    laid out offscreen, the way Revit would, so a missing resource or a broken template
+    fails CI instead of failing in front of the user. Windows only; Revit is not needed.
+    Run: dotnet test tests/AnonGee.UI.Tests -p:RevitVersion=2026
+  -->
+  <PropertyGroup>
+    <TargetFramework>$(RevitTargetFramework)</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <NoWarn>$(NoWarn);CA1707</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Every project that ships XAML, so its assembly is next to the tests for the
+         clr-namespace references in that XAML. -->
+    <ProjectReference Include="..\..\src\AnonGee.UI\AnonGee.UI.csproj" />
+    <ProjectReference Include="..\..\src\AnonGee.Features.Essentials\AnonGee.Features.Essentials.csproj" />
+    <ProjectReference Include="..\..\src\AnonGee.Features.Rebar\AnonGee.Features.Rebar.csproj" />
+    <ProjectReference Include="..\..\src\AnonGee.Features.Structural\AnonGee.Features.Structural.csproj" />
+    <ProjectReference Include="..\..\src\AnonGee.Features.Filters\AnonGee.Features.Filters.csproj" />
+    <ProjectReference Include="..\..\src\AnonGee.Features.Modeling\AnonGee.Features.Modeling.csproj" />
+    <ProjectReference Include="..\..\src\AnonGee.Features.Bulk\AnonGee.Features.Bulk.csproj" />
+    <ProjectReference Include="..\..\src\AnonGee.Features.Documentation\AnonGee.Features.Documentation.csproj" />
+    <ProjectReference Include="..\..\src\AnonGee.Features.Data\AnonGee.Features.Data.csproj" />
+    <ProjectReference Include="..\..\src\AnonGee.Features.Views\AnonGee.Features.Views.csproj" />
+    <ProjectReference Include="..\..\src\AnonGee.Features.Annotation\AnonGee.Features.Annotation.csproj" />
+    <ProjectReference Include="..\..\src\AnonGee.Features.ModelHealth\AnonGee.Features.ModelHealth.csproj" />
+  </ItemGroup>
+</Project>

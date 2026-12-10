@@ -13,7 +13,7 @@ A professional suite of structural and architectural BIM automation tools for **
 
 ## ✨ Tools Overview
 
-The extension adds an **AnonGee** tab to the Revit ribbon with four panels and 29 tools.
+The extension adds an **AnonGee** tab to the Revit ribbon with four panels and 32 tools.
 
 ### 🟢 Essential Panel
 
@@ -77,6 +77,8 @@ Build a model from an external source.
 | **BIM Generation** | Build a structural Revit model from a PLANWIN / FRAMEWIN **INP** file. Creates levels, structural columns, beams and floors with auto-sized type duplicates. |
 | **FramewinToBIM** | Generate a structural RC frame (columns / beams / slabs) from FRAMEWIN data. |
 | **cad2bim** | Pick a **DXF**, link it with unit and positioning settings, then build Revit grids, columns, beams, slabs and stairs from it. Hybrid extraction — the Revit link's geometry plus ezdxf for geometry and text — with layer classification and size refinement from text marks ("C1 400x400"). |
+| **CAD2BIM Audit** | Reads the same job four ways — the DXF through ezdxf, the DXF linked in Revit, the placed model, and optionally a cad2bim run's JSON — and reports per member what each stage had and which stage lost it. Each drawing source is read twice, once fully and once through cad2bim's own reader, so the report measures the reader as well as the drawing. Adds thirteen checks a verdict cannot carry — geometry drawn twice, a size label the model disagrees with, a clipped beam, a member built as the wrong category, and a hatch whose void was filled in by the import. Solids and placed elements are measured from their real footprints, so an L-shaped slab reports the area it has and a rotated column its real section. Writes an `.xlsx` with a sheet per structural category in that category's own units, plus a JSON sidecar. Separate from cad2bim and read-only against it. *(v0.3.0 · [changelog](AnonGee.extension/AnonGee.tab/Core.panel/CAD2BIM%20Audit.pushbutton/CHANGELOG.md))* |
+| **CAD QA** *(v1.0.0)* | Check a structural **DXF before** converting it. Reads the drawing the way cad2bim reads it — same reader, same layer classifier, same mark grammar — and reports every place that reading will produce a wrong or incomplete model: layers it cannot classify, size labels it cannot parse, outlines that do not close, storeys that will land on top of each other. 28 rules in four families, graded Error / Warning / Info. Advisory: no model is opened, nothing is written, no undo step is left. Writes a JSON report (the format the later cross-checkers read) and an `.xlsx` workbook beside the drawing. Also runs with no Revit at all: `python -m cad_qa plan.dxf`. |
 
 ### 🟠 Dev Panel
 
@@ -91,6 +93,7 @@ Generators, the design system, and the reference patterns new tools are built fr
 | **CPython3 engine** | Engine health check. Reports whether the CPython 3 engine is a fresh load or a reused instance (and how many runs this session), which third-party libraries resolve, and whether the Revit API bridge responds. |
 | **Create Button** | Scaffold a new pyRevit pushbutton: collects the tab / panel / group / metadata in a brand-themed dialog, writes the folder, script, icon and `bundle.yaml`, then asks pyRevit to reload. |
 | **Extract Template** | Writes everything the open model contains to a Markdown file, so a `.rvt` can be read, diffed and discussed by anyone who does not have Revit open. |
+| **Filter View Manager** *(v0.2.1 · [changelog](AnonGee.extension/AnonGee.tab/Dev.panel/FilterViewManager.pushbutton/CHANGELOG.md))* | Saved, rule-based views. Build a rule down **Category > Family > Type > Parameter**, name it, and pressing it shows only what the rule matches in the active view. It **writes nothing to the project** — the matches are temporarily isolated, so no view filter is created and a colleague opening the model sees no trace. Any parameter may be used; the ones Revit would refuse in a native view filter are marked rather than hidden. Rules are stored per machine, so they follow you into the next project, and a rules file beside the model is read alongside them. A dockable panel holds the saved rules as buttons, under the ribbon or docked to an edge like Properties. Modeless — Revit stays interactive. |
 | **Modeless Window** | Reference implementation of the modeless (non-blocking) window pattern — `window.Show()`, an `IExternalEventHandler` bridge marshalling every Revit call onto Revit's primary thread, and the session-state rules that go with it. |
 | **RC Automation** | Reads an Excel reinforcement schedule, checks it, works out what every existing footing would become, and reconciles the workbook against the model before a transaction is opened. Held to the same **BS 8666:2020** module the BBS Generator ships. |
 
@@ -163,9 +166,14 @@ This builds the pinned CPython 3.12 runtime used by the extension. Release paylo
 
 ### Tests
 
-Some tools keep their Revit-free logic in plain Python modules so it can be exercised without opening Revit. Run the applicable unit suite from the repository root using the project-standard Python environment.
+Some tools keep their Revit-free logic in plain Python modules so it can be exercised without opening Revit. Run the whole suite from the repository root:
 
-`tests/test_repo_docs.py` holds this README and the [root changelog](CHANGELOG.md) to what is actually on the ribbon — every `.pushbutton` on disk has to be documented, every panel has to be declared in `extension.json`, and the changelog has to lead with the version `extension.json` states. `tests/test_autolevel.py` covers the Auto Level Manager's text detection, naming, plan model and stack-drawing camera. `tests/test_autolevel_ui.py` checks its XAML and Python wiring statically, against the delivery rules in §12.7–§12.9 of the brand guidelines and against the failures that are expensive to find inside Revit:
+```bash
+python3 -m unittest discover -s tests -t .    # every test file
+python3 tests/test_repo_docs.py               # one file, unchanged
+```
+
+`tests/test_repo_docs.py` holds this README and the [root changelog](CHANGELOG.md) to what is actually on the ribbon — every `.pushbutton` on disk has to be documented, every panel has to be declared in `extension.json`, and the changelog has to lead with the version `extension.json` states. It also holds two things the 2.0.0 ribbon reorganisation broke silently: every markdown link into `AnonGee.extension/` has to resolve, and every name in a panel's `bundle.yaml` `layout:` has to be a direct child of that panel — a layout naming a button nested inside a stack looks obeyed and does nothing. `tests/test_filterrules.py` covers the Filter View Manager's rule engine — parsing, units, operators, the rule model, both JSON stores — and the dual-engine contract that keeps it loadable on IronPython 2.7 as well as CPython 3, which nothing else in this suite can check. `tests/test_autolevel.py` covers the Auto Level Manager's text detection, naming, plan model and stack-drawing camera. `tests/test_autolevel_ui.py` checks its XAML and Python wiring statically, against the delivery rules in §12.7–§12.9 of the brand guidelines and against the failures that are expensive to find inside Revit:
 
 - every `FindName` lookup resolves and every named control is used;
 - every `{Binding}` path has a matching `__slots__` entry;
@@ -175,7 +183,7 @@ Some tools keep their Revit-free logic in plain Python modules so it can be exer
 - every interactive control carries a tooltip;
 - the tool's version agrees across `__init__.py`, `bundle.yaml`, `CHANGELOG.md` and the window header.
 
-CAD2BIM additionally maintains a large regression corpus. Heavy CAD fixtures used only for development are excluded from packaged release payloads by `installer/build_payload.py`.
+CAD2BIM additionally maintains a large regression corpus. Its DXF drawings are kept on the `backup/dxf-fixtures` branch to keep clones small; restore them with `python tools/fetch_test_drawings.py` before running the regression legs. Heavy CAD fixtures used only for development are excluded from packaged release payloads by `installer/build_payload.py`.
 
 ### Project Structure
 

@@ -55,3 +55,15 @@ def load(*names):
     loaded = [importlib.import_module("{0}.{1}".format(prefix, name))
               for name in names]
     return loaded[0] if len(loaded) == 1 else tuple(loaded)
+
+
+#: The DXF test drawings are kept off the working branches to keep clones
+#: small. A test that needs one skips with this, naming the way to get it back.
+TEST_DRAWINGS_HINT = ("the test drawings are not in this checkout -- they live on the backup/dxf-fixtures branch; run `python tools/fetch_test_drawings.py` from the repository root to restore them")
+
+
+def require_drawing(case, path):
+    """Skip `case` (a TestCase) when the fixture drawing at `path` is absent."""
+    if not os.path.isfile(path):
+        case.skipTest("{0} missing: {1}".format(os.path.basename(path),
+                                                 TEST_DRAWINGS_HINT))

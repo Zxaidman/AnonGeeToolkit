@@ -1,0 +1,70 @@
+<!-- Bulk Duplicate (Workspace): views, sheets or templates on the left, copy options in the middle, new names on the right. -->
+<win:ToolWindow Kind="Workspace" x:Class="AnonGee.Features.Bulk.Duplicate.DuplicateWindow"
+                xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                xmlns:local="clr-namespace:AnonGee.Features.Bulk.Duplicate"
+                xmlns:win="clr-namespace:AnonGee.UI.Windows;assembly=AnonGee.UI"
+                xmlns:ctl="clr-namespace:AnonGee.UI.Controls;assembly=AnonGee.UI"
+                xmlns:bulk="clr-namespace:AnonGee.UI.Bulk;assembly=AnonGee.UI"
+                xmlns:conv="clr-namespace:AnonGee.UI.Converters;assembly=AnonGee.UI"
+                mc:Ignorable="d"
+                d:DataContext="{d:DesignInstance Type=local:DuplicateViewModel}"
+                Title="{Binding Title}">
+    <win:ToolWindow.Resources>
+        <conv:EnumToBoolConverter x:Key="EnumToBool"/>
+        <conv:BoolToVisibilityConverter x:Key="BoolToVisibility"/>
+    </win:ToolWindow.Resources>
+    <ctl:ToolFrame Header="{Binding Title}" Status="{Binding Status}" IsBusy="{Binding IsBusy}">
+        <ctl:ToolFrame.Footer>
+            <StackPanel Orientation="Horizontal">
+                <Button Content="Close" Style="{StaticResource ButtonGhost}" MinWidth="80" Click="OnCloseClick" IsCancel="True"/>
+                <Button Content="Duplicate" Style="{StaticResource ButtonPrimary}" MinWidth="120" Margin="8,0,0,0"
+                        Command="{Binding ApplyCommand}" ToolTip="Do every row of the preview in one step (one Undo)"/>
+            </StackPanel>
+        </ctl:ToolFrame.Footer>
+        <bulk:BulkWorkspace SearchHint="Search names..." BeforeHeader="Source" AfterHeader="Copy name">
+            <bulk:BulkWorkspace.Rules>
+                <StackPanel>
+                    <Expander Header="How to copy" Style="{StaticResource CardExpander}" IsExpanded="True" Tag="{Binding Mode}">
+                        <StackPanel>
+                            <WrapPanel>
+                                <RadioButton Content="Duplicate" Style="{StaticResource TagRadio}" GroupName="DupMode"
+                                             IsChecked="{Binding Mode, Converter={StaticResource EnumToBool}, ConverterParameter=Duplicate}"/>
+                                <RadioButton Content="With detailing" Style="{StaticResource TagRadio}" GroupName="DupMode"
+                                             IsChecked="{Binding Mode, Converter={StaticResource EnumToBool}, ConverterParameter=WithDetailing}"/>
+                                <RadioButton Content="As dependent" Style="{StaticResource TagRadio}" GroupName="DupMode"
+                                             IsChecked="{Binding Mode, Converter={StaticResource EnumToBool}, ConverterParameter=AsDependent}"/>
+                            </WrapPanel>
+                            <TextBlock Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,6,0,0"
+                                       Text="Sheets: Duplicate copies the sheet and title block; With detailing also copies its views with their annotation; As dependent places dependent copies of its views."/>
+                        </StackPanel>
+                    </Expander>
+                    <Expander Header="Copies and names" Style="{StaticResource CardExpander}" IsExpanded="True" Margin="0,8,0,0" Tag="{Binding Copies}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="8"/>
+                                <ColumnDefinition Width="3*"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <TextBlock Text="Copies each" Style="{StaticResource TextCaption}" Margin="0,0,0,3"/>
+                            <TextBlock Grid.Column="2" Text="Name pattern" Style="{StaticResource TextCaption}" Margin="0,0,0,3"/>
+                            <TextBox Grid.Row="1" Style="{StaticResource InputTextBox}" AutomationProperties.Name="Copies each"
+                                     Text="{Binding Copies, UpdateSourceTrigger=PropertyChanged}"/>
+                            <TextBox Grid.Row="1" Grid.Column="2" Style="{StaticResource InputTextBox}" AutomationProperties.Name="Name pattern"
+                                     Text="{Binding Pattern, UpdateSourceTrigger=PropertyChanged}"/>
+                            <TextBlock Grid.Row="2" Grid.ColumnSpan="3" Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,8,0,0"
+                                       Text="{}{name} is the source name, {n} the copy number. A name already in the model moves on to the next number."/>
+                        </Grid>
+                    </Expander>
+                </StackPanel>
+            </bulk:BulkWorkspace.Rules>
+        </bulk:BulkWorkspace>
+    </ctl:ToolFrame>
+</win:ToolWindow>

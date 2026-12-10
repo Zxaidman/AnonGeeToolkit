@@ -1,0 +1,52 @@
+<win:ToolWindow Kind="Picker" x:Class="AnonGee.Features.Rebar.BbsGenerator.ParameterListWindow"
+                xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                xmlns:local="clr-namespace:AnonGee.Features.Rebar.BbsGenerator"
+                xmlns:win="clr-namespace:AnonGee.UI.Windows;assembly=AnonGee.UI"
+                xmlns:ctl="clr-namespace:AnonGee.UI.Controls;assembly=AnonGee.UI"
+                mc:Ignorable="d"
+                d:DataContext="{d:DesignInstance Type=local:ParameterListViewModel}"
+                Title="{Binding Title}">
+    <ctl:ToolFrame Header="{Binding Title}" Subtitle="The first name a bar has a value for is used" Accent="Neutral">
+        <ctl:ToolFrame.Footer>
+            <StackPanel Orientation="Horizontal">
+                <Button Content="Cancel" Style="{StaticResource ButtonGhost}" MinWidth="80" IsCancel="True"/>
+                <Button Content="Save" Style="{StaticResource ButtonPrimary}" MinWidth="90" Margin="8,0,0,0" IsDefault="True" Click="OnSaveClick"/>
+            </StackPanel>
+        </ctl:ToolFrame.Footer>
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <TextBlock Grid.Row="0" Grid.ColumnSpan="2" Text="Add a parameter from the model, or type its name" Style="{StaticResource TextH3}" Margin="0,0,0,6"/>
+            <ComboBox Grid.Row="1" Grid.Column="0" Style="{StaticResource InputComboBox}" Margin="0,0,8,6"
+                      ItemsSource="{Binding Available}" SelectedItem="{Binding SelectedAvailable}"/>
+            <Button Grid.Row="1" Grid.Column="1" Content="Add" Style="{StaticResource ButtonSecondary}" MinWidth="70" Margin="0,0,0,6"
+                    Command="{Binding AddAvailableCommand}"/>
+            <TextBox Grid.Row="2" Grid.Column="0" Style="{StaticResource InputTextBox}" Margin="0,0,8,10"
+                     Text="{Binding TypedName, UpdateSourceTrigger=PropertyChanged}" ToolTip="Any parameter name, or a built-in name such as SCHEDULE_LEVEL_PARAM"/>
+            <Button Grid.Row="2" Grid.Column="1" Content="Add" Style="{StaticResource ButtonSecondary}" MinWidth="70" Margin="0,0,0,10"
+                    Command="{Binding AddTypedCommand}"/>
+
+            <ListBox Grid.Row="3" Grid.Column="0" Style="{StaticResource InputListBox}" Margin="0,0,8,0"
+                     ItemsSource="{Binding Items}" SelectedItem="{Binding SelectedItem}"/>
+            <StackPanel Grid.Row="3" Grid.Column="1">
+                <Button Content="Up" Style="{StaticResource ButtonSecondary}" MinWidth="70" Command="{Binding MoveUpCommand}" ToolTip="Higher priority"/>
+                <Button Content="Down" Style="{StaticResource ButtonSecondary}" MinWidth="70" Margin="0,6,0,0" Command="{Binding MoveDownCommand}" ToolTip="Lower priority"/>
+                <Button Content="Remove" Style="{StaticResource ButtonDanger}" MinWidth="70" Margin="0,6,0,0" Command="{Binding RemoveCommand}"/>
+            </StackPanel>
+            <TextBlock Grid.Row="4" Grid.ColumnSpan="2" Text="Priority: top to bottom" Style="{StaticResource TextCaption}" Margin="0,6,0,0"/>
+        </Grid>
+    </ctl:ToolFrame>
+</win:ToolWindow>

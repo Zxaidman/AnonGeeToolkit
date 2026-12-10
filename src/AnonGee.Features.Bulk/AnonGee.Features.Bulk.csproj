@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    The Bulk tools built on the shared Bulk framework (Core/Bulk, Revit/Bulk, UI/Bulk):
+    Parameter Edit, Purge and Cleanup, Renumber, Duplicate and Copy, View Template Apply,
+    Workset Assign. Bulk Rename and Bulk Delete stay in Essentials and use the same framework.
+    Each tool owns its icons under Resources/Icons/<ToolKey>/ (tools/icons/make_ribbon_icons.py).
+  -->
+  <PropertyGroup>
+    <TargetFramework>$(RevitTargetFramework)</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>AnonGee.Features.Bulk</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Nice3point.Revit.Api.RevitAPI" />
+    <PackageReference Include="Nice3point.Revit.Api.RevitAPIUI" />
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Resources\Icons\**\*.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\AnonGee.Core\AnonGee.Core.csproj" />
+    <ProjectReference Include="..\AnonGee.Revit\AnonGee.Revit.csproj" />
+    <ProjectReference Include="..\AnonGee.UI\AnonGee.UI.csproj" />
+  </ItemGroup>
+</Project>

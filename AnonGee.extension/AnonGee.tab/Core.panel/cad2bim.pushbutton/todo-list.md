@@ -8,15 +8,33 @@ Nothing is deleted to make the list look shorter.
 file before it is built, argued about, or written into any other document. Standing instruction
 from the project owner, and it is what keeps this list the queue rather than a summary of one.
 
-Current build: **v0.96.5** (branch `claude/cad2bim`). 1234 unit tests, 3 regression legs green
-over 31 archived exports, 22 fixture drawings and 8 storey stacks — counted off the corpora by the
-gate itself (WORK-21, DONE-130). All three baselines were re-blessed this round and every number is
-attributed: the owner **redrew test17** (its DXF replaced wholesale, its export gone from one storey
-to sixteen), which moves the sweep, adds the eighth storey stack and changes which plan the
-fingerprint leg measures; my own changes account for exactly two numbers, test18's
-`cutout_cross_marks` 42 → 44 from the polyline fix, plus the new all-zero `link_cutout_strokes` /
-`link_cross_marks` counters. The branch also carries the rc-automation merge and the 1.26.1
-extension identity. Longer records: `../../../../../task_plan.md`, `findings.md`, `progress.md` at the
+Current build: **v0.98.0** (branch `claude/cad2bim`, restarted from `main` after PR #10 merged).
+1373 unit tests, 3 regression legs over 31 archived exports, 23 fixture drawings and 13 storey
+stacks, all three baselines re-recorded because the owner redrew both test17 fixtures. This round
+wired FEAT-16 into the build — a column is now placed ONCE over the whole run it
+is drawn for, which takes test17 from 2525 placed rectangles to 524 — and fixed the two faults the
+wiring exposed: an L whose legs disagreed about which storey they belonged to (57 outlines), and a
+storey with nothing left of its own being rebuilt whole (the terrace, 58 members). FEAT-13's spread
+was fixed with it: under pythonnet a .NET object reaches a callback as a fresh wrapper, so matching
+the combo by identity never matched and the selection never followed. BUG-34 closed to `testing` with
+it: a column the drawing closed as one ring now keeps the size it was drawn at, which stops about 42
+members a storey being inflated past their outline by a label. Then BUG-35, which FEAT-16 had
+introduced and the owner caught on his own run: a grid point can carry TWO members, one stopping
+there and one carrying on above, and identifying a column by position alone made them one. A column
+is identified by its place AND its section now, and all 43 of test17's concentric pairs come apart.
+Then FEAT-17, the one he asked for next and answered four questions about: each element family drawn
+in its own boundary ZONE, folded back onto one plan by its own origin marker before anything reads
+it, so no two families' outlines overlap in the link and nothing is eaten. His example file folds
+from 4070 records to 2038 and says what the combined copy says. Then, at the owner's request before he tests any of it, the two halves of the
+dialog he asked for: FEAT-17's ZONE TABLE (one row per zone, saying what that zone holds, pre-filled
+from its own layer name) and FEAT-18, the six sections moved from a strip across the top to a
+collapsible RAIL down the left. The pages themselves never moved, which is what kept it to one pass:
+every TabItem still carries the header it had, so every pin still reads the same file the same way.
+Then his three notes on that build, all in v1.0.0: the zone table turned round to ask per ELEMENT
+rather than per zone and fill itself in from the drawing rather than the layer names, the rail's
+collapse animated instead of snapping, and `floor boundary`/`floor origin` taken off the Layers tab
+(FEAT-19) so the Multi-storey tab is the only place they are named. The branch also carries the
+rc-automation merge and the 1.26.1 extension identity. Longer records: `../../../../../task_plan.md`, `findings.md`, `progress.md` at the
 repository root.
 
 ## Sections
@@ -120,7 +138,1187 @@ for every other pre-P1 file.
 
 ## 2. Errors and bugs
 
-### FEAT-13 — Map many layers at once, not one at a time · `pending`
+### BUG-48 — Naming a ZONE as the floor boundary throws that quarter of the sheet away · `testing`
+
+**Found in his v1.0.5 console, which was reporting it and could do nothing about it.** Two readings
+of one drawing, four lines apart:
+
+    Boundary zones: 4 found -- Grid-Column-boundary, Wall-boundary, Beam-Slab-boundary
+    Boundary zones: 3 zone(s) -- Combine-boundary, Grid-Column-boundary, Wall-boundary
+    boundary zones: 2 folded onto one plan by their origin markers
+    563 record(s) sit inside no zone at all and were kept where they are drawn:
+        213 beam, 256 cutout, 54 slab stop, 40 stair
+
+**`Beam-Slab-boundary` is in the first list and not the second.** Both lines call the same `zones()`;
+the only input that differs is the floor-boundary layer, and `is_zone_layer` strikes that layer off
+**by name**, before any shape is measured. His run had the picker on `Beam-Slab-boundary`.
+
+**So every beam, cutout, stair and slab stop was left where it is drawn** — a sheet's width from the
+columns they belong to. They were still built; they were built in the wrong place. **Reproduced
+exactly** on the fixture at HEAD by setting the picker to that layer:
+
+| floor-boundary picker | zones kept | folded | outside every zone |
+| --- | --- | --- | --- |
+| `Boundary` (correct) | **4** | 3 | — |
+| `Beam-Slab-boundary` | **3** | 2 | **1303 records** — 878 beam, 256 cutout, 125 slab edge, 44 stair |
+| *(left empty)* | **4** | 3 | — |
+
+**FIXED in v1.0.6, by making the picker advisory — which the code already claimed it was.** `zones()`
+has always found the storey box by SHAPE, with the comment *"told apart by shape rather than by the
+layer the dialog happened to pick, so leaving that picker empty cannot fold the whole sheet onto one
+of its own quarters."* That protected the EMPTY picker and not a wrong one.
+
+`credible_storey_layer` applies the same test in the other direction: **a `-boundary` layer whose box
+holds none of the other boundary boxes is a zone, whatever the picker says.** `zones`, `storey_boxes`
+and the fold all take that one reading, so the box being folded can never also be the box the folding
+is grouped by. And the run says it was overruled rather than silently disagreeing with itself:
+
+    'Beam-Slab-boundary' is set as the floor boundary but holds none of the other boundary
+    boxes, so it was read as a ZONE like its siblings -- the storey boundary is the box
+    that holds them
+
+A picker naming a layer that really does hold the others is still obeyed, and a name that is not
+zone-shaped at all (`Boundary`) is never doubted.
+
+### BUG-47 — v1.0.4 called a helper that does not exist and built no columns at all · `testing`
+
+**MY REGRESSION, shipped in v1.0.4 and still in v1.0.5.** His export says it plainly:
+
+    "columns": {"rect": 0, "circular": 0, "walls": 0, "skipped": 0, "errors": 171,
+                "error_details": ["name '_set_mark' is not defined", ...]}
+
+**171 members planned and not one placed**, on a release shipped as a naming FIX. BUG-40 added
+`_set_mark(instance, segment.get("mark"))` to `builders/walls.py` — but `_set_mark` is a helper of
+`builders/columns.py`. I imported `set_element_mark` and called something else. Every wall placement
+raised `NameError`, the per-segment `except Exception` caught it, and 171 errors came back.
+
+**FIXED in v1.0.6**: `set_element_mark(instance, segment.get("mark"))`, which is also the right shape
+— it never raises and returns False when there is no mark, so naming cannot fail a placement that has
+already succeeded.
+
+**Why nothing caught it.** These builders import Revit at module level, so nothing offline can import
+them and no test executes a line of them. They are held by TEXT checks, and **a text check asks
+whether a line was written, never whether it can run** — the assertion I wrote for BUG-40 passed on
+the broken line, because the broken line was there.
+
+**`tests/test_names_resolve.py` closes that.** It resolves every called name in every module of the
+package statically — module defs, imports, classes, assignments, builtins, arguments, and every
+enclosing function scope for a closure — and fails on a call that is defined nowhere. Verified by
+putting the bug back: it reports `builders/walls.py line 312: _set_mark() is called and defined
+nowhere`, and the rest of the package is clean.
+
+### WORK-14 — Answered: the Combine zone IS complete, and is deliberately not built · `pending`
+
+**The owner:** "our `combine-boundary` was supposed to hold the all column-boundary or beam or slab,
+once being made? but that is never happened."
+
+**It does hold all of them, and it is working as he specified.** Measured on his drawing with his own
+settings (`Boundary` / `Origin`), all four zone boxes are found, each 101387 x 39923 mm, each with its
+own origin marker inside it:
+
+| zone box | what it contains |
+| --- | --- |
+| **Combine-boundary** | **1839 records** — beam 877, cutout 256, wall 251, column 163, slab edge 124, grid 114 |
+| Grid-Column-boundary | 278 — column 163, grid 114 |
+| Wall-boundary | 254 — wall 253 |
+| Beam-Slab-boundary | 1306 — beam 877, cutout 256, slab edge 125, stair 44 |
+
+**The Combine copy holds the same members the other three hold between them**, category for category.
+The fold reports it in as many words:
+
+    boundary zones: 3 folded onto one plan by their origin markers
+    zone 'Combine-boundary' is the combined copy and the drawing has 3 specific zone(s),
+    so it was not built twice
+
+**It is used up, not skipped** — its records are marked claimed so they cannot fall back into the plan
+as strays. That is the answer he chose when this was designed ("Fallback only"), and it is what fixed
+his 0.97.1 run, which built 346 columns of which **178 were the combine copy's**. Building both copies
+puts every member in the model twice, half a sheet apart.
+
+**Nothing is missing.** 3698 records fold to 1853, and the result is the union of the three specific
+zones: beam 877, wall 253, column 163, grid 114, cutout 256, slab edge 125, stair 44.
+
+**So the Combine zone earns its place only when a specific zone is absent.** Delete `Grid-Column-
+boundary` from a sheet and the columns come from the Combine copy instead; with all four present it
+is a spare. **Open question for him**: whether he wants it to stay a spare, or to be the one that
+BUILDS with the others as the cross-check. Not changed on a guess — it is the difference between one
+model and two.
+
+### BUG-46 — The mark's NOUN sits next to the number, not at the front · `testing`
+
+**The owner, spelling his convention out:** "column mark which are made as wall is `T1SW95` where T1
+refer mean Tower-1 and SW as Shearwall and 95 is number so all this big `T1SW95` is mark for vertical
+member be it made with Structure Column or Wall."
+
+**The whole mark was already right** — BUG-41's widened pattern keeps `T1SW95` entire, and it is
+stamped whichever builder places the member (BUG-40 gave the wall builder its `_set_mark`). What was
+NOT being read is the **`SW`**. `mark_kind` took the letters before the FIRST digit, which on his
+marks is the "T" of the tower, so every shear wall abstained and was routed on its L/B ratio instead
+of on its name.
+
+**FIXED in v1.0.5.** `_mark_prefix` takes the letters before the LAST run of digits — the noun sits
+beside the number:
+
+    C1        -> "C"       SW1       -> "SW"
+    T1SW95    -> "SW"      T1SW109A  -> "SW"      T2CW3B  -> "CW"
+    T1B20     -> "B"       (not a noun either way: still abstains)
+
+**MEASURED over the 1573 distinct marks in the corpus before changing it: no answer changes**, and
+410 marks that abstained are now decided — every one of them an `SW` or `CW` wall.
+
+**On his own drawing it changes nothing he can see**, and that is worth saying plainly: all 257 marked
+rectangles were ALREADY being built as walls, by the ratio. What it changes is the case the ratio gets
+wrong — a squat shear wall, L/B under 4, which the ratio calls a column and the drawing calls a wall.
+
+### BUG-45 — The link reader discards non-curve geometry without counting it · `testing`
+
+**Chasing BUG-36.** His run has the same shortfall at 1.0.4 as at 1.0.3 — the link delivers 1614 of
+the drawing's 1855 curves, and 213 of its 877 `S-BEAM`. Two console lines already say how much is
+missing and on which layers. Neither can say **why**, because the two candidate causes look identical
+from outside:
+
+* Revit never imported the geometry, or
+* Revit imported it as something `geometry_reader` does not read.
+
+It reads curves and polylines, recurses into every nested `GeometryInstance`, and passes over solids,
+meshes, points and text **in silence**. So a beam that arrived as a filled region and a beam that
+never arrived both show up as one missing curve, and they want opposite fixes.
+
+**v1.0.5 counts them.** `ReadResult.skipped` is a census by type name, and the run says it:
+
+    link: the reader passed over 664 Mesh
+    link: the reader passed over 12 Curve that made no record
+
+`Curve that made no record` and `PolyLine that made no record` are counted too — a curve the reader
+DID look at and turned away is a third possibility, and it was as silent as the others.
+
+**ANSWERED on his v1.0.5 run, and the answer is decisive:**
+
+    link: the reader passed over 4 Point
+    link: the reader passed over 3 Mesh
+    link: the reader passed over 1 Solid
+
+**Eight objects in the whole drawing.** The 664 missing beam curves are not geometry this reader
+turned away — **they never arrived from Revit.** So BUG-36 is an import problem and nothing in
+`geometry_reader` can recover it. The census did its job and this item is closed by it; what it hands
+on to BUG-36 is that the fix has to be on the Revit side of the link.
+
+### BUG-43 — Only 107 beams of the drawing's 810 · `pending`
+
+**The owner:** "now we have to fix the beam almost very few beam are drawn even on them there are some
+which is not correct." Two different causes, and the big one is not in the beam code:
+
+| | count |
+| --- | --- |
+| `S-BEAM` curves in the DXF | 1755 |
+| beam segments the reader derives OFFLINE | **810** |
+| curves the **Revit link** delivered | **213** |
+| beams his run built | **107** |
+
+**The 810 → 213 is BUG-36** — the link eating overlapping outlines, the same fault that takes the
+whole drawing from 1855 curves to 1614. Nothing in the beam code can recover a curve that never
+arrived. **The 810 → 130 is this item**: offline, only **130 of the 810 segments get a depth** and
+**none get a mark**, which is BUG-42 — their labels carry a name and no size, and the size is in the
+schedule table.
+
+So the order is: BUG-42 first (the labels), then measure again, then BUG-36 for what is still missing.
+
+### BUG-42 — A beam mark is only read off a label that also carries a size · `testing`
+
+**Measured on the drawing he ran.** Its `S-BEAM-IDEN` layer holds **870 texts, 822 of which parse as a
+mark** (`B12`, `B20`) — and **not one of them carries a size**. The sizes live in the schedule table on
+`G-ANNO-SCHD`, keyed by the mark, which is exactly how he described it.
+
+But `_apply_beam_marks` is driven by `sized_labels` — labels carrying a BxH — and takes
+`segment["mark"] = text.mark` as a by-product. A label with a name and no size is never in that list,
+so it names nothing. Offline: **810 segments, 0 marked**. In Revit: 107 built, **3 marked**.
+
+**But the chain was already there, and the routing is right.** `_sized_beam_labels` sizes a mark-only
+label from `schedule[mark]`, and the DEFAULT text mapping already sends his layers to the right
+places: `S-BEAM-IDEN` → beam text (870), `S-COL-IDEN` → column text (680), `G-ANNO-SCHD` → schedule
+(19). Reading his beam schedule offline gives 6 rows — `B1 200x650`, `B3 300x650`, `B4 200x300`,
+`B5 400x650`, `B6 200x325`, `B7 200x375` — and **626 of the 822 beam marks are in it**.
+
+Fed that schedule, the reader sizes **618 of 836 segments** and names **5**.
+
+**So the size was arriving and the NAME was being stripped**, by `_dedupe_marks`. It exists for a real
+case — one label drawn between two parallel members, both taking it, only the nearer keeping the name
+— but it grouped the segments by their mark TEXT and measured them all against the FIRST label
+carrying that text. That assumes a drawing names every beam differently: B1, B2, B3.
+
+**His names beams by TYPE.** 822 labels, **8 distinct marks** between them, every 200x650 member
+reading "B1". Against the one B1 label the sweep happened to keep, the other 89 B1 beams are all
+"further away", so every one of them was stripped.
+
+**FIXED in v1.0.4.** The sweep works per LABEL, not per mark string: a label is one piece of text at
+one place and names the member it sits on. Two segments contending for ONE label is the case it exists
+for and is untouched; two segments that took two different labels keep both names, and that the two
+labels say the same word is the drawing's business. Duplicate marks are not Revit's problem here
+either — `set_element_mark` writes the user's configured parameter first (his is `S-ScheduleMark`),
+and the duplicate-mark warning belongs to the built-in `Mark` alone.
+
+| his drawing, 836 beam segments | before | after |
+| --- | --- | --- |
+| carrying a size | 618 | 618 |
+| **carrying a mark** | **5** | **548** |
+
+### BUG-41 — The column label is TWO texts and neither half is read · `testing`
+
+**Measured on `S-COL-IDEN`: 680 texts, an exact 340 / 340 split.**
+
+| what the text is | parses as | count |
+| --- | --- | --- |
+| `250x2750` | a SIZE, no mark | **340** |
+| `T1SW1`, `T1SW33b`, `T1SW125a` | **neither** | **340** |
+
+Two faults on top of each other:
+
+**1. `T1SW1` does not parse as a mark at all.** `_MARK_RE` is
+`\b([A-Za-z]{1,3}\d+[A-Za-z]?)(?![A-Za-z0-9])` — one to three letters, digits, at most one trailing
+letter. `T1SW41a` is letters-digits-letters-digits-letter and matches nothing. Beam marks (`B20`) fit
+the pattern, which is why 822 of those do parse.
+
+**2. Even parsed, nothing joins the two halves.** The name is a separate DXF entity sitting directly
+ABOVE its size — measured over all 340 pairs, the nearest name text is **223 mm** away at the closest,
+**336 mm** at the median, **539 mm** at the furthest, and `dy` is positive every single time.
+
+    'T1SW126b'  above  '200x1800'    dy=+223  dx=  +3
+    'T1SW33b'   above  '250x2150'    dy=+245  dx= +28
+    'T1SW23'    above  '250x1300'    dy=+380  dx=+382
+
+**FIXED in v1.0.4, both halves, each read off a measurement.**
+
+**The pattern**, widened to letters-then-digits REPEATED with an optional trailing letter. Widening it
+is the risky half — it runs over EVERY text in every drawing — so it was measured over **all 36119
+texts in the corpus** first:
+
+| | |
+| --- | --- |
+| answers that CHANGE | **0** |
+| texts that newly match | **415** |
+| …their shapes | `T#SW#`, `T#W#`, `T#CW#`, `T#PW#`, `T#Y#` — every one a member mark |
+
+One false positive showed up in that measurement and is guarded: without `(?![xX]\d)`, **`B200x2380`**
+— a beam labelled by its section — reads as one long mark `B200X2380`, because `x2380` is a perfectly
+good letters-then-digits group. The size separator never continues a mark. With the guard, **0** of the
+415 contain one.
+
+**The join.** A size-only text takes the mark of the nearest name-only text ON ITS OWN LAYER within
+600 mm. Measured across every fixture drawing, over the 367 size-only texts that have a name-only text
+on their layer:
+
+    nearest name      min 223   10th  270   median  340   90th  411
+    SECOND nearest    min 836   10th 1086   median 2276   90th 3422
+
+**The band from 411 to 836 mm is empty** — no label's own name sits beyond 411 and no other label's
+name comes nearer than 836. 600 is the middle of the gap. Same layer because that is what the drawing
+groups by, and it stops a beam's name crossing to a column's size where the two are drawn close. The
+name text is deliberately left naming nothing: what it names is the member the SIZE text sits on, and
+giving it a size of its own would invent a second member at the name's position.
+
+| his drawing | before | after |
+| --- | --- | --- |
+| sized texts carrying a mark | 0 of 346 | **340** of 346 |
+| **column rectangles carrying a mark** | **0** of 342 | **257** of 342 |
+| beam segments carrying a mark | 0 of 810 | 98 of 810 |
+
+The join runs inside `parse_texts`, so there is one call site and no pipeline can be wired up and
+quietly miss it.
+
+### BUG-40 — A member built as a WALL gets neither its mark nor its grade · `testing`
+
+**The owner:** "for some reason mark and grade is not being assign correctly for both column and
+beam", with a screenshot of a wall whose `S-ConcreteGrade` and `S-ScheduleMark` are both **empty**
+while its geometry is right (250 x 2750, the label beside it reading `T1SW1 250X2750`).
+
+**His settings are correct** — `cb_grade_param: S-ConcreteGrade`, `cb_name_param: S-ScheduleMark`,
+`tb_grade_column: M40`, `tb_grade_beam: M30`. Nothing is misconfigured.
+
+**His run built 171 vertical members and every one of them is a WALL**: `{"rect": 0, "circular": 0,
+"walls": 171}`. And `place_vertical_members` says what happens to those, in its own words:
+
+> `"wall_ids"` the walls this pass created. **Kept OUT of "created" on purpose**: the caller files
+> "created" as the columns for the material pass, and a wall type keeps no structural material
+> parameter to write
+
+So `_apply_materials` reads `outcomes["columns"][_element_ids]`, finds the 171 walls are not in it,
+and stamps nothing. `builders/columns.py` calls `_set_mark` on the rectangular and circular paths;
+`builders/walls.py` never does.
+
+**The reasoning holds for MATERIAL and not for the other two.** A wall type genuinely has no
+structural-material parameter to set. But the grade is a text parameter the user NAMES
+(`S-ConcreteGrade`), and the mark is another (`S-ScheduleMark`) — his screenshot shows the wall
+carrying both, empty. A wall can hold them perfectly well; it was never asked to.
+
+**FIXED in v1.0.4**, one end each:
+
+* `place_walls` stamps `segment["mark"]`, exactly as the column builder stamps its rectangles'.
+  `wall_plan` has put the drawing's mark on every segment since it was written
+  (`segment["mark"] = rect.get("mark")`) and this was the one end that never read it.
+* the created wall ids ride in `_WALL_IDS`, beside `_IDS` rather than inside it, and `_apply_materials`
+  stamps the GRADE on both lists and the MATERIAL on `_IDS` alone. The two passes want different
+  answers about a wall, so they read different lists; the original reason for leaving walls out stands
+  for the one that still excludes them.
+* `_strip_ids` drops the new key too — an ElementId is no more serialisable than it was.
+
+**On his drawing this is worth nothing without BUG-41**, and that is the order they were done in: the
+mark it stamps is the one the rectangle carries, and before BUG-41 no rectangle carried one at all.
+Together they take his 171 members from 0 named to 257 of 342 rectangles named, and the grade from
+stamped-on-nothing to stamped on all 171.
+
+### BUG-39 — The size label grows a closed outline's leg past the outline · `testing`
+
+**This is what the owner's eight screenshots actually show**, and BUG-37 is not it. His export says so:
+the run he photographed is `1.0.1_column_test17_with_textmode.json`, whose `source` is
+**`StructuralPlan-Test17-separate-boundary-zones`** — the ONE-STOREY zoned fixture, not the 13-storey
+stack. On a single plan `column_extent` never runs, so BUG-37's fix cannot touch that run at all.
+BUG-37 is real and measured, but it is a fix for stacks; this is the one in the pictures.
+
+**Read straight off the screenshots.** Red is the outline the drawing closed, grey is what was placed:
+
+| shot | labels | what is wrong |
+| --- | --- | --- |
+| T1SW41a/b | 250x1525, 250x2150 | the grey arm of the L runs ~250 mm **past the red** to the right |
+| T1SW33a/b | 250x2850, 250x2150 | two grey bars across a wall with **no red outline under them** |
+| T1SW39a/b | 250x2850, 250x2150 | the same, on another grid |
+| T1SW46b/c | 200x2300, 200x1800 | this one is right — the grey fills the red L |
+
+**Measured on the drawing he ran.** Building its column sections twice, once with the size labels and
+once without:
+
+| `StructuralPlan-Test17-separate-boundary-zones.dxf` | without labels | with labels |
+| --- | --- | --- |
+| rectangles built | 342 | 342 |
+| **reaching outside every drawn outline** | **0** | **76** |
+| how much of each lies outside | — | median **12%**, worst **56%** |
+
+**0 → 76.** Of the 76, **64 were wholly inside their outline before the label pass and outside it
+after**. His own export agrees from the other side: `text_corrected: 83` of 169 placed.
+
+**It is the shared corner, counted twice.** `decompose_to_rectangles` splits a closed L into a
+vertical leg and a horizontal one, and the horizontal leg deliberately STOPS at the vertical leg's
+face — the corner belongs to one of them, not both. The label measures the arm to the outer face. So
+resizing the leg up to the label adds the corner back:
+
+    drawn leg 1300 -> label 1500   (+200)   the other leg is 200 thick
+    drawn leg 1325 -> label 1525   (+200)   the other leg is 200 thick
+    drawn leg 1950 -> label 2150   (+200)   the other leg is 200 thick
+
+**11 of the 13** legs resized on his drawing grow by exactly another leg's thickness, and **59 of 86**
+on test17-clean. It is not a clip being corrected. It is the corner.
+
+**Which branch does it, counted on his drawing** (1251 labels, 342 rectangles, 304 whole rings):
+
+| what the label did | times |
+| --- | --- |
+| whole ring: kept as drawn (BUG-34 working) | 171 |
+| mark only: kept | 68 |
+| already the right size: kept | 15 |
+| **one leg of a closed composite: RESIZED to the label** | **13** |
+| **two whole rings: MERGED into one at the label size** | **7** |
+| two composites: merged | 2 |
+
+**So BUG-34's principle was right and was not carried far enough.** `_whole_rings` protects only
+entries whose status is `rectangle` — one closed ring, one rectangle. But a `composite` is just as
+CLOSED: the drawing stated that member's size by drawing it, and its legs are a decomposition, not
+damage. The case the pass genuinely exists for is a column a beam SLICED — an open path, recovered as
+a fragment — and that is a different status entirely.
+
+**And BUG-34's fix never ran.** Looking for where the growth happens, it is not
+`correct_columns_with_text` at all — that is the pass BUG-34 taught, and its `text_corrected` is 83 in
+his export. The growth is in **`_apply_column_marks`**, which runs INSIDE `build_column_sections`,
+resizes every rectangle to the nearest mark within 1300 mm with no protection whatever, and had
+already done so by the time the later pass looked. His export says `text_sized` — no, it says
+`text_corrected: 83`; the sizing pass reported **257** refinements on that drawing offline. So BUG-34
+stated the right rule in the wrong place and the owner never saw any of it.
+
+**FIXED in v1.0.3**, by putting the rule where the sizing happens:
+
+* `_CLOSED_RINGS` is `("rectangle", "composite")` — a ring the drawing closed, however many
+  rectangles it decomposes to. `oriented_rect` is deliberately NOT one: it is the tightest box round
+  a ring that would not lie on the axes and its entry says `approx=True`, so a label does know
+  better.
+* `_apply_column_marks` **names** such a rectangle from its label and leaves its size alone. A
+  recovered fragment or a line spine is still refined, which is the case the pass exists for.
+* `_whole_rings` widens to the same set, so the later pass agrees with the earlier one.
+* Two CLOSED rings are never a split pair. Fusing them spans the gap BETWEEN them and builds a member
+  where the drawing has nothing — the bars with no outline under them in shots 2 and 4. Seven labels
+  did this on the drawing he ran.
+
+| rectangles reaching outside every drawn outline | v1.0.2 | v1.0.3 |
+| --- | --- | --- |
+| `…-separate-boundary-zones.dxf` — **the drawing he ran** | **76** of 342 | **0** |
+| …how much of each lay outside | median 12%, worst 56% | — |
+| `StructuralPlan-Test17-clean.dxf`, 13 storeys | **597** of 2531 | **6** |
+| …how much of each lay outside | median 13%, worst 85% | — |
+| rectangles resized by a label (`text_sized`) | 257 / 1855 | 0 / 6 |
+
+**The 6 that remain on test17-clean are all `line_spine`** — members derived from bare lines, which
+have no closed outline to be inside. That is the pass doing its job, not a residue.
+
+With the labels switched off, both drawings put **0** rectangles outside their outlines, before and
+after. The labels now agree with that instead of overruling it.
+
+**The DXF sweep moved, and every line of it is the column footprint being the DRAWN size now.** The
+fingerprint and storey legs did not move at all. Measured directly, the only input that changed:
+
+| drawing | column rectangles | footprint area | resized by a label |
+| --- | --- | --- | --- |
+| `StructuralPlan-Test8.dxf` | 79 → 79 | 47.15 → 47.77 m² | 75 → 11 |
+| `LayoutPlan-Project1.dxf` | 310 → **308** | 187.22 → 190.52 m² | 270 → 66 |
+| `StructuralPlan-Test14.dxf` | 408 → 408 | 184.46 → **237.52 m²** | 165 → **0** |
+
+**In these drawings the labels were SHRINKING the outlines**, so the footprints grow. Everything else
+the sweep reports is downstream of that: `split_beams_at_columns` trims beams where a column stands,
+so a bigger footprint trims more (Test8's beams 217 → 195, Project1's 563 → 516), and the slab loops
+the beam graph closes follow the beams (Test8's 13 → 17).
+
+**Two things the owner may want to look at.** Test14's column footprint grows 29% — every one of its
+408 rectangles is a closed ring and all 165 label resizes are gone, so if its linework is drawn
+thicker than its columns really are, that drawing will now build thicker. And Project1 loses 2
+rectangles: at their drawn size they fall outside the column size limits (`out_of_range` 33 → 35),
+where the label had been shrinking them inside. The limits are on the Advanced tab if 1500 mm is too
+tight for that drawing.
+
+### WORK-13 — The gate never feeds a beam SCHEDULE, so BUG-42's path is uncovered · `pending`
+
+**Noticed while fixing BUG-42.** The DXF sweep calls `build_beam_segments(..., schedule=None)` and
+hands it every text in the drawing rather than the routed ones, so the whole mark → schedule → size
+chain is outside the gate. On the owner's drawing that chain is everything the beams have: with it,
+618 of 836 segments are sized and 548 named; without it, 130 and 0. The sweep sees the second number
+and calls it normal.
+
+That is how BUG-42 survived — a pass with no coverage, whose output looked plausible.
+
+**What it needs**: the sweep parsing each drawing's own schedule-routed texts and passing the result,
+the way the run does. Held rather than done in the same breath, because it also means routing the beam
+texts as the run routes them, and that moves `beams`, `sized_beams` and `marked_beams` on several
+drawings at once — a baseline move wanted on its own, attributed on its own, not folded into a fix.
+
+### WORK-12 — The gate files an export by its FILENAME, so test17 now measures another drawing · `pending`
+
+**Noticed when the owner's 1.0.1 exports landed** and all three legs moved. The corpus takes the
+newest export per drawing, and the drawing is read off the FILE NAME:
+`1.0.1_column_test17_with_textmode.json` → `test17`. But that run's own `source` field says
+**`StructuralPlan-Test17-separate-boundary-zones`** — he ran the zoned fixture and the file is named
+test17. So both new exports came from the zoned drawing, and both the `test17` and the
+`test17-separate-boundary-zones` fingerprints now measure it:
+
+    test17.storey:      %%U(TOWER 1)- GROUND FLOOR ROOF SLAB  ->  single
+    test17.records:     941 -> 991          test17.column_rectangles: 291 -> 169
+    storey replay:      test17: in the baseline but not measured
+
+**The 13-storey test17 export is no longer measured by either leg** — not because it was deleted, but
+because a single-storey file sorted ahead of it under the same name. The stack coverage that survives
+is the DXF side BUG-37 added, which reads `StructuralPlan-Test17.dxf` and its 13 storeys directly.
+
+**Two ways out, and the owner should pick.** Key the corpus off the export's own `source` field
+rather than the filename, which is what the run actually read — or keep the filename rule and name
+the files after the drawing. The first is the more faithful and needs no discipline from anybody;
+the second leaves his older exports keyed as they are. Not changed unilaterally: it re-keys the whole
+baseline either way.
+
+### BUG-38 — Two column LAYERS drawing the same member build it twice · `pending`
+
+**Found by the column-extent baseline BUG-37 added**, which records per storey how many built
+rectangles stand more than a third inside each other. Across the 11 fixture stacks the answer is now
+zero everywhere except two drawings, and neither of them is BUG-37's fault — neither carries a
+`_STOP` outline in the clash at all:
+
+| drawing | storey | pairs | the two layers |
+| --- | --- | --- | --- |
+| `StructuralPlan-Test9.dxf` | 2 | **13** | `COL` + `PI_COLUMN & SHEAR WALL` |
+| `StructuralPlan-Test12.dxf` | 0 | **2** | `COL` + `COL` |
+
+    COL                     3795 x 400  @(11520,29917)
+    PI_COLUMN & SHEAR WALL  3795 x 300  @(11520,29967)     the same member, twice
+
+**Test9 is two layers over one member.** Both map to the column category and both draw the same
+shear-wall columns, 50 mm apart in depth. Whether that is a duplicate or a deliberate second element
+is not something the geometry can settle — `PI_COLUMN & SHEAR WALL` may well be meant to build
+something the plain `COL` outline does not. **It needs the owner's word before anything is changed**,
+which is why this is recorded rather than fixed.
+
+**Test12 is one layer drawing it twice**, 650x240 and 650x300 at the same grid point 30 mm apart. That
+looks like the drawing's own duplicate, but 2 pairs in 204 is not enough to read a rule off.
+
+**Held, not ignored.** The gate now pins both counts, so neither can grow without the run saying so,
+and the drawing the owner is actually testing (test17) is at zero.
+
+### BUG-37 — A column and the column it stands on are both built on the same floor · `testing`
+
+**The owner, on the v1.0.1 column-only run of test17:** "only column test show this many problem
+still check the zip archive i have given you with 7 to 8 image" — eight screenshots, and the fault in
+almost all of them is one thing seen from different angles: **two members standing in the same place,
+the smaller inside the larger**, plus the legs and phantom bars that are what that looks like where
+the members are L- or C-shaped.
+
+**Measured on `StructuralPlan-Test17-clean.dxf`, all 13 storeys, v1.0.1.** Of the 338 rectangles the
+ground plan builds, **167 pairs stand more than a third inside each other** — and every single pair is
+a `_STOP` outline against an ordinary one:
+
+| the two layers in the clashing pair | pairs |
+| --- | --- |
+| `S-COLUM_STOP` + `S-COLUMN` | **161** |
+| `S-COLUM_STOP` + `S-COLUMN_START` | **6** |
+| two ordinary columns | **0** |
+
+    S-COLUM_STOP  250 x 2150  @grid       <->  S-COLUMN  200 x 2150  @the same grid
+    S-COLUM_STOP 1500 x  250  @grid       <->  S-COLUMN   850 x  200  x2, inside it
+
+**So the drawing is right and the reading was wrong.** A structural plan is a section just above the
+floor, so where a column CHANGES at that level the plan shows **both** of them: the one coming up from
+below, drawn on `_STOP` because that is where it ends, and the one carrying on upward, drawn
+ordinarily. The owner said exactly this — "stop means that layer column is stop on that particular
+floor means it can go above (if is shows on ground level, then it can make above ground level to 1st
+level)". Built as drawn, the second one starts on the floor the first one is still occupying, and the
+250 x 2150 has a 200 x 2150 running up the middle of it. That is the photograph.
+
+**FIXED in v1.0.2. An ordinary outline sharing a place with a stopping one belongs to the storey
+ABOVE** — it stands on the one that stops, so its base is that one's top.
+
+* `starts_above_the_stop(rows)` names those rows on one plan, by the share of the SMALLER of the two
+  outlines the two have in common — a share, not a distance, because these members share a face line
+  and not a centre.
+* `plan` lifts them one storey before it works the runs out, so the spans come out
+  `250 span 0-0` and `200 span 1-…` instead of both starting on the ground.
+* `plan_storey` asks the same question of the RECTANGLES, which it can now do because it is given the
+  layer each was drawn on. It has to be asked twice: `plan` reads the drawing's outlines, the builder
+  places the rectangles those outlines decompose into, and **a leg of an L is smaller than the flat
+  outline stopping beside it** — so `assign`, which can only measure boxes, gives the leg to the
+  column that stops however carefully it looks. The layer does not lie. This is the last 19.
+* Never on the top plan, which has nowhere above to put it: what is drawn is always built. Given the
+  rectangles but not the stack's height, `plan_storey` does nothing at all rather than guess there is
+  a floor above — of the two ways to be wrong, leaving a clash is the one the owner can SEE.
+* **The run says it out loud**, because the rule moves members between storeys and a silent move is
+  noticed a release later:
+
+      columns: 187 of those outlines are drawn over a _STOP outline -- they are the column
+      carrying on above it, and are built on the next floor up, not on the floor they are drawn on
+
+**The threshold is read off an empty band, not chosen.** Across the first three plans, of the 198
+pairs where a `_STOP` outline meets an ordinary one the overlap is **1.000 at the median and 0.567 at
+the tenth percentile**, and the same **181** pairs are caught at >20%, at >30% and at >50% — *nothing
+at all lies between 0.20 and 0.50*. `_SAME_PLACE_SHARE` is 1/3, the middle of the gap.
+
+| `StructuralPlan-Test17-clean.dxf`, 2344 outlines → 345 columns | v1.0.1 | v1.0.2 |
+| --- | --- | --- |
+| ground plan builds | 338 | **171** |
+| …of which stand inside another | **167 pairs** | **0** |
+| first floor builds | 15 | **167** |
+| the whole stack builds | 475 | **460** |
+| …of which stand inside another | **167 pairs** | **0** |
+
+**and nothing is lost.** All **345** columns still have something built in their place. Every one of
+the 187 rows the lift moves (179 off the ground plan, 8 off the eleventh) **is drawn on the storey
+above**, 187 of 187 — the lift never sends a column somewhere the drawing does not draw it. The 19
+rectangles the layer rule drops from the ground plan are **19 of 19 built on the first floor**. The
+first floor going 15 → 167 is the same reading from the other side: the members that carry on past the
+ground-floor stop are now built where they stand, on top of it, instead of being crammed onto the
+ground with it.
+
+**The gate could not see ANY of this, and now can.** All three legs passed this change unchanged,
+which is not reassurance — it is the finding. The fingerprint and sweep legs replay ONE plan each, and
+the storey replay reads archived exports, which record a placed column's x, y, b and h and **never the
+layer it was drawn on** — so the `_START`/`_STOP` reading is unreplayable from an export. The most
+delicate part of the column path had no coverage at all. The storey leg now reads the **11 fixture
+DXFs that split into a stack** as a second corpus and records, per storey, the columns, the runs, what
+builds, and **how many built rectangles stand inside each other**. It runs 40s → 70s. The fault itself
+is in the baseline, so it cannot come back quietly:
+
+    StructuralPlan-Test17-clean.dxf   builds  [171, 167, 11, 11, 11, 11, 11, 11, 10, 9, 11, 18, 8]
+                                      clashes [  0,   0,  0,  0,  0,  0,  0,  0,  0, 0,  0,  0, 0]
+
+Two other stacks still record clashes, from a different cause and on layers with no `_STOP` among
+them — **BUG-38**.
+
+### BUG-36 — The link imports 213 of 877 beam curves, and no `DROP SLAB` at all · `pending`
+
+**The owner, on the zoned fixture:** "currently it does not working as i am expecting".
+
+**His v0.99.0 export says where it goes, and it is not the fold.** Read against the drawing he ran:
+
+| layer | the DXF holds (folded) | Revit's link delivered | |
+| --- | --- | --- | --- |
+| `S-BEAM` | 877 | **213** | 664 gone |
+| `DROP SLAB` | 99 | **0** | all gone |
+| `SLAB FOLD` | 41 | **0** | all gone |
+| `S-CUTOUT` | 181 | 181 | whole |
+| `S-COL_STOP` | 161 | 161 | whole |
+| `S-NON STR RCC WALL` | 253 | 253 | whole |
+| `S-STAIR` | 44 | 40 | 4 gone |
+
+His run's own comparison block agrees: **1611 curves from the link against the DXF's 1862, 737
+dxf-only, 86 clipped** — and 529 of what did arrive was `unmapped`.
+
+**So the zones work.** Columns, walls, cutouts and stairs come through to the record, the fold halves
+the sheet exactly (his 171 vertical members are the same 171 the reader derives offline), grids build
+37, slabs 55, stairs 2. What is still being eaten is beams and slabs, and only them.
+
+**What it is NOT.** Not overlap inside the shared Beam-Slab zone: of 882 slab and fold segments in
+that box, **11** are drawn exactly on a beam line, and only 2 beam segments are drawn twice over. Not
+a frozen or switched-off layer either: every layer in the file is on, thawed and unlocked.
+
+**What would say.** The run had both halves of the drawing all along -- what the link produced and
+what the DXF holds -- and reported only totals. v1.0.1 adds the two lines that name names:
+
+    link: 'S-BEAM' -- Revit imported 213 of the drawing's 877 curve(s)
+    unmapped: 'DIM' -- 300 curve(s) no category claimed
+
+The first says which layers the import ate; the second turns "unmapped 529" into a mapping he can
+fix in the table he already has open. **Both are wanted on the next run of this fixture**, because
+between them they say whether the 664 beams are missing or merely arriving under a name nothing
+claims -- and those want opposite fixes.
+
+### BUG-35 — Two columns on one grid point are read as one · `testing`
+
+**The owner, on the v0.97.1 run:** "results are worse now for column only fewer columns than before.
+single standing columns are drawn accurately but it fails if both Column and column-stop outline are
+on top on each other."
+
+**His export says FEAT-16 did what it was built to do** — 2182 vertical members down to 438, storey 0
+placing 291 of them and each floor above 10 to 24. The count is not the bug. What he is looking at is
+the case he names, and the drawing says exactly what it is.
+
+**Measured in `StructuralPlan-Test17-separate-boundary-zones.dxf`, Grid-Column zone** (one storey,
+each column drawn once): 186 `S-COLUMN` outlines, 148 `S-COLUM_STOP`, 6 `S-COLUMN_START`. For each
+stop outline, the nearest column outline:
+
+| gap between their centres | count |
+| --- | --- |
+| **0.00 mm — exactly concentric** | **48** |
+| …of those, a DIFFERENT size | **43** |
+| …of those, the same size | 5 |
+| within 100 mm | 77 |
+| further off | 23 |
+
+    stop outline        column outline
+    250 x 1200    <->   200 x 1200      same centre, x43
+
+**So a grid point can hold TWO members, not one.** The column that stops there is 250x1200; the one
+that carries on above is 200x1200; they share a centre because they share a face line. The drawing is
+not marking one column twice — it is drawing two.
+
+**`column_extent` cannot see that**, because it identifies a column by POSITION alone: both outlines
+cluster to one id, and `extents` then gets two rows on the same storey — one `None` at 200, one
+`stop` at 250 — whose order decides everything. The size cut opens a second run on the same floor,
+`run_at` hands the first run to both rectangles, and the member that should have carried on up is
+built as the one that stops.
+
+**FIXED in v0.97.2. A column's identity is its PLACE AND ITS SECTION**, which is what the drawing
+says and what lets the two tell themselves apart without any ordering luck. `assign` matches a built
+rectangle to the identity whose section is its own, falling back to the smallest box containing it —
+which is what keeps a leg of an L with the L it came from (BUG-34's measurement). The section cut
+inside `extents` is unreachable now and is gone: a run is cut by `_START`/`_STOP` alone, exactly as
+the owner described them.
+
+**Verified on `StructuralPlan-Test17-clean.dxf`, all 13 storeys.** Its 2344 outlines are 345 columns
+in 386 runs, every one of the 2525 built rectangles finds its column, and of the 43 concentric
+stop/column pairs:
+
+| | before | after |
+| --- | --- | --- |
+| read as ONE column, the wrong one built | **43** | **0** |
+| told apart, each with its own run | 0 | **43** |
+
+    storey 0 | the one that STOPS   | the one that CARRIES ON
+             | 250 x 2150  span 0-0 | 200 x 2150  span 0-10
+             | 250 x 1200  span 0-0 | 200 x 1200  span 0-10
+
+which is the drawing read correctly: the 250 is built ground to first and stops, the 200 is built
+once from the ground to the eleventh floor.
+
+### BUG-34 — A size label overrules an outline the drawing closed · `testing`
+
+**The owner:** "in some place column size and its outline is not matching with Linked cad. check if
+this is dxf cad issue or coding issue."
+
+**It is a CODING issue, and the numbers name it.** Measured off his 0.96.7 test17 export, first
+storey: 290 columns placed against 327 outlines in the link's own geometry.
+
+| | |
+| --- | --- |
+| placed size matches the link's outline | 171 |
+| **differs from it** | **118** |
+| …and of those 118, the placed size matches a nearby LABEL exactly | **91** |
+| …matches neither outline nor label | 27 |
+
+    placed      | outline drawn | label says  | label distance
+    250x1500    | 200x1200      | 250x1500    |   506 mm
+    250x1500    | 200x1200      | 250x1500    |  1335 mm
+    250x1300    | 250x1200      | 250x1300    |   742 mm
+
+`mark_radius_mm` is **1300 mm** by default — "a size label this close to a member sizes it (labels
+sit offset from the column, ~1.1 m)". On test17's density that reach covers the NEXT column's label,
+so a 200x1200 column is being rebuilt as its neighbour's 250x1500.
+
+Not the standards snap: 250 and 200 are not in `standard_columns` at all. And not the drawing's
+fault — the link's outlines are right; it is the reach that is wrong.
+
+**Immediate workaround, no new build needed:** Tolerances tab → lower the size-label radius from
+1300 mm until the columns stop changing. That is his own control and it costs one run.
+
+**The fix worth making, and why it is not made yet.** Trusting a label over the outline is
+deliberate — DONE-22 built it so a CLIPPED column could be snapped up to its authoritative label
+size. The rule should be that a label only overrules an outline that is clipped or fragmented: a
+complete closed ring already states its own size, and the drawing decides. `correct_columns_with_text`
+flattens entries into a bare rectangle list before it chooses, so the clipped/whole distinction the
+entry's `status` carries is thrown away before the decision is made — putting it back is the change,
+and it touches the recovery DONE-22 depends on, so it wants its own round rather than a rushed one
+the day before a client trip.
+
+---
+
+**MEASURED AGAIN on the redrawn `StructuralPlan-Test17-clean.dxf` (0.97.0), and the direction is the
+opposite of what the first reading suggested.** Over its first three storeys, running the correction
+exactly as the build does — `mark_radius_mm` 1300, no schedule, and the texts routed the way the
+build routes them (`COL. NO.` and `COL. SIZE` only; a first pass that fed it every sized text,
+beam labels included, is not what the run does and its numbers are not in this table):
+
+| entry the member came from | left as drawn | **grown to a label** | shrunk to a label |
+| --- | --- | --- | --- |
+| `rectangle` — ONE closed ring | 496 | **127** | 14 |
+| `composite` — a leg of an L or a C | 58 | 31 | 3 |
+
+It is not mainly overruling with a *smaller* size. It is **inflating about 42 whole columns per
+storey**, and a column inflated past its outline sits outside the linked CAD exactly as far as a
+shrunken one sits inside it. The commonest changes:
+
+    250 x 1200  ->  250 x 1300   |   200 x 1500  ->  250 x 1500
+    250 x 1200  ->  250 x 1500   |   200 x 1150  ->  250 x 1150
+    200 x 1200  ->  200 x 1500   |   200 x 2100  ->  200 x 2300
+
+**The 31 composite legs are the case DONE-22 built this for and they are fine**: a leg really is
+smaller than the column it belongs to, and its label really does state the whole. **The 127 whole
+rings are the bug.** Two things say so:
+
+  * they came from `parse_column_polyline` as `status: "rectangle"` — ONE closed ring, nothing
+    clipped, nothing split. The drawing stated that column's size by drawing it;
+  * **152 of the 158 grown members had a drawn size that is a round 25 mm on BOTH sides** — 200x1500,
+    200x1150, 250x1900. A junction clip leaves an arbitrary sliver (187, 213); a round number is a
+    section somebody drew on purpose.
+
+The labels themselves are mostly the members' OWN: a `250x1150` label 408 mm from a member drawn
+200x1150 matches it on the long side exactly and differs only in thickness. So this is not primarily
+the radius dragging in a neighbour's label — **it is the drawing and the label disagreeing, and the
+tool believing the label.** The reach still deserves its own look (median label distance 847 mm, up
+to 1306 mm), but it is the second problem, not the first.
+
+**FIXED in v0.97.1, and it is a three-line rule.** `correct_columns_with_text` flattened the entries
+into a bare rectangle list in its first line, so the `status` that tells a whole ring from a leg was
+gone before any decision was taken. It is carried through now, and a SINGLE rectangle is resized only
+when it is a PIECE — a leg of a composite, a recovered fragment, a box round a shape that would not
+close. A ring the drawing closed keeps the size it was drawn at, in both directions.
+
+Measured again on the same three storeys, before and after:
+
+| | before | after |
+| --- | --- | --- |
+| whole rings left at the size they were drawn | 496 | **603** |
+| whole rings resized by a label | 141 | **35** |
+| legs of an L or a C resized by a label | 34 | 34 |
+
+The 35 that remain are the two-piece MERGE branch — two fragments of one column with one label
+between them — which is untouched and should be. The mark is still stamped on every member either
+way: keeping the size must not cost the naming, which the schedule, the naming template and the
+abutment recovery all key off.
+
+Nine tests hold it (`test_label_over_outline.py`), two of which fail if the rule is removed; the
+1342-test suite and DONE-22's own recovery tests pass unchanged. FEAT-16 makes it cheaper still: a
+member is built once per run now, so a wrong resize no longer repeats up the tower.
+
+**Still open, and second:** the reach itself. The label that resizes a member is a median 847 mm away
+and up to 1306 mm, on a plan whose columns sit ~1.5 m apart. That wants the band measured between
+"this member's label" and "the next member's label" before `mark_radius_mm` is moved off 1300.
+
+**And one for the owner, because the tool cannot settle it:** on this drawing the labels and the
+outlines genuinely disagree — a member drawn 200x1150 with a `250x1150` label 408 mm away, matching
+on the long side and differing only in thickness. The tool now believes the outline. If the LABELS
+are the authority in his office, that is a one-line change in the other direction, and it is his call
+rather than a measurement's.
+
+
+### FEAT-19 — The boundary and origin layers belong to the Multi-storey tab alone · `testing`
+
+**The owner, on v0.99.0:** "we don't require `floor boundary` and `floor origin` on layer mapping so
+i want all the origin and boundary thing to be on multi storey tab only then."
+
+He is right, and it is the same setting asked twice. The Layers tab's Category dropdown offers
+`floor boundary` and `floor origin` on every row, while the Multi-storey tab has two pickers that name
+those layers directly — and the pickers already WIN, because the run stamps their categories after
+the layer table ("an explicit pick always wins over the naming convention"). So the two entries on the
+Layers tab can only do one of two things: agree with the pickers, or be quietly overruled by them.
+
+**The change:** the geometry table's dropdown stops offering them. The categories themselves stay —
+they are what `split_floors`, `zone_plan` and auto-detection read — and they are still stamped, from
+the Multi-storey tab's pickers, which is now the only place they are chosen.
+
+### FEAT-17 — Boundary ZONES: one element family per zone, so the link stops eating outlines · `testing`
+
+**The owner, and this is the one he wants next:**
+
+> "cad2bim - separating column, beam & slab, wall outline to each boundary zone with proper origin
+> point to eliminate Revit eating Linked Outline merge. like for example one big `boundary` layer
+> which will hold 4 specific `combine-boundary`, `grid-column-boundary`, `beam-slab-boundary`,
+> `wall-boundary` inside it. each with same origin point on each boundary. […] reason why we need
+> this currently revit link cad eat overlapping outline which causes our tool to be unreliable with
+> new cad file which is not good for sellable product."
+
+**Why it is the right shape of fix.** Every recovery pass in this tool exists because the Revit link
+delivered less than the DXF holds: `recover_rectilinear_columns`, `recover_oriented_columns`,
+`recover_outline_columns`, `recover_face_columns`, the fragment reassembly, `_is_clipped`. All of
+them are guesswork about geometry that was destroyed at import, and the destruction happens where a
+column outline, a beam outline and a wall outline lie on top of one another. Draw each family in its
+own zone and nothing overlaps, so nothing is eaten, so nothing has to be guessed back.
+
+**Measured in `StructuralPlan-Test17-separate-boundary-zones.dxf` (one storey, 4070 records).** The
+convention is already exact — this is not a sketch:
+
+| zone layer | box (mm) | records | what is in it |
+| --- | --- | --- | --- |
+| `Boundary` | 242867 x 133659 | 1 | holds the four zones |
+| `Combine-boundary` | 101387 x 39923 | 2024 | a full copy of everything |
+| `Grid-Column-boundary` | same | 457 | `S-COLUMN` 188, `S-COLUM_STOP` 148, `S-COLUMN_START` 6, grid 114 |
+| `Beam-Slab-boundary` | same | 1313 | `S-BEAM` 879, `DROP SLAB` 249, slab projection 65, stair 44, fold 41, cutout 31 |
+| `Wall-boundary` | same | 254 | `S-NON STR RCC WALL` 221, `NON STR. RCC WALL` 30 |
+
+  * **the four zone boxes are the same size to the millimetre**, laid out 2x2 inside `Boundary`;
+  * **each carries one `Origin` point at the SAME offset inside its own box — 78949.90, 12805.57 mm
+    from its corner, all four identical.** Shifting each zone by its own origin therefore lands every
+    zone exactly on top of the others. This is the same mechanism `floor_plans.split_floors` already
+    uses to stack storeys, one level down;
+  * **the texts travel with their zone**: 170 `COL. NO.` + 170 `COL. SIZE` in Grid-Column, 435
+    `S-BEAM-IDEN` + 12 `SLAB THK.` in Beam-Slab, none in Wall. The Combine copy carries all of them;
+  * **the hatches travel too**: Grid-Column 340, Wall 302, Beam-Slab 137, Combine 779 (= the sum).
+
+**What the tool would do:** read the zones inside a storey's boundary, shift each by its own origin
+marker, and CONCATENATE the records into one plan before any pass runs. Every pass downstream then
+sees exactly what it sees today — one plan in one frame — so beam-to-column trimming, slab loops from
+beams and edges, the legend and the schedule all keep working unchanged. The merge moves out of Revit
+and into the reader, which is the whole point.
+
+**ANSWERED, and built to the answers, in v0.98.0** (`zone_plan.py`, Revit-free, 25 tests):
+
+| question | the owner's answer | what was built |
+| --- | --- | --- |
+| what is `Combine-boundary` for | "Fallback only" | with specific zones present the combined copy is CONSUMED, not built; alone, it builds as an ordinary drawing |
+| fixed zone names or a mapping | "Mapping table" | any layer ending `-boundary` is a zone; `merge_zones(mapping=...)` takes the dialog's table, and the convention in the name fills it in |
+| how zones nest with storeys | "i like both option 1 and 2 … when there is 20 different storey cad the option 2 shines but if there is only few storey … option 1 is easily manageable" | BOTH. Which one a drawing uses is read off containment, never a setting |
+
+**How it reads both nestings with one mechanism.** In both, the piece that gets shifted is the
+INNERMOST box and its origin marker sits inside it. Zones inside a storey: a group is the zones in
+one storey box. Storeys inside a zone: a group is the storey boxes at the SAME PLACE inside their own
+zones — position within the zone pairs them, because every zone is a copy of the same sheet, so the
+ground floor sits at the same offset in the column copy as in the beam copy. Pairing by ORDER would
+put a zone that is missing a floor out of step with the rest, silently.
+
+**Measured on his own file.** 4070 records fold to 2038 — one copy of the plan, one origin marker,
+one storey box — with 879 beams, 343 columns, 314 slab edges, 251 walls, 114 grids, 44 stairs, 41
+folds and 47 cutouts, and every text and hatch carried in with its own zone. Against the combined
+copy the three specific zones hold **361 column rectangles to its 358, the same 44 sections, 3
+columns it does not have and none of its own missing** — so the zones say what the combined copy
+says, and a little more (he drew the `_START` outlines only in the column zone).
+
+**The box that holds the zones is never one of them** (v0.98.1). The storey boundary's own layer ends
+`-boundary` too -- `Boundary` in his file -- and the Multi-storey tab's picker may be left empty, in
+which case nothing by NAME tells the outer box from the four inside it. It is told apart by SHAPE
+instead: a zone box that holds another zone box is the storey boundary. Without that, an empty picker
+folded the whole sheet onto one of its own quarters and built everything twice -- the exact failure
+the feature exists to end.
+
+Two things it says out loud rather than doing quietly:
+
+  * **the wall zone's 2 column records** are turned away — "not what this zone is for". Built, they
+    would be columns a bay from the real ones;
+  * **17 records sit inside no zone at all** (16 `A-CUTOUT-THIN`, one `S-COLUM_STOP`) and are KEPT
+    where they are drawn, with a line naming them. Those sixteen are the beam schedule table's
+    rules, which classify as `cutout` and would punch sixteen holes in a slab; the owner has already
+    moved them to `G-ANNO-SCHD` in his newer file, which is the right fix — and the console line is
+    how the next one gets noticed.
+
+**Not built yet, and named so it is not mistaken for done:**
+
+  * ~~the dialog's zone table~~ — **built in v0.99.0 and TURNED ROUND in v1.0.0.** The first cut had
+    one row per zone with a dropdown naming a family ("beams + slabs + stairs"). The owner: "make left
+    side independent of each element. like don't do beam+slab+stairs there. only do the beam, slab and
+    stair separately and auto map the beam-slab-boundary to all, because sometimes user can also
+    separate those in each boundaries or grid+column etc also."
+
+    So the table is inverted: **one row per ELEMENT — beam, slab, stair, column, grid, wall,
+    foundation — and the dropdown names the ZONE it is read from.** A drawing that splits beams and
+    slabs into two zones says so on two rows; one that keeps them together points both rows at the
+    same zone. Bundles are gone, because they were a guess about how somebody draws.
+
+    **The auto-fill reads the drawing, not the layer names.** Each element category goes to the zone
+    whose box actually holds the most records of it (the combined copy excluded, since it holds a copy
+    of everything). On the owner's file that answers beam, slab edge, stair, fold, cutout →
+    `Beam-Slab-boundary`, column + grid → `Grid-Column-boundary`, wall → `Wall-boundary`, with no
+    clicks — and it would answer a `Stair-boundary` correctly too, which no naming convention of mine
+    was going to;
+  * **the storey preview for the storeys-inside-a-zone layout.** The Multi-storey tab counts storey
+    boxes BEFORE the fold, so four copies of a 13-storey sheet would offer 52 rows instead of 13.
+    The BUILD is right either way — the fold runs before the split — but the preview is not, and a
+    20-storey sheet is exactly where he said that layout shines.
+
+### FEAT-18 — The dialog as a sidebar, not a tab strip · `testing`
+
+**The owner, with a before-and-after mock-up:** "i want our main dialog to change from image1 to
+image2 example. see if thats possible."
+
+**It is possible, and it is XAML only.** The window is built by `XamlReader.Load` from `ui.xaml` and
+wired by name in `ui_window.py`, so the six tabs (`Layers`, `Build`, `Multi-storey`, `Tolerances`,
+`Output & Graphics`, `Naming`) can become a left rail without a single builder or reader changing —
+the panels keep their names, only their container changes. What the mock-up asks for beyond a
+re-skin: a collapsible rail (icons only when collapsed), section titles with a one-line description
+at the top of each page, the source file on a `Browse...` row, and the version moved to the rail's
+foot. The Run/Cancel/Save/Load bar stays where it is.
+
+**BUILT in v0.99.0, and the pages never moved.** The owner asked for it alongside the zone table, so
+both landed together — one pass over `ui.xaml` instead of two.
+
+The six `TabItem`s are still there, still with the headers they had; what changed is that the strip
+is gone (a keyed `HeadlessTabControl` template draws the selected page and nothing else) and a
+`nav_list` on the left drives `SelectedIndex` through one binding. So every check about which control
+lives on which section reads the same file the same way, and every `find("...")` in `ui_window`
+resolves exactly as before. That is the whole reason this was a day and not a week.
+
+What the mock-up asked for, and what it got:
+
+  * **the rail**: charcoal, full height, the brand at its head, the version at its foot, one item per
+    section with a 16 px line icon drawn as a `Path` and a red bar down the selected one;
+  * **collapse to icons**: `btn_rail` is a ToggleButton; every label's `Visibility` binds to it
+    through a `BooleanToVisibilityConverter`, so the column shrinks to the icons on its own and the
+    chevron flips « / ». No code — one binding per label;
+  * **a title and a line of what it is for** at the top of each page, in the dialog's own `HelpText`
+    style (the readable floor the owner set when the guide notes were FontSize 10);
+  * **remembered**: the rail's state is a ToggleButton with a name, so `_control_value` reads it like
+    any other control and the dialog reopens the way it was left. `ToggleButton` had to become a kind
+    the settings capture understands — it is the base of `CheckBox` and `RadioButton`, so the three
+    now share one line.
+
+Three of the dialog's own rules caught mistakes on the way in, which is what they are for: the
+rail's hover and selection tints had to become theme tokens rather than hex, the page descriptions
+had to use `HelpText` rather than a caption style of their own, and a named control the settings
+capture could not read had to be either taught or unnamed.
+
+**The collapse ANIMATES (v1.0.0).** The owner, on the first cut: "sidebar is good but can you add
+smooth transition to the collapse and reopening action?" The rail was a column that sized itself to
+its labels, so hiding them snapped it from wide to narrow in one frame. It now has a width of its own
+and a storyboard either side of the toggle: 176 px to 52 and back, 180 ms, quadratic ease-out, with
+the labels clipped by the edge as it passes them rather than blinking out. Two DataTriggers on the
+rail itself, no code.
+
+**Not verified in Revit**: no test here can say whether the rail LOOKS right — only that every
+control still exists, is still bound, and still lives on the section it did. Six new pins hold the
+structure.
+
+### FEAT-16 — `_START` and `_STOP` column layers say where a column begins and ends · `testing`
+
+**The owner:** "in column layers there two new Stop and Start layer which both should be treated
+differently stop means that layer column is stop on that particular floor means it can go above *(if
+is shows on ground level, then it can make above ground level to 1st level)*, similarly start means
+this layer column is start from this level. *(similarly ground level, it would start from ground
+level to 1st level not below it)*"
+
+**Measured on `StructuralPlan-Test17-clean.dxf`** — 361 records, both classified as `column` today
+and so treated identically, which is why they build wrong:
+
+| plan | `S-COLUM_STOP` | `S-COLUMN_START` |
+| --- | --- | --- |
+| GROUND FLOOR ROOF SLAB | **148** | 6 |
+| 1ST & 2ND FLOOR ROOF SLAB | 0 | 6 |
+| 3RD FLOOR ROOF SLAB | 4 | 2 |
+| 4TH … 10TH (one each) | 0 | 2 |
+| TERRACE SLAB LVL. | **135** | 0 |
+| OHWT BOTTOM / TOP SLAB | 24 / 26 | 0 |
+
+The shape of it reads true: columns stop in bulk where the structure changes — at ground and at the
+terrace — and start in twos and sixes where a new column is introduced part way up.
+
+**One question before this is built, because it decides 361 columns in a model that ships this week
+and getting it the wrong way round puts 148 of them on the wrong floor.** Both of the owner's
+examples are the ground plan and both come out "ground to 1st", so they do not separate the two
+rules. Which of these is meant:
+
+  * **A** — the layer names the column's OWN EXTENT: a `_STOP` column drawn on a plan is the LAST
+    storey it exists in, and a `_START` column is the FIRST. On the terrace plan, 135 `_STOP`
+    columns would then be the tower columns ending there.
+  * **B** — the layer names where the column is CUT from the default: `_STOP` ends a run that came
+    up from below, `_START` begins one that carries on above.
+
+**A** fits the counts as measured. It is not built on a guess.
+
+---
+
+**ANSWERED — "A is correct, build the start/stop column logic" — and the planner is built (v0.96.9).**
+
+`column_extent.py`, Revit-free and 57 tests:
+
+  * `mark_of(layer)` reads the SUFFIX, so an office's own prefix is nobody's business, and test17's
+    own spelling `S-COLUM_STOP` (one M) is covered along with `-STOP` and ` STOP`;
+  * `key_for(points)` says which footprints across plans are the same column. **Clustered, not
+    binned** — rounding into a cell puts two footprints a millimetre apart either side of an edge
+    and calls them two columns, which is the one job it has. Free to do because `floor_plans` hands
+    each storey's records ALREADY SHIFTED so that plan's origin sits at (0, 0);
+  * `extents(storeys)` gives `{(column, run): (first storey, last storey)}` under rule A;
+  * `plan_storey(keys, spans, storey, rows, storeys)` says, for one plan, what it builds and what was
+    already built below it. `rows` and `storeys` arrived with BUG-37: the layer each rectangle was
+    drawn on, and how tall the stack is.
+
+**Wired into the build in v0.97.0**, and the wiring found three things the planner alone could not.
+
+**1 — a column is not one column.** `extents` first gave one span per column. Measured on test17:
+**126 of its 219 columns change section over their height** — 200x2150 becoming 250x2150 part way up
+— and the drawing marks almost none of those changes. One column over the whole height would have
+carried the bottom storey's section through more than half of them, which is worse than the stack it
+replaces. A run is now cut where the section changes, at a `_START`, and after a `_STOP`, and the
+span is the run's own lowest and highest storey. **2344 drawn outlines over 13 floors are 386
+columns, 196 of them running through more than one storey**, the longest all 13.
+
+The section is read to the WHOLE MILLIMETRE, off a measured band: within one column two footprints of
+the same section differ by at most **0.195 mm** (99th percentile 0.066), and the smallest real change
+anywhere in the drawing is **50 mm**. The run counts are identical at 1, 5 and 10 mm — the band is
+that empty.
+
+**2 — an L is not its middle.** A rectangle found its column by nearest centre, and a composite
+outline is decomposed into legs whose centres are nowhere near the outline's. Measured: **57 of
+test17's outlines came back with their legs disagreeing** — one leg carried up a storey while the
+rest were rebuilt on it, which puts one column straight through another. `assign` now takes the
+column whose drawn BOX holds the rectangle, smallest box first so a neighbour inside a long L's box
+still takes its own. **All 2525 built rectangles now find a column (was 2209), and no outline is
+left half-carried: 0 of the 66 whose legs take different columns take a different span.**
+
+**3 — a storey can have nothing of its own.** test17's terrace is 58 members and every one is built
+lower down and carried up to it. `_create_columns` fell back to rebuilding the whole storey when no
+group came back, which would have put a second column inside each of them. Nothing to place is now
+nothing placed.
+
+Across the stack: **2525 rectangles placed, down to 524.** The console says so before the first
+storey is built, and each storey says how many were carried up.
+
+`_column_groups` groups the storey's rectangles by the level they reach — `place_vertical_members`
+takes ONE top level per call — and keeps the ENTRIES they came from, so the drawing's own layer and
+the approximated flag survive the grouping. A storey with no plan (single-storey run, or a drawing
+with neither layer) returns its own one group untouched, so those runs are unchanged.
+
+**IT CHANGES EVERY MULTI-STOREY DRAWING, not only the one with the layers**, and that is worth
+seeing before the next run rather than after it. A column drawn on three plans at one section is one
+column whether or not anything marks it, so:
+
+| drawing | storeys | outlines drawn | columns built | of them multi-storey | marks |
+| --- | --- | --- | --- | --- | --- |
+| `StructuralPlan-Test17-clean.dxf` | 13 | 2344 | **386** | 196 | 24 start / 337 stop |
+| `StructuralPlan-Test17.dxf` | 13 | 2166 | **196** | 192 | none |
+| `StructuralPlan-Test12.dxf` | 5 | 887 | **511** | 142 | none |
+| `LayoutPlan-Project1.dxf` | 5 | 311 | **169** | 68 | none |
+| `StructuralPlan-Test16.dxf` | 5 | 308 | **83** | 73 | none |
+| `StructuralPlan-Test14.dxf` | 3 | 195 | **65** | 65 | none |
+| `StructuralPlan-Test10.dxf` | 7 | 166 | **149** | 12 | none |
+| `StructuralPlan-Test11.dxf` | 4 | 124 | **31** | 31 | none |
+| `StructuralPlan-Test9.dxf` | 3 | 97 | **57** | 21 | none |
+| `StructuralPlan-Test15.dxf` | 4 | 20 | **8** | 8 | none |
+
+**test14 is the one to watch**, because BUG-27 is being chased on it: its 195 outlines become 65
+columns, every one of them three storeys tall, so the junction gaps under investigation there will
+look different from the last run for a reason that is not BUG-27.
+
+Merging by position rests on the same premise the multi-storey build already rests on — that the
+plans on a sheet are storeys of ONE building, stacked on level pairs in the order they are found.
+Where that premise held, nothing changed but the count; where it did not, the old behaviour was
+already building one storey's columns on another's levels. **If the owner would rather have it under
+a tick** (Structure tab: "build a column once over the storeys it runs through"), that is a small
+change and this record is the argument for making it.
+
+**Not verified in Revit.** Both ends import Revit, so the wiring is held by ten static pins in
+`test_dialog_wiring.py` and the numbers above come from the DXF, not from a model. It wants the
+owner's next test17 run.
+
+
+### BUG-33 — test17 builds no slab at all, and said nothing about it · `testing`
+
+**The owner, with the Saturday deadline on it:** "test17 only columns are made and that still not
+correct. some beams are drawn, no slab is drawn, some wall is drawn."
+
+**Measured off his 0.96.4 export: every one of the sixteen storeys reports `created: 0, skipped: 0,
+errors: 0` for slabs**, and the slab report carries none of its usual counters — so no slab loop was
+ever formed, and the pass had nothing to try.
+
+**The cause is a layer that never reaches the slab reader.** In the DXF, test17's slab edges come off
+three layers — `DROP SLAB` (2549 records), `B-300xSLAB THK.` (460) and `SLAB THK.` (62), 3071
+records between them, and the DXF sweep reads **1056 slab loops from edges**. In his Revit run the
+link delivered **not one** slab-edge record: the export's geometry is `wall 258, beam 293, stair 40,
+column 169` and nothing else, with `B-300xSLAB THK.` arriving as a BEAM. `slab_loops_from_edges`
+therefore returns nothing, the chain falls back to `placed_members`, and that closes no face either.
+
+**Two things follow, and both are done:**
+
+  * **the run now says so.** `finish`'s docstring has always promised that "a category that produced
+    nothing while it was asked for" counts as failure, and the code only ever checked errors and
+    rollbacks — so sixteen storeys of no slabs ended in silence and he found it by looking at the
+    model. An outcome exists only when the user ticked that category, so an outcome that created
+    nothing IS one that was asked for and got nothing. The console opens and names the category;
+  * **FEAT-13** makes the mapping fixable in one gesture rather than one layer at a time.
+
+**Narrowed on his 0.96.6 run of the CLEAN drawing (`StructuralPlan-Test17-clean.dxf`).** He redrew it
+with proper layer names and the slab layers are there: `DROP SLAB` (1004 records),
+`S-SLAB-PROJECTION` (787) and `SLAB THK.` (62), **1853 records the default mapping routes to slab
+edge on the DXF side**. The link still delivered none — its geometry is `S-BEAM 221, S-COLUMN 175,
+S-CUTOUT 176, S-STAIR 40, NON STR. RCC WALL 34` and nothing else — and slabs came back
+`created: 0` on 12 of 13 storeys again.
+
+**It is not a saved setting.** `script.py` rebuilds `default_mapping` from the run's own layer names
+every time, so nothing carries over from an earlier session; the dialog would show `DROP SLAB` as
+slab edge unless it is not in the list at all. Which leaves the layers not reaching the LINK — the
+run already has the line for that, `Layers present in the DXF but not in the Revit link (still
+mappable)`, and it was written into the deferred console that a run with no errors never opened.
+
+**LARGELY FIXED, and his v0.96.7 console says so.** The layers reach the link now:
+`Layers present in the DXF but not in the Revit link (still mappable): B-200x400, Origin` — those
+two only — and each storey reads `by category: ... slab_edge 158 ...`. Slabs build:
+
+    Slabs -- source: slab_edges, loops: 153, thickness-noted: 153, created: 79, skipped: 0, errors: 6
+
+and the same shape repeats down the stack (87 created on most storeys, 66 on one). Every loop is
+accounted for: 79 built + 68 withdrawn as marked void + 6 refused = 153. The owner: "test17 now
+there is some improvement in beam and slab but still far from actual number".
+
+**What is left is two things, and they are separate:**
+
+  * **6 refused profiles per storey on the first plan**, all the same shape — `845 x 496 mm, 8
+    corner(s)`, "it comes back to a corner it has already been through". A repeating shape, not
+    scattered noise, so it is one rule to find. Tracked here until it is;
+  * **68 bays per storey withdrawn as marked void** on 10.1 m2. That is the drawing's crosses being
+    read, and it may be right — worth his eye before anything is changed.
+
+**And the columns are not a fault at all.** His console:
+`column: vertical members -- Structural Wall for every vertical member: 290 placed as walls, 0 kept
+as columns.` The Build tab's vertical-member toggle (WORK-18) is set to WALL for every one, so the
+run is doing exactly what it was asked and no columns are created anywhere. That is why "columns are
+still same". It is a setting, not code.
+
+### FEAT-15 — A wall under a beam stops at the beam's soffit · `pending`
+
+**The owner:** "if both beam and wall are on same place which is most of the cases, then wall height
+top offset should be minus beam depth so it does not overlaps with beam."
+
+Where a wall and a beam occupy the same line, the wall's top offset comes down by the beam's depth,
+so the two do not model the same concrete twice. Wants the beam that actually sits over each wall,
+which is the same "which member is above this one" question `_carrying_beam` answers for chajjas —
+so the rule has a precedent to follow rather than being invented.
+
+### FEAT-14 — Read a wall by its HATCH and a beam by its MARK when the outline is gone · `pending`
+
+**The owner:** "in some case inside Revit linked cad wall outline might remove beam outline if both
+are overlapping similar is true in vice-versa, in that case we will use wall hatch to identify if
+wall exist there or not. and beam mark to identify if beam exist or not."
+
+A second witness for each member, for where the link has eaten the first. This is the same shape as
+the fix that closed BUG-24 — the drawing states a thing more than once, and the reader should not
+depend on the one statement Revit happens to drop. Related evidence already in hand: test17's console
+reports `8957 in DXF missing/merged in Revit, 3002 clipped`, so the loss is measured, not suspected.
+
+
+### FEAT-13 — Map many layers at once, not one at a time · `testing`
 
 **The owner:** "i want to add in layer, text and hatch mapping is that there should be option to
 select multiple items just like windows explorer (using ctrl, shift click etc to select multi) and
@@ -138,6 +1336,45 @@ assignment is the slowest part of a run.
 to add one, shift-click for a run, ctrl-A for all — and one assignment applied to every selected row
 at once. WPF gives the selection for nothing (`SelectionMode="Extended"`); the work is the apply
 step and making it clear how many rows a choice is about to change.
+
+---
+
+**v0.96.7 GOT IT WRONG and v0.96.8 rewrote it on the reference.** The first attempt hand-rolled
+Explorer's click rules on mouse events, and every one of them misbehaved: "without Ctrl hold i can
+select multiple which is not good. and i could not unselect it with ctrl + click ... it should
+follow `OneFilterParameter.pushbutton` reference".
+
+He was right to point at that button, and the pattern was already in this dialog: its **storey table
+has used a real `ListBox` of `ListBoxItem`s since it was written**, with a comment saying exactly
+why — "A hand-rolled click handler on the row could not work". I built a fourth thing next to it
+instead of reading it.
+
+So WPF owns the clicking now. Each mapping row is a `ListBoxItem` in a `SelectionMode="Extended"`
+ListBox, which is what the reference's DataGrid does and what the storey table does, and Explorer's
+rules come for nothing: a plain click takes ONE row, ctrl-click toggles ONE, shift-click takes the
+run between. No preview handler, deliberately — the storey table forces selection on any click
+because it is single-select, and forcing it here would override the modifiers and put the same bug
+straight back.
+
+**The Apply button and its separate dropdown are gone**, per "it should use any selected item
+dropdown if one change all the select should also change": changing the category on a SELECTED row
+now sets every selected row. Changing one on an UNSELECTED row spreads to nothing, which is what
+keeps single-row editing working. `selection.py` shrank to that one rule — the only part still ours
+— with 9 tests on it, and six AST pins hold the wiring, including that the hand-rolled machinery is
+GONE rather than merely bypassed.
+
+**v0.96.8 SELECTED CORRECTLY AND SPREAD NOTHING.** The owner, on that build: "now layer, text, hatch
+mapping selection working as expected but selected value is not change for all the all selected item
+only item changes for which ever dropdown is change from."
+
+The spread found the row that raised the event by matching the control — `combo is sender` — and
+**under pythonnet that can never match**: a .NET object arrives at a callback as a FRESH managed
+wrapper, so Python identity against the stored reference is False every time. `spread` was handed no
+owner, returned nothing, and did it silently. The row is named by INDEX now, bound when the row is
+built, and an index cannot be wrapped twice. Fixed in v0.97.0, with the failure written into
+`selection.py`'s docstring so the next person does not reach for identity again.
+
+**Waiting on:** the owner's next run. test17's layer list is the drawing that needs it.
 
 ### BUG-29 — The zoom never framed the model once · `testing`
 
@@ -169,7 +1406,7 @@ with a `[xN]` count and keeps first-appearance order — the console is read top
 story, so sorting by frequency would scramble it. Measured on the owner's own numbers: 224 lines
 become 3.
 
-### BUG-27 — An L column is inaccurate in places on test14 · `building`
+### BUG-27 — An L column is inaccurate in places on test14 · `testing`
 
 **The owner:** "plus one existing bug related to column it is not make accurate L column in some
 place in test14." Distinct from BUG-4, which was an L coming back as a tilted block and which he has
@@ -206,10 +1443,91 @@ They repeat per plan, which is what makes them findable: the 9 gaps are 3 a plan
 (x 29876 / 36700 / 40351 and the same three in the other two plans); the 12 overlaps are 4 a plan at
 y 41759, 40209, 19329 and 40209.
 
-**Not fixed in v0.96.5, deliberately.** The fix is a snap of each composite piece to the face of the
-piece it abuts, and it lands in the column decomposition that all 111 composite entries go through —
-so it wants its own round and its own gate run rather than riding along with the cutout work. The
-measurement above is what makes that a change to a named rule instead of a guess.
+**FIXED in v0.96.6, and it was not the decomposition.** `decompose_to_rectangles` is an exact cover
+and all 111 of test14's composite rings tile PERFECTLY before anything touches them — measured. The
+damage came after, from the two places that rewrite a rectangle's size and leave `center` alone:
+`_apply_column_marks` (the label) and `_filter_column_entries` (the standards snap). Every piece
+therefore grew or shrank about its own middle and BOTH its faces moved. For a column that is one
+rectangle that is exactly right; for a column that is more than one it is wrong every time.
+
+A resized piece now keeps the face it shares with its neighbours, read off the ORIGINAL tiling:
+touching on one side it is anchored there and grows away from it; touching on neither it keeps its
+centre, as before; touching on BOTH it keeps the drawn extent on that axis, because a label cannot
+move a face another piece is drawn against — that last case is the 300 mm blade relabelled 350 with a
+leg on each side, which spread 25 mm into both of them.
+
+A second fault in the same two functions: `width_ft`/`height_ft` were never updated with the
+millimetres, and `column_geom._bbox_half` reads the FEET — so every trim footprint was computed from
+the DRAWN size while the column was placed at the LABELLED one.
+
+Measured, composite columns whose pieces meet:
+
+| | clean | gap | overlap |
+| --- | --- | --- | --- |
+| test14 before | 69 | 9 | 12 |
+| test14 after | **90** | **0** | **0** |
+| corpus before | 651 | 29 | 205 |
+| corpus after | **923** | **5** | **3** |
+
+**What it costs, stated rather than buried:** correct trim footprints cover more ground than stale
+ones, so a small bay beside a widened column is absorbed — Test8 loses one def and 4.2 m² (43 →
+42, 1002.3 → 998.1), Project1 one and 2.8 m² (153 → 152, 2877.1 → 2874.3). Project1 also sizes four
+more beams (128 → 132). The direction is right: a slab should not be cast over the footprint the
+column is actually placed at.
+
+**Waiting on:** the owner's next Revit run on test14's 16 similar columns.
+
+---
+
+**v0.96.7 — HIS REPORT: "still shows test14 column still has gap while overlap is not there." The
+overlaps are gone and the gaps are a DIFFERENT JOINT.** Measured: of the gaps left on test14, the
+repeating one is **27 gaps of exactly 50 mm between a column piece and the BEAM beside it** — three
+per plan at each of nine places — plus 9 of 100 mm. Between the pieces of a column there are none:
+that count is still 0, which is what v0.96.6 fixed.
+
+**And a correction to this entry's own measurements.** They were taken through
+`build_column_sections(texts=all texts)`, which is what the sweep and my probes do — **the product
+passes `texts=None`** and applies labels later through `correct_columns_with_text` on layer-ROUTED
+column texts. So `_apply_column_marks` never runs in a real run, and half of what this entry
+measured was a path the tool does not take. What DOES run in production is the standards snap in
+`_filter_column_entries`, which v0.96.6 fixed, and `correct_columns_with_text`, which deliberately
+leaves a cluster of three or more pieces alone (`len(near) > 2: continue`).
+
+**A cascade was tried and thrown away.** Letting a boxed-in piece take its label and having its legs
+follow to the new faces moved the 50 mm gaps from 27 to 18 but put 3 overlaps back — not clearly
+better, and unproven against the production path. Reverted rather than shipped.
+
+**ANSWERED, and it is neither of the two things this entry had been chasing.** The owner: "it beam
+and column junctions with both being 350 thk width vertical, horizontal it is beam length and column
+longer side gap is between junctions not because of width at all."
+
+So the two members are the SAME 350 thickness and the gap is along the beam's LENGTH where it meets
+the column — the beam stops short of the column face. Not a width disagreement, not a composite
+piece drifting off its neighbour. Every measurement in this entry above was of the wrong joint,
+which is why the numbers kept looking almost right.
+
+**MEASURED, and it is LINK-side only, which is why nothing offline showed it.** Beam ends against
+column faces on test14:
+
+  * from the **DXF**, on the production path (`texts=None`): 30 ends off a face at all, the largest
+    by **13 mm**. Nothing at 25 or 50;
+  * from the **LINK**, replayed out of his 0.96.7 export: the same shape appears at **25 mm**, and
+    the geometry is his sentence exactly —
+
+        beam w=350 d=750  end (40300, 19444) | column piece 500 x 350 at (40326, 19269)  gap 25.9
+        beam w=350 d=750  end (37801, 19444) | column piece 500 x 350 at (37276, 19269)  gap 24.8
+        beam w=300 d=750  end (56751, 25069) | column piece 300 x 700 at (56601, 25094)  gap 25.1
+
+Both members 350 thick, the gap along the beam's LENGTH at the junction, 25 mm — half of the 50 mm
+by which a piece resized about its centre moves each face. So the beam was trimmed against one
+version of the column's footprint and the column was placed at another.
+
+**Where to look, named rather than guessed:** `column_trim_footprints` reads `_bbox_half`, which
+reads `width_ft`/`height_ft` — the pair v0.96.6 started keeping in step with the millimetres. If the
+trim is computed before the resize and the placement after it, every junction is out by half the
+difference, which is what these numbers are. **Not changed this round**: it is a two-line change in a
+place that decides every beam end in the model, and it wants its own gate run rather than being
+squeezed in beside the dialog rewrite.
 
 ### BUG-26 — test17 refuses 78 slab profiles and takes eight minutes · `done`
 
@@ -279,7 +1597,7 @@ schedule, a sheet, a legend, a browser or report view is out. The choice of subs
 3D view the owner asked for: the default `{3D}` first, then any other non-template `View3D`, then
 whatever plan is open, and only if a model has literally no such view does it say so.
 
-### BUG-24 — A double or triple cross reads as nothing, so its L or C is slabbed · `testing`
+### BUG-24 — A double or triple cross reads as nothing, so its L or C is slabbed · `done`
 
 **STILL FAILING in the owner's v0.95.x Revit run: "bug-24 still not working on test14."** BUG-11 is
 the same fault seen from the other side -- "working on test14 expect on L or C cutout area is not
@@ -373,8 +1691,23 @@ cutting; it was that Revit never had the marks to cut with.
 counter is taken BEFORE the merge, so a run where no compound mark formed reported numbers identical
 to one where they all did. test14 offline answers 48 into 18; 16 into 6 a plan.
 
-**Waiting on:** the owner's next run. The console line and `cutout_crosses_merged` in the export say
-directly whether the compound marks formed.
+**CONFIRMED FIXED, v0.96.6. The owner in Revit: "yes now cutout are being made on test14."** And the
+numbers say it too, off his own 0.96.5 export — the console never opened to show him the new line,
+because the console is DEFERRED and only flushes on failure, and his run had no failures. The export
+carried the answer instead:
+
+| per plan | v0.96.4 | v0.96.5 | the DXF |
+| --- | --- | --- | --- |
+| cross marks | 62 | **82** | 82 |
+| free-standing | 28 | **48** | 48 |
+| cut as holes | 9 | **25** | 27 |
+| crosses merged into an L/C | — | **16** | 16 |
+| voids they made | — | **6** | 6 |
+| errors | — | **0** | |
+
+Revit now forms every mark the drawing carries, and the 16-into-6 merge is exactly what the DXF
+predicts per plan. Two of the 27 holes still do not land; that is a remainder, not the fault, and it
+is small enough to wait for a drawing that shows it.
 
 
 **The owner, testing v0.93.2 in Revit:** "almost all the single cross cutout line is working to
@@ -841,9 +2174,11 @@ its bay (the measured minimum is 0.30 — 2.56 m² of hatch in an 8.66 m² bay).
 a third of a hatch would be as wrong as the present overhang, so the threshold wants the same
 empty-band treatment every other constant here got.
 
-### BUG-11 — `COVER` and `CUT` are unmapped, so the slab never learns where it stops · `testing`
+### BUG-11 — `COVER` and `CUT` are unmapped, so the slab never learns where it stops · `done`
 
 **The owner:** "yes working on test14 expect on L or C cutout area is not working currently both are linked bug." Correct -- the remaining gap is BUG-24's, not this one's: the COVER rings are classified and read, and it is the mitred L/C marks that still fail to void. This entry closes when BUG-24 does.
+
+**CLOSED with BUG-24 at v0.96.6**, on its own terms: the owner's "yes now cutout are being made on test14", and his export reading 82 of the drawing's 82 cross marks per plan where it read 62.
 
 
 **Overtaken and closed in v0.83.0**, and the phase here was stale until this was re-checked: `COVER`

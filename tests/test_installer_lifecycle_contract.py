@@ -99,7 +99,7 @@ class InstallerLifecycleContractTests(unittest.TestCase):
 
     def test_080_version_contract_is_aligned(self):
         self.assertEqual(_constant(self.base, "PIPELINE_VERSION"), "0.8.0")
-        self.assertEqual(_constant(self.base, "MANIFEST_SCHEMA_VERSION"), "1.2.0")
+        self.assertEqual(_constant(self.base, "MANIFEST_SCHEMA_VERSION"), "1.2.1")
         self.assertEqual(_constant(self.base, "EXPECTED_INSTALLER_MILESTONE"), "0.8.0")
         self.assertEqual(_constant(self.signed, "PIPELINE_VERSION"), "0.8.0")
         self.assertEqual(_constant(self.signed, "MANIFEST_SCHEMA_VERSION"), "1.4.0")

@@ -22,7 +22,9 @@ number is wrong.
 | Tool | Version | Changelog |
 | ---- | ------- | --------- |
 | Auto Level Manager | 2.0.0 | [`AutoLevel.pushbutton/CHANGELOG.md`](AnonGee.extension/AnonGee.tab/Essential.panel/AutoLevel.pushbutton/CHANGELOG.md) |
-| RC Automation | 0.7.0 | [`RC Automation.pushbutton/CHANGELOG.md`](AnonGee.extension/AnonGee.tab/Dev.panel/RC%20Automation.pushbutton/CHANGELOG.md) |
+| Filter View Manager | 0.8.0 | [`FilterViewManager.pushbutton/CHANGELOG.md`](AnonGee.extension/AnonGee.tab/Dev.panel/FilterViewManager.pushbutton/CHANGELOG.md) |
+| RC Automation | 0.7.0 | [`RC Automation.pushbutton/CHANGELOG.md`](AnonGee.extension/AnonGee.tab/Dev.panel/col2.stack/RC%20Automation.pushbutton/CHANGELOG.md) |
+| CAD2BIM Audit | 0.3.0 | [`CAD2BIM Audit.pushbutton/CHANGELOG.md`](AnonGee.extension/AnonGee.tab/Core.panel/CAD2BIM%20Audit.pushbutton/CHANGELOG.md) |
 
 Both levels use [semantic versioning](https://semver.org), read from the point
 of view of someone using the thing rather than someone reading the diff:
@@ -32,6 +34,301 @@ of view of someone using the thing rather than someone reading the diff:
 | **MAJOR** | A tool was removed or renamed, the tab was reorganised, or an installation step changed.          | The tool behaves differently on purpose — a workflow moved, or what it writes to the model changed shape. |
 | **MINOR** | A tool was added, or an existing one gained a capability.                                          | A new capability. Everything you already did still works.                        |
 | **PATCH** | Fixes only.                                                                                        | A fix. Nothing new to learn.                                                     |
+
+---
+
+## Unreleased — C# add-in 3.0.0-alpha.1
+
+### Added
+- **Bulk tools** (Labs › Bulk drop-down, six new tools, minor): Parameter Edit (set,
+  prefix, suffix, find and replace, clear, copy from another parameter, or calculate in the
+  value's own units), Purge and Cleanup (unused families, types, materials, filters,
+  templates, patterns and styles, or views on no sheet; optional deep scan for nested
+  unused items, run in a step that is always undone), Renumber (sheets, rooms, doors,
+  windows, levels, grids; prefix, counter, digits, suffix, six orders; swaps are safe),
+  Duplicate (views, sheets, templates; plain, with detailing or as dependents; 1 to 50
+  copies named by a pattern), View Template Apply (templates or view filters by rules,
+  with the shared view-template question for filters) and Workset Assign (elements to
+  worksets by rules on category, level, name or any parameter). Every Bulk tool has the
+  same window: element-type drop-down with the three most used first, tickable list, rule
+  cards, a live preview that is exactly what Apply does, and one Undo per run.
+- Bulk Rename and Bulk Delete run on the same shared Bulk framework (Core/Bulk, Revit/Bulk,
+  UI/Bulk), which now covers 28 element types including walls, floors, ceilings, roofs,
+  columns, framing, foundations, furniture and generic models for the new tools.
+### Added (minor)
+- **Sheet Manager** (Labs, new project `AnonGee.Features.Documentation`). One modeless window
+  with two tabs. *Sheets from Excel*: export the model's sheets to a workbook (Sheet Number,
+  Sheet Name, Title Block, Views, then one column per sheet or title-block parameter), edit or
+  add rows, open it back and see what each row does (create, update, unchanged, error) before
+  one Apply creates sheets, changes names and title blocks, fills title-block values and places
+  views in rows inside the title block. *Align viewports*: line the same view type up across
+  sheets by model origin (grids match), box centre or a corner. Every run is one Ctrl+Z.
+  Shared pieces: `AnonGee.Core.Tables.HeaderedTable` / `WorkbookReader.ReadTable` (read a
+  worksheet by column name), `AnonGee.Core.Sheets` (planner, viewport layout and alignment)
+  and `AnonGee.Revit.Sheets` (title blocks, placing and moving viewports). Guide:
+  `docs/tools/sheet-manager.md`.
+- Parameter Sync with Excel (Labs). Export a schedule's or a category's parameters to an
+  .xlsx, edit it in Excel, and import it back through a preview that lists every change,
+  conflict and problem before anything is written; Apply writes the ticked lines in one
+  transaction (one Ctrl+Z). Rows are matched by UniqueId, numbers travel as real numbers in
+  the unit named in the header, and type parameters are written once per type. Two hidden
+  sheets record the export, so a value changed in Revit after the export shows as a conflict
+  instead of being overwritten. Format and rules: `docs/tools/parameter-sync.md`.
+- Shared: `AnonGee.Revit.Elements.ParameterUnits` (measured values as display-unit numbers,
+  culture-free), `SheetTable.ReadOnlyColumns` and `SheetTable.Hidden` in AnonGee.Excel, and
+  `AnonGee.UI.Shell.ShellFiles.TryOpen`.
+### Unreleased (C# add-in)
+
+#### Added
+- Section and Callout Box (Labs): fits a 3D section box, a section or a callout around the
+  selection or around rooms and spaces, with side and top/bottom offsets. One box for all or
+  one per item, on the model axes or turned to the tightest fit (diagonal walls, skewed
+  wings). Sections run along a side of the box and look Auto/N/S/E/W with the cut on the
+  near face or through the middle; callouts are drawn in the active plan, section or
+  elevation. A preview lists every view with its size before anything is made, and one
+  Ctrl+Z undoes a run. New shared geometry: `Core/Geometry2D` convex hull and minimum-area
+  rectangle, `Core/Geometry3D` (`OrientedBox`, `BoxFitter`, `SectionFraming`, `ViewPlane`),
+  `Revit/Geometry` (`ElementExtents`, `ViewGeometry`, conversions), and
+  `Core/Text/ElementNames` (Revit-safe, unique names; the slab and type naming now use it).
+### Added
+- Tag and Annotate (Labs, minor): one window over the active view with three tabs. **Tag**
+  lists every taggable category in the view with its untagged count and the tag type to use,
+  and tags them above, below, left, right or on the centre at a gap measured on the printed
+  sheet (room, space and area tags go on their element). **Arrange** aligns selected tags
+  (left, centre, right, top, middle, bottom), spaces them evenly, or stacks them in a column
+  or row. **Dimension** places one chain per direction across parallel grids, and across
+  levels in sections and elevations, with an optional overall string and strings at both
+  ends; wall thickness uses AutoDIM's rule. Each run is one Undo; options are remembered.
+- AutoDIM's dimension code moved to `AnonGee.Revit.Annotation` (`SelfDimensioner`,
+  `ViewCapabilities`) and the pure rules to `AnonGee.Core.Annotation` /
+  `AnonGee.Core.Dimensions.DatumDimensionRules`, so AutoDIM and Tag and Annotate place
+  dimensions the same way. AutoDIM behaves as before, except that curved grids are now
+  skipped with a message instead of getting a straight dimension between their end chords.
+- Link Manager (Labs, minor): every Revit link and CAD file in one table with its status,
+  pins and visibility in the active view. Filter by Revit / CAD / Needs attention, search
+  names and paths, tick links and use the cards: Reload, Reload from, Unload, Unload for me
+  (workshared), Pin, Unpin, Hide or Show in view, and hide or show the whole Revit Links
+  category (what Toggle Links did, with the same view-template question). Loading or
+  unloading a Revit link clears Revit's Undo history, as Manage Links does, so it asks
+  first; pin, hide and CAD reloads are one Undo step. The Revit API cannot unload CAD
+  links and reloads only DWG from a new file; those links are skipped and named.
+  Toggle Links now runs the same shared code and asks its template question in the themed
+  dialog; its button goes once Link Manager is checked in Revit.
+- **Model Health** (Labs, new tool, minor): a score out of 100 from 14 checks (warnings,
+  file size, CAD imports and CAD in 3D, in-place families, purgeable elements, views not on
+  sheets, families, groups, images, imported line patterns, design options), with warnings
+  by type, in-place families and every CAD file in tabs. Double-click a row to select and
+  zoom to its elements; Export report saves everything as Excel or a self-contained HTML
+  page. Read-only.
+- Shared: `CadInstances.Scan` and `FamilyUsage.Scan` (Revit), `HtmlReportWriter` (Core) and
+  `ReportWorkbookWriter` (Excel), so any tool can export one report to both formats.
+
+### 3.0.0-alpha.3 (C# add-in)
+- Bulk Rename and Bulk Delete are one button each (the six per-kind buttons are gone). Pick
+  the element type from a drop-down that lists your three most used first; the tools now
+  cover views, sheets, families, family types, levels, grids, rooms, materials, view
+  filters, view templates, line and fill patterns, line styles, worksets (rename only) and
+  parameters. Bulk Rename stacks rules in cards (find and replace, prefix and suffix, case,
+  running number) with a live before/after preview that flags duplicates; type names only
+  need to be unique within their family. Bulk Delete lists what each ticked item takes with
+  it and where it is used, can untick everything in use, and deletes in one transaction.
+- Theme 1.2.1: Revit-native density. Body text is Segoe UI 9 pt (12 DIP, as Revit's
+  Properties palette), controls are 26 DIP tall, table rows 22, with tighter padding on
+  buttons, inputs, cards, tags, the window frame and the title bar.
+- Theme 1.2.0, after Akshad's first look in Revit: body text is Segoe UI 13 (it read as too
+  thin), the dark palette follows Revit's blue-grey with softer contrast, and windows draw
+  their own title bar with minimise / maximise / close instead of the white Windows one.
+  Unstyled check boxes and labels no longer show black text in dark mode, and empty
+  status badges (Auto Level's confidence column) no longer show as a blank red pill.
+- Every window is one of five fixed window types (`WindowKind`): Confirm (yes/no, 16:10),
+  Picker (portrait list, 3:4), Panel (3:2), Workspace (16:10) and Studio (16:10, large).
+  Each type has a fixed aspect ratio, a width that is a share of the screen's work area,
+  and minimum/maximum sizes, so a window looks the same on wide desktops and laptops.
+  Windows no longer set their own sizes; a UI test fails any window that sets one, or whose
+  content needs page scrolling or is cut off at the desktop size. Rules are in
+  `src/AnonGee.UI/Themes/README.md` ("Window types"). Buttons size to their label.
+  Filter Parameter now walks through Categories / Filter / Edit tabs, BBS settings use two
+  columns, and Auto Level's step list no longer has a fixed height.
+- New collapsible card (`CardExpander`)
+  and tag (`Tag`, `TagToggle`, `TagRadio`) styles; Filter Parameter, Parameter Combine, Convert Floor
+  and Round Element Distance use cards for their option groups, and check lists show
+  their detail as tags.
+- Fixed: no tool window opened in Revit ("'{DependencyProperty.UnsetValue}' is not a valid value
+  for property 'Background'", "Initialization of 'System.Windows.Controls.DataGrid' threw an
+  exception"). Theme files looked up colours and sizes defined in sibling files, which only
+  works when a WPF Application exists; Revit has none. Each theme file now merges what it uses
+  through `ThemePart`, loaded once and shared.
+- Fixed: windows and icons could fail depending on what loaded first ("Invalid URI: Invalid port
+  specified", "The URI prefix is not recognized"). Revit has no WPF Application to register the
+  pack:// scheme, so the add-in now does it at start-up and before every theme, window and icon
+  load (`AnonGee.UI.PackScheme`).
+- Ribbon reorganised into panels in work order: Model, Structure, Views, Document, and Labs for
+  tools still in development. Related tools share split buttons (Floors, Rebar Visibility,
+  Filter Parameter, BIM Generation) or pulldowns (Joins, Excel Bridge).
+- Tests: every theme file's references are checked statically, and a new Windows test project
+  (`tests/AnonGee.UI.Tests`) opens every style and tool window offscreen in both palettes.
+
+### 3.0.0-alpha.2 (C# add-in)
+- Ported to C#: Rotate Column, AutoDIM, Export Schedule, Join Priority, Unjoin by Category,
+  Copy Rebar Visibility, Obscured Rebar, BBS Generator, Convert Floor, Draw Floor,
+  Round Element Distance, AutoLevel (reads DWG as well as DXF, via ACadSharp), One/Multi
+  Filter Parameter, Parameter Combine, Filter View Manager (with its dockable rule pane),
+  RC Automation, Extract Template, BIM Generation, FramewinToBIM, Bridge Check and Bridge
+  Listener (the add-in serves the same localhost routes, so the Excel macro is unchanged). The pyRevit buttons stay until each is checked in Revit.
+- Shared building blocks so tools do not duplicate code: themed dialogs, pick lists, report and
+  progress windows, a shared window frame (one swappable theme layer), selection, units,
+  settings, Excel read/write (ClosedXML), structural element builders.
+- Python bugs fixed on the way are noted in the code (for example BBS floor totals and the
+  Beam/Column host swap).
+
+The first tools of the C# add-in, shown on a separate **AnonGee Beta** ribbon tab
+for Revit 2025, 2026 and 2027. The pyRevit tab is unchanged. Build and try it:
+[`docs/dev/csharp-addin.md`](docs/dev/csharp-addin.md).
+
+### Added
+- Solution skeleton: `AnonGee.Core`, `AnonGee.Revit` (ExternalEvent dispatcher for
+  modeless windows), `AnonGee.UI` (theme, window manager), `AnonGee.App` (ribbon,
+  dependency injection), one build per Revit year.
+- **Toggle Revit Links**, ported from ToggleLinked.
+- **Bulk Delete** and **Bulk Rename** for fill patterns, line patterns and line
+  styles, now modeless: the window stays open while you work.
+- Bulk Rename reports renames that would duplicate an existing name before trying
+  them, instead of skipping them silently.
+- Ribbon icons at 16 and 32 px generated from the brand masters, with dark-theme
+  variants where the tool has one.
+
+---
+
+## Unreleased — 2.1.0 candidate
+
+> Not a release. Adding a tool is a **MINOR** extension change under the table
+> above, so this is what `2.1.0` will say — but the product version is pinned to
+> the installer's `MyAppVersion` and to the signed-build identity by
+> `tests/test_installer_lifecycle_contract.py`, and `CONTRIBUTING.md` requires
+> explicit review for anything touching installer or deployment. The bump, the
+> `.iss` alignment and the contract update belong to a deliberate release step.
+>
+> The tool's own version moves independently and **is** released: Filter View
+> Manager 0.1.0.
+
+**Added**
+
+- **Filter View Manager** *(Dev panel, tool version 0.1.0)* — saved,
+  rule-based views. Build a rule down Category > Family > Type > Parameter,
+  name it, and pressing it temporarily isolates what it matches in the active
+  view. **It writes nothing to the project**: no view filter is created,
+  nothing appears in Manage > Filters, and a colleague opening the model sees
+  no trace. Rules live in `%APPDATA%` so they follow the user into the next
+  project, and a rules file beside the model is read alongside them.
+- **`AnonGee.extension/lib/anongee_filterrules`** — the tool's rule engine, and
+  the first package to live in `lib/` rather than `lib/py3`. It is written to
+  run on **both** engines, because the dockable panel that will hold the rule
+  buttons must be registered from `startup.py`, which pyRevit loads on
+  IronPython 2.7. `lib/` is the only folder both engines can import from. The
+  dual-engine contract is enforced statically, since no machine that runs the
+  test suite has IronPython on it.
+
+**Fixed**
+
+- **A stack holding one button is skipped by pyRevit entirely.**
+  `RibbonPanel.AddStackedItems()` has overloads for two items and three, and
+  none for one, so the stack and everything in it never reaches the ribbon —
+  with no error anywhere. Filter View Manager shipped into a `col3.stack` of its
+  own and was invisible in Revit because of it. It now sits directly on
+  `Dev.panel`, and `tests/test_repo_docs.py` refuses any stack that does not
+  hold two or three children.
+- **The README's tool count is held to the number of rows it lists.** It read
+  "30 tools" over 31 rows, because two branches each added a tool without
+  touching the number.
+- **Six dead links in this changelog.** The 2.0.0 ribbon reorganisation moved
+  `RC Automation.pushbutton` into `col2.stack` and every link to its changelog
+  kept pointing at the old path.
+- **`Dev.panel/bundle.yaml`'s `layout:` named nothing.** It listed three
+  *buttons* that live inside `Testing.stack`; pyRevit's layout names a panel's
+  direct children, so it resolved to nothing and ribbon order fell back to
+  discovery. It now names the four stacks, in the order discovery was already
+  producing, so nothing visible moves.
+
+**Testing**
+
+- `tests/` is a package, so `python3 -m unittest discover -s tests -t .` runs
+  the whole suite in one command. It previously failed outright, and sixteen
+  files had to be run one at a time.
+- Two new gates in `tests/test_repo_docs.py`: every markdown link into
+  `AnonGee.extension/` has to resolve, and every panel layout entry has to name
+  a direct child of its panel.
+- `tests/test_filterrules.py` (155) and `tests/test_filterview_ui.py` (28).
+  1260 tests in total.
+
+### CAD QA 1.0.0 — check the drawing before converting it
+
+A new Core panel tool, and the first of the QA utilities. It reads a structural
+DXF **using cad2bim's own reader, layer classifier and mark grammar**, and
+reports every place that reading is going to produce a wrong or incomplete
+model. It is the answer to the question that is expensive to answer late: is
+this drawing worth converting yet?
+
+Advisory by design. It opens no document, writes nothing to the model, leaves
+no undo step, and never blocks anything.
+
+**28 rules in four families**, declared once in `cad_qa/rules.py` — which is
+the rulebook, with each rule's severity and its fix beside it:
+
+| | |
+| --- | --- |
+| `L001`-`L009` | layers and classification — what cad2bim will silently ignore |
+| `M001`-`M006` | marks, labels and sizes — what will be built at the wrong size |
+| `G001`-`G007` | geometry integrity — what will not be built at all |
+| `S001`-`S006` | grid and storey structure — what will be built in the wrong place |
+
+Rule ids are permanent: a rule is retired rather than renumbered, so a report
+filed against last month's drawing still means what it said.
+
+**Three ways in.** A ribbon button beside cad2bim; a library call
+(`cad_qa.run_file`); and a command line that needs no Revit at all —
+`python -m cad_qa plan.dxf`, or a folder for a batch sweep. The offline route
+is what lets the whole thing be tested in CI.
+
+**Three outputs.** A console report, an `.xlsx` workbook (SUMMARY / FINDINGS /
+RULES, so "what does L006 mean" is answered inside the file), and a JSON
+findings file that is a published contract — the accuracy checker and the
+cross-checker will read it, so fields are added and never renamed. The JSON
+carries no timestamp by default, so two runs of one drawing are identical byte
+for byte and a QA archive can be diffed between drawing revisions.
+
+**Severity was calibrated against the corpus, not guessed.** The first build
+reported an Error on 14 of the 23 corpus drawings — all of which cad2bim
+converts. An Error that fires on most of a known-good corpus teaches the reader
+to ignore Errors, so three rules were corrected against measured evidence:
+
+- `L001` had escalated to Error on share of record count. On test6 that fired
+  on `A-DETL-THIN` (579 records, 64% of the drawing) — architectural detail
+  linework that is *supposed* to be ignored. Record count measures drafting
+  density, not structural importance, so the escalation is gone.
+- `L002` (no grid) was an Error and tripped on 8 of 23 — staircase plans,
+  detail plans and an architectural layout, none of which carry a setting-out
+  grid. cad2bim still builds without one, from absolute coordinates. Warning.
+- `M002` (no sizes) now asks the schedule first. test15 and StaircasePlan-Test2
+  carry no sized label on the plan and 119 schedule rows each; reporting those
+  as "no sizes anywhere" was simply false.
+
+It now reports an Error on 2 of 23, both verified as drawings with no sizes and
+no schedule. A regression test pins the share so the calibration cannot drift
+back.
+
+**Tested.** 138 unit tests running in 0.4 s with no DXF and no Revit, plus a
+`regression_corpus` leg that fingerprints all 23 corpus drawings against a
+golden baseline — reusing `cad2bim/tests/_golden.py` rather than growing a
+second baseline mechanism beside it. The gate was proved to bite by perturbing
+a baseline number and watching it name the one that moved.
+
+### Not in this release
+
+`cad.check` as a bridge command. The bridge holds a declared command to a bound
+handler, a VBA macro and a workbook button, and the envelope deliberately
+carries *which sheet* to read and never a payload — a DXF path is neither, so
+wiring this up is a change to the envelope format and not a registry line. It
+belongs with the cross-checker that will drive it.
 
 ---
 
@@ -1197,7 +1494,7 @@ first real job was in flight.
   parameters (`ID`, `ID_LIC`, `ID_V`, `ITEM`, `LEVEL_V`, plus `Host Category`
   and `Host Mark` on bars) are filled in — with a Parameters box choosing
   whether missing ones are created as shared parameters or left alone. See
-  [`RC Automation.pushbutton/CHANGELOG.md`](AnonGee.extension/AnonGee.tab/Dev.panel/RC%20Automation.pushbutton/CHANGELOG.md).
+  [`RC Automation.pushbutton/CHANGELOG.md`](AnonGee.extension/AnonGee.tab/Dev.panel/col2.stack/RC%20Automation.pushbutton/CHANGELOG.md).
 
 **Added**
 
@@ -1247,7 +1544,7 @@ first real job was in flight.
 - **RC Automation 0.4.0** bends the bars, keeps them inside the concrete, writes
   the scheduled cover onto the footing, and constrains the reinforcement to it so
   editing a footing updates its steel. Full history in its own
-  [changelog](AnonGee.extension/AnonGee.tab/Dev.panel/RC%20Automation.pushbutton/CHANGELOG.md).
+  [changelog](AnonGee.extension/AnonGee.tab/Dev.panel/col2.stack/RC%20Automation.pushbutton/CHANGELOG.md).
 
 ---
 
@@ -1265,7 +1562,7 @@ first real job was in flight.
   rather than demanded: `Ground` finds `00 Ground Lvl.` and `Level 1` finds
   `01 1st Floor Lvl.` by storey number, with an optional `LEVELS` sheet for the
   ones matching cannot reach. Full history in its own
-  [changelog](AnonGee.extension/AnonGee.tab/Dev.panel/RC%20Automation.pushbutton/CHANGELOG.md).
+  [changelog](AnonGee.extension/AnonGee.tab/Dev.panel/col2.stack/RC%20Automation.pushbutton/CHANGELOG.md).
 
 ---
 
@@ -1284,7 +1581,7 @@ first real job was in flight.
   rolls back its chunk and the rest carries on. A footing that already carries
   reinforcement is left alone, and "Replace mine" rebuilds only the bars this
   tool stamped. Full history in its own
-  [changelog](AnonGee.extension/AnonGee.tab/Dev.panel/RC%20Automation.pushbutton/CHANGELOG.md).
+  [changelog](AnonGee.extension/AnonGee.tab/Dev.panel/col2.stack/RC%20Automation.pushbutton/CHANGELOG.md).
 - **Delimited schedules in one file.** A `.csv` or `.txt` holding every sheet,
   separated by `#SHEET,<name>` rows, alongside the folder-of-sheets layout.
 
@@ -1311,7 +1608,7 @@ first real job was in flight.
   came from. Works out what the schedule would build without building it,
   including whether a layer can ship as one Revit element or has to be
   individual bars. Full history in its own
-  [changelog](AnonGee.extension/AnonGee.tab/Dev.panel/RC%20Automation.pushbutton/CHANGELOG.md).
+  [changelog](AnonGee.extension/AnonGee.tab/Dev.panel/col2.stack/RC%20Automation.pushbutton/CHANGELOG.md).
 - **`anongee_toolkit.rc_automation`** — the schedule layer, with no Revit in it:
   workbook reading, validation, reconciliation against a model, and bar
   geometry. 343 tests now run without Revit.

@@ -289,8 +289,6 @@ def verify_required_structure(extension_dir: Path) -> None:
         extension_dir / "lib" / "py3" / "anongee_clr.py",
         extension_dir / "lib" / "py3" / "numpy",
         extension_dir / "lib" / "py3" / "numpy.libs",
-        extension_dir / "lib" / "py3" / "shapely",
-        extension_dir / "lib" / "py3" / "shapely.libs",
         extension_dir / "lib" / "py3" / "ezdxf",
         extension_dir / "lib" / "py3" / "pythonnet",
     ]
@@ -316,10 +314,6 @@ def verify_native_runtime(extension_dir: Path) -> Tuple[int, int]:
 
     if not list((runtime / "numpy.libs").glob("*.dll")):
         raise BuildError("numpy.libs contains no DLLs.")
-    if not list((runtime / "shapely").rglob("*.pyd")):
-        raise BuildError("Shapely contains no native .pyd modules.")
-    if not list((runtime / "shapely.libs").glob("*.dll")):
-        raise BuildError("shapely.libs contains no DLLs.")
 
     return len(pyd_files), len(dll_files)
 

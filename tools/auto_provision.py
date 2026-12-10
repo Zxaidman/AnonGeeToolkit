@@ -5,7 +5,7 @@
 # powers the CAD to BIM button's DXF parsing (run this with a CPython matching the
 # pyRevit CPython3 engine, so the numpy/ezdxf binaries match). The target CPython
 # version is controlled by TARGET_PY_VERSION below - edit that one value to retarget.
-# PY3_DEPENDENCIES = "numpy pandas openpyxl pythonnet ezdxf shapely xlwings requests"
+# PY3_DEPENDENCIES = "numpy openpyxl pythonnet ezdxf"
 # PY2_DEPENDENCIES = ""
 # -*- coding: utf-8 -*-
 
@@ -635,7 +635,7 @@ def _read_pinned_requirements():
 
         {
             "numpy": "2.5.2",
-            "shapely": "2.1.2",
+            "ezdxf": "1.4.4",
             ...
         }
     """

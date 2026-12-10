@@ -1,0 +1,80 @@
+using AnonGee.Features.Bulk.Duplicate;
+using AnonGee.Features.Bulk.ParameterEdit;
+using AnonGee.Features.Bulk.Purge;
+using AnonGee.Features.Bulk.Renumber;
+using AnonGee.Features.Bulk.Resources;
+using AnonGee.Features.Bulk.ViewTemplateApply;
+using AnonGee.Features.Bulk.WorksetAssign;
+
+namespace AnonGee.App.Ribbon.Features;
+
+/// <summary>
+/// Ribbon buttons of AnonGee.Features.Bulk: one "Bulk" drop-down in Labs until each tool is
+/// checked in Revit. <see cref="RibbonLayout"/> decides where it sits.
+/// </summary>
+internal static class BulkRibbon
+{
+    private const string Icons = ToolIcons.AssemblyName;
+
+    private const string Common =
+        "\n\nEvery Bulk tool\n"
+        + "  • Pick the element type at the top left (your three most used come first), tick items.\n"
+        + "  • The preview on the right is exactly what Apply does; nothing changes before Apply.\n"
+        + "  • Apply runs in one step: one Ctrl+Z undoes all of it. Items Revit refuses are skipped and counted.\n"
+        + "  • The window stays open while you work in the model.";
+
+    public static ButtonEntry ParameterEdit { get; } = new(ParameterEditCommand.ToolKey, "Parameter Edit", typeof(ParameterEditCommand),
+        "Set, prefix, suffix, find and replace, clear, copy or calculate one parameter on many elements.",
+        "How to use\n"
+        + "  1. Pick the element type and tick the elements.\n"
+        + "  2. Pick the parameter (instance or type) and an operation.\n"
+        + "  3. Calculate works in the value's own units: 3000 mm × 1.1 = 3300 mm.\n"
+        + "  4. Read-only values show as skipped in the preview." + Common,
+        Icons);
+
+    public static ButtonEntry Purge { get; } = new(PurgeCommand.ToolKey, "Purge and Cleanup", typeof(PurgeCommand),
+        "List unused families, types, materials, filters, templates and patterns, or views on no sheet, and purge the ones you tick.",
+        "How to use\n"
+        + "  1. Pick the element type: only unused items are listed, nothing is ticked.\n"
+        + "  2. Deep scan also lists what becomes unused once those go (slower, never changes the model).\n"
+        + "  3. Tick what to purge and Apply: each item is checked again just before it is deleted." + Common,
+        Icons);
+
+    public static ButtonEntry Renumber { get; } = new(RenumberCommand.ToolKey, "Renumber", typeof(RenumberCommand),
+        "Renumber sheets, rooms, doors, windows, levels or grids with prefix, counter and suffix.",
+        "How to use\n"
+        + "  1. Pick the element type and tick the items.\n"
+        + "  2. Set prefix, start, step, digits and suffix; pick the order (number, name, position, level).\n"
+        + "  3. Sheet numbers must stay unique: a number held by an unticked sheet shows as a conflict.\n"
+        + "  4. Swapping numbers between ticked items works (A101 ↔ A102)." + Common,
+        Icons);
+
+    public static ButtonEntry Duplicate { get; } = new(DuplicateCommand.ToolKey, "Duplicate", typeof(DuplicateCommand),
+        "Copy many views, sheets or view templates at once, with detailing or as dependents, named by a pattern.",
+        "How to use\n"
+        + "  1. Pick Views, Sheets or View Templates and tick what to copy.\n"
+        + "  2. Pick how to copy and how many copies each (1 to 50).\n"
+        + "  3. Name pattern: {name} is the source name, {n} the copy number.\n"
+        + "  4. Items Revit cannot copy that way show as skipped with the reason." + Common,
+        Icons);
+
+    public static ButtonEntry ViewTemplateApply { get; } = new(ViewTemplateApplyCommand.ToolKey, "View Template Apply", typeof(ViewTemplateApplyCommand),
+        "Apply view templates, or add view filters, to many views by rules.",
+        "How to use\n"
+        + "  1. Pick View Templates or View Filters at the top left; the list shows the model's views.\n"
+        + "  2. Add rules: when Category (view type), Name, Level or a parameter matches → template or filter.\n"
+        + "  3. The first rule that matches a view wins.\n"
+        + "  4. Filters: choose what to do with views whose template controls filters." + Common,
+        Icons);
+
+    public static ButtonEntry WorksetAssign { get; } = new(WorksetAssignCommand.ToolKey, "Workset Assign", typeof(WorksetAssignCommand),
+        "Move many elements to worksets by rules: category, level, name or any parameter.",
+        "How to use\n"
+        + "  1. Pick the element type and tick the elements (workshared models only).\n"
+        + "  2. Add rules: when Level is Level 1 → Workset Architecture. The first match wins.\n"
+        + "  3. Hosted and grouped elements follow their host or group; borrowed elements are skipped." + Common,
+        Icons);
+
+    public static PulldownEntry Bulk { get; } = new("BulkTools", "Bulk", "Bulk tools: edit many elements at once with a live preview and one Undo.",
+        Icons, [ParameterEdit, Purge, Renumber, Duplicate, ViewTemplateApply, WorksetAssign], IconKey: ParameterEditCommand.ToolKey);
+}

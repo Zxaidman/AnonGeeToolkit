@@ -1,0 +1,58 @@
+<win:ToolWindow Kind="Picker" x:Class="AnonGee.Features.Essentials.ExportSchedule.ExportScheduleWindow"
+                xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                xmlns:local="clr-namespace:AnonGee.Features.Essentials.ExportSchedule"
+                xmlns:win="clr-namespace:AnonGee.UI.Windows;assembly=AnonGee.UI"
+                xmlns:ctl="clr-namespace:AnonGee.UI.Controls;assembly=AnonGee.UI"
+                xmlns:conv="clr-namespace:AnonGee.UI.Converters;assembly=AnonGee.UI"
+                mc:Ignorable="d"
+                d:DataContext="{d:DesignInstance Type=local:ExportScheduleViewModel}"
+                Title="Export Schedule">
+    <win:ToolWindow.Resources>
+        <conv:InverseBoolConverter x:Key="Inverse"/>
+    </win:ToolWindow.Resources>
+    <ctl:ToolFrame Header="Export Schedule" Subtitle="Schedules to one Excel workbook (.xlsx)"
+                   Status="{Binding Status}" IsBusy="{Binding IsBusy}">
+        <ctl:ToolFrame.Footer>
+            <StackPanel Orientation="Horizontal">
+                <Button Content="Close" Style="{StaticResource ButtonGhost}" MinWidth="80" Click="OnCloseClick" IsCancel="True"/>
+                <Button Content="Export" Style="{StaticResource ButtonPrimary}" MinWidth="120" Margin="8,0,0,0"
+                        Command="{Binding ExportCommand}" IsDefault="True"
+                        ToolTip="Choose where to save, then export the ticked schedules"/>
+            </StackPanel>
+        </ctl:ToolFrame.Footer>
+        <DockPanel IsEnabled="{Binding IsBusy, Converter={StaticResource Inverse}}">
+            <TextBlock DockPanel.Dock="Top" Text="Schedules" Style="{StaticResource TextH3}" Margin="0,0,0,6"/>
+
+            <StackPanel DockPanel.Dock="Bottom" Margin="0,14,0,0">
+                <TextBlock Text="Export Options" Style="{StaticResource TextH3}" Margin="0,0,0,6"/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <CheckBox Grid.Row="0" Grid.Column="0" Style="{StaticResource InputCheckBox}" Content="Strip Units"
+                              IsChecked="{Binding StripUnits}" Margin="0,4,16,8"
+                              ToolTip="Removes unit suffixes (mm, m, kg...) and stores the values as numbers"/>
+                    <CheckBox Grid.Row="0" Grid.Column="1" Style="{StaticResource InputCheckBox}" Content="Include Hidden"
+                              IsChecked="{Binding IncludeHidden}" Margin="0,4,0,8"
+                              ToolTip="Exports hidden schedule fields too; the model is left unchanged"/>
+                    <CheckBox Grid.Row="1" Grid.Column="0" Style="{StaticResource InputCheckBox}" Content="Zebra Shading"
+                              IsChecked="{Binding ZebraShading}" Margin="0,4,16,4"
+                              ToolTip="Alternating row background for readability"/>
+                    <CheckBox Grid.Row="1" Grid.Column="1" Style="{StaticResource InputCheckBox}" Content="Save PDF"
+                              IsChecked="{Binding SavePdf}" Margin="0,4,0,4"
+                              ToolTip="Also saves a PDF next to the workbook (needs Microsoft Excel)"/>
+                </Grid>
+            </StackPanel>
+
+            <ctl:CheckListBox DataContext="{Binding Schedules}" SearchHint="Search schedules..."/>
+        </DockPanel>
+    </ctl:ToolFrame>
+</win:ToolWindow>

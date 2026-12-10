@@ -8,6 +8,8 @@ build/
 .py3_previous_swap/
 installer/payload/
 installer/output/
+installer/addin/payload/
+installer/addin/output/
 installer/prerequisites/**/*.exe
 
 # --- Code-signing private material ---
@@ -37,3 +39,20 @@ installer/signing/private/
 Thumbs.db
 .vscode/
 .idea/
+
+# --- AutoCAD & CAD Backup Files ---
+*.bak*
+*.dwl*
+# --- Generated analysis output ---
+graphify-out/
+
+# --- DXF test drawings: kept on the backup/dxf-fixtures branch ---
+# Restore with: python tools/fetch_test_drawings.py
+AnonGee.extension/lib/py3/anongee_toolkit/*/tests/fixtures/**/*.dxf
+
+# --- .NET (C# add-in, 3.x) ---
+obj/
+*.user
+*.suo
+.vs/
+TestResults/

@@ -101,6 +101,7 @@ class TheFixtureItself(unittest.TestCase):
     def setUp(self):
         if not dxf_reader.ezdxf_available():
             self.skipTest("ezdxf is not importable -- `pip install ezdxf`")
+        _loader.require_drawing(self, _TEST16)
         self.texts = dxf_reader.read_dxf(_TEST16).texts
 
     def test_test16s_slab_and_foundation_schedules_both_read(self):

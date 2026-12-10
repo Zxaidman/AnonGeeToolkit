@@ -1,0 +1,36 @@
+<win:ToolWindow Kind="Panel" x:Class="AnonGee.UI.Dialogs.ReportWindow"
+                xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:win="clr-namespace:AnonGee.UI.Windows"
+                xmlns:ctl="clr-namespace:AnonGee.UI.Controls">
+    <ctl:ToolFrame x:Name="Frame">
+        <ctl:ToolFrame.Footer>
+            <StackPanel Orientation="Horizontal">
+                <Button Content="Copy" Style="{StaticResource ButtonGhost}" MinWidth="84" Click="OnCopyClick"
+                        ToolTip="Copy the whole report as text"/>
+                <Button Content="Close" Style="{StaticResource ButtonPrimary}" MinWidth="84" Margin="8,0,0,0"
+                        IsDefault="True" IsCancel="True"/>
+            </StackPanel>
+        </ctl:ToolFrame.Footer>
+        <DockPanel>
+            <TextBlock x:Name="HeadlineText" DockPanel.Dock="Top" Style="{StaticResource TextH3}" TextWrapping="Wrap" Margin="0,0,0,10"/>
+            <ItemsControl x:Name="FactsList" DockPanel.Dock="Top" Margin="0,0,0,10" Focusable="False">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Grid Margin="0,1">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="160"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="{Binding Item1}" Style="{StaticResource TextSmall}"/>
+                            <TextBlock Grid.Column="1" Text="{Binding Item2}" Style="{StaticResource TextCode}"/>
+                        </Grid>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBox x:Name="BodyText" Style="{StaticResource InputTextBox}" IsReadOnly="True" TextWrapping="Wrap"
+                     VerticalScrollBarVisibility="Auto" Height="Auto" VerticalContentAlignment="Top"
+                     FontFamily="{StaticResource FontMono}" FontSize="{StaticResource FontSizeCode}"/>
+        </DockPanel>
+    </ctl:ToolFrame>
+</win:ToolWindow>
