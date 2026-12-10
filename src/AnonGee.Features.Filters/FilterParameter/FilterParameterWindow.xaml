@@ -18,11 +18,11 @@
     <ctl:ToolFrame Header="{Binding Title}" Status="{Binding Status}" IsBusy="{Binding IsBusy}">
         <ctl:ToolFrame.Footer>
             <StackPanel Orientation="Horizontal">
-                <Button Content="Refresh" Style="{StaticResource ButtonGhost}" Width="90" Command="{Binding RefreshCommand}"
+                <Button Content="Refresh" Style="{StaticResource ButtonGhost}" MinWidth="90" Command="{Binding RefreshCommand}"
                         ToolTip="Reload the value lists of the chosen filter and edit parameters"/>
-                <Button Content="Select in Revit" Style="{StaticResource ButtonSecondary}" Width="130" Margin="8,0,0,0"
+                <Button Content="Select in Revit" Style="{StaticResource ButtonSecondary}" MinWidth="130" Margin="8,0,0,0"
                         Command="{Binding SelectInRevitCommand}" ToolTip="Select the checked, matching elements in Revit"/>
-                <Button Content="Close" Style="{StaticResource ButtonGhost}" Width="80" Margin="8,0,0,0" Click="OnCloseClick" IsCancel="True"/>
+                <Button Content="Close" Style="{StaticResource ButtonGhost}" MinWidth="80" Margin="8,0,0,0" Click="OnCloseClick" IsCancel="True"/>
             </StackPanel>
         </ctl:ToolFrame.Footer>
         <Grid>
@@ -34,23 +34,23 @@
 
             <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                 <StackPanel>
-                    <GroupBox Header="Scope" Style="{StaticResource SectionGroup}">
+                    <Expander Header="Scope" Style="{StaticResource CardExpander}">
                         <StackPanel Orientation="Horizontal">
                             <RadioButton Content="Whole Model" Style="{StaticResource InputRadioButton}" GroupName="Scope" IsChecked="{Binding IsWholeModel}"/>
                             <RadioButton Content="Active View" Style="{StaticResource InputRadioButton}" GroupName="Scope" IsChecked="{Binding IsActiveView}" Margin="12,0,0,0"/>
                             <RadioButton Content="Selection" Style="{StaticResource InputRadioButton}" GroupName="Scope" IsChecked="{Binding IsSelection}" Margin="12,0,0,0"/>
                         </StackPanel>
-                    </GroupBox>
+                    </Expander>
 
-                    <GroupBox Header="Categories" Style="{StaticResource SectionGroup}" Margin="0,8,0,0">
+                    <Expander Header="Categories" Style="{StaticResource CardExpander}" Margin="0,8,0,0">
                         <DockPanel Height="250">
                             <Button DockPanel.Dock="Bottom" Content="Load Parameters" Style="{StaticResource ButtonPrimary}" Margin="0,8,0,0"
                                     Command="{Binding LoadParametersCommand}" ToolTip="Load the ticked categories' elements and their common parameters"/>
                             <ctl:CheckListBox DataContext="{Binding Categories}" SearchHint="Search categories..."/>
                         </DockPanel>
-                    </GroupBox>
+                    </Expander>
 
-                    <GroupBox Header="Filter by Parameter" Style="{StaticResource SectionGroup}" Margin="0,8,0,0">
+                    <Expander Header="Filter by Parameter" Style="{StaticResource CardExpander}" Margin="0,8,0,0">
                         <StackPanel>
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,6" Visibility="{Binding IsMulti, Converter={StaticResource BoolToVisibility}}">
                                 <TextBlock Text="Match" Style="{StaticResource TextCaption}" VerticalAlignment="Center" Margin="0,0,10,0"/>
@@ -94,13 +94,13 @@
                             <DockPanel>
                                 <Button DockPanel.Dock="Left" Content="Add condition" Style="{StaticResource ButtonSecondary}" Command="{Binding AddConditionCommand}"
                                         Visibility="{Binding IsMulti, Converter={StaticResource BoolToVisibility}}" ToolTip="Add a parameter condition"/>
-                                <Button Content="Apply Filter" Style="{StaticResource ButtonPrimary}" HorizontalAlignment="Right" Width="130"
+                                <Button Content="Apply Filter" Style="{StaticResource ButtonPrimary}" HorizontalAlignment="Right" MinWidth="130"
                                         Command="{Binding ApplyFilterCommand}" ToolTip="Filter elements and preview matches"/>
                             </DockPanel>
                         </StackPanel>
-                    </GroupBox>
+                    </Expander>
 
-                    <GroupBox Header="Edit Parameter" Style="{StaticResource SectionGroup}" Margin="0,8,0,0">
+                    <Expander Header="Edit Parameter" Style="{StaticResource CardExpander}" Margin="0,8,0,0">
                         <StackPanel>
                             <ItemsControl ItemsSource="{Binding Edits}">
                                 <ItemsControl.ItemTemplate>
@@ -146,19 +146,19 @@
                             <DockPanel>
                                 <Button DockPanel.Dock="Left" Content="Add edit" Style="{StaticResource ButtonSecondary}" Command="{Binding AddEditCommand}"
                                         Visibility="{Binding IsMulti, Converter={StaticResource BoolToVisibility}}" ToolTip="Add another parameter edit"/>
-                                <Button Content="Execute Changes" Style="{StaticResource ButtonPrimary}" HorizontalAlignment="Right" Width="150"
+                                <Button Content="Execute Changes" Style="{StaticResource ButtonPrimary}" HorizontalAlignment="Right" MinWidth="150"
                                         Command="{Binding ExecuteCommand}" ToolTip="Apply the edits to the checked elements, in one transaction"/>
                             </DockPanel>
                         </StackPanel>
-                    </GroupBox>
+                    </Expander>
                 </StackPanel>
             </ScrollViewer>
 
             <DockPanel Grid.Column="2">
                 <DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                        <Button Content="Select All" Style="{StaticResource ButtonSecondary}" Width="90" Command="{Binding CheckAllRowsCommand}" ToolTip="Tick every shown row"/>
-                        <Button Content="Clear" Style="{StaticResource ButtonSecondary}" Width="70" Margin="8,0,0,0" Command="{Binding ClearRowsCommand}" ToolTip="Untick every shown row"/>
+                        <Button Content="Select All" Style="{StaticResource ButtonSecondary}" MinWidth="90" Command="{Binding CheckAllRowsCommand}" ToolTip="Tick every shown row"/>
+                        <Button Content="Clear" Style="{StaticResource ButtonSecondary}" MinWidth="70" Margin="8,0,0,0" Command="{Binding ClearRowsCommand}" ToolTip="Untick every shown row"/>
                     </StackPanel>
                     <TextBlock Text="{Binding PreviewInfo}" Style="{StaticResource TextSmall}" VerticalAlignment="Center"/>
                 </DockPanel>

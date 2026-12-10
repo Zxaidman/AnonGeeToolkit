@@ -163,7 +163,7 @@ class ResourceResolutionTests(unittest.TestCase):
         for part in _PARTS[1:]:
             path = _part_path(part)
             with open(path, encoding="utf-8") as fh:
-                text = fh.read()
+                text = re.sub(r"<!--.*?-->", "", fh.read(), flags=re.S)  # usage examples in comments
             inherited = set()
             for merged in _PART_REF.findall(text):
                 inherited |= _visible_keys(merged)

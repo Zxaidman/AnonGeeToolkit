@@ -1,5 +1,5 @@
 <!--
-  Implicit (key-less) styles for tables, tabs and progress bars, Blockwork Soft 1.1.1.
+  Implicit (key-less) styles for tables, tabs and progress bars, Blockwork Soft 1.2.0.
   They apply to every DataGrid, TabControl and ProgressBar in every AnonGee window
   without the tool XAML naming a style, so a design system restyles them here.
 

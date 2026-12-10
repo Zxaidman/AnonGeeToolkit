@@ -1,7 +1,7 @@
 # AnonGee theme: Blockwork Soft
 
 The look of every C# AnonGee window. Design page (light and dark, every control):
-Blockwork Soft, tokens **1.1.1**.
+Blockwork Soft, tokens **1.2.0**.
 
 ## Files
 
@@ -12,13 +12,39 @@ Blockwork Soft, tokens **1.1.1**.
 | `AnonGeeTheme.cs` | `AnonGeeTheme.Variant` (Light / Dark). | yes |
 | `Colors.Light.xaml`, `Colors.Dark.xaml` | Every colour and brush, same keys in both. | **no**, generated |
 | `Metrics.xaml` | Radii, border widths, control and row heights, spacing. | yes |
-| `Typography.xaml` | Embedded fonts and the `Text*` styles. | yes |
-| `Controls.xaml` | Buttons, inputs, check boxes, lists, cards, scroll bars, `*OnDark` pane controls. | yes |
+| `Typography.xaml` | Fonts (Segoe UI body, Space Grotesk headings, JetBrains Mono code) and the `Text*` styles. | yes |
+| `Controls.xaml` | Buttons, inputs, check boxes, lists, cards, scroll bars, implicit defaults, `CardExpander`, `Tag` / `TagAccent` / `TagToggle`, caption buttons, `*OnDark` pane controls. | yes |
 | `Panels.xaml` | Window and dialog templates, `SectionGroup`, `SectionDivider`. | yes |
 | `Data.xaml` | Implicit `DataGrid`, `TabControl`, `ProgressBar` styles. | yes |
-| `Frame.xaml` | The `ToolFrame` every tool window uses (title bar, footer). | yes |
+| `Frame.xaml` | The `ToolFrame` every tool window uses: header that is also the window title bar (min / max / close), footer. | yes |
 | `Icons.xaml` | Icon geometry. | yes |
 | `Fonts/` | Space Grotesk and JetBrains Mono (SIL OFL 1.1, see `OFL.txt`). | no |
+
+## Standing UI rules (Akshad, 2026-12-10)
+
+These apply to every window, now and later. The shared layer enforces what it can.
+
+1. **Readable text.** Body, labels, inputs and tables are Segoe UI 13 (small and caption
+   12). Space Grotesk is for headings only; JetBrains Mono only for code and fixed-width
+   numbers, never for prose or badges. Nothing thinner than Normal weight.
+2. **No system colours.** Every control is themed, so no black text on the dark palette.
+   `Controls.xaml` gives CheckBox, RadioButton, TextBox, ComboBox, ListBox, Label, ToolTip
+   and Expander implicit styles, so a control that names no style is still themed. Never
+   set colours in tool XAML.
+3. **Dark matches Revit.** The dark palette is Revit's blue-grey, not near-black, with
+   softer contrast. Light stays as it is.
+4. **No Windows chrome.** No white title bar or border. `ToolWindow` removes it
+   (`WindowChrome`) and the `ToolFrame` header is the title bar, with our own minimise,
+   maximise and close buttons. Every window derives from `ToolWindow` and wraps its content
+   in `ToolFrame`.
+5. **Cards and tags.** Group a form into collapsible cards (`CardExpander`, put a short
+   summary in `Tag`). Show states, types and counts as tags (`Tag`, `TagAccent`); choose
+   among a few options with `TagToggle` chips rather than a drop-down. Keep `SectionGroup`
+   for a group that holds the window's main list or table.
+6. **No scrolling at default size.** Every button and input is visible when the window
+   opens. `ToolWindow` grows a window to fit its content on first load (up to 92 % of the
+   screen) and keeps it centred. Buttons use `MinWidth`, never a fixed `Width`, so longer
+   labels are never clipped. Only long lists and tables scroll.
 
 ## Changing a colour
 

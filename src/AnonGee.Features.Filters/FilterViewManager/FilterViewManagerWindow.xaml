@@ -42,7 +42,7 @@
                             ToolTip="Isolate this rule in SEVERAL views at once. Views that cannot be isolated are listed with the reason, and one Undo puts every view back."/>
                     <Button Content="Clear" Style="{StaticResource ButtonSecondary}" Margin="6,0,0,0" Command="{Binding ClearCommand}"
                             ToolTip="Put the view back. The same as Revit's own Reset Temporary Hide/Isolate."/>
-                    <Button Content="Apply" Style="{StaticResource ButtonPrimary}" Width="90" Margin="6,0,0,0" Command="{Binding ApplyCommand}"
+                    <Button Content="Apply" Style="{StaticResource ButtonPrimary}" MinWidth="90" Margin="6,0,0,0" Command="{Binding ApplyCommand}"
                             ToolTip="Isolate the matches in the active view. Temporary, this view only, and nothing is written to the project."/>
                     <Button Content="Close" Style="{StaticResource ButtonGhost}" Margin="6,0,0,0" Click="OnCloseClick" IsCancel="True"
                             ToolTip="Close the window. Saved rules stay saved."/>

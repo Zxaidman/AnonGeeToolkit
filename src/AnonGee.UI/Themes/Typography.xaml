@@ -1,13 +1,14 @@
 <!--
-  Blockwork Soft typography (tokens 1.1.1).
+  Blockwork Soft typography (tokens 1.2.0).
 
-  Fonts are embedded in AnonGee.UI as WPF Resources (Themes/Fonts, SIL OFL 1.1), so
-  nothing has to be installed on the user's machine. Segoe UI / Consolas are the
-  fallbacks if the resource cannot be read.
+  Body text, labels, inputs, buttons and tables use Segoe UI: it ships with every
+  Windows install, is the face Revit's own dialogs use, and is drawn for small sizes on
+  screen. Space Grotesk (embedded, SIL OFL 1.1) is kept for headings only; at 12 DIP it
+  read as too thin inside Revit (Akshad, 2026-12-10). JetBrains Mono is for code and
+  fixed-width numbers, never for prose or badges.
 
-  Sizes are WPF DIPs. Body is 12, the size of Revit's own 9 pt UI text, one step
-  under the 13 px on the design page so the fixed-width dialogs (400-460 DIP) and
-  dense tool forms keep their layout. Headings follow the page's scale.
+  Sizes are WPF DIPs: body 13, small and caption 12, headings 14 / 16 / 20. Windows fit
+  their content (ToolWindow), so the larger text does not cost scrolling.
 
   Key names are the theme contract: tool XAML uses TextH1..H4, TextBody, TextSmall,
   TextCaption, TextCode, TextError and the *OnDark variants.
@@ -23,26 +24,28 @@
 
 
     <!-- ═══ Font families ═══ -->
-    <FontFamily x:Key="FontSans">pack://application:,,,/AnonGee.UI;component/Themes/Fonts/#Space Grotesk, Segoe UI</FontFamily>
+    <FontFamily x:Key="FontSans">Segoe UI</FontFamily>
+    <FontFamily x:Key="FontDisplay">pack://application:,,,/AnonGee.UI;component/Themes/Fonts/#Space Grotesk, Segoe UI</FontFamily>
     <FontFamily x:Key="FontMono">pack://application:,,,/AnonGee.UI;component/Themes/Fonts/#JetBrains Mono, Consolas</FontFamily>
-    <FontFamily x:Key="AG.Font.Sans">pack://application:,,,/AnonGee.UI;component/Themes/Fonts/#Space Grotesk, Segoe UI</FontFamily>
+    <FontFamily x:Key="AG.Font.Sans">Segoe UI</FontFamily>
+    <FontFamily x:Key="AG.Font.Display">pack://application:,,,/AnonGee.UI;component/Themes/Fonts/#Space Grotesk, Segoe UI</FontFamily>
     <FontFamily x:Key="AG.Font.Mono">pack://application:,,,/AnonGee.UI;component/Themes/Fonts/#JetBrains Mono, Consolas</FontFamily>
 
     <!-- ═══ Font sizes ═══ -->
     <sys:Double x:Key="FontSizeH1">20</sys:Double>       <!-- window titles, display -->
-    <sys:Double x:Key="FontSizeH2">15</sys:Double>       <!-- section headings, title bar -->
-    <sys:Double x:Key="FontSizeH3">13</sys:Double>       <!-- card and group headings -->
-    <sys:Double x:Key="FontSizeH4">12</sys:Double>       <!-- sub-section labels -->
-    <sys:Double x:Key="FontSizeBody">12</sys:Double>
-    <sys:Double x:Key="FontSizeSmall">11</sys:Double>
-    <sys:Double x:Key="FontSizeCaption">11</sys:Double>
-    <sys:Double x:Key="FontSizeCode">11.5</sys:Double>
+    <sys:Double x:Key="FontSizeH2">16</sys:Double>       <!-- section headings, title bar -->
+    <sys:Double x:Key="FontSizeH3">14</sys:Double>       <!-- card and group headings -->
+    <sys:Double x:Key="FontSizeH4">13</sys:Double>       <!-- sub-section labels -->
+    <sys:Double x:Key="FontSizeBody">13</sys:Double>
+    <sys:Double x:Key="FontSizeSmall">12</sys:Double>
+    <sys:Double x:Key="FontSizeCaption">12</sys:Double>
+    <sys:Double x:Key="FontSizeCode">12</sys:Double>
 
     <!-- ═══ Text styles ═══ -->
 
     <!-- H1: window titles, primary page headings -->
     <Style x:Key="TextH1" TargetType="TextBlock">
-        <Setter Property="FontFamily"   Value="{StaticResource FontSans}"/>
+        <Setter Property="FontFamily"   Value="{StaticResource FontDisplay}"/>
         <Setter Property="FontSize"     Value="{StaticResource FontSizeH1}"/>
         <Setter Property="FontWeight"   Value="SemiBold"/>
         <Setter Property="Foreground"   Value="{StaticResource AG.Brush.Text.Primary}"/>
@@ -52,7 +55,7 @@
 
     <!-- H2: section headings -->
     <Style x:Key="TextH2" TargetType="TextBlock">
-        <Setter Property="FontFamily"   Value="{StaticResource FontSans}"/>
+        <Setter Property="FontFamily"   Value="{StaticResource FontDisplay}"/>
         <Setter Property="FontSize"     Value="{StaticResource FontSizeH2}"/>
         <Setter Property="FontWeight"   Value="SemiBold"/>
         <Setter Property="Foreground"   Value="{StaticResource AG.Brush.Text.Primary}"/>
@@ -61,7 +64,7 @@
 
     <!-- H3: panel and group headings, card titles -->
     <Style x:Key="TextH3" TargetType="TextBlock">
-        <Setter Property="FontFamily"   Value="{StaticResource FontSans}"/>
+        <Setter Property="FontFamily"   Value="{StaticResource FontDisplay}"/>
         <Setter Property="FontSize"     Value="{StaticResource FontSizeH3}"/>
         <Setter Property="FontWeight"   Value="SemiBold"/>
         <Setter Property="Foreground"   Value="{StaticResource AG.Brush.Text.Primary}"/>
@@ -82,7 +85,7 @@
         <Setter Property="FontWeight"    Value="Normal"/>
         <Setter Property="Foreground"    Value="{StaticResource AG.Brush.Text.Primary}"/>
         <Setter Property="TextWrapping"  Value="Wrap"/>
-        <Setter Property="LineHeight"    Value="18"/>
+        <Setter Property="LineHeight"    Value="19"/>
     </Style>
 
     <!-- Small: compact list items, secondary content -->
@@ -108,7 +111,7 @@
         <Setter Property="Foreground"   Value="{StaticResource AG.Brush.Text.Primary}"/>
         <Setter Property="Background"   Value="{StaticResource AG.Brush.Bg.Sunken}"/>
         <Setter Property="Padding"      Value="12,10"/>
-        <Setter Property="LineHeight"   Value="17"/>
+        <Setter Property="LineHeight"   Value="18"/>
     </Style>
 
     <!-- Inline error text -->

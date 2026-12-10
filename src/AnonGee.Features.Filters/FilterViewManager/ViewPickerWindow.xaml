@@ -9,8 +9,8 @@
     <ctl:ToolFrame x:Name="Frame" Header="Isolate in several views" Subtitle="{Binding Heading}">
         <ctl:ToolFrame.Footer>
             <StackPanel Orientation="Horizontal">
-                <Button Content="Cancel" Style="{StaticResource ButtonGhost}" Width="80" IsCancel="True"/>
-                <Button Content="Isolate" Style="{StaticResource ButtonPrimary}" Width="110" Margin="8,0,0,0" IsDefault="True" Click="OnApply"/>
+                <Button Content="Cancel" Style="{StaticResource ButtonGhost}" MinWidth="80" IsCancel="True"/>
+                <Button Content="Isolate" Style="{StaticResource ButtonPrimary}" MinWidth="110" Margin="8,0,0,0" IsDefault="True" Click="OnApply"/>
             </StackPanel>
         </ctl:ToolFrame.Footer>
         <DockPanel>
@@ -18,8 +18,8 @@
                      ToolTip="Type to narrow the list"/>
             <DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
                 <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
-                    <Button Content="All" Style="{StaticResource ButtonSecondary}" Width="64" Click="OnAll" ToolTip="Tick every shown view that can take it"/>
-                    <Button Content="None" Style="{StaticResource ButtonSecondary}" Width="64" Margin="8,0,0,0" Click="OnNone"/>
+                    <Button Content="All" Style="{StaticResource ButtonSecondary}" MinWidth="64" Click="OnAll" ToolTip="Tick every shown view that can take it"/>
+                    <Button Content="None" Style="{StaticResource ButtonSecondary}" MinWidth="64" Margin="8,0,0,0" Click="OnNone"/>
                 </StackPanel>
                 <TextBlock Text="{Binding CountText}" Style="{StaticResource TextSmall}" VerticalAlignment="Center" HorizontalAlignment="Right"/>
             </DockPanel>

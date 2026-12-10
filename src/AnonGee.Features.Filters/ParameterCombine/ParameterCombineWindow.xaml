@@ -17,7 +17,7 @@
     <ctl:ToolFrame Header="{Binding Title}" Subtitle="Batch Processor" Status="{Binding Status}" IsBusy="{Binding IsBusy}">
         <ctl:ToolFrame.Footer>
             <StackPanel Orientation="Horizontal">
-                <Button Content="Close" Style="{StaticResource ButtonGhost}" Width="80" Click="OnCloseClick" IsCancel="True"/>
+                <Button Content="Close" Style="{StaticResource ButtonGhost}" MinWidth="80" Click="OnCloseClick" IsCancel="True"/>
                 <Button Content="Apply Changes to Checked Elements" Style="{StaticResource ButtonPrimary}" Margin="8,0,0,0" Padding="16,0"
                         Command="{Binding ApplyCommand}" ToolTip="Write the preview into the target parameter of every ticked row, in one transaction"/>
             </StackPanel>
@@ -48,7 +48,7 @@
             </GroupBox>
 
             <DockPanel Grid.Column="2">
-                <GroupBox DockPanel.Dock="Top" Header="1. Target Parameter" Style="{StaticResource SectionGroup}">
+                <Expander DockPanel.Dock="Top" Header="1. Target Parameter" Style="{StaticResource CardExpander}">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
@@ -60,9 +60,9 @@
                         <ComboBox Grid.Column="2" Style="{StaticResource InputComboBox}" ItemsSource="{Binding TextCases}" SelectedItem="{Binding TextCase}"
                                   ToolTip="Output text case (text targets only)"/>
                     </Grid>
-                </GroupBox>
+                </Expander>
 
-                <GroupBox DockPanel.Dock="Top" Header="2. Operation" Style="{StaticResource SectionGroup}" Margin="0,8,0,0">
+                <Expander DockPanel.Dock="Top" Header="2. Operation" Style="{StaticResource CardExpander}" Margin="0,8,0,0">
                     <StackPanel>
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                             <RadioButton Content="Formula" Style="{StaticResource InputRadioButton}" GroupName="CombineMode" IsChecked="{Binding IsFormula}"/>
@@ -89,7 +89,7 @@
                                          MouseDoubleClick="OnSuggestDoubleClick"/>
                             </Popup>
                             <DockPanel Grid.Row="2" Margin="0,6,0,0">
-                                <Button DockPanel.Dock="Right" Content="Insert" Style="{StaticResource ButtonSecondary}" Width="80" Margin="8,0,0,0" Click="OnInsertClick"
+                                <Button DockPanel.Dock="Right" Content="Insert" Style="{StaticResource ButtonSecondary}" MinWidth="80" Margin="8,0,0,0" Click="OnInsertClick"
                                         ToolTip="Insert the chosen parameter at the caret"/>
                                 <ComboBox Style="{StaticResource InputComboBox}" IsEditable="True" IsTextSearchEnabled="True"
                                           ItemsSource="{Binding Sources}" SelectedItem="{Binding SelectedSource}"/>
@@ -144,14 +144,14 @@
                             </StackPanel>
                         </Grid>
                     </StackPanel>
-                </GroupBox>
+                </Expander>
 
                 <GroupBox Header="3. Real-Time Result Preview" Style="{StaticResource SectionGroup}" Margin="0,8,0,0">
                     <DockPanel>
                         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
                             <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
-                                <Button Content="Select All" Style="{StaticResource ButtonSecondary}" Width="90" Command="{Binding SelectAllCommand}"/>
-                                <Button Content="Select None" Style="{StaticResource ButtonSecondary}" Width="100" Margin="8,0,0,0" Command="{Binding SelectNoneCommand}"/>
+                                <Button Content="Select All" Style="{StaticResource ButtonSecondary}" MinWidth="90" Command="{Binding SelectAllCommand}"/>
+                                <Button Content="Select None" Style="{StaticResource ButtonSecondary}" MinWidth="100" Margin="8,0,0,0" Command="{Binding SelectNoneCommand}"/>
                             </StackPanel>
                             <TextBox Style="{StaticResource InputTextBox}" Width="240" HorizontalAlignment="Right"
                                      Text="{Binding GridFilter, UpdateSourceTrigger=PropertyChanged}" ToolTip="Filter results by ID, family or type"/>

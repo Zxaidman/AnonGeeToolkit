@@ -16,8 +16,8 @@
                    Status="{Binding Status}" IsBusy="{Binding IsBusy}">
         <ctl:ToolFrame.Footer>
             <StackPanel Orientation="Horizontal">
-                <Button Content="Close" Style="{StaticResource ButtonGhost}" Width="80" Click="OnCloseClick" IsCancel="True"/>
-                <Button Content="Apply Fixes" Style="{StaticResource ButtonPrimary}" Width="130" Margin="8,0,0,0"
+                <Button Content="Close" Style="{StaticResource ButtonGhost}" MinWidth="80" Click="OnCloseClick" IsCancel="True"/>
+                <Button Content="Apply Fixes" Style="{StaticResource ButtonPrimary}" MinWidth="130" Margin="8,0,0,0"
                         Command="{Binding ApplyCommand}" ToolTip="Move every ticked fix in one transaction (one Ctrl+Z undoes it)"/>
             </StackPanel>
         </ctl:ToolFrame.Footer>
@@ -30,7 +30,7 @@
 
             <!-- Left: settings, selection, direction groups -->
             <DockPanel Grid.Column="0">
-                <GroupBox DockPanel.Dock="Top" Header="Settings" Style="{StaticResource SectionGroup}">
+                <Expander DockPanel.Dock="Top" Header="Settings" Style="{StaticResource CardExpander}">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto"/>
@@ -87,7 +87,7 @@
                                   Content="Place dimensions for corrected elements" IsChecked="{Binding PlaceDimensions}"
                                   ToolTip="Plan views only; needs an element datum"/>
                     </Grid>
-                </GroupBox>
+                </Expander>
 
                 <Grid DockPanel.Dock="Top" Margin="0,0,0,12">
                     <Grid.ColumnDefinitions>
@@ -95,13 +95,13 @@
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
                     <TextBlock Text="{Binding SelectionText}" Style="{StaticResource TextBody}" VerticalAlignment="Center" TextWrapping="Wrap"/>
-                    <Button Grid.Column="1" Content="Select Elements" Style="{StaticResource ButtonSecondary}" Width="130"
+                    <Button Grid.Column="1" Content="Select Elements" Style="{StaticResource ButtonSecondary}" MinWidth="130"
                             Command="{Binding SelectCommand}"
                             ToolTip="Use the current selection, or pick the elements to check (walls, columns, grids, framing...)"/>
                 </Grid>
 
                 <Grid DockPanel.Dock="Bottom" Margin="0,10,0,0">
-                    <Button Content="Check Distances" Style="{StaticResource ButtonPrimary}" Width="150" HorizontalAlignment="Right"
+                    <Button Content="Check Distances" Style="{StaticResource ButtonPrimary}" MinWidth="150" HorizontalAlignment="Right"
                             Command="{Binding CheckCommand}"
                             ToolTip="Pick a correct datum for each ticked group, then measure every member from it"/>
                 </Grid>

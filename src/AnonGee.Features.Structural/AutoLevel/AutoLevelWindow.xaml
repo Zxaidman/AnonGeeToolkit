@@ -21,13 +21,13 @@
         <ctl:ToolFrame.Footer>
             <StackPanel Orientation="Horizontal">
                 <TextBlock Text="{Binding LiveCount}" Style="{StaticResource TextCaption}" VerticalAlignment="Center" Margin="12,0"/>
-                <Button Content="Refresh" Style="{StaticResource ButtonSecondary}" Width="90" Margin="0,0,8,0"
+                <Button Content="Refresh" Style="{StaticResource ButtonSecondary}" MinWidth="90" Margin="0,0,8,0"
                         Command="{Binding RefreshCommand}"
                         ToolTip="Re-read the model's levels, throwing away anything staged."/>
-                <Button Content="Apply changes" Style="{StaticResource ButtonPrimary}" Width="130" Margin="0,0,8,0"
+                <Button Content="Apply changes" Style="{StaticResource ButtonPrimary}" MinWidth="130" Margin="0,0,8,0"
                         Command="{Binding ApplyCommand}"
                         ToolTip="Write everything staged to the model, as one undo step."/>
-                <Button Content="Close" Style="{StaticResource ButtonGhost}" Width="80" Click="OnCloseClick" IsCancel="True"
+                <Button Content="Close" Style="{StaticResource ButtonGhost}" MinWidth="80" Click="OnCloseClick" IsCancel="True"
                         ToolTip="Close the window. Anything staged and not applied is discarded."/>
             </StackPanel>
         </ctl:ToolFrame.Footer>
@@ -68,11 +68,11 @@
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
                         <StackPanel Orientation="Horizontal">
-                            <Button Content="–" Width="28" Style="{StaticResource ButtonNeutral}" Margin="0,0,4,0" Click="OnZoomOut"
+                            <Button Content="–" MinWidth="32" Padding="0" Style="{StaticResource ButtonNeutral}" Margin="0,0,4,0" Click="OnZoomOut"
                                     ToolTip="Zoom out. The mouse wheel does this too."/>
-                            <Button Content="+" Width="28" Style="{StaticResource ButtonNeutral}" Margin="0,0,4,0" Click="OnZoomIn"
+                            <Button Content="+" MinWidth="32" Padding="0" Style="{StaticResource ButtonNeutral}" Margin="0,0,4,0" Click="OnZoomIn"
                                     ToolTip="Zoom in on the middle of the view, so levels drawn on top of each other separate."/>
-                            <Button Content="Fit" Width="44" Style="{StaticResource ButtonNeutral}" Click="OnZoomFit"
+                            <Button Content="Fit" MinWidth="44" Style="{StaticResource ButtonNeutral}" Click="OnZoomFit"
                                     ToolTip="Back to the whole stack in one screen."/>
                         </StackPanel>
                         <TextBlock Grid.Column="2" Text="Snap" Style="{StaticResource TextCaption}" VerticalAlignment="Center" Margin="0,0,6,0"/>
@@ -363,7 +363,7 @@
                                     </Grid.RowDefinitions>
                                     <TextBlock Text="Preview" Style="{StaticResource TextCaption}" Margin="0,0,0,4"/>
                                     <TextBlock Grid.Row="1" Text="{Binding RenamePreview}" Style="{StaticResource TextCode}" TextWrapping="Wrap"/>
-                                    <Button Grid.Row="2" Content="Rename" Style="{StaticResource ButtonPrimary}" HorizontalAlignment="Left" Width="120" Margin="0,8,0,0"
+                                    <Button Grid.Row="2" Content="Rename" Style="{StaticResource ButtonPrimary}" HorizontalAlignment="Left" MinWidth="120" Margin="0,8,0,0"
                                             Command="{Binding ApplyRenameCommand}"
                                             ToolTip="Stage the renames in the table. A name that would clash is skipped and reported, not forced."/>
                                 </Grid>

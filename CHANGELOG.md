@@ -40,6 +40,16 @@ of view of someone using the thing rather than someone reading the diff:
 ## Unreleased — C# add-in 3.0.0-alpha.1
 
 ### 3.0.0-alpha.3 (C# add-in)
+- Theme 1.2.0, after Akshad's first look in Revit: body text is Segoe UI 13 (it read as too
+  thin), the dark palette follows Revit's blue-grey with softer contrast, and windows draw
+  their own title bar with minimise / maximise / close instead of the white Windows one.
+  Unstyled check boxes and labels no longer show black text in dark mode, and empty
+  status badges (Auto Level's confidence column) no longer show as a blank red pill.
+- Windows grow to fit their content when they open, so every button and input shows
+  without scrolling; buttons size to their label. New collapsible card (`CardExpander`)
+  and tag (`Tag`, `TagToggle`) styles; Filter Parameter, Parameter Combine, Convert Floor
+  and Round Element Distance use cards for their option groups, and check lists show
+  their detail as tags.
 - Fixed: no tool window opened in Revit ("'{DependencyProperty.UnsetValue}' is not a valid value
   for property 'Background'", "Initialization of 'System.Windows.Controls.DataGrid' threw an
   exception"). Theme files looked up colours and sizes defined in sibling files, which only

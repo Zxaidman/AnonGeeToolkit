@@ -18,7 +18,7 @@
         </ctl:ToolFrame.Resources>
         <ctl:ToolFrame.Footer>
             <DockPanel LastChildFill="True">
-                <Button DockPanel.Dock="Right" Content="Close" Style="{StaticResource ButtonGhost}" Width="80" Margin="12,0,0,0"
+                <Button DockPanel.Dock="Right" Content="Close" Style="{StaticResource ButtonGhost}" MinWidth="80" Margin="12,0,0,0"
                         Click="OnCloseClick" IsCancel="True" ToolTip="Close the window. Revit is left exactly as it is."/>
                 <TextBlock Text="Nothing is built until Generate, and the whole run is one undo step." Style="{StaticResource TextCaption}" VerticalAlignment="Center"/>
             </DockPanel>
@@ -40,7 +40,7 @@
                             <TextBlock Grid.Column="0" Text="Input file" Style="{StaticResource TextBody}" VerticalAlignment="Center"/>
                             <TextBox Grid.Column="1" Style="{StaticResource InputTextBox}" Text="{Binding InputPath, UpdateSourceTrigger=PropertyChanged}"
                                      ToolTip="The PLANWIN / FRAMEWIN .inp file (for example FRAME.inp). Coordinates in it are metres."/>
-                            <Button Grid.Column="2" Content="Browse" Style="{StaticResource ButtonSecondary}" Width="90" Margin="8,0,0,0"
+                            <Button Grid.Column="2" Content="Browse" Style="{StaticResource ButtonSecondary}" MinWidth="90" Margin="8,0,0,0"
                                     Command="{Binding BrowseCommand}" ToolTip="Pick the .inp file from disk."/>
                         </Grid>
                     </Border>
