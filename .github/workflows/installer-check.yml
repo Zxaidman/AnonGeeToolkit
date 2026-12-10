@@ -1,0 +1,68 @@
+# Dry run of the release pipeline on pull requests that change it: runs the
+# version-rule tests, works out what the merge WOULD release, and builds the
+# installer as a workflow artifact. Publishes nothing, creates no tag.
+name: Installer check
+
+on:
+  pull_request:
+    branches: [dev, main]
+    paths:
+      - installer/addin/**
+      - installer/assets/**
+      - installer/legal/EULA.txt
+      - tools/release/**
+      - tests/test_release_*.py
+      - src/AnonGee.App/AnonGee.addin
+      - src/AnonGee.App/AnonGee.App.csproj
+      - Directory.Packages.props
+      - .github/workflows/release.yml
+      - .github/workflows/build-installer.yml
+      - .github/workflows/installer-check.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: installer-check-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  plan:
+    name: Version rules
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.next.outputs.version }}
+      file-version: ${{ steps.next.outputs.file-version }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Tests
+        run: python3 -m unittest tests.test_release_version tests.test_release_payload -v
+
+      - name: What merging this PR would release
+        id: next
+        env:
+          BASE_BRANCH: ${{ github.event.pull_request.base.ref }}
+          CHANNEL: ${{ vars.PRERELEASE_CHANNEL || 'alpha' }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
+        run: |
+          python3 tools/release/next_version.py \
+            --branch "$BASE_BRANCH" --channel "$CHANNEL" \
+            --title "$PR_TITLE" --labels "$PR_LABELS" \
+            --remote origin --github-output "$GITHUB_OUTPUT" | tee plan.json
+          echo "Merging this PR would release **v$(python3 -c 'import json;print(json.load(open("plan.json"))["version"])')**." >> "$GITHUB_STEP_SUMMARY"
+
+  build:
+    name: Build
+    needs: plan
+    uses: ./.github/workflows/build-installer.yml
+    permissions:
+      contents: read
+      id-token: write # required by the reusable workflow; unused because sign is false
+    with:
+      ref: ${{ github.event.pull_request.head.sha }}
+      # Build metadata marks this as a test build that was never released.
+      version: ${{ needs.plan.outputs.version }}+pr.${{ github.event.pull_request.number }}
+      file-version: ${{ needs.plan.outputs.file-version }}
+      sign: false
