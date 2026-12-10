@@ -37,8 +37,8 @@
                 <Expander DockPanel.Dock="Top" Header="Scope" Style="{StaticResource CardExpander}">
                         <StackPanel Orientation="Horizontal">
                             <RadioButton Content="Whole Model" Style="{StaticResource TagRadio}" GroupName="Scope" IsChecked="{Binding IsWholeModel}"/>
-                            <RadioButton Content="Active View" Style="{StaticResource TagRadio}" GroupName="Scope" IsChecked="{Binding IsActiveView}" Margin="12,0,0,0"/>
-                            <RadioButton Content="Selection" Style="{StaticResource TagRadio}" GroupName="Scope" IsChecked="{Binding IsSelection}" Margin="12,0,0,0"/>
+                            <RadioButton Content="Active View" Style="{StaticResource TagRadio}" GroupName="Scope" IsChecked="{Binding IsActiveView}"/>
+                            <RadioButton Content="Selection" Style="{StaticResource TagRadio}" GroupName="Scope" IsChecked="{Binding IsSelection}"/>
                         </StackPanel>
                 </Expander>
                 <TabControl>

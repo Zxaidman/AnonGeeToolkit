@@ -33,7 +33,7 @@
                 <DockPanel>
                     <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
                         <RadioButton Content="Active View" Style="{StaticResource TagRadio}" GroupName="CombineScope" IsChecked="{Binding IsActiveView}"/>
-                        <RadioButton Content="Whole Model" Style="{StaticResource TagRadio}" GroupName="CombineScope" IsChecked="{Binding IsWholeModel}" Margin="12,0,0,0"/>
+                        <RadioButton Content="Whole Model" Style="{StaticResource TagRadio}" GroupName="CombineScope" IsChecked="{Binding IsWholeModel}"/>
                     </StackPanel>
                     <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
                         <Button Content="Load Elements" Style="{StaticResource ButtonPrimary}" Command="{Binding LoadElementsCommand}"
@@ -65,9 +65,9 @@
                     <StackPanel>
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                             <RadioButton Content="Formula" Style="{StaticResource TagRadio}" GroupName="CombineMode" IsChecked="{Binding IsFormula}"/>
-                            <RadioButton Content="Find &amp; Replace" Style="{StaticResource TagRadio}" GroupName="CombineMode" IsChecked="{Binding IsFindReplace}" Margin="12,0,0,0"/>
-                            <RadioButton Content="Prefix / Suffix" Style="{StaticResource TagRadio}" GroupName="CombineMode" IsChecked="{Binding IsAffix}" Margin="12,0,0,0"/>
-                            <RadioButton Content="Sequence" Style="{StaticResource TagRadio}" GroupName="CombineMode" IsChecked="{Binding IsSequence}" Margin="12,0,0,0"/>
+                            <RadioButton Content="Find &amp; Replace" Style="{StaticResource TagRadio}" GroupName="CombineMode" IsChecked="{Binding IsFindReplace}"/>
+                            <RadioButton Content="Prefix / Suffix" Style="{StaticResource TagRadio}" GroupName="CombineMode" IsChecked="{Binding IsAffix}"/>
+                            <RadioButton Content="Sequence" Style="{StaticResource TagRadio}" GroupName="CombineMode" IsChecked="{Binding IsSequence}"/>
                         </StackPanel>
 
                         <!-- One editor per operation, in one cell: only the chosen one is visible. -->
