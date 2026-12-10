@@ -1,3 +1,7 @@
+using AnonGee.Core.Bridge;
+using AnonGee.Features.Modeling.Bridge;
+using AnonGee.Features.Modeling.Bridge.Commands;
+using AnonGee.Features.Modeling.Inp;
 using AnonGee.Features.Modeling.RcAutomation;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -11,6 +15,15 @@ public static class ModelingServiceCollectionExtensions
     {
         ArgumentNullException.ThrowIfNull(services);
         services.AddSingleton<IRcAutomationService, RevitRcAutomationService>();
+
+        // Excel bridge: one job folder, one runner, one HTTP server (started by BridgeStartup.Start).
+        services.AddSingleton(_ => new JobStore(BridgePaths.Home()));
+        services.AddSingleton(_ => new BridgeCommandSet());
+        services.AddSingleton<BridgeJobRunner>();
+        services.AddSingleton<BridgeServer>();
+
+        // BIM Generation and FramewinToBIM: one .inp creation path.
+        services.AddSingleton<IInpBuildService, RevitInpBuildService>();
         return services;
     }
 }

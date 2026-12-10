@@ -1,4 +1,6 @@
+using AnonGee.Features.Modeling.Bridge;
 using AnonGee.Features.Modeling.ExtractTemplate;
+using AnonGee.Features.Modeling.Inp;
 using AnonGee.Features.Modeling.RcAutomation;
 using AnonGee.Features.Modeling.Resources;
 
@@ -9,8 +11,10 @@ namespace AnonGee.App.Ribbon.Features;
 /// sit; this file only defines them (text, command, tooltip from bundle.yaml, icon).
 /// </summary>
 /// <remarks>
-/// Wanted placement (Dev panel, as on the pyRevit tab): col1 stack [BBS Generator,
-/// <see cref="ExtractTemplate"/>]; col2 stack [Bridge Check, Bridge Listener, <see cref="RcAutomation"/>].
+/// Wanted placement (as on the pyRevit tab): Dev panel col1 stack [BBS Generator,
+/// <see cref="ExtractTemplate"/>]; Dev panel col2 stack [<see cref="BridgeCheck"/>,
+/// <see cref="BridgeListener"/>, <see cref="RcAutomation"/>]; Core panel BIM stack
+/// [<see cref="BimGeneration"/>, <see cref="FramewinToBim"/>].
 /// </remarks>
 internal static class ModelingRibbon
 {
@@ -50,5 +54,58 @@ internal static class ModelingRibbon
         + "  Views & sheets  view templates, sheets, and the title blocks on them\n\n"
         + "Read-only: no transaction, nothing written to the model, no undo step.\n"
         + "The file lands beside the model (<model>-template.md), or in the bridge folder when the model has not been saved.",
+        Icons);
+
+    public static ButtonEntry BridgeCheck { get; } = new(BridgeCheckCommand.ToolKey, "Bridge Check", typeof(BridgeCheckCommand),
+        "Ask the AnonGee Bridge whether it is running, from inside Revit.",
+        "The bridge serves HTTP routes from inside this Revit session, and an Excel button calls them. When Excel gets no answer "
+        + "there are five reasons and they look identical from Excel: the server is off, it did not start, Revit is busy, no document "
+        + "is open, or a local port is blocked.\n\n"
+        + "This calls the same URLs from the machine Revit is on and shows exactly what came back, which takes the network out of the question.\n\n"
+        + "  ping    the server. Answers even while Revit is busy.\n"
+        + "  status  the open model. Answers only once Revit is idle, because it runs through Revit's API queue, which is the thing being proven.\n\n"
+        + "Ping answers and status does not: the server is up, the hand-over to Revit is not.\n"
+        + "Neither answers: nothing is listening; the report says why (port taken, access denied) and what to do.\n\n"
+        + "Read-only. No transaction, nothing written to the model, no undo step.",
+        Icons);
+
+    public static ButtonEntry BridgeListener { get; } = new(BridgeListenerWindow.ToolKey, "Bridge Listener", typeof(BridgeListenerCommand),
+        "Watch for bridge jobs and run them, in a small modeless window that shows each one as it arrives.",
+        "An Excel button posts a job to the bridge, which writes it into a folder; this is the half that notices it and does the work.\n\n"
+        + "How it watches\n"
+        + "  • A background timer looks at the job folder every 1.5 s, which is all it does: one directory listing.\n"
+        + "  • Finding a job, it claims it and hands it to Revit, which runs it when it is idle. Nothing runs in the timer, so Revit is never held by it.\n"
+        + "  • Claiming is an atomic rename, so two Revit sessions watching one folder never run the same job twice.\n"
+        + "  • Closing the window stops watching.\n\n"
+        + "Where jobs live\n"
+        + "  %LOCALAPPDATA%\\Zxaidman\\AnonGee\\bridge by default. ANONGEE_BRIDGE_HOME remains the explicit override. "
+        + "%APPDATA%\\AnonGee\\bridge is used only if LOCALAPPDATA is unavailable. Bridge Check reports where this session thinks that is.\n\n"
+        + "What it will run\n"
+        + "  Only commands that are both declared and built. The window lists both.\n\n"
+        + "Notes\n"
+        + "  • Nothing is written to the model except by a command that says it writes, and a job's dry run is on unless it is switched off.\n"
+        + "  • A job that fails becomes a result file saying so. The listener does not stop: one bad job must not take the next five with it.",
+        Icons);
+
+    public static ButtonEntry BimGeneration { get; } = new(BimGenerationCommand.ToolKey, "BIM Generation", typeof(BimGenerationCommand),
+        "Build a structural Revit model from a PLANWIN / FRAMEWIN INP file.",
+        "Reads column, beam and slab data from the INP file. Creates or updates levels, structural columns, beams and floors "
+        + "(with auto-sized type duplicates), insets slabs to the beams around them, and joins overlapping geometry.\n\n"
+        + "Inputs\n"
+        + "  • Input file: path to the INP file (for example FRAME.inp).\n"
+        + "  • Prefix / Name / Suffix / Separator: how levels are named from the storey elevations.\n"
+        + "  • Structural column, framing and floor types: base types duplicated for each size.\n\n"
+        + "Nothing is built until Generate, and the whole run is one undo step. Elements built by an earlier run are updated, not duplicated.",
+        Icons);
+
+    public static ButtonEntry FramewinToBim { get; } = new(FramewinToBimCommand.ToolKey, "FramewinToBIM", typeof(FramewinToBimCommand),
+        "Generate a structural RC frame (columns, beams, slabs) from a PLANWIN / FRAMEWIN .inp file, and its bill of quantities.",
+        "One window collects the input file and level naming. Column, beam and slab types are detected automatically: the loaded "
+        + "family or type that is concrete is picked, so no manual selection is needed (it can still be changed).\n\n"
+        + "Levels are created where needed (existing levels keep their names). Sections become types named like 300x600mm, "
+        + "slabs like 150mm RCC SLAB. Slabs are inset to the beam faces; columns cut beams and slabs, beams cut slabs.\n\n"
+        + "After the build, a bill of quantities and material take-off (Columns, Beams, Slabs, Summary, BOQ) is written to a workbook "
+        + "beside the .inp file. Concrete volume is the net solid after joins.\n\n"
+        + "Nothing is built until Generate, and the whole run is one undo step. Elements built by an earlier run are updated, not duplicated.",
         Icons);
 }

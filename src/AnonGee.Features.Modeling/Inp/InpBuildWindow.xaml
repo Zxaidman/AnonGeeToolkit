@@ -1,0 +1,135 @@
+<win:ToolWindow x:Class="AnonGee.Features.Modeling.Inp.InpBuildWindow"
+                xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                xmlns:local="clr-namespace:AnonGee.Features.Modeling.Inp"
+                xmlns:win="clr-namespace:AnonGee.UI.Windows;assembly=AnonGee.UI"
+                xmlns:ctl="clr-namespace:AnonGee.UI.Controls;assembly=AnonGee.UI"
+                mc:Ignorable="d"
+                d:DataContext="{d:DesignInstance Type=local:InpBuildViewModel}"
+                Title="{Binding Title}"
+                Height="660" Width="980" MinHeight="520" MinWidth="780">
+    <!-- Layout and colours come from the shared ToolFrame and named styles only. -->
+    <ctl:ToolFrame Header="{Binding Title}" Subtitle="{Binding Subtitle}"
+                   Accent="Primary" Status="{Binding Status}" IsBusy="{Binding IsBusy}">
+        <ctl:ToolFrame.Resources>
+            <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
+        </ctl:ToolFrame.Resources>
+        <ctl:ToolFrame.Footer>
+            <DockPanel LastChildFill="True">
+                <Button DockPanel.Dock="Right" Content="Close" Style="{StaticResource ButtonGhost}" Width="80" Margin="12,0,0,0"
+                        Click="OnCloseClick" IsCancel="True" ToolTip="Close the window. Revit is left exactly as it is."/>
+                <TextBlock Text="Nothing is built until Generate, and the whole run is one undo step." Style="{StaticResource TextCaption}" VerticalAlignment="Center"/>
+            </DockPanel>
+        </ctl:ToolFrame.Footer>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="3*"/>
+                <ColumnDefinition Width="2*" MinWidth="300"/>
+            </Grid.ColumnDefinitions>
+            <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <Border Style="{StaticResource CardBorder}" Margin="0,0,0,8">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="96"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="Input file" Style="{StaticResource TextBody}" VerticalAlignment="Center"/>
+                            <TextBox Grid.Column="1" Style="{StaticResource InputTextBox}" Text="{Binding InputPath, UpdateSourceTrigger=PropertyChanged}"
+                                     ToolTip="The PLANWIN / FRAMEWIN .inp file (for example FRAME.inp). Coordinates in it are metres."/>
+                            <Button Grid.Column="2" Content="Browse" Style="{StaticResource ButtonSecondary}" Width="90" Margin="8,0,0,0"
+                                    Command="{Binding BrowseCommand}" ToolTip="Pick the .inp file from disk."/>
+                        </Grid>
+                    </Border>
+
+                    <Border Style="{StaticResource CardBorder}" Margin="0,0,0,8">
+                        <StackPanel>
+                            <TextBlock Text="Level naming" Style="{StaticResource TextH3}" Margin="0,0,0,6"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="8"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="8"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="8"/>
+                                    <ColumnDefinition Width="64"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="Prefix" Style="{StaticResource TextCaption}"/>
+                                    <TextBox Style="{StaticResource InputTextBox}" Text="{Binding Prefix, UpdateSourceTrigger=PropertyChanged}"
+                                             ToolTip="A number ('00') counts up with each level and keeps its width: 00, 01, 02. Anything else repeats as it is."/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="Name" Style="{StaticResource TextCaption}"/>
+                                    <TextBox Style="{StaticResource InputTextBox}" Text="{Binding StartName, UpdateSourceTrigger=PropertyChanged}"
+                                             ToolTip="The first level's ordinal. Its number is where the count starts: 0TH, 1ST, 2ND..."/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="4">
+                                    <TextBlock Text="Suffix" Style="{StaticResource TextCaption}"/>
+                                    <TextBox Style="{StaticResource InputTextBox}" Text="{Binding Suffix, UpdateSourceTrigger=PropertyChanged}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="6">
+                                    <TextBlock Text="Separator" Style="{StaticResource TextCaption}"/>
+                                    <TextBox Style="{StaticResource InputTextBox}" Text="{Binding Separator, UpdateSourceTrigger=PropertyChanged}"/>
+                                </StackPanel>
+                            </Grid>
+                            <TextBlock Text="{Binding Preview}" Style="{StaticResource TextCode}" Margin="0,8,0,0"
+                                       ToolTip="The first three levels from the bottom, as they will be named."/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource CardBorder}" Margin="0,0,0,8">
+                        <StackPanel>
+                            <TextBlock Text="Types" Style="{StaticResource TextH3}" Margin="0,0,0,2"/>
+                            <TextBlock Text="{Binding TypesHint}" Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,0,0,6"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="96"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <TextBlock Grid.Row="0" Text="Columns" Style="{StaticResource TextBody}" VerticalAlignment="Center"/>
+                                <ComboBox Grid.Row="0" Grid.Column="1" Style="{StaticResource InputComboBox}" ItemsSource="{Binding ColumnTypes}" SelectedItem="{Binding ColumnType}"
+                                          ToolTip="Duplicated as '300x600mm' (or '300 X 600') for each section, with b and h set."/>
+                                <TextBlock Grid.Row="1" Text="Beams" Style="{StaticResource TextBody}" VerticalAlignment="Center" Margin="0,6,0,0"/>
+                                <ComboBox Grid.Row="1" Grid.Column="1" Style="{StaticResource InputComboBox}" Margin="0,6,0,0" ItemsSource="{Binding BeamTypes}" SelectedItem="{Binding BeamType}"
+                                          ToolTip="Duplicated for each beam section, with b and h set."/>
+                                <TextBlock Grid.Row="2" Text="Floors" Style="{StaticResource TextBody}" VerticalAlignment="Center" Margin="0,6,0,0"/>
+                                <ComboBox Grid.Row="2" Grid.Column="1" Style="{StaticResource InputComboBox}" Margin="0,6,0,0" ItemsSource="{Binding FloorTypes}" SelectedItem="{Binding FloorType}"
+                                          ToolTip="Duplicated for each slab thickness, with its core layer set to that thickness."/>
+                            </Grid>
+                            <CheckBox Content="Inset slabs to the beams around them" Style="{StaticResource InputCheckBox}" Margin="0,8,0,0" IsChecked="{Binding InsetSlabs}"
+                                      ToolTip="Pull each slab edge in by half the width of the nearest parallel beam at that level, so the slab stops at the beam face instead of overlapping it. Off: the slab follows the file's outline exactly."/>
+                        </StackPanel>
+                    </Border>
+
+                    <WrapPanel Orientation="Horizontal">
+                        <Button Content="Read file" Style="{StaticResource ButtonSecondary}" Margin="0,0,8,4" Command="{Binding ReadCommand}"
+                                ToolTip="Read the file and show the levels, sections and counts it would build. Nothing in the model is touched."/>
+                        <Button Content="Generate" Style="{StaticResource ButtonPrimary}" Margin="0,0,8,4" Command="{Binding GenerateCommand}"
+                                ToolTip="Build levels, columns, beams and slabs, then join them (column over beam over slab). Asks first. Elements from an earlier run are updated, not duplicated."/>
+                        <Button Content="Export BOQ" Style="{StaticResource ButtonGhost}" Margin="0,0,8,4" Command="{Binding ExportBoqCommand}"
+                                Visibility="{Binding IsFramewin, Converter={StaticResource BooleanToVisibilityConverter}}"
+                                ToolTip="Write the bill of quantities and material take-off of the structural elements now in the model to a workbook beside the .inp file. Read-only."/>
+                    </WrapPanel>
+                </StackPanel>
+            </ScrollViewer>
+            <Border Grid.Column="1" Style="{StaticResource CardBorder}" Margin="8,0,0,0">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Text="Plan and result" Style="{StaticResource TextH3}" Margin="0,0,0,6"/>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
+                        <TextBlock Text="{Binding Report}" Style="{StaticResource TextCode}"/>
+                    </ScrollViewer>
+                </DockPanel>
+            </Border>
+        </Grid>
+    </ctl:ToolFrame>
+</win:ToolWindow>
