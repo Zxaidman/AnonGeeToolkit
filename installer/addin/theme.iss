@@ -2,6 +2,6 @@
 ; Do not edit by hand: change the tokens and re-run the script.
 
 #define ThemeBackLight "#ECEEF1"
-#define ThemeBackDark  "#16181C"
+#define ThemeBackDark  "#323A46"
 #define ThemeSurfaceLight "#FFFFFF"
-#define ThemeSurfaceDark  "#1E2126"
+#define ThemeSurfaceDark  "#3B4453"

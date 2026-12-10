@@ -113,14 +113,15 @@ CloseApplications=no
 RestartApplications=no
 
 [LangOptions]
-; Space Grotesk is the add-in's UI font. It is not installed on Windows, so
-; [Code] loads the copy shipped with Setup privately (for this process only)
-; before the wizard is created. If that fails Windows substitutes a system font.
-; Medium weight at 10 pt: Regular at 9 pt rendered too thin to read in GDI.
-DialogFontName=Space Grotesk Medium
+; Same type as the add-in (AnonGee.UI Typography.xaml): Segoe UI for body text
+; (13 DIP, about 10 pt), Space Grotesk for display headings. Space Grotesk is
+; not installed on Windows, so [Code] loads the copy shipped with Setup
+; privately (this process only) before the wizard is created; if that fails
+; Windows substitutes a system font.
+DialogFontName=Segoe UI
 DialogFontSize=10
 WelcomeFontName=Space Grotesk
-WelcomeFontSize=14
+WelcomeFontSize=15
 
 [Types]
 Name: "custom"; Description: "Choose Revit versions"; Flags: iscustom
@@ -149,7 +150,6 @@ Source: "..\legal\EULA.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "THIRD_PARTY_NOTICES.txt"; DestDir: "{app}"; Flags: ignoreversion
 ; Wizard font (SIL OFL 1.1), kept in {app} so the uninstaller can use it too.
 Source: "..\..\src\AnonGee.UI\Themes\Fonts\SpaceGrotesk-Regular.ttf"; DestDir: "{app}\fonts"; Flags: ignoreversion
-Source: "..\..\src\AnonGee.UI\Themes\Fonts\SpaceGrotesk-Medium.ttf"; DestDir: "{app}\fonts"; Flags: ignoreversion
 Source: "..\..\src\AnonGee.UI\Themes\Fonts\SpaceGrotesk-SemiBold.ttf"; DestDir: "{app}\fonts"; Flags: ignoreversion
 Source: "..\..\src\AnonGee.UI\Themes\Fonts\SpaceGrotesk-Bold.ttf"; DestDir: "{app}\fonts"; Flags: ignoreversion
 Source: "..\..\src\AnonGee.UI\Themes\Fonts\OFL.txt"; DestDir: "{app}\fonts"; Flags: ignoreversion
@@ -292,7 +292,7 @@ end;
 
 const
   FR_PRIVATE = $10;
-  FontFiles  = 'SpaceGrotesk-Regular.ttf,SpaceGrotesk-Medium.ttf,SpaceGrotesk-SemiBold.ttf,SpaceGrotesk-Bold.ttf';
+  FontFiles  = 'SpaceGrotesk-Regular.ttf,SpaceGrotesk-SemiBold.ttf,SpaceGrotesk-Bold.ttf';
 
 function AddFontResourceEx(FileName: String; Flags: Cardinal; Reserved: Cardinal): Integer;
   external 'AddFontResourceExW@gdi32.dll stdcall';
