@@ -8,6 +8,12 @@ public static class WorkbookWriter
     /// <summary>Header fill (AnonGee charcoal).</summary>
     private static readonly XLColor HeaderFill = XLColor.FromHtml("#1F2328");
 
+    /// <summary>Header fill of a read-only column (graphite).</summary>
+    private static readonly XLColor ReadOnlyHeaderFill = XLColor.FromHtml("#5A606B");
+
+    /// <summary>Body fill of a read-only column (light grey).</summary>
+    private static readonly XLColor ReadOnlyFill = XLColor.FromHtml("#ECEEF1");
+
     /// <summary>Widest a column is auto-fitted to, in characters.</summary>
     private const double MaxColumnWidth = 60;
 
@@ -28,6 +34,12 @@ public static class WorkbookWriter
         if (workbook.Worksheets.Count == 0)
         {
             workbook.Worksheets.Add("Sheet1");
+        }
+
+        // Excel refuses a workbook whose sheets are all hidden: keep the first one visible.
+        if (workbook.Worksheets.All(w => w.Visibility != XLWorksheetVisibility.Visible))
+        {
+            workbook.Worksheet(1).Visibility = XLWorksheetVisibility.Visible;
         }
 
         workbook.SaveAs(path);
@@ -80,10 +92,24 @@ public static class WorkbookWriter
             }
         }
 
+        if (table.Hidden)
+        {
+            sheet.Visibility = XLWorksheetVisibility.Hidden;
+        }
+
         var columns = Math.Max(table.Headers.Count, table.Rows.Count == 0 ? 0 : table.Rows.Max(r => r.Count));
         if (columns == 0)
         {
             return;
+        }
+
+        foreach (var c in table.ReadOnlyColumns.Where(c => c >= 0 && c < columns))
+        {
+            sheet.Cell(headerRow, c + 1).Style.Fill.SetBackgroundColor(ReadOnlyHeaderFill);
+            if (table.Rows.Count > 0)
+            {
+                sheet.Range(headerRow + 1, c + 1, headerRow + table.Rows.Count, c + 1).Style.Fill.SetBackgroundColor(ReadOnlyFill);
+            }
         }
 
         if (table.AutoFilter && table.Headers.Count > 0)

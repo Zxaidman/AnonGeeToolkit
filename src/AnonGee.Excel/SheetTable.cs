@@ -14,4 +14,13 @@ public sealed record SheetTable(string Name, IReadOnlyList<string> Headers, IRea
 
     /// <summary>Turn on Excel's filter buttons on the header row. Default on.</summary>
     public bool AutoFilter { get; init; } = true;
+
+    /// <summary>
+    /// 0-based columns people should not edit (keys, reference values). They are shaded grey so
+    /// it shows; the sheet is not protected, so sorting and filtering keep working.
+    /// </summary>
+    public IReadOnlyCollection<int> ReadOnlyColumns { get; init; } = [];
+
+    /// <summary>Hide the sheet (bookkeeping a tool reads back). Default off.</summary>
+    public bool Hidden { get; init; }
 }

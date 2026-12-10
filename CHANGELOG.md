@@ -39,6 +39,18 @@ of view of someone using the thing rather than someone reading the diff:
 
 ## Unreleased — C# add-in 3.0.0-alpha.1
 
+### Added (minor)
+- Parameter Sync with Excel (Labs). Export a schedule's or a category's parameters to an
+  .xlsx, edit it in Excel, and import it back through a preview that lists every change,
+  conflict and problem before anything is written; Apply writes the ticked lines in one
+  transaction (one Ctrl+Z). Rows are matched by UniqueId, numbers travel as real numbers in
+  the unit named in the header, and type parameters are written once per type. Two hidden
+  sheets record the export, so a value changed in Revit after the export shows as a conflict
+  instead of being overwritten. Format and rules: `docs/tools/parameter-sync.md`.
+- Shared: `AnonGee.Revit.Elements.ParameterUnits` (measured values as display-unit numbers,
+  culture-free), `SheetTable.ReadOnlyColumns` and `SheetTable.Hidden` in AnonGee.Excel, and
+  `AnonGee.UI.Shell.ShellFiles.TryOpen`.
+
 ### 3.0.0-alpha.3 (C# add-in)
 - Bulk Rename and Bulk Delete are one button each (the six per-kind buttons are gone). Pick
   the element type from a drop-down that lists your three most used first; the tools now
