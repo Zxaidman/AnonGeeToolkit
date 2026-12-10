@@ -80,6 +80,11 @@ WizardImageFile=assets\welcome-light.png
 WizardImageFileDynamicDark=assets\welcome-dark.png
 WizardSmallImageFile=assets\small-light.png
 WizardSmallImageFileDynamicDark=assets\small-dark.png
+; The mark is transparent; fill its box with the header colour so no grey square shows.
+WizardSmallImageBackColor=#ECEEF1
+WizardSmallImageBackColorDynamicDark=#16181C
+; Show the Welcome page: it carries the Blockwork Soft side panel.
+DisableWelcomePage=no
 SetupIconFile=..\assets\anongee-setup.ico
 LicenseFile=..\legal\EULA.txt
 
