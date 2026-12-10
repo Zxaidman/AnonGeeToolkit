@@ -39,6 +39,16 @@ of view of someone using the thing rather than someone reading the diff:
 
 ## Unreleased — C# add-in 3.0.0-alpha.1
 
+### Unreleased (C# add-in) › Added
+- **Model Health** (Labs, new tool, minor): a score out of 100 from 14 checks (warnings,
+  file size, CAD imports and CAD in 3D, in-place families, purgeable elements, views not on
+  sheets, families, groups, images, imported line patterns, design options), with warnings
+  by type, in-place families and every CAD file in tabs. Double-click a row to select and
+  zoom to its elements; Export report saves everything as Excel or a self-contained HTML
+  page. Read-only.
+- Shared: `CadInstances.Scan` and `FamilyUsage.Scan` (Revit), `HtmlReportWriter` (Core) and
+  `ReportWorkbookWriter` (Excel), so any tool can export one report to both formats.
+
 ### 3.0.0-alpha.3 (C# add-in)
 - Bulk Rename and Bulk Delete are one button each (the six per-kind buttons are gone). Pick
   the element type from a drop-down that lists your three most used first; the tools now
