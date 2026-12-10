@@ -1,0 +1,34 @@
+<win:ToolWindow x:Class="AnonGee.Features.Rebar.CopyRebarVisibility.CopyRebarVisibilityWindow"
+                xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                xmlns:local="clr-namespace:AnonGee.Features.Rebar.CopyRebarVisibility"
+                xmlns:win="clr-namespace:AnonGee.UI.Windows;assembly=AnonGee.UI"
+                xmlns:ctl="clr-namespace:AnonGee.UI.Controls;assembly=AnonGee.UI"
+                mc:Ignorable="d"
+                d:DataContext="{d:DesignInstance Type=local:CopyRebarVisibilityViewModel}"
+                Title="{Binding Title}"
+                Height="600" Width="480" MinHeight="460" MinWidth="400">
+    <!-- Layout and colours come from the shared ToolFrame and theme styles. -->
+    <ctl:ToolFrame Header="{Binding Title}" Subtitle="{Binding RebarCountText}" Accent="Primary"
+                   Status="{Binding Status}" IsBusy="{Binding IsBusy}">
+        <ctl:ToolFrame.Footer>
+            <StackPanel Orientation="Horizontal">
+                <Button Content="Refresh" Style="{StaticResource ButtonGhost}" Width="80"
+                        Command="{Binding LoadCommand}" ToolTip="Re-read views and rebar from the active model"/>
+                <Button Content="Close" Style="{StaticResource ButtonGhost}" Width="80" Margin="8,0,0,0" Click="OnCloseClick" IsCancel="True"/>
+                <Button Content="Apply" Style="{StaticResource ButtonPrimary}" Width="110" Margin="8,0,0,0"
+                        Command="{Binding ApplyCommand}" ToolTip="Copy the source view's rebar visibility to the checked views"/>
+            </StackPanel>
+        </ctl:ToolFrame.Footer>
+        <DockPanel>
+            <TextBlock DockPanel.Dock="Top" Text="Source View — Copy From" Style="{StaticResource TextH3}" Margin="0,0,0,6"/>
+            <ComboBox DockPanel.Dock="Top" Style="{StaticResource InputComboBox}" Margin="0,0,0,14"
+                      ItemsSource="{Binding Views}" SelectedItem="{Binding Source}" DisplayMemberPath="Label"
+                      ToolTip="Hidden state and Unobscured setting are read from this view"/>
+            <TextBlock DockPanel.Dock="Top" Text="Target Views — Apply To" Style="{StaticResource TextH3}" Margin="0,0,0,6"/>
+            <ctl:CheckListBox DataContext="{Binding Targets}" SearchHint="Search views..."/>
+        </DockPanel>
+    </ctl:ToolFrame>
+</win:ToolWindow>

@@ -1,0 +1,32 @@
+<win:ToolWindow x:Class="AnonGee.Features.Rebar.ObscuredRebar.ObscuredRebarWindow"
+                xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                xmlns:local="clr-namespace:AnonGee.Features.Rebar.ObscuredRebar"
+                xmlns:win="clr-namespace:AnonGee.UI.Windows;assembly=AnonGee.UI"
+                xmlns:ctl="clr-namespace:AnonGee.UI.Controls;assembly=AnonGee.UI"
+                mc:Ignorable="d"
+                d:DataContext="{d:DesignInstance Type=local:ObscuredRebarViewModel}"
+                Title="{Binding Title}"
+                Height="560" Width="460" MinHeight="440" MinWidth="380">
+    <!-- Layout and colours come from the shared ToolFrame and theme styles. -->
+    <ctl:ToolFrame Header="{Binding Title}" Subtitle="{Binding RebarCountText}" Accent="Primary"
+                   Status="{Binding Status}" IsBusy="{Binding IsBusy}">
+        <ctl:ToolFrame.Footer>
+            <StackPanel Orientation="Horizontal">
+                <Button Content="Refresh" Style="{StaticResource ButtonGhost}" Width="80"
+                        Command="{Binding LoadCommand}" ToolTip="Re-read views, rebar and the current selection"/>
+                <Button Content="Close" Style="{StaticResource ButtonGhost}" Width="80" Margin="8,0,0,0" Click="OnCloseClick" IsCancel="True"/>
+                <Button Content="Apply" Style="{StaticResource ButtonPrimary}" Width="110" Margin="8,0,0,0"
+                        Command="{Binding ApplyCommand}" ToolTip="Set rebar Unobscured and the detail level in the checked views"/>
+            </StackPanel>
+        </ctl:ToolFrame.Footer>
+        <DockPanel>
+            <TextBlock DockPanel.Dock="Top" Text="Views — Set Unobscured" Style="{StaticResource TextH3}" Margin="0,0,0,2"/>
+            <TextBlock DockPanel.Dock="Top" Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,0,0,8"
+                       Text="Detail level becomes Fine in 3D views and Medium in plans, sections and elevations, unless a view template controls it."/>
+            <ctl:CheckListBox DataContext="{Binding Views}" SearchHint="Search views..."/>
+        </DockPanel>
+    </ctl:ToolFrame>
+</win:ToolWindow>
