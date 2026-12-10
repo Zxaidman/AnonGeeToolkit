@@ -1,0 +1,38 @@
+<win:ToolWindow x:Class="AnonGee.Features.Filters.FilterViewManager.ViewPickerWindow"
+                xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:local="clr-namespace:AnonGee.Features.Filters.FilterViewManager"
+                xmlns:win="clr-namespace:AnonGee.UI.Windows;assembly=AnonGee.UI"
+                xmlns:ctl="clr-namespace:AnonGee.UI.Controls;assembly=AnonGee.UI"
+                Title="Views" Height="560" Width="520" MinHeight="380" MinWidth="420">
+    <!-- Views that cannot take an isolate are listed with the reason, greyed, rather than hidden. -->
+    <ctl:ToolFrame x:Name="Frame" Header="Isolate in several views" Subtitle="{Binding Heading}">
+        <ctl:ToolFrame.Footer>
+            <StackPanel Orientation="Horizontal">
+                <Button Content="Cancel" Style="{StaticResource ButtonGhost}" Width="80" IsCancel="True"/>
+                <Button Content="Isolate" Style="{StaticResource ButtonPrimary}" Width="110" Margin="8,0,0,0" IsDefault="True" Click="OnApply"/>
+            </StackPanel>
+        </ctl:ToolFrame.Footer>
+        <DockPanel>
+            <TextBox DockPanel.Dock="Top" Style="{StaticResource InputTextBox}" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}"
+                     ToolTip="Type to narrow the list"/>
+            <DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
+                    <Button Content="All" Style="{StaticResource ButtonSecondary}" Width="64" Click="OnAll" ToolTip="Tick every shown view that can take it"/>
+                    <Button Content="None" Style="{StaticResource ButtonSecondary}" Width="64" Margin="8,0,0,0" Click="OnNone"/>
+                </StackPanel>
+                <TextBlock Text="{Binding CountText}" Style="{StaticResource TextSmall}" VerticalAlignment="Center" HorizontalAlignment="Right"/>
+            </DockPanel>
+            <ListBox ItemsSource="{Binding Shown}" Style="{StaticResource InputListBox}" Margin="0,8,0,0">
+                <ListBox.ItemTemplate>
+                    <DataTemplate DataType="{x:Type local:ViewPickRow}">
+                        <StackPanel Margin="2" IsEnabled="{Binding Entry.Usable}">
+                            <CheckBox Content="{Binding Entry.Label}" IsChecked="{Binding IsChecked}" Style="{StaticResource InputCheckBox}"/>
+                            <TextBlock Text="{Binding Note}" Style="{StaticResource TextCaption}" Margin="22,0,0,0" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </DockPanel>
+    </ctl:ToolFrame>
+</win:ToolWindow>
