@@ -66,7 +66,6 @@ jobs:
           dotnet build AnonGee.sln -c Release
           -p:RevitVersion=${{ matrix.revit }}
           -p:MinVerVersionOverride=${{ inputs.version }}
-          -p:ContinuousIntegrationBuild=true
 
       - name: Test
         run: dotnet test AnonGee.sln -c Release --no-build -p:RevitVersion=${{ matrix.revit }}
