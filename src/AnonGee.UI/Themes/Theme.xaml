@@ -1,20 +1,30 @@
 <!--
-  The AnonGee design system for every C# window. Windows derived from
-  AnonGee.UI.Windows.ToolWindow get it automatically; anything else merges it:
+  The AnonGee design system for every C# window: Blockwork Soft, tokens 1.1.1.
+  Windows derived from AnonGee.UI.Windows.ToolWindow get it automatically; anything
+  else merges it:
 
     <ResourceDictionary Source="pack://application:,,,/AnonGee.UI;component/Themes/Theme.xaml"/>
 
-  Frame.xaml styles the shared ToolFrame (header, accent, footer). Swapping the
-  design system means replacing these dictionaries, keeping their keys.
+  Order matters: later dictionaries look up keys from earlier ones.
+    PaletteDictionary  Colors.Light.xaml or Colors.Dark.xaml (AnonGeeTheme.Variant)
+    Metrics            radii, border widths, control heights, spacing
+    Typography         embedded Space Grotesk + JetBrains Mono, text styles
+    Controls           buttons, inputs, lists, cards, scroll bars
+    Panels             window and dialog templates, group boxes
+    Icons              geometry
+    Data               implicit DataGrid, TabControl, ProgressBar styles
+    Frame              the shared ToolFrame (title bar, footer)
 
-  The five dictionaries are copied unchanged from AnonGee.extension/Resources so
-  pyRevit and C# windows look identical during the migration. Edit both until the
-  pyRevit copy is deleted at 3.0.0.
+  Swapping the design system means replacing these dictionaries, keeping their keys.
+  The C# theme no longer mirrors AnonGee.extension/Resources: the pyRevit windows keep
+  the old look until they are removed at 3.0.0. See Themes/README.md.
 -->
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:themes="clr-namespace:AnonGee.UI.Themes">
     <ResourceDictionary.MergedDictionaries>
-        <ResourceDictionary Source="pack://application:,,,/AnonGee.UI;component/Themes/Colors.xaml"/>
+        <themes:PaletteDictionary/>
+        <ResourceDictionary Source="pack://application:,,,/AnonGee.UI;component/Themes/Metrics.xaml"/>
         <ResourceDictionary Source="pack://application:,,,/AnonGee.UI;component/Themes/Typography.xaml"/>
         <ResourceDictionary Source="pack://application:,,,/AnonGee.UI;component/Themes/Controls.xaml"/>
         <ResourceDictionary Source="pack://application:,,,/AnonGee.UI;component/Themes/Panels.xaml"/>
