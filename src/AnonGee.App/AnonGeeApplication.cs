@@ -9,6 +9,8 @@ using AnonGee.Features.Structural;
 using AnonGee.Features.Filters;
 using AnonGee.Features.Modeling;
 using AnonGee.Features.Views;
+using AnonGee.Features.Annotation;
+using AnonGee.Features.ModelHealth;
 using AnonGee.Revit.Hosting;
 using AnonGee.Revit.Threading;
 using AnonGee.UI.Progress;
@@ -116,6 +118,8 @@ public sealed class AnonGeeApplication : IExternalApplication
         services.AddFilterTools();
         services.AddModelingTools();
         services.AddViews();
+        services.AddAnnotationTools();
+        services.AddModelHealth();
 
         return services;
     }

@@ -21,6 +21,7 @@ namespace AnonGee.UI.Lists;
 public sealed partial class CheckList<T> : ObservableObject
 {
     private readonly ObservableCollection<SelectableItem<T>> _items = [];
+    private Func<T, bool>? _where;
 
     /// <summary>Creates an empty list.</summary>
     public CheckList()
@@ -104,12 +105,27 @@ public sealed partial class CheckList<T> : ObservableObject
         }
     }
 
+    /// <summary>
+    /// An extra condition on top of the search, for a tool's own filter chips (for example
+    /// "Revit links only"). Null shows every row the search lets through. Setting it refreshes the view.
+    /// </summary>
+    public Func<T, bool>? Where
+    {
+        get => _where;
+        set
+        {
+            _where = value;
+            View.Refresh();
+        }
+    }
+
     partial void OnSearchTextChanged(string value) => View.Refresh();
 
     private bool Matches(SelectableItem<T> row) =>
-        SearchText.Length == 0
-        || row.Label.Contains(SearchText, StringComparison.CurrentCultureIgnoreCase)
-        || row.Detail.Contains(SearchText, StringComparison.CurrentCultureIgnoreCase);
+        (_where is null || _where(row.Value))
+        && (SearchText.Length == 0
+            || row.Label.Contains(SearchText, StringComparison.CurrentCultureIgnoreCase)
+            || row.Detail.Contains(SearchText, StringComparison.CurrentCultureIgnoreCase));
 
     private void OnCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
