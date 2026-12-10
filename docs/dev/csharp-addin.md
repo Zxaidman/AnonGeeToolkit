@@ -192,7 +192,7 @@ statically on any OS; `tests/AnonGee.UI.Tests` loads every style and window on W
    Visibility splits; Rotate Column, Round Element Distance, Joins pulldown), **Views**
    (Filter Parameter split; Parameter Combine, Toggle Links), **Document** (AutoDIM, Export
    Schedule, Bulk Rename, Bulk Delete) and **Labs** (tools still in development: Filter View
-   Manager, RC Automation, BBS Generator, Extract Template, Excel Bridge pulldown). A new
+   Manager, RC Automation, BBS Generator, Extract Template, Excel Bridge pulldown, Link Manager). A new
    tool starts in Labs and moves to its discipline panel once it is checked in Revit.
 7. Add a thin command class (`[Transaction(TransactionMode.Manual)]`, derived from
    `AnonGeeCommand`) and register services in the feature's `Add...()` method.
@@ -206,6 +206,7 @@ statically on any OS; `tests/AnonGee.UI.Tests` loads every style and window on W
 | pyRevit button | C# command | Release |
 | --- | --- | --- |
 | Essential › Modify › ToggleLinked | `ToggleRevitLinksCommand` | 3.0.0-alpha.1 |
+| Labs › Link Manager (Revit + CAD links: reload, reload from, unload, pin, visibility; supersedes Toggle Links) | `LinkManagerCommand` | next alpha |
 | Document › Bulk Delete (one window, 14 element types, where-used preview) | `BulkDeleteCommand` | 3.0.0-alpha.3 |
 | Document › Bulk Rename (one window, 15 element types, rule cards, live preview) | `BulkRenameCommand` | 3.0.0-alpha.3 |
 | Essential › Action › Rotate Column, AutoDIM, Export Schedule | `RotateColumnCommand`, `AutoDimCommand`, `ExportScheduleCommand` | 3.0.0-alpha.2 |

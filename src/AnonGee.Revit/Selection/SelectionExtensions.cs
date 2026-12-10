@@ -59,6 +59,43 @@ public static class SelectionExtensions
         return uiDocument.Document.GetElement(reference);
     }
 
+    /// <summary>
+    /// Selects <paramref name="ids"/> and zooms the active view to them, the "show me" step of
+    /// every report tool. Ids that no longer exist are dropped.
+    /// </summary>
+    /// <returns>
+    /// How many elements were selected. Zooming is best effort: when no open view can show the
+    /// elements (for example items owned by a closed view) they are still selected.
+    /// </returns>
+    public static int SelectAndShow(this UIDocument uiDocument, IEnumerable<long> ids)
+    {
+        ArgumentNullException.ThrowIfNull(uiDocument);
+        ArgumentNullException.ThrowIfNull(ids);
+        var document = uiDocument.Document;
+        var existing = ids.Distinct()
+            .Select(id => new ElementId(id))
+            .Where(id => document.GetElement(id) is not null)
+            .ToList();
+        uiDocument.Selection.SetElementIds(existing);
+        if (existing.Count > 0)
+        {
+            try
+            {
+                uiDocument.ShowElements(existing);
+            }
+            catch (Autodesk.Revit.Exceptions.InvalidOperationException)
+            {
+                // No suitable view to show them in; the selection still stands.
+            }
+            catch (Autodesk.Revit.Exceptions.ArgumentException)
+            {
+                // Elements Revit cannot zoom to (view-owned in another view); selection stands.
+            }
+        }
+
+        return existing.Count;
+    }
+
     /// <summary>Replaces the selection with <paramref name="ids"/> so the user sees what a tool touched.</summary>
     public static void Select(this UIDocument uiDocument, IEnumerable<ElementId> ids)
     {

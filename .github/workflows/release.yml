@@ -1,0 +1,130 @@
+# Cuts a GitHub Release when, and only when, a pull request is MERGED into
+# dev or main. Pushes, opened/updated PRs and PRs closed without merging do
+# nothing here.
+#
+#   merge into dev  -> pre-release  v<next>-<channel>.<n>   e.g. v3.1.0-alpha.3
+#   merge into main -> stable       v<next>                 e.g. v3.1.0  (marked Latest)
+#
+# Each release carries AnonGee-Addin-Setup-<version>.exe (per-user installer
+# for Revit 2025/2026/2027) and its .sha256. The version rules live in
+# tools/release/next_version.py; the full guide is docs/dev/release-pipeline.md.
+#
+# Controls:
+#   PR label release:major|minor|patch   bump level (else Conventional Commits title, else patch)
+#   PR label skip-release                merge without releasing
+#   repo variable PRERELEASE_CHANNEL     alpha (default) | beta | rc, for dev releases
+name: Release
+
+on:
+  pull_request:
+    types: [closed]
+    branches: [dev, main]
+
+permissions:
+  contents: read
+
+# One release at a time per branch, in merge order. Never cancel a running
+# release; see the doc for what happens when several merges queue up.
+concurrency:
+  group: release-${{ github.event.pull_request.base.ref }}
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    name: Plan version
+    if: >-
+      github.event.pull_request.merged == true &&
+      !contains(github.event.pull_request.labels.*.name, 'skip-release')
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.next.outputs.version }}
+      tag: ${{ steps.next.outputs.tag }}
+      file-version: ${{ steps.next.outputs.file-version }}
+      prerelease: ${{ steps.next.outputs.prerelease }}
+      previous-tag: ${{ steps.next.outputs.previous-tag }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha }}
+
+      # PR title and labels are user-written: passed through env, never
+      # interpolated into the script, so they cannot inject shell commands.
+      - name: Next version
+        id: next
+        env:
+          BASE_BRANCH: ${{ github.event.pull_request.base.ref }}
+          CHANNEL: ${{ vars.PRERELEASE_CHANNEL || 'alpha' }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
+        run: >
+          python3 tools/release/next_version.py
+          --branch "$BASE_BRANCH" --channel "$CHANNEL"
+          --title "$PR_TITLE" --labels "$PR_LABELS"
+          --remote origin --github-output "$GITHUB_OUTPUT"
+
+  build:
+    name: Build
+    needs: plan
+    uses: ./.github/workflows/build-installer.yml
+    permissions:
+      contents: read
+      id-token: write # optional Azure signing login only
+    secrets: inherit
+    with:
+      ref: ${{ github.event.pull_request.merge_commit_sha }}
+      version: ${{ needs.plan.outputs.version }}
+      file-version: ${{ needs.plan.outputs.file-version }}
+      sign: true
+
+  publish:
+    name: Publish ${{ needs.plan.outputs.tag }}
+    needs: [plan, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # create the tag and the release
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: installer
+          path: dist
+
+      # gh creates the tag on the merge commit only now, after every build and
+      # test passed, so a failed run never leaves a tag behind.
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.plan.outputs.tag }}
+          VERSION: ${{ needs.plan.outputs.version }}
+          PRERELEASE: ${{ needs.plan.outputs.prerelease }}
+          PREVIOUS_TAG: ${{ needs.plan.outputs.previous-tag }}
+          TARGET_SHA: ${{ github.event.pull_request.merge_commit_sha }}
+          BASE_BRANCH: ${{ github.event.pull_request.base.ref }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+
+          # An existing tag would make gh attach the release to whatever commit
+          # it points at; refuse instead.
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" --silent 2>/dev/null; then
+            echo "::error::Tag $TAG already exists; not overwriting it."
+            exit 1
+          fi
+
+          cat > notes.md <<EOF
+          Per-user installer for **Revit 2025, 2026 and 2027**: run \`AnonGee-Addin-Setup-$VERSION.exe\`, no administrator rights needed. Close Revit first.
+          Silent install: \`AnonGee-Addin-Setup-$VERSION.exe /VERYSILENT /SUPPRESSMSGBOXES\`. Verify the download against the \`.sha256\` file.
+
+          Released from \`$BASE_BRANCH\` by merging #$PR_NUMBER.
+          EOF
+
+          args=(--repo "$GITHUB_REPOSITORY" --target "$TARGET_SHA"
+                --title "AnonGee $VERSION" --notes-file notes.md --generate-notes)
+          if [ -n "$PREVIOUS_TAG" ]; then args+=(--notes-start-tag "$PREVIOUS_TAG"); fi
+          if [ "$PRERELEASE" = "true" ]; then
+            args+=(--prerelease --latest=false)
+          else
+            args+=(--latest)
+          fi
+
+          gh release create "$TAG" dist/* "${args[@]}"
+          echo "Released [$TAG]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/tag/$TAG)" >> "$GITHUB_STEP_SUMMARY"
