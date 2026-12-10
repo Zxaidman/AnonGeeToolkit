@@ -1,0 +1,101 @@
+<!--
+  Bulk Parameter Edit (Workspace): element type and elements on the left, parameter and
+  operation cards in the middle, live preview on the right.
+-->
+<win:ToolWindow Kind="Workspace" x:Class="AnonGee.Features.Bulk.ParameterEdit.ParameterEditWindow"
+                xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                xmlns:local="clr-namespace:AnonGee.Features.Bulk.ParameterEdit"
+                xmlns:win="clr-namespace:AnonGee.UI.Windows;assembly=AnonGee.UI"
+                xmlns:ctl="clr-namespace:AnonGee.UI.Controls;assembly=AnonGee.UI"
+                xmlns:bulk="clr-namespace:AnonGee.UI.Bulk;assembly=AnonGee.UI"
+                xmlns:conv="clr-namespace:AnonGee.UI.Converters;assembly=AnonGee.UI"
+                mc:Ignorable="d"
+                d:DataContext="{d:DesignInstance Type=local:ParameterEditViewModel}"
+                Title="{Binding Title}">
+    <win:ToolWindow.Resources>
+        <conv:EnumToBoolConverter x:Key="EnumToBool"/>
+    </win:ToolWindow.Resources>
+    <ctl:ToolFrame Header="{Binding Title}" Status="{Binding Status}" IsBusy="{Binding IsBusy}">
+        <ctl:ToolFrame.Footer>
+            <StackPanel Orientation="Horizontal">
+                <Button Content="Close" Style="{StaticResource ButtonGhost}" MinWidth="80" Click="OnCloseClick" IsCancel="True"/>
+                <Button Content="Apply" Style="{StaticResource ButtonPrimary}" MinWidth="120" Margin="8,0,0,0"
+                        Command="{Binding ApplyCommand}" ToolTip="Change every row of the preview in one step (one Undo)"/>
+            </StackPanel>
+        </ctl:ToolFrame.Footer>
+        <bulk:BulkWorkspace SearchHint="Search elements..." BeforeHeader="Now" AfterHeader="New value">
+            <bulk:BulkWorkspace.Rules>
+                <StackPanel>
+                    <Expander Header="Parameter" Style="{StaticResource CardExpander}" IsExpanded="True"
+                              Tag="{Binding Parameter}">
+                        <StackPanel>
+                            <TextBlock Text="Parameter to edit (instance or type)" Style="{StaticResource TextCaption}" Margin="0,0,0,3"/>
+                            <ComboBox Style="{StaticResource InputComboBox}" IsEditable="True" AutomationProperties.Name="Parameter"
+                                      ItemsSource="{Binding Parameters}" Text="{Binding Parameter, UpdateSourceTrigger=LostFocus}"/>
+                        </StackPanel>
+                    </Expander>
+                    <Expander Header="Operation" Style="{StaticResource CardExpander}" IsExpanded="True" Margin="0,8,0,0"
+                              Tag="{Binding Operation}">
+                        <StackPanel>
+                            <WrapPanel Margin="0,0,0,8">
+                                <RadioButton Content="Set" Style="{StaticResource TagRadio}" GroupName="ParamOp"
+                                             IsChecked="{Binding Operation, Converter={StaticResource EnumToBool}, ConverterParameter=Set}"/>
+                                <RadioButton Content="Prefix" Style="{StaticResource TagRadio}" GroupName="ParamOp"
+                                             IsChecked="{Binding Operation, Converter={StaticResource EnumToBool}, ConverterParameter=Prefix}"/>
+                                <RadioButton Content="Suffix" Style="{StaticResource TagRadio}" GroupName="ParamOp"
+                                             IsChecked="{Binding Operation, Converter={StaticResource EnumToBool}, ConverterParameter=Suffix}"/>
+                                <RadioButton Content="Find and replace" Style="{StaticResource TagRadio}" GroupName="ParamOp"
+                                             IsChecked="{Binding Operation, Converter={StaticResource EnumToBool}, ConverterParameter=FindReplace}"/>
+                                <RadioButton Content="Clear" Style="{StaticResource TagRadio}" GroupName="ParamOp"
+                                             IsChecked="{Binding Operation, Converter={StaticResource EnumToBool}, ConverterParameter=Clear}"/>
+                                <RadioButton Content="Copy from" Style="{StaticResource TagRadio}" GroupName="ParamOp"
+                                             IsChecked="{Binding Operation, Converter={StaticResource EnumToBool}, ConverterParameter=CopyFrom}"/>
+                                <RadioButton Content="Calculate" Style="{StaticResource TagRadio}" GroupName="ParamOp"
+                                             IsChecked="{Binding Operation, Converter={StaticResource EnumToBool}, ConverterParameter=Calculate}"/>
+                            </WrapPanel>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="8"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="8"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <TextBlock Text="Value / text / find" Style="{StaticResource TextCaption}" Margin="0,0,0,3"/>
+                                <TextBlock Grid.Column="2" Text="Replace with" Style="{StaticResource TextCaption}" Margin="0,0,0,3"/>
+                                <TextBlock Grid.Column="4" Text="Copy from" Style="{StaticResource TextCaption}" Margin="0,0,0,3"/>
+                                <TextBox Grid.Row="1" Style="{StaticResource InputTextBox}" AutomationProperties.Name="Value"
+                                         Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}"/>
+                                <TextBox Grid.Row="1" Grid.Column="2" Style="{StaticResource InputTextBox}" AutomationProperties.Name="Replace with"
+                                         Text="{Binding Replacement, UpdateSourceTrigger=PropertyChanged}"/>
+                                <ComboBox Grid.Row="1" Grid.Column="4" Style="{StaticResource InputComboBox}" IsEditable="True"
+                                          AutomationProperties.Name="Copy from" ItemsSource="{Binding Parameters}"
+                                          Text="{Binding SourceParameter, UpdateSourceTrigger=LostFocus}"/>
+                                <TextBlock Grid.Row="2" Text="× Factor" Style="{StaticResource TextCaption}" Margin="0,8,0,3"/>
+                                <TextBlock Grid.Row="2" Grid.Column="2" Text="+ Offset" Style="{StaticResource TextCaption}" Margin="0,8,0,3"/>
+                                <TextBlock Grid.Row="2" Grid.Column="4" Text="Decimals" Style="{StaticResource TextCaption}" Margin="0,8,0,3"/>
+                                <TextBox Grid.Row="3" Style="{StaticResource InputTextBox}" AutomationProperties.Name="Factor"
+                                         Text="{Binding Factor, UpdateSourceTrigger=PropertyChanged}"/>
+                                <TextBox Grid.Row="3" Grid.Column="2" Style="{StaticResource InputTextBox}" AutomationProperties.Name="Offset"
+                                         Text="{Binding Offset, UpdateSourceTrigger=PropertyChanged}"/>
+                                <TextBox Grid.Row="3" Grid.Column="4" Style="{StaticResource InputTextBox}" AutomationProperties.Name="Decimals"
+                                         Text="{Binding Decimals, UpdateSourceTrigger=PropertyChanged}"/>
+                            </Grid>
+                            <TextBlock Text="Calculate works on the value as shown, in its own units: 3000 mm × 1.1 = 3300 mm."
+                                       Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                        </StackPanel>
+                    </Expander>
+                </StackPanel>
+            </bulk:BulkWorkspace.Rules>
+        </bulk:BulkWorkspace>
+    </ctl:ToolFrame>
+</win:ToolWindow>

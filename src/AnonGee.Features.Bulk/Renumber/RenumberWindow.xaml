@@ -1,0 +1,87 @@
+<!-- Bulk Renumber (Workspace): items on the left, numbering and order cards in the middle, preview on the right. -->
+<win:ToolWindow Kind="Workspace" x:Class="AnonGee.Features.Bulk.Renumber.RenumberWindow"
+                xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                xmlns:local="clr-namespace:AnonGee.Features.Bulk.Renumber"
+                xmlns:win="clr-namespace:AnonGee.UI.Windows;assembly=AnonGee.UI"
+                xmlns:ctl="clr-namespace:AnonGee.UI.Controls;assembly=AnonGee.UI"
+                xmlns:bulk="clr-namespace:AnonGee.UI.Bulk;assembly=AnonGee.UI"
+                xmlns:conv="clr-namespace:AnonGee.UI.Converters;assembly=AnonGee.UI"
+                mc:Ignorable="d"
+                d:DataContext="{d:DesignInstance Type=local:RenumberViewModel}"
+                Title="{Binding Title}">
+    <win:ToolWindow.Resources>
+        <conv:EnumToBoolConverter x:Key="EnumToBool"/>
+        <conv:BoolToVisibilityConverter x:Key="BoolToVisibility"/>
+    </win:ToolWindow.Resources>
+    <ctl:ToolFrame Header="{Binding Title}" Status="{Binding Status}" IsBusy="{Binding IsBusy}">
+        <ctl:ToolFrame.Footer>
+            <StackPanel Orientation="Horizontal">
+                <Button Content="Close" Style="{StaticResource ButtonGhost}" MinWidth="80" Click="OnCloseClick" IsCancel="True"/>
+                <Button Content="Renumber" Style="{StaticResource ButtonPrimary}" MinWidth="120" Margin="8,0,0,0"
+                        Command="{Binding ApplyCommand}" ToolTip="Do every row of the preview in one step (one Undo)"/>
+            </StackPanel>
+        </ctl:ToolFrame.Footer>
+        <bulk:BulkWorkspace SearchHint="Search names or numbers..." BeforeHeader="Number now" AfterHeader="New number">
+            <bulk:BulkWorkspace.Rules>
+                <StackPanel>
+                    <Expander Header="Number format" Style="{StaticResource CardExpander}" IsExpanded="True" Tag="{Binding Sample}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="2*"/>
+                                <ColumnDefinition Width="8"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="8"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="8"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="8"/>
+                                <ColumnDefinition Width="2*"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <TextBlock Text="Prefix" Style="{StaticResource TextCaption}" Margin="0,0,0,3"/>
+                            <TextBlock Grid.Column="2" Text="Start" Style="{StaticResource TextCaption}" Margin="0,0,0,3"/>
+                            <TextBlock Grid.Column="4" Text="Step" Style="{StaticResource TextCaption}" Margin="0,0,0,3"/>
+                            <TextBlock Grid.Column="6" Text="Digits" Style="{StaticResource TextCaption}" Margin="0,0,0,3"/>
+                            <TextBlock Grid.Column="8" Text="Suffix" Style="{StaticResource TextCaption}" Margin="0,0,0,3"/>
+                            <TextBox Grid.Row="1" Style="{StaticResource InputTextBox}" AutomationProperties.Name="Prefix"
+                                     Text="{Binding Prefix, UpdateSourceTrigger=PropertyChanged}"/>
+                            <TextBox Grid.Row="1" Grid.Column="2" Style="{StaticResource InputTextBox}" AutomationProperties.Name="Start"
+                                     Text="{Binding Start, UpdateSourceTrigger=PropertyChanged}"/>
+                            <TextBox Grid.Row="1" Grid.Column="4" Style="{StaticResource InputTextBox}" AutomationProperties.Name="Step"
+                                     Text="{Binding Step, UpdateSourceTrigger=PropertyChanged}"/>
+                            <TextBox Grid.Row="1" Grid.Column="6" Style="{StaticResource InputTextBox}" AutomationProperties.Name="Digits"
+                                     Text="{Binding Digits, UpdateSourceTrigger=PropertyChanged}"/>
+                            <TextBox Grid.Row="1" Grid.Column="8" Style="{StaticResource InputTextBox}" AutomationProperties.Name="Suffix"
+                                     Text="{Binding Suffix, UpdateSourceTrigger=PropertyChanged}"/>
+                            <TextBlock Grid.Row="2" Grid.ColumnSpan="9" Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,8,0,0"
+                                       Text="Sheets, levels and grids need unique numbers: a number held by an item you did not tick shows as a conflict. Swaps between ticked items are fine."/>
+                        </Grid>
+                    </Expander>
+                    <Expander Header="Order" Style="{StaticResource CardExpander}" IsExpanded="True" Margin="0,8,0,0" Tag="{Binding Order}">
+                        <WrapPanel>
+                            <RadioButton Content="By number now" Style="{StaticResource TagRadio}" GroupName="NumberOrder"
+                                         IsChecked="{Binding Order, Converter={StaticResource EnumToBool}, ConverterParameter=ByCurrent}"/>
+                            <RadioButton Content="By name" Style="{StaticResource TagRadio}" GroupName="NumberOrder"
+                                         IsChecked="{Binding Order, Converter={StaticResource EnumToBool}, ConverterParameter=ByName}"/>
+                            <RadioButton Content="Left to right" Style="{StaticResource TagRadio}" GroupName="NumberOrder"
+                                         IsChecked="{Binding Order, Converter={StaticResource EnumToBool}, ConverterParameter=LeftToRight}"/>
+                            <RadioButton Content="Top to bottom" Style="{StaticResource TagRadio}" GroupName="NumberOrder"
+                                         IsChecked="{Binding Order, Converter={StaticResource EnumToBool}, ConverterParameter=TopToBottom}"/>
+                            <RadioButton Content="By level" Style="{StaticResource TagRadio}" GroupName="NumberOrder"
+                                         IsChecked="{Binding Order, Converter={StaticResource EnumToBool}, ConverterParameter=ByLevel}"/>
+                            <RadioButton Content="As listed" Style="{StaticResource TagRadio}" GroupName="NumberOrder"
+                                         IsChecked="{Binding Order, Converter={StaticResource EnumToBool}, ConverterParameter=AsListed}"/>
+                        </WrapPanel>
+                    </Expander>
+                </StackPanel>
+            </bulk:BulkWorkspace.Rules>
+        </bulk:BulkWorkspace>
+    </ctl:ToolFrame>
+</win:ToolWindow>

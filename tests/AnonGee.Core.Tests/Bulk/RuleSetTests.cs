@@ -73,4 +73,18 @@ public class RuleSetTests
         Assert.Equal(ChangeState.Change, rows[1].State);
         Assert.Equal("Rule 1", rows[1].Note);
     }
+
+    [Fact]
+    public void Preview_can_decide_unchanged_itself_and_lists_unmatched_elements_as_skipped()
+    {
+        var rules = new List<BulkRule<int>> { new([new ElementCondition(ElementFacts.LevelField, ConditionOperator.Equals, "L1")], 5, "Fire") };
+        var elements = new[] { Wall(1, "L1"), Wall(2, "L2"), Wall(3, "L1") };
+        var matches = RuleSet.Match(elements, rules);
+
+        var rows = RuleSet.Preview(matches, _ => "Fire, Smoke", m => m.Facts.Id == 1);
+        var skipped = RuleSet.Unmatched(elements, matches, _ => "now");
+
+        Assert.Equal([ChangeState.Unchanged, ChangeState.Change], rows.Select(r => r.State));
+        Assert.Equal((2L, ChangeState.Skip, "No rule matches"), (skipped.Single().Id, skipped.Single().State, skipped.Single().Note));
+    }
 }

@@ -29,11 +29,14 @@ src/
   AnonGee.Features.Filters/      One/Multi Filter Parameter, Parameter Combine, Filter View Manager
   AnonGee.Features.Modeling/     BIM Generation, FramewinToBIM, RC Automation, Excel bridge,
                                  Extract Template (one project: they share element builders)
+  AnonGee.Features.Bulk/         Bulk Parameter Edit, Purge, Renumber, Duplicate, View Template
+                                 Apply, Workset Assign, on the Bulk framework (Core/Revit/UI Bulk/)
   AnonGee.App/               IExternalApplication, DI container, ribbon, .addin manifest
 tests/
   AnonGee.Core.Tests/        xUnit, runs on any OS
   AnonGee.Excel.Tests/       xUnit, runs on any OS
   AnonGee.Features.Essentials.Tests/   view models with a fake repository (Windows, no Revit)
+  AnonGee.Features.Bulk.Tests/         Bulk tool view models with fake repositories (Windows, no Revit)
   AnonGee.UI.Tests/          opens every theme style and tool window offscreen (Windows, no Revit)
 ```
 

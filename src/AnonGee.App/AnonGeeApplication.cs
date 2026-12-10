@@ -3,6 +3,7 @@ using AnonGee.App.Hosting;
 using AnonGee.App.Ribbon;
 using AnonGee.Core.Diagnostics;
 using AnonGee.Core.Settings;
+using AnonGee.Features.Bulk;
 using AnonGee.Features.Essentials;
 using AnonGee.Features.Rebar;
 using AnonGee.Features.Structural;
@@ -114,6 +115,7 @@ public sealed class AnonGeeApplication : IExternalApplication
         services.AddStructuralTools();
         services.AddFilterTools();
         services.AddModelingTools();
+        services.AddBulkTools();
 
         return services;
     }

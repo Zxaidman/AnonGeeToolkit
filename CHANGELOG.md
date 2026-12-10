@@ -39,6 +39,23 @@ of view of someone using the thing rather than someone reading the diff:
 
 ## Unreleased — C# add-in 3.0.0-alpha.1
 
+### Added
+- **Bulk tools** (Labs › Bulk drop-down, six new tools, minor): Parameter Edit (set,
+  prefix, suffix, find and replace, clear, copy from another parameter, or calculate in the
+  value's own units), Purge and Cleanup (unused families, types, materials, filters,
+  templates, patterns and styles, or views on no sheet; optional deep scan for nested
+  unused items, run in a step that is always undone), Renumber (sheets, rooms, doors,
+  windows, levels, grids; prefix, counter, digits, suffix, six orders; swaps are safe),
+  Duplicate (views, sheets, templates; plain, with detailing or as dependents; 1 to 50
+  copies named by a pattern), View Template Apply (templates or view filters by rules,
+  with the shared view-template question for filters) and Workset Assign (elements to
+  worksets by rules on category, level, name or any parameter). Every Bulk tool has the
+  same window: element-type drop-down with the three most used first, tickable list, rule
+  cards, a live preview that is exactly what Apply does, and one Undo per run.
+- Bulk Rename and Bulk Delete run on the same shared Bulk framework (Core/Bulk, Revit/Bulk,
+  UI/Bulk), which now covers 28 element types including walls, floors, ceilings, roofs,
+  columns, framing, foundations, furniture and generic models for the new tools.
+
 ### 3.0.0-alpha.3 (C# add-in)
 - Bulk Rename and Bulk Delete are one button each (the six per-kind buttons are gone). Pick
   the element type from a drop-down that lists your three most used first; the tools now

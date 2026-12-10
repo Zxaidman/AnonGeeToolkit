@@ -1,0 +1,47 @@
+<!-- Bulk Purge (Workspace): unused items on the left, scan options in the middle, what goes on the right. -->
+<win:ToolWindow Kind="Workspace" x:Class="AnonGee.Features.Bulk.Purge.PurgeWindow"
+                xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                xmlns:local="clr-namespace:AnonGee.Features.Bulk.Purge"
+                xmlns:win="clr-namespace:AnonGee.UI.Windows;assembly=AnonGee.UI"
+                xmlns:ctl="clr-namespace:AnonGee.UI.Controls;assembly=AnonGee.UI"
+                xmlns:bulk="clr-namespace:AnonGee.UI.Bulk;assembly=AnonGee.UI"
+                xmlns:conv="clr-namespace:AnonGee.UI.Converters;assembly=AnonGee.UI"
+                mc:Ignorable="d"
+                d:DataContext="{d:DesignInstance Type=local:PurgeViewModel}"
+                Title="{Binding Title}">
+    <win:ToolWindow.Resources>
+        <conv:EnumToBoolConverter x:Key="EnumToBool"/>
+        <conv:BoolToVisibilityConverter x:Key="BoolToVisibility"/>
+    </win:ToolWindow.Resources>
+    <ctl:ToolFrame Header="{Binding Title}" Status="{Binding Status}" IsBusy="{Binding IsBusy}">
+        <ctl:ToolFrame.Footer>
+            <StackPanel Orientation="Horizontal">
+                <Button Content="Close" Style="{StaticResource ButtonGhost}" MinWidth="80" Click="OnCloseClick" IsCancel="True"/>
+                <Button Content="Purge" Style="{StaticResource ButtonPrimary}" MinWidth="120" Margin="8,0,0,0"
+                        Command="{Binding ApplyCommand}" ToolTip="Do every row of the preview in one step (one Undo)"/>
+            </StackPanel>
+        </ctl:ToolFrame.Footer>
+        <bulk:BulkWorkspace SearchHint="Search unused items..." BeforeHeader="Detail" AfterHeader="Result">
+            <bulk:BulkWorkspace.Rules>
+                <StackPanel>
+                    <Expander Header="Scan" Style="{StaticResource CardExpander}" IsExpanded="True">
+                        <StackPanel>
+                            <CheckBox Content="Deep scan: also list what becomes unused once these are purged" IsChecked="{Binding DeepScan}"/>
+                            <TextBlock Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,6,0,0"
+                                       Text="The scan purges in a test step that is always undone, so it is slower but never changes the model. Nested items are deleted after the ones that free them."/>
+                            <Button Content="Scan again" Style="{StaticResource ButtonGhost}" HorizontalAlignment="Left" MinWidth="100"
+                                    Margin="0,8,0,0" Command="{Binding LoadCommand}"/>
+                        </StackPanel>
+                    </Expander>
+                    <Expander Header="Before you purge" Style="{StaticResource CardExpander}" IsExpanded="True" Margin="0,8,0,0">
+                        <TextBlock Style="{StaticResource TextCaption}" TextWrapping="Wrap"
+                                   Text="Nothing starts ticked. Each item is checked again just before it is deleted and skipped if something uses it by then. Views: lists views placed on no sheet (not the active view, not views with dependents); check them before purging. One Undo restores everything."/>
+                    </Expander>
+                </StackPanel>
+            </bulk:BulkWorkspace.Rules>
+        </bulk:BulkWorkspace>
+    </ctl:ToolFrame>
+</win:ToolWindow>

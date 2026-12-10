@@ -57,16 +57,33 @@ public static class RuleSet
     /// Preview rows for an assignment: Change when the current value differs from the rule's
     /// target, Unchanged when it is already there. <paramref name="current"/> reads the value now.
     /// </summary>
-    public static IReadOnlyList<PreviewRow> Preview<TTarget>(IEnumerable<RuleMatch<TTarget>> matches, Func<ElementFacts, string> current)
+    public static IReadOnlyList<PreviewRow> Preview<TTarget>(IEnumerable<RuleMatch<TTarget>> matches, Func<ElementFacts, string> current) =>
+        Preview(matches, current, m => string.Equals(current(m.Facts), m.Rule.TargetName, StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>
+    /// Preview rows for an assignment where "already there" is not a plain name match (a view
+    /// can carry many filters): <paramref name="isUnchanged"/> decides.
+    /// </summary>
+    public static IReadOnlyList<PreviewRow> Preview<TTarget>(
+        IEnumerable<RuleMatch<TTarget>> matches, Func<ElementFacts, string> current, Func<RuleMatch<TTarget>, bool> isUnchanged)
     {
         ArgumentNullException.ThrowIfNull(matches);
         ArgumentNullException.ThrowIfNull(current);
-        return matches.Select(m =>
-        {
-            var before = current(m.Facts);
-            var same = string.Equals(before, m.Rule.TargetName, StringComparison.OrdinalIgnoreCase);
-            return new PreviewRow(m.Facts.Id, m.Facts.Name, before, m.Rule.TargetName,
-                same ? ChangeState.Unchanged : ChangeState.Change, $"Rule {m.RuleIndex + 1}");
-        }).ToList();
+        ArgumentNullException.ThrowIfNull(isUnchanged);
+        return matches.Select(m => new PreviewRow(m.Facts.Id, m.Facts.Name, current(m.Facts), m.Rule.TargetName,
+            isUnchanged(m) ? ChangeState.Unchanged : ChangeState.Change, $"Rule {m.RuleIndex + 1}")).ToList();
+    }
+
+    /// <summary>Skip rows for the elements of <paramref name="elements"/> no rule matched, so the preview lists every ticked item.</summary>
+    public static IReadOnlyList<PreviewRow> Unmatched<TTarget>(
+        IEnumerable<ElementFacts> elements, IEnumerable<RuleMatch<TTarget>> matches, Func<ElementFacts, string> current)
+    {
+        ArgumentNullException.ThrowIfNull(elements);
+        ArgumentNullException.ThrowIfNull(matches);
+        ArgumentNullException.ThrowIfNull(current);
+        var matched = matches.Select(m => m.Facts.Id).ToHashSet();
+        return elements.Where(f => !matched.Contains(f.Id))
+            .Select(f => new PreviewRow(f.Id, f.Name, current(f), current(f), ChangeState.Skip, "No rule matches"))
+            .ToList();
     }
 }

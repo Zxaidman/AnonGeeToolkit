@@ -1,0 +1,33 @@
+<!--
+  The three-column body of every Bulk window: element type and tickable list on the left,
+  the tool's rule cards in the middle (Rules), the live preview on the right.
+  DataContext: a BulkToolViewModel. Only the list and the preview scroll.
+-->
+<UserControl x:Class="AnonGee.UI.Bulk.BulkWorkspace"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:bulk="clr-namespace:AnonGee.UI.Bulk"
+             xmlns:ctl="clr-namespace:AnonGee.UI.Controls"
+             x:Name="Root">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="5*" MinWidth="240"/>
+            <ColumnDefinition Width="12"/>
+            <ColumnDefinition Width="6*" MinWidth="300"/>
+            <ColumnDefinition Width="12"/>
+            <ColumnDefinition Width="7*" MinWidth="280"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- 1. What to work on -->
+        <DockPanel Grid.Column="0">
+            <bulk:BulkKindSelector DockPanel.Dock="Top" DataContext="{Binding Picker}" Margin="0,0,0,10"/>
+            <ctl:CheckListBox DataContext="{Binding List}" SearchHint="{Binding SearchHint, ElementName=Root}"/>
+        </DockPanel>
+
+        <!-- 2. The tool's rules, top to bottom -->
+        <ContentPresenter Grid.Column="2" Content="{Binding Rules, ElementName=Root}"/>
+
+        <!-- 3. Exactly what Apply will do -->
+        <bulk:PreviewTable x:Name="Table" Grid.Column="4"/>
+    </Grid>
+</UserControl>
