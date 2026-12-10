@@ -1,8 +1,10 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using AnonGee.Core.Bulk;
 using AnonGee.Core.Diagnostics;
 using AnonGee.Core.Text;
 using AnonGee.Revit.Documents;
+using AnonGee.UI.Bulk;
 using AnonGee.UI.Lists;
 using AnonGee.UI.Status;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -43,7 +45,7 @@ public sealed partial class BulkRenameViewModel : ObservableObject
     private RenamePlan? _plan;
 
     /// <summary>Creates the view model. Call <see cref="LoadCommand"/> to fill it.</summary>
-    public BulkRenameViewModel(IBulkTargetRepository repository, BulkTargetPicker picker)
+    public BulkRenameViewModel(IBulkTargetRepository repository, BulkKindPicker picker)
     {
         _repository = repository ?? throw new ArgumentNullException(nameof(repository));
         Picker = picker ?? throw new ArgumentNullException(nameof(picker));
@@ -52,10 +54,10 @@ public sealed partial class BulkRenameViewModel : ObservableObject
     }
 
     /// <summary>The element-type drop-down.</summary>
-    public BulkTargetPicker Picker { get; }
+    public BulkKindPicker Picker { get; }
 
     /// <summary>What the tool works on now.</summary>
-    public BulkTargetInfo Info => Picker.Selected.Info;
+    public BulkKindInfo Info => Picker.Info;
 
     /// <summary>Window title.</summary>
     public string Title { get; } = "Bulk Rename";
@@ -152,7 +154,7 @@ public sealed partial class BulkRenameViewModel : ObservableObject
         try
         {
             await ReloadAsync().ConfigureAwait(true);
-            Status = StatusMessage.Info($"{Plural.Of(_items.Count, Info.Noun)} in model");
+            Status = StatusMessage.Info($"{Plural.Of(_items.Count, Info.Noun, Info.Plural)} in model");
         }
 #pragma warning disable CA1031 // Show every failure in the window; an exception escaping an async command would reach Revit.
         catch (Exception ex)
@@ -179,9 +181,9 @@ public sealed partial class BulkRenameViewModel : ObservableObject
         }
 
         var plan = _plan;
-        var target = Info.Target;
+        var target = Info.Key;
         IsBusy = true;
-        Status = StatusMessage.Info($"Renaming {Plural.Of(plan.Steps.Count, Info.Noun)}...");
+        Status = StatusMessage.Info($"Renaming {Plural.Of(plan.Steps.Count, Info.Noun, Info.Plural)}...");
         try
         {
             var summary = await _repository.RenameAsync(target, _document, plan.Steps).ConfigureAwait(true);
@@ -220,7 +222,7 @@ public sealed partial class BulkRenameViewModel : ObservableObject
 
     private async void OnPickerChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName != nameof(BulkTargetPicker.Selected))
+        if (e.PropertyName != nameof(BulkKindPicker.Selected))
         {
             return;
         }
@@ -246,7 +248,7 @@ public sealed partial class BulkRenameViewModel : ObservableObject
 
     private async Task ReloadAsync()
     {
-        var snapshot = await _repository.LoadAsync(Info.Target).ConfigureAwait(true);
+        var snapshot = await _repository.LoadAsync(Info.Key).ConfigureAwait(true);
         _document = snapshot.Document;
         _items = snapshot.Items;
 
@@ -278,10 +280,10 @@ public sealed partial class BulkRenameViewModel : ObservableObject
         }
 
         PreviewText = _plan is null
-            ? $"Set a rule to preview · {Plural.Of(selected.Count, Info.Noun)} ticked"
+            ? $"Set a rule to preview · {Plural.Of(selected.Count, Info.Noun, Info.Plural)} ticked"
             : _plan.Collisions.Count == 0
-                ? $"{Plural.Of(_plan.Steps.Count, Info.Noun)} to rename"
-                : $"{Plural.Of(_plan.Steps.Count, Info.Noun)} to rename · {Plural.Of(_plan.Collisions.Count, "duplicate")} skipped";
+                ? $"{Plural.Of(_plan.Steps.Count, Info.Noun, Info.Plural)} to rename"
+                : $"{Plural.Of(_plan.Steps.Count, Info.Noun, Info.Plural)} to rename · {Plural.Of(_plan.Collisions.Count, "duplicate")} skipped";
         RenameCommand.NotifyCanExecuteChanged();
     }
 }

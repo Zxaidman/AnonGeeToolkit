@@ -10,6 +10,7 @@
                 xmlns:local="clr-namespace:AnonGee.Features.Essentials.BulkTools"
                 xmlns:win="clr-namespace:AnonGee.UI.Windows;assembly=AnonGee.UI"
                 xmlns:ctl="clr-namespace:AnonGee.UI.Controls;assembly=AnonGee.UI"
+                xmlns:bulk="clr-namespace:AnonGee.UI.Bulk;assembly=AnonGee.UI"
                 xmlns:conv="clr-namespace:AnonGee.UI.Converters;assembly=AnonGee.UI"
                 mc:Ignorable="d"
                 d:DataContext="{d:DesignInstance Type=local:BulkRenameViewModel}"
@@ -36,7 +37,7 @@
 
             <!-- 1. What to rename -->
             <DockPanel Grid.Column="0">
-                <local:BulkTargetSelector DockPanel.Dock="Top" DataContext="{Binding Picker}" Margin="0,0,0,10"/>
+                <bulk:BulkKindSelector DockPanel.Dock="Top" DataContext="{Binding Picker}" Margin="0,0,0,10"/>
                 <ctl:CheckListBox DataContext="{Binding List}" SearchHint="Search names..."/>
             </DockPanel>
 

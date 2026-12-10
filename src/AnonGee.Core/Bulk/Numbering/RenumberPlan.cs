@@ -5,8 +5,8 @@ namespace AnonGee.Core.Bulk.Numbering;
 /// <summary>The order Bulk Renumber numbers items in.</summary>
 public enum NumberingOrder
 {
-    /// <summary>The order the user picked or ticked them.</summary>
-    AsPicked,
+    /// <summary>The order of the list in the window (as loaded or as searched).</summary>
+    AsListed,
 
     /// <summary>By current number, naturally (A2 before A10).</summary>
     ByCurrent,
@@ -69,7 +69,7 @@ public sealed class RenumberPlan
     /// </summary>
     public bool NeedsTwoPhase { get; }
 
-    /// <summary>Puts <paramref name="items"/> in <paramref name="order"/>; AsPicked keeps their order.</summary>
+    /// <summary>Puts <paramref name="items"/> in <paramref name="order"/>; AsListed keeps their order.</summary>
     public static IReadOnlyList<NumberedItem> Sort(IEnumerable<NumberedItem> items, NumberingOrder order)
     {
         ArgumentNullException.ThrowIfNull(items);
@@ -78,7 +78,7 @@ public sealed class RenumberPlan
         static double Snap(double v) => Math.Round(v / RowTolerance) * RowTolerance;
         return order switch
         {
-            NumberingOrder.AsPicked => list,
+            NumberingOrder.AsListed => list,
             NumberingOrder.ByCurrent => list.OrderBy(i => i.Current, NaturalComparer.Instance).ToList(),
             NumberingOrder.ByName => list.OrderBy(i => i.Name, NaturalComparer.Instance).ToList(),
             NumberingOrder.LeftToRight => list.OrderBy(i => Snap(i.X)).ThenBy(i => Snap(i.Y)).ToList(),

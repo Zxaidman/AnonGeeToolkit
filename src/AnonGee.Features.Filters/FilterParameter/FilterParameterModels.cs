@@ -1,5 +1,6 @@
 using AnonGee.Core.Filters.Parameters;
 using AnonGee.Revit.Documents;
+using AnonGee.Revit.Elements;
 
 namespace AnonGee.Features.Filters.FilterParameter;
 
@@ -15,7 +16,7 @@ public enum FilterParameterMode
 
 /// <summary>One loaded element as the grid lists it.</summary>
 /// <param name="Id">Element id.</param>
-/// <param name="Family">Family name (see <see cref="Shared.ElementNames"/>).</param>
+/// <param name="Family">Family name (see <see cref="ElementNames"/>).</param>
 /// <param name="Type">Type name.</param>
 public sealed record ElementListing(long Id, string Family, string Type);
 

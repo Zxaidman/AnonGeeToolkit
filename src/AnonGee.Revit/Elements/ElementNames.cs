@@ -1,6 +1,6 @@
 using Autodesk.Revit.DB;
 
-namespace AnonGee.Features.Filters.Shared;
+namespace AnonGee.Revit.Elements;
 
 /// <summary>The family and type an element shows in a preview grid.</summary>
 public static class ElementNames

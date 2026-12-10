@@ -1,0 +1,53 @@
+<!--
+  The before/after table of every Bulk tool. DataContext: a BulkToolViewModel (Preview, PreviewText).
+  Columns: Name, Before, After, a state tag (Change / Same / Skip / Conflict) and the reason.
+  Headers are set per tool: BeforeHeader="Current number" AfterHeader="New number".
+-->
+<UserControl x:Class="AnonGee.UI.Bulk.PreviewTable"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:themes="clr-namespace:AnonGee.UI.Themes"
+             x:Name="Root">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <themes:ThemePart Part="Theme"/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+    <DockPanel>
+        <TextBlock DockPanel.Dock="Top" Text="Preview" Style="{StaticResource TextH3}" Margin="0,0,0,2"/>
+        <TextBlock DockPanel.Dock="Top" Text="{Binding PreviewText}" Style="{StaticResource TextCaption}" Margin="0,0,0,8"
+                   TextTrimming="CharacterEllipsis"/>
+        <DataGrid ItemsSource="{Binding Preview}" AutoGenerateColumns="False" IsReadOnly="True"
+                  HeadersVisibility="Column" GridLinesVisibility="Horizontal" EnableRowVirtualization="True"
+                  AutomationProperties.Name="Preview">
+            <DataGrid.Columns>
+                <DataGridTextColumn x:Name="NameColumn" Header="Name" Binding="{Binding Name}" Width="5*"/>
+                <DataGridTextColumn x:Name="BeforeColumn" Header="Now" Binding="{Binding Before}" Width="4*"/>
+                <DataGridTextColumn x:Name="AfterColumn" Header="After" Binding="{Binding After}" Width="4*"/>
+                <DataGridTemplateColumn Header="" Width="Auto">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <ContentControl Content="{Binding StateText}" Margin="4,0" ToolTip="{Binding Note}">
+                                <ContentControl.Style>
+                                    <Style TargetType="ContentControl" BasedOn="{StaticResource Tag}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding State}" Value="Conflict">
+                                                <Setter Property="Foreground" Value="{StaticResource AG.Brush.Status.Danger}"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding State}" Value="Skip">
+                                                <Setter Property="Foreground" Value="{StaticResource AG.Brush.Text.Secondary}"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </ContentControl.Style>
+                            </ContentControl>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTextColumn Header="Note" Binding="{Binding Note}" Width="4*"/>
+            </DataGrid.Columns>
+        </DataGrid>
+    </DockPanel>
+</UserControl>

@@ -2,7 +2,7 @@ using System.Globalization;
 using AnonGee.Core.Filters.Parameters;
 using Autodesk.Revit.DB;
 
-namespace AnonGee.Features.Filters.Shared;
+namespace AnonGee.Revit.Elements;
 
 /// <summary>Reads parameters the way the Filter Parameter tools compare and show them. Revit thread only.</summary>
 public static class ParameterReader

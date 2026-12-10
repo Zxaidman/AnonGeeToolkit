@@ -1,8 +1,10 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using AnonGee.Core.Bulk;
 using AnonGee.Core.Diagnostics;
 using AnonGee.Core.Text;
 using AnonGee.Revit.Documents;
+using AnonGee.UI.Bulk;
 using AnonGee.UI.Lists;
 using AnonGee.UI.Status;
 using AnonGee.UI.Windows;
@@ -39,7 +41,7 @@ public sealed partial class BulkDeleteViewModel : ObservableObject
     private int _inspection;
 
     /// <summary>Creates the view model. Call <see cref="LoadCommand"/> to fill it.</summary>
-    public BulkDeleteViewModel(IBulkTargetRepository repository, IDialogService dialogs, BulkTargetPicker picker)
+    public BulkDeleteViewModel(IBulkTargetRepository repository, IDialogService dialogs, BulkKindPicker picker)
     {
         _repository = repository ?? throw new ArgumentNullException(nameof(repository));
         _dialogs = dialogs ?? throw new ArgumentNullException(nameof(dialogs));
@@ -49,10 +51,10 @@ public sealed partial class BulkDeleteViewModel : ObservableObject
     }
 
     /// <summary>The element-type drop-down (kinds that can be deleted only).</summary>
-    public BulkTargetPicker Picker { get; }
+    public BulkKindPicker Picker { get; }
 
     /// <summary>What the tool works on now.</summary>
-    public BulkTargetInfo Info => Picker.Selected.Info;
+    public BulkKindInfo Info => Picker.Info;
 
     /// <summary>Window title.</summary>
     public string Title { get; } = "Bulk Delete";
@@ -84,7 +86,7 @@ public sealed partial class BulkDeleteViewModel : ObservableObject
         try
         {
             await ReloadAsync().ConfigureAwait(true);
-            Status = StatusMessage.Info($"{Plural.Of(_items.Count, Info.Noun)}, none ticked");
+            Status = StatusMessage.Info($"{Plural.Of(_items.Count, Info.Noun, Info.Plural)}, none ticked");
         }
 #pragma warning disable CA1031 // Show every failure in the window; an exception escaping an async command would reach Revit.
         catch (Exception ex)
@@ -112,7 +114,7 @@ public sealed partial class BulkDeleteViewModel : ObservableObject
             RebuildPreview(); // Show the rows at once, as "Checking...".
             try
             {
-                var found = await _repository.InspectAsync(Info.Target, _document, missing).ConfigureAwait(true);
+                var found = await _repository.InspectAsync(Info.Key, _document, missing).ConfigureAwait(true);
                 foreach (var (id, impact) in found)
                 {
                     _impacts[id] = impact;
@@ -160,7 +162,7 @@ public sealed partial class BulkDeleteViewModel : ObservableObject
 
         await UpdateImpactAsync().ConfigureAwait(true);
         var dependents = selected.Sum(id => _impacts.TryGetValue(id, out var i) ? i.Dependents : 0);
-        var question = $"Delete {Plural.Of(selected.Count, Info.Noun)}?"
+        var question = $"Delete {Plural.Of(selected.Count, Info.Noun, Info.Plural)}?"
             + (dependents > 0 ? $"\n\nRevit will also delete {Plural.Of(dependents, "element")} that depend on them." : string.Empty)
             + "\n\nEverything goes in one step: one Ctrl+Z (Undo) brings it all back.";
         if (!_dialogs.ConfirmWarning(Title, question))
@@ -168,9 +170,9 @@ public sealed partial class BulkDeleteViewModel : ObservableObject
             return;
         }
 
-        var target = Info.Target;
+        var target = Info.Key;
         IsBusy = true;
-        Status = StatusMessage.Info($"Deleting {Plural.Of(selected.Count, Info.Noun)}...");
+        Status = StatusMessage.Info($"Deleting {Plural.Of(selected.Count, Info.Noun, Info.Plural)}...");
         try
         {
             var summary = await _repository.DeleteAsync(target, _document, selected).ConfigureAwait(true);
@@ -198,7 +200,7 @@ public sealed partial class BulkDeleteViewModel : ObservableObject
 
     private async void OnPickerChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName != nameof(BulkTargetPicker.Selected))
+        if (e.PropertyName != nameof(BulkKindPicker.Selected))
         {
             return;
         }
@@ -231,7 +233,7 @@ public sealed partial class BulkDeleteViewModel : ObservableObject
 
     private async Task ReloadAsync()
     {
-        var snapshot = await _repository.LoadAsync(Info.Target).ConfigureAwait(true);
+        var snapshot = await _repository.LoadAsync(Info.Key).ConfigureAwait(true);
         _document = snapshot.Document;
         _items = snapshot.Items;
         _impacts.Clear();
@@ -260,7 +262,7 @@ public sealed partial class BulkDeleteViewModel : ObservableObject
 
         PreviewText = ticked.Count == 0
             ? "Tick items to see what depends on them"
-            : $"{Plural.Of(ticked.Count, Info.Noun)} ticked · {inUse} in use"
+            : $"{Plural.Of(ticked.Count, Info.Noun, Info.Plural)} ticked · {inUse} in use"
                 + (dependents > 0 ? $" · {Plural.Of(dependents, "element")} would go with them" : string.Empty);
     }
 }

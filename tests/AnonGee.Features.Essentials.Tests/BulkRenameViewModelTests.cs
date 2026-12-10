@@ -1,5 +1,7 @@
+using AnonGee.Core.Bulk;
 using AnonGee.Core.Text;
 using AnonGee.Features.Essentials.BulkTools;
+using AnonGee.UI.Bulk;
 using AnonGee.UI.Status;
 
 namespace AnonGee.Features.Essentials.Tests;
@@ -9,8 +11,8 @@ public class BulkRenameViewModelTests
     private static async Task<(BulkRenameViewModel Vm, FakeRepository Repo)> LoadedAsync(params string[] names)
     {
         var repo = new FakeRepository(names);
-        var picker = new BulkTargetPicker(new MemorySettings());
-        picker.Select(BulkTarget.FillPatterns);
+        var picker = new BulkKindPicker(new MemorySettings(), BulkPickers.SettingsKey, BulkKinds.With(BulkCapabilities.Rename), BulkPickers.Defaults);
+        picker.Select(BulkKinds.FillPatterns);
         var vm = new BulkRenameViewModel(repo, picker);
         await vm.LoadCommand.ExecuteAsync(null);
         return (vm, repo);
@@ -73,10 +75,10 @@ public class BulkRenameViewModelTests
     {
         var (vm, repo) = await LoadedAsync("A");
 
-        vm.Picker.Select(BulkTarget.Levels);
+        vm.Picker.Select(BulkKinds.Levels);
         await Task.Yield();
 
-        Assert.Equal(BulkTarget.Levels, repo.LastTarget);
+        Assert.Equal(BulkKinds.Levels, repo.LastTarget);
         Assert.Equal("level", vm.Info.Noun);
     }
 }
