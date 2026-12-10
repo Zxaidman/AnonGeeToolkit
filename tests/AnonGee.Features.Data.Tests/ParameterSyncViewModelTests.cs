@@ -13,8 +13,9 @@ public class ParameterSyncViewModelTests
         var model = new FakeSyncRepository();
         var book = new FakeSyncWorkbook();
         var vm = new ParameterSyncViewModel(model, book, new FakeDialogs(File, confirm));
+        // The fakes complete synchronously, so the parameter list is already filled here. Never
+        // add an await that yields: the view's CollectionViews belong to the creating thread.
         await vm.LoadCommand.ExecuteAsync(null);
-        await Task.Yield(); // Let the parameter list for the first schedule arrive.
         return (vm, model, book);
     }
 
@@ -82,8 +83,7 @@ public class ParameterSyncViewModelTests
         model.Values["uid-1"] = "Revit says";
 
         await vm.RecheckCommand.ExecuteAsync(null);
-        Assert.True(vm.Preview.Count == 1, $"{vm.Status.Text} | {vm.PreviewText} | {vm.WarningText}");
-        var conflict = vm.Preview[0];
+        var conflict = Assert.Single(vm.Preview);
         Assert.Equal(SyncChangeStatus.Conflict, conflict.Change.Status);
         Assert.False(conflict.IsChecked);
         Assert.False(vm.ApplyCommand.CanExecute(null));
