@@ -39,6 +39,19 @@ of view of someone using the thing rather than someone reading the diff:
 
 ## Unreleased — C# add-in 3.0.0-alpha.1
 
+### Unreleased (C# add-in)
+
+#### Added
+- Section and Callout Box (Labs): fits a 3D section box, a section or a callout around the
+  selection or around rooms and spaces, with side and top/bottom offsets. One box for all or
+  one per item, on the model axes or turned to the tightest fit (diagonal walls, skewed
+  wings). Sections run along a side of the box and look Auto/N/S/E/W with the cut on the
+  near face or through the middle; callouts are drawn in the active plan, section or
+  elevation. A preview lists every view with its size before anything is made, and one
+  Ctrl+Z undoes a run. New shared geometry: `Core/Geometry2D` convex hull and minimum-area
+  rectangle, `Core/Geometry3D` (`OrientedBox`, `BoxFitter`, `SectionFraming`, `ViewPlane`),
+  `Revit/Geometry` (`ElementExtents`, `ViewGeometry`, conversions), and
+  `Core/Text/ElementNames` (Revit-safe, unique names; the slab and type naming now use it).
 ### Added
 - Tag and Annotate (Labs, minor): one window over the active view with three tabs. **Tag**
   lists every taggable category in the view with its untagged count and the tag type to use,

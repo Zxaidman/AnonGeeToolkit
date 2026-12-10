@@ -1,3 +1,4 @@
+using AnonGee.Core.Text;
 using System.Globalization;
 using AnonGee.Core.Units;
 
@@ -129,22 +130,8 @@ public static class SlabTypeResolver
     /// <paramref name="desired"/>, or "desired 2", "desired 3"... the first not in
     /// <paramref name="existing"/> (compared trimmed and case-insensitively).
     /// </summary>
-    public static string UniqueName(string desired, IEnumerable<string> existing)
-    {
-        ArgumentNullException.ThrowIfNull(desired);
-        ArgumentNullException.ThrowIfNull(existing);
-        var taken = existing.Select(Normalise).ToHashSet(StringComparer.Ordinal);
-        var name = desired;
-        for (var n = 2; taken.Contains(Normalise(name)); n++)
-        {
-            name = string.Create(CultureInfo.InvariantCulture, $"{desired} {n}");
-        }
-
-        return name;
-    }
+    public static string UniqueName(string desired, IEnumerable<string> existing) => ElementNames.Unique(desired, existing);
 
     /// <summary>True when two type names are the same, ignoring case and surrounding spaces.</summary>
-    public static bool SameName(string a, string b) => string.Equals(Normalise(a), Normalise(b), StringComparison.Ordinal);
-
-    private static string Normalise(string name) => (name ?? string.Empty).Trim().ToUpperInvariant();
+    public static bool SameName(string a, string b) => ElementNames.Same(a, b);
 }
