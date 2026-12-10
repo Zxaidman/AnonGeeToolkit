@@ -14,12 +14,10 @@ namespace AnonGee.UI.Windows;
 /// </remarks>
 public class ToolWindow : Window
 {
-    /// <summary>Pack URI of the shared theme.</summary>
-    public static readonly Uri ThemeUri = new("pack://application:,,,/AnonGee.UI;component/Themes/Theme.xaml", UriKind.Absolute);
-
     /// <summary>Applies the theme and defaults. Derived windows call <c>InitializeComponent</c> after this.</summary>
     public ToolWindow()
     {
+        PackScheme.EnsureRegistered();
         Resources.MergedDictionaries.Add(Theme);
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         ShowInTaskbar = false;

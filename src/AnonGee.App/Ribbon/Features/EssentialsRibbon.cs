@@ -116,6 +116,10 @@ internal static class EssentialsRibbon
         + "  • The window stays open; Use Selection reads a new selection.",
         Icons);
 
+    /// <summary>Join Priority and Unjoin by Category in one drop-down.</summary>
+    public static PulldownEntry Joins { get; } = new("Joins", "Joins", "Set which category cuts which, or remove joins by category.",
+        Icons, [JoinPriority, UnjoinByCategory], IconKey: "JoinPriority");
+
     private static PulldownEntry Pulldown(string key, string text, string toolTip, IReadOnlyList<ButtonEntry> buttons) =>
         new(key, text, toolTip, Icons, buttons);
 

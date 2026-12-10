@@ -10,12 +10,6 @@ namespace AnonGee.App.Ribbon.Features;
 /// Ribbon buttons of AnonGee.Features.Modeling. <see cref="RibbonLayout"/> decides where they
 /// sit; this file only defines them (text, command, tooltip from bundle.yaml, icon).
 /// </summary>
-/// <remarks>
-/// Wanted placement (as on the pyRevit tab): Dev panel col1 stack [BBS Generator,
-/// <see cref="ExtractTemplate"/>]; Dev panel col2 stack [<see cref="BridgeCheck"/>,
-/// <see cref="BridgeListener"/>, <see cref="RcAutomation"/>]; Core panel BIM stack
-/// [<see cref="BimGeneration"/>, <see cref="FramewinToBim"/>].
-/// </remarks>
 internal static class ModelingRibbon
 {
     private const string Icons = ToolIcons.AssemblyName;
@@ -108,4 +102,13 @@ internal static class ModelingRibbon
         + "beside the .inp file. Concrete volume is the net solid after joins.\n\n"
         + "Nothing is built until Generate, and the whole run is one undo step. Elements built by an earlier run are updated, not duplicated.",
         Icons);
+
+    /// <summary>The two INP model builders behind one split button.</summary>
+    public static SplitEntry GenerateModel { get; } =
+        new("GenerateModel", "BIM\nGeneration", Icons, [BimGeneration, FramewinToBim], IconKey: BimGenerationCommand.ToolKey);
+
+    /// <summary>The Excel bridge's listener and its diagnostic.</summary>
+    public static PulldownEntry ExcelBridge { get; } = new("ExcelBridge", "Excel\nBridge",
+        "Let Excel send jobs to this Revit session, and check the connection.",
+        Icons, [BridgeListener, BridgeCheck], IconKey: BridgeListenerWindow.ToolKey);
 }

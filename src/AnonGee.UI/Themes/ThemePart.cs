@@ -59,6 +59,7 @@ public sealed class ThemePart : ResourceDictionary
     public static ResourceDictionary Load(string part)
     {
         ArgumentException.ThrowIfNullOrEmpty(part);
+        PackScheme.EnsureRegistered(); // nested Source / font URIs inside the parts
         var variant = AnonGeeTheme.Variant;
         _cache ??= [];
         if (!_cache.TryGetValue((part, variant), out var dictionary))

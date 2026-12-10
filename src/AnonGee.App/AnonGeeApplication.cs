@@ -44,6 +44,7 @@ public sealed class AnonGeeApplication : IExternalApplication
         try
         {
             DependencyResolver.Install();
+            UI.PackScheme.EnsureRegistered(); // Revit has no WPF Application to do it; see PackScheme.
             SyncThemeVariant(); // Before any window parses the theme.
             FileLog.Info($"AnonGee {Version} starting in Revit {application.ControlledApplication.VersionNumber}");
 

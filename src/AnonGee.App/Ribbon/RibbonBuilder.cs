@@ -101,7 +101,7 @@ internal sealed class RibbonBuilder
         switch (item, entry)
         {
             case (SplitButton split, SplitEntry definition):
-                _iconTargets.Add((split, definition.Key, definition.IconAssembly));
+                _iconTargets.Add((split, definition.IconKey ?? definition.Key, definition.IconAssembly));
                 foreach (var child in definition.Buttons)
                 {
                     var button = split.AddPushButton(ToButtonData(child));
@@ -112,7 +112,7 @@ internal sealed class RibbonBuilder
                 break;
 
             case (PulldownButton pulldown, PulldownEntry definition):
-                _iconTargets.Add((pulldown, definition.Key, definition.IconAssembly));
+                _iconTargets.Add((pulldown, definition.IconKey ?? definition.Key, definition.IconAssembly));
                 foreach (var child in definition.Buttons)
                 {
                     var button = pulldown.AddPushButton(ToButtonData(child));

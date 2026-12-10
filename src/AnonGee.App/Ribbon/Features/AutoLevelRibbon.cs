@@ -5,7 +5,7 @@ namespace AnonGee.App.Ribbon.Features;
 
 /// <summary>
 /// Ribbon button of the Auto Level Manager (AnonGee.Features.Structural). <see cref="RibbonLayout"/>
-/// decides where it sits (Essential panel, a large button after the StrucBIM stack); this file
+/// decides where it sits; this file
 /// only defines it (text, command, tooltip from bundle.yaml, icon).
 /// </summary>
 internal static class AutoLevelRibbon

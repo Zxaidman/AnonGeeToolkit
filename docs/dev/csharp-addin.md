@@ -183,8 +183,13 @@ statically on any OS; `tests/AnonGee.UI.Tests` loads every style and window on W
    is dark.
 6. **Ribbon:** define the button in the feature's fragment file
    `src/AnonGee.App/Ribbon/Features/<Feature>Ribbon.cs` (tooltip and long description
-   from `bundle.yaml`), and place it in `RibbonLayout.cs` in the same panel and
-   stack as the pyRevit tab.
+   from `bundle.yaml`), and place it in `RibbonLayout.cs`. The tab's panels run in work
+   order: **Model** (Auto Level, BIM Generation split), **Structure** (Floors and Rebar
+   Visibility splits; Rotate Column, Round Element Distance, Joins pulldown), **Views**
+   (Filter Parameter split; Parameter Combine, Toggle Links), **Document** (AutoDIM, Export
+   Schedule, Bulk Rename, Bulk Delete) and **Labs** (tools still in development: Filter View
+   Manager, RC Automation, BBS Generator, Extract Template, Excel Bridge pulldown). A new
+   tool starts in Labs and moves to its discipline panel once it is checked in Revit.
 7. Add a thin command class (`[Transaction(TransactionMode.Manual)]`, derived from
    `AnonGeeCommand`) and register services in the feature's `Add...()` method.
 8. Build for 2025, 2026 and 2027; test in Revit.
