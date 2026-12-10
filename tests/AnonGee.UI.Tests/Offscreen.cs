@@ -31,6 +31,15 @@ internal static class Offscreen
         try
         {
             window.Show();
+            if (window is ToolWindow { Kind: not WindowKind.Unset } sized && window.Content is FrameworkElement frame)
+            {
+                // Windows will not make a window larger than the machine's screen, and CI
+                // screens are small (1024x768). Lay the content out at the size the window
+                // type gives on the screen being simulated, whatever the window got.
+                frame.Width = sized.Width - sized.BorderThickness.Left - sized.BorderThickness.Right;
+                frame.Height = sized.Height - sized.BorderThickness.Top - sized.BorderThickness.Bottom;
+            }
+
             window.UpdateLayout();
             Sta.Pump();
             inspect?.Invoke(window);

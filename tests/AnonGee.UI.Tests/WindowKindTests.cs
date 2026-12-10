@@ -72,7 +72,7 @@ public partial class WindowKindTests
                 AnonGeeTheme.Variant = ThemeVariant.Light;
                 Offscreen.Show(XamlFile.Load(file), screen, window =>
                 {
-                    problems.AddRange(PageOverflows(window).Select(p => $"{name} {window.Width}x{window.Height}: {p}"));
+                    problems.AddRange(PageOverflows(window).ToList().Select(p => $"{name} {window.Width}x{window.Height}: {p}"));
                     Snapshot(window, file, name);
                 });
             });
@@ -114,13 +114,18 @@ public partial class WindowKindTests
         // Clipped without a scroll bar: the frame's content asks for more than it gets.
         if (window.Content is FrameworkElement frame)
         {
-            frame.Measure(new Size(frame.ActualWidth, double.PositiveInfinity));
-            if (frame.DesiredSize.Height > frame.ActualHeight + 1)
+            var given = new Size(frame.ActualWidth, frame.ActualHeight);
+            var (width, height) = (frame.Width, frame.Height);
+            frame.Width = double.NaN;
+            frame.Height = double.NaN;
+            frame.Measure(new Size(given.Width, double.PositiveInfinity));
+            var needed = frame.DesiredSize.Height;
+            (frame.Width, frame.Height) = (width, height);
+            frame.UpdateLayout();
+            if (needed > given.Height + 1)
             {
-                yield return $"content needs {frame.DesiredSize.Height:0} of {frame.ActualHeight:0} high";
+                yield return $"content needs {needed:0} of {given.Height:0} high";
             }
-
-            frame.InvalidateMeasure();
         }
     }
 
