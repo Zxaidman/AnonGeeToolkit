@@ -11,6 +11,7 @@ using AnonGee.Features.Modeling;
 using AnonGee.Revit.Hosting;
 using AnonGee.Revit.Threading;
 using AnonGee.UI.Progress;
+using AnonGee.UI.Themes;
 using AnonGee.UI.Windows;
 using Autodesk.Revit.UI;
 using Autodesk.Revit.UI.Events;
@@ -43,6 +44,7 @@ public sealed class AnonGeeApplication : IExternalApplication
         try
         {
             DependencyResolver.Install();
+            SyncThemeVariant(); // Before any window parses the theme.
             FileLog.Info($"AnonGee {Version} starting in Revit {application.ControlledApplication.VersionNumber}");
 
             _services = ConfigureServices(application).BuildServiceProvider(
@@ -115,5 +117,13 @@ public sealed class AnonGeeApplication : IExternalApplication
         return services;
     }
 
-    private void OnThemeChanged(object? sender, ThemeChangedEventArgs e) => _ribbon?.ApplyIcons();
+    private void OnThemeChanged(object? sender, ThemeChangedEventArgs e)
+    {
+        SyncThemeVariant();
+        _ribbon?.ApplyIcons();
+    }
+
+    /// <summary>Windows follow Revit's light or dark UI theme (Blockwork Soft has both palettes).</summary>
+    private static void SyncThemeVariant() =>
+        AnonGeeTheme.Variant = UIThemeManager.CurrentTheme == UITheme.Dark ? ThemeVariant.Dark : ThemeVariant.Light;
 }

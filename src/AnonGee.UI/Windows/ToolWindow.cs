@@ -34,6 +34,19 @@ public class ToolWindow : Window
     /// <summary>
     /// The theme dictionary, parsed once and shared by every window (all windows live on
     /// Revit's single UI thread, so sharing is safe and saves re-parsing per window).
+    /// Re-parsed when <see cref="Themes.AnonGeeTheme.Variant"/> changes, so windows opened
+    /// after Revit switches light/dark use the new palette; open windows keep theirs.
     /// </summary>
-    public static ResourceDictionary Theme => _theme ??= new ResourceDictionary { Source = ThemeUri };
+    public static ResourceDictionary Theme
+    {
+        get
+        {
+            if (_theme is null || Themes.AnonGeeTheme.RestartRequired)
+            {
+                _theme = new ResourceDictionary { Source = ThemeUri };
+            }
+
+            return _theme;
+        }
+    }
 }
