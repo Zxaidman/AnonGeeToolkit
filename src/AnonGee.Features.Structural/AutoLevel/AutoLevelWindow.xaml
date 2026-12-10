@@ -1,4 +1,4 @@
-<win:ToolWindow x:Class="AnonGee.Features.Structural.AutoLevel.AutoLevelWindow"
+<win:ToolWindow Kind="Studio" x:Class="AnonGee.Features.Structural.AutoLevel.AutoLevelWindow"
                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                 xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -10,8 +10,7 @@
                 xmlns:conv="clr-namespace:AnonGee.UI.Converters;assembly=AnonGee.UI"
                 mc:Ignorable="d"
                 d:DataContext="{d:DesignInstance Type=local:AutoLevelViewModel}"
-                Title="Auto Level Manager"
-                Height="780" Width="1240" MinHeight="620" MinWidth="980">
+                Title="Auto Level Manager">
     <win:ToolWindow.Resources>
         <conv:BoolToVisibilityConverter x:Key="BoolToVisibility"/>
         <conv:EmptyToVisibleConverter x:Key="EmptyToVisible"/>

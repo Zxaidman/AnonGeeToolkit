@@ -1,4 +1,4 @@
-<win:ToolWindow x:Class="AnonGee.Features.Rebar.BbsGenerator.BbsGeneratorWindow"
+<win:ToolWindow Kind="Studio" x:Class="AnonGee.Features.Rebar.BbsGenerator.BbsGeneratorWindow"
                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                 xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -8,8 +8,7 @@
                 xmlns:ctl="clr-namespace:AnonGee.UI.Controls;assembly=AnonGee.UI"
                 mc:Ignorable="d"
                 d:DataContext="{d:DesignInstance Type=local:BbsGeneratorViewModel}"
-                Title="{Binding Title}"
-                Height="760" Width="1120" MinHeight="600" MinWidth="900">
+                Title="{Binding Title}">
     <!--
       Layout follows the pyRevit window: four tabs on the left (Settings, Scope, Preview, Export)
       and the live preview panel on the right. Colours and fonts come from the shared theme; the

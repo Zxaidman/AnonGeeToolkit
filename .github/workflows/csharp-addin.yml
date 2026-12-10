@@ -45,6 +45,15 @@ jobs:
       - run: dotnet build AnonGee.sln -c Release -p:RevitVersion=${{ matrix.revit }}
       # Every test project: Core and the WPF view models.
       - run: dotnet test AnonGee.sln -c Release --no-build -p:RevitVersion=${{ matrix.revit }}
+        env:
+          # The UI tests render every window (light, dark, laptop) and write a fit report here.
+          ANONGEE_UI_SNAPSHOTS: ${{ github.workspace }}/ui-snapshots
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.revit == 2026
+        with:
+          name: ui-snapshots
+          path: ui-snapshots/
+          if-no-files-found: warn
       - uses: actions/upload-artifact@v4
         with:
           name: AnonGee-Revit${{ matrix.revit }}

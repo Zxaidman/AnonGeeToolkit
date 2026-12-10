@@ -1,9 +1,8 @@
-<win:ToolWindow x:Class="AnonGee.UI.Progress.ProgressWindow"
+<win:ToolWindow Kind="Confirm" x:Class="AnonGee.UI.Progress.ProgressWindow"
                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                 xmlns:win="clr-namespace:AnonGee.UI.Windows"
-                xmlns:ctl="clr-namespace:AnonGee.UI.Controls"
-                SizeToContent="Height" Width="440" ResizeMode="NoResize" Topmost="False">
+                xmlns:ctl="clr-namespace:AnonGee.UI.Controls" Topmost="False">
     <ctl:ToolFrame x:Name="Frame" Accent="Neutral">
         <ctl:ToolFrame.Footer>
             <Button x:Name="CancelButton" Content="Cancel" Style="{StaticResource ButtonGhost}" MinWidth="84"

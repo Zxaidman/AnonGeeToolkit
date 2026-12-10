@@ -7,8 +7,8 @@ namespace AnonGee.UI.Windows;
 
 /// <summary>
 /// Base class for every AnonGee window: loads the theme, replaces the white Windows title
-/// bar with the themed one drawn by <see cref="Controls.ToolFrame"/>, and sizes the window so
-/// its content fits without scrolling. Tool XAML holds only its own content.
+/// bar with the themed one drawn by <see cref="Controls.ToolFrame"/>, and sizes the window
+/// from its <see cref="Kind"/>. Tool XAML holds only its own content.
 /// </summary>
 /// <remarks>
 /// <para>Use as the XAML root: <c>&lt;win:ToolWindow x:Class="..." xmlns:win="clr-namespace:AnonGee.UI.Windows;assembly=AnonGee.UI"&gt;</c>.</para>
@@ -22,22 +22,14 @@ namespace AnonGee.UI.Windows;
 /// (drag area) and draws minimise / maximise / close; this class handles those commands.
 /// </para>
 /// <para>
-/// Size (standing UI rule, 2026-12-10): at its default size a window shows every button
-/// and input. The XAML Width / Height are a starting point; on first load the window grows
-/// to fit its content, up to 92 % of the work area, and stays centred where it opened.
-/// Set <see cref="FitContentOnOpen"/> to false to keep the XAML size exactly.
+/// Size (standing UI rule, 2026-12-10): every window sets <see cref="Kind"/> and nothing
+/// else about its size. The kind fixes the aspect ratio and sizes the window as a share of
+/// the screen's work area (<see cref="WindowKinds"/>); Width, Height, SizeToContent and
+/// ResizeMode in tool XAML are not allowed, and the UI tests enforce it.
 /// </para>
 /// </remarks>
 public class ToolWindow : Window
 {
-    /// <summary>Largest share of the screen's work area a window grows to on its own.</summary>
-    private const double MaxScreenShare = 0.92;
-
-    /// <summary>How far past its XAML width a window may grow to fit wide content.</summary>
-    private const double MaxWidthGrowth = 1.35;
-
-    private bool _fitted;
-
     /// <summary>Applies the theme, chrome and defaults. Derived windows call <c>InitializeComponent</c> after this.</summary>
     public ToolWindow()
     {
@@ -47,8 +39,6 @@ public class ToolWindow : Window
         ShowInTaskbar = false;
         UseLayoutRounding = true;
         TextOptions.SetTextFormattingMode(this, TextFormattingMode.Display);
-        MinWidth = 360;
-        MinHeight = 200;
 
         // Themed chrome. GlassFrameThickness 0 turns off the DWM frame, so nothing white
         // is drawn around the window; the 1 DIP outline below separates it from Revit.
@@ -74,7 +64,6 @@ public class ToolWindow : Window
             (_, e) => e.CanExecute = CanResize));
 
         StateChanged += (_, _) => KeepInsideScreenWhenMaximized();
-        Loaded += (_, _) => FitToContentOnce();
     }
 
     /// <summary>
@@ -85,8 +74,11 @@ public class ToolWindow : Window
     /// </summary>
     public static ResourceDictionary Theme => Themes.ThemePart.Load("Theme");
 
-    /// <summary>Grow the window on first load so its content fits without scrolling. Default true.</summary>
-    public bool FitContentOnOpen { get; set; } = true;
+    /// <summary>
+    /// The window type, which sets the size and shape. Required: set it on the XAML root,
+    /// <c>Kind="Picker"</c>. See <see cref="WindowKind"/>.
+    /// </summary>
+    public WindowKind Kind { get; set; }
 
     /// <summary>True when the window can be resized, so maximise applies.</summary>
     public bool CanResize => ResizeMode is ResizeMode.CanResize or ResizeMode.CanResizeWithGrip;
@@ -106,43 +98,32 @@ public class ToolWindow : Window
         }
     }
 
-    private void FitToContentOnce()
+    /// <inheritdoc />
+    /// <remarks>Runs when the XAML has been read (Kind is set) and before the window is placed.</remarks>
+    protected override void OnInitialized(EventArgs e)
     {
-        if (_fitted || !FitContentOnOpen || SizeToContent != SizeToContent.Manual || Content is not UIElement content)
+        base.OnInitialized(e);
+        ApplyKind();
+    }
+
+    /// <summary>Sizes the window for <see cref="Kind"/> on the primary screen's work area.</summary>
+    public void ApplyKind() => ApplyKind(new Size(SystemParameters.WorkArea.Width, SystemParameters.WorkArea.Height));
+
+    /// <summary>Sizes the window for <see cref="Kind"/> on a work area of <paramref name="workArea"/> (tests pass a fixed screen).</summary>
+    public void ApplyKind(Size workArea)
+    {
+        if (Kind == WindowKind.Unset)
         {
-            return;
+            return; // the UI tests fail such a window; at run time keep WPF's default size
         }
 
-        _fitted = true;
-        var work = SystemParameters.WorkArea;
-        var chrome = new Size(Math.Max(0, ActualWidth - content.RenderSize.Width), Math.Max(0, ActualHeight - content.RenderSize.Height));
-        var maxWidth = work.Width * MaxScreenShare;
-        var maxHeight = work.Height * MaxScreenShare;
-        var centre = new Point(Left + (ActualWidth / 2), Top + (ActualHeight / 2));
-
-        // Width first: the content's natural width, within limits, so tables show their headers.
-        content.Measure(new Size(double.PositiveInfinity, maxHeight - chrome.Height));
-        var width = Math.Min(content.DesiredSize.Width + chrome.Width, Math.Min(maxWidth, ActualWidth * MaxWidthGrowth));
-        if (width > ActualWidth + 1)
-        {
-            Width = width;
-        }
-
-        // Height at that width. A finite constraint keeps lists virtualised: they ask for
-        // their rows up to the space offered, never every row in a long model.
-        var contentWidth = Math.Max(0, Math.Max(width, ActualWidth) - chrome.Width);
-        content.Measure(new Size(contentWidth, maxHeight - chrome.Height));
-        var height = Math.Min(content.DesiredSize.Height + chrome.Height, maxHeight);
-        if (height > ActualHeight + 1)
-        {
-            Height = height;
-        }
-
-        // Stay centred where WPF placed the window, and on screen.
-        var newWidth = double.IsNaN(Width) ? ActualWidth : Width;
-        var newHeight = double.IsNaN(Height) ? ActualHeight : Height;
-        Left = Math.Max(work.Left, Math.Min(centre.X - (newWidth / 2), work.Right - newWidth));
-        Top = Math.Max(work.Top, Math.Min(centre.Y - (newHeight / 2), work.Bottom - newHeight));
-        content.InvalidateMeasure();
+        var size = WindowKinds.SizeFor(Kind, workArea);
+        var spec = WindowKinds.Spec(Kind);
+        SizeToContent = SizeToContent.Manual;
+        Width = size.Width;
+        Height = size.Height;
+        ResizeMode = spec.Resizable ? ResizeMode.CanResize : ResizeMode.NoResize;
+        MinWidth = Math.Min(size.Width, spec.MinWidth * 0.8);
+        MinHeight = Math.Min(size.Height, spec.MinWidth * 0.8 / spec.Ratio);
     }
 }
