@@ -1,3 +1,6 @@
+using AnonGee.Features.Structural.ConvertFloor;
+using AnonGee.Features.Structural.DrawFloor;
+using AnonGee.Features.Structural.RoundElementDist;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace AnonGee.Features.Structural;
@@ -9,6 +12,12 @@ public static class StructuralServiceCollectionExtensions
     public static IServiceCollection AddStructuralTools(this IServiceCollection services)
     {
         ArgumentNullException.ThrowIfNull(services);
+
+        // StrucBIM stack: Round Element Distance, Draw Floor, Convert Floor.
+        services.AddSingleton<IElementDistanceService, RevitElementDistanceService>();
+        services.AddSingleton<RegionScanner>(); // Holds Draw Floor's scan cache for the session.
+        services.AddSingleton<ISlabConversionService, RevitSlabConversionService>();
+
         return services;
     }
 }
