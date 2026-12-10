@@ -1,4 +1,6 @@
+using AnonGee.Core.Bulk;
 using AnonGee.Features.Essentials.BulkTools;
+using AnonGee.UI.Bulk;
 using AnonGee.UI.Status;
 
 namespace AnonGee.Features.Essentials.Tests;
@@ -9,8 +11,8 @@ public class BulkDeleteViewModelTests
     {
         var repo = new FakeRepository("AG-Hidden", "AG-Center", "Thin Lines");
         var dialogs = new FakeDialogs(confirm);
-        var picker = new BulkTargetPicker(new MemorySettings(), info => info.CanDelete);
-        picker.Select(BulkTarget.LineStyles);
+        var picker = new BulkKindPicker(new MemorySettings(), BulkPickers.SettingsKey, BulkKinds.With(BulkCapabilities.Delete), BulkPickers.Defaults);
+        picker.Select(BulkKinds.LineStyles);
         var vm = new BulkDeleteViewModel(repo, dialogs, picker);
         await vm.LoadCommand.ExecuteAsync(null);
         return (vm, repo, dialogs);
@@ -31,7 +33,7 @@ public class BulkDeleteViewModelTests
     {
         var (vm, _, _) = await LoadedAsync();
 
-        Assert.DoesNotContain(vm.Picker.Options, o => o.Info.Target == BulkTarget.Worksets);
+        Assert.DoesNotContain(vm.Picker.Options, o => o.Info.Key == BulkKinds.Worksets);
     }
 
     [Fact]

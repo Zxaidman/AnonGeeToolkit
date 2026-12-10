@@ -1,4 +1,6 @@
+using AnonGee.Core.Bulk;
 using AnonGee.Core.Settings;
+using AnonGee.Revit.Bulk;
 using AnonGee.Revit.Hosting;
 using AnonGee.UI.Windows;
 using Autodesk.Revit.Attributes;
@@ -25,7 +27,7 @@ public sealed class BulkRenameCommand : AnonGeeCommand
             new BulkRenameWindow(
                 new BulkRenameViewModel(
                     services.GetRequiredService<IBulkTargetRepository>(),
-                    new BulkTargetPicker(services.GetRequiredService<ISettingsStore>())),
+                    BulkPickers.For(services.GetRequiredService<ISettingsStore>(), services.GetRequiredService<IBulkKindRegistry>(), BulkCapabilities.Rename)),
                 Key));
         return Result.Succeeded;
     }
@@ -50,7 +52,7 @@ public sealed class BulkDeleteCommand : AnonGeeCommand
                 new BulkDeleteViewModel(
                     services.GetRequiredService<IBulkTargetRepository>(),
                     services.GetRequiredService<IDialogService>(),
-                    new BulkTargetPicker(services.GetRequiredService<ISettingsStore>(), info => info.CanDelete)),
+                    BulkPickers.For(services.GetRequiredService<ISettingsStore>(), services.GetRequiredService<IBulkKindRegistry>(), BulkCapabilities.Delete)),
                 Key));
         return Result.Succeeded;
     }

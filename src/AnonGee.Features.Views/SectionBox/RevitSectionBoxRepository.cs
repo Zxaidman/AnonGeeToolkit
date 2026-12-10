@@ -4,6 +4,8 @@ using AnonGee.Core.SectionBoxes;
 using AnonGee.Core.Text;
 using AnonGee.Revit.Documents;
 using AnonGee.Revit.Elements;
+// Revit.Elements (Bulk framework) also has an ElementNames; this file wants the Core.Text one.
+using ElementNames = AnonGee.Core.Text.ElementNames;
 using AnonGee.Revit.Geometry;
 using AnonGee.Revit.Selection;
 using AnonGee.Revit.Threading;

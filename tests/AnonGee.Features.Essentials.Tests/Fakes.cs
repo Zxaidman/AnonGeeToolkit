@@ -1,3 +1,4 @@
+using AnonGee.Core.Bulk;
 using AnonGee.Core.Results;
 using AnonGee.Core.Text;
 using AnonGee.Features.Essentials.BulkTools;
@@ -20,21 +21,21 @@ internal sealed class FakeRepository(params string[] names) : IBulkTargetReposit
 
     public DocumentKey ActiveModel { get; set; } = Model;
 
-    public Task<BulkSnapshot> LoadAsync(BulkTarget target)
+    public Task<BulkSnapshot> LoadAsync(string kind)
     {
-        LastTarget = target;
+        LastTarget = kind;
         return Task.FromResult(new BulkSnapshot(ActiveModel, Items.OrderBy(i => i.Name, StringComparer.OrdinalIgnoreCase).ToList()));
     }
 
     /// <summary>Impact by id; anything not listed is unused.</summary>
     public Dictionary<long, ItemImpact> Impacts { get; } = [];
 
-    public BulkTarget? LastTarget { get; private set; }
+    public string? LastTarget { get; private set; }
 
-    public Task<IReadOnlyDictionary<long, ItemImpact>> InspectAsync(BulkTarget target, DocumentKey document, IReadOnlyCollection<long> ids) =>
+    public Task<IReadOnlyDictionary<long, ItemImpact>> InspectAsync(string kind, DocumentKey document, IReadOnlyCollection<long> ids) =>
         Task.FromResult<IReadOnlyDictionary<long, ItemImpact>>(ids.ToDictionary(id => id, id => Impacts.GetValueOrDefault(id, ItemImpact.None)));
 
-    public Task<OperationSummary> DeleteAsync(BulkTarget target, DocumentKey document, IReadOnlyCollection<long> ids)
+    public Task<OperationSummary> DeleteAsync(string kind, DocumentKey document, IReadOnlyCollection<long> ids)
     {
         if (document != ActiveModel)
         {
@@ -46,7 +47,7 @@ internal sealed class FakeRepository(params string[] names) : IBulkTargetReposit
         return Task.FromResult(new OperationSummary(ids.Count, 0));
     }
 
-    public Task<OperationSummary> RenameAsync(BulkTarget target, DocumentKey document, IReadOnlyCollection<RenameStep> steps)
+    public Task<OperationSummary> RenameAsync(string kind, DocumentKey document, IReadOnlyCollection<RenameStep> steps)
     {
         if (document != ActiveModel)
         {
