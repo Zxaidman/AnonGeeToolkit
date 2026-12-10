@@ -36,9 +36,28 @@ _X = "{http://schemas.microsoft.com/winfx/2006/xaml}"
 _REF = re.compile(r"\{(?:Static|Dynamic)Resource\s+(?:ResourceKey=)?([^}\s,]+)\s*\}")
 _CS_LOOKUP = re.compile(r'(?:FindResource|TryFindResource|Brush)\("([A-Za-z.]+)"\)')
 
-#: Merge order of Themes/Theme.xaml. PaletteDictionary loads one Colors.* file.
-_MERGE_ORDER = ("Metrics.xaml", "Typography.xaml", "Controls.xaml", "Panels.xaml",
-                "Icons.xaml", "Data.xaml", "Frame.xaml")
+#: Merge order of Themes/Theme.xaml (ThemePart names). "Palette" loads one Colors.* file.
+_PARTS = ("Palette", "Metrics", "Typography", "Controls", "Panels", "Icons", "Data", "Frame")
+_MERGE_ORDER = tuple(p + ".xaml" for p in _PARTS[1:])
+_PART_REF = re.compile(r'<themes:ThemePart\s+Part="([A-Za-z]+)"\s*/>')
+
+
+def _part_path(part):
+    return BUILD.target("Light") if part == "Palette" else os.path.join(_THEMES, part + ".xaml")
+
+
+def _visible_keys(part, _seen=None):
+    """Keys a StaticResource inside ``part`` can reach: its own plus every part it merges."""
+    _seen = set() if _seen is None else _seen
+    if part in _seen:
+        return set()
+    _seen.add(part)
+    path = _part_path(part)
+    keys = set(_keys_in_order(path))
+    with open(path, encoding="utf-8") as fh:
+        for merged in _PART_REF.findall(fh.read()):
+            keys |= _visible_keys(merged, _seen)
+    return keys
 
 
 def _load_builder():
@@ -126,28 +145,35 @@ class ResourceResolutionTests(unittest.TestCase):
         for name in _MERGE_ORDER:
             cls.theme_keys.update(_keys_in_order(os.path.join(_THEMES, name)))
 
-    def test_theme_xaml_merges_the_expected_dictionaries(self):
+    def test_theme_xaml_merges_every_part_in_order(self):
         with open(os.path.join(_THEMES, "Theme.xaml"), encoding="utf-8") as fh:
             text = fh.read()
-        self.assertIn("<themes:PaletteDictionary/>", text)
-        merged = re.findall(r"component/Themes/([A-Za-z.]+\.xaml)", text)
-        self.assertEqual(tuple(m for m in merged if m != "Theme.xaml"), _MERGE_ORDER)
+        body = re.sub(r"<!--.*?-->", "", text, flags=re.S)
+        self.assertEqual(tuple(_PART_REF.findall(body)), _PARTS)
+        self.assertNotIn("Source=", body, "merge theme files with ThemePart, not Source")
 
-    def test_theme_references_resolve_in_merge_order(self):
-        """StaticResource may only name a key that is already defined."""
-        known = set(self.palette)
-        for name in _MERGE_ORDER:
-            path = os.path.join(_THEMES, name)
+    def test_every_theme_file_merges_what_it_uses(self):
+        """A StaticResource in a theme file must resolve inside that file or the parts it merges.
+
+        Siblings in Theme.xaml are NOT visible to each other, and Revit has no WPF Application
+        to fall back on: a key reached only through a sibling becomes UnsetValue at run time
+        ("'{DependencyProperty.UnsetValue}' is not a valid value for property 'Background'").
+        """
+        problems = []
+        for part in _PARTS[1:]:
+            path = _part_path(part)
             with open(path, encoding="utf-8") as fh:
                 text = fh.read()
-            # Walk the file: a key becomes known at the element that defines it.
+            inherited = set()
+            for merged in _PART_REF.findall(text):
+                inherited |= _visible_keys(merged)
+            known = set(inherited)
             for match in re.finditer(r'x:Key="([^"]+)"|' + _REF.pattern, text):
                 if match.group(1):
                     known.add(match.group(1))
-                    continue
-                key = match.group(2)
-                if key not in known:
-                    self.fail("{0}: '{1}' is used before it is defined".format(name, key))
+                elif match.group(0).startswith("{StaticResource") and match.group(2) not in known:
+                    problems.append("{0}: {1}".format(part, match.group(2)))
+        self.assertEqual(problems, [])
 
     def test_palette_brushes_reference_their_own_colours(self):
         for variant in BUILD.VARIANTS:

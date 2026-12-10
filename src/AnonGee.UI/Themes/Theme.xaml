@@ -3,10 +3,11 @@
   Windows derived from AnonGee.UI.Windows.ToolWindow get it automatically; anything
   else merges it:
 
-    <ResourceDictionary Source="pack://application:,,,/AnonGee.UI;component/Themes/Theme.xaml"/>
+    <themes:ThemePart Part="Theme"/>     (xmlns:themes="clr-namespace:AnonGee.UI.Themes;assembly=AnonGee.UI")
 
-  Order matters: later dictionaries look up keys from earlier ones.
-    PaletteDictionary  Colors.Light.xaml or Colors.Dark.xaml (AnonGeeTheme.Variant)
+  Every part merges the parts it uses itself (see ThemePart.cs): siblings here cannot see
+  each other's keys, and Revit has no WPF Application to fall back on.
+    Palette            Colors.Light.xaml or Colors.Dark.xaml (AnonGeeTheme.Variant)
     Metrics            radii, border widths, control heights, spacing
     Typography         embedded Space Grotesk + JetBrains Mono, text styles
     Controls           buttons, inputs, lists, cards, scroll bars
@@ -23,13 +24,13 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:themes="clr-namespace:AnonGee.UI.Themes">
     <ResourceDictionary.MergedDictionaries>
-        <themes:PaletteDictionary/>
-        <ResourceDictionary Source="pack://application:,,,/AnonGee.UI;component/Themes/Metrics.xaml"/>
-        <ResourceDictionary Source="pack://application:,,,/AnonGee.UI;component/Themes/Typography.xaml"/>
-        <ResourceDictionary Source="pack://application:,,,/AnonGee.UI;component/Themes/Controls.xaml"/>
-        <ResourceDictionary Source="pack://application:,,,/AnonGee.UI;component/Themes/Panels.xaml"/>
-        <ResourceDictionary Source="pack://application:,,,/AnonGee.UI;component/Themes/Icons.xaml"/>
-        <ResourceDictionary Source="pack://application:,,,/AnonGee.UI;component/Themes/Data.xaml"/>
-        <ResourceDictionary Source="pack://application:,,,/AnonGee.UI;component/Themes/Frame.xaml"/>
+        <themes:ThemePart Part="Palette"/>
+        <themes:ThemePart Part="Metrics"/>
+        <themes:ThemePart Part="Typography"/>
+        <themes:ThemePart Part="Controls"/>
+        <themes:ThemePart Part="Panels"/>
+        <themes:ThemePart Part="Icons"/>
+        <themes:ThemePart Part="Data"/>
+        <themes:ThemePart Part="Frame"/>
     </ResourceDictionary.MergedDictionaries>
 </ResourceDictionary>

@@ -10,7 +10,16 @@
   Progress: 10 DIP outlined bar with a red fill; indeterminate shows a moving block.
 -->
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:themes="clr-namespace:AnonGee.UI.Themes">
+    <!-- The parts this file uses (see ThemePart for why each file merges its own). -->
+    <ResourceDictionary.MergedDictionaries>
+        <themes:ThemePart Part="Palette"/>
+        <themes:ThemePart Part="Metrics"/>
+        <themes:ThemePart Part="Typography"/>
+        <themes:ThemePart Part="Controls"/>
+    </ResourceDictionary.MergedDictionaries>
+
 
     <!-- ── Tables ── -->
     <Style TargetType="DataGrid">

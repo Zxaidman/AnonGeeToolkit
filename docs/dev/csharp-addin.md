@@ -34,6 +34,7 @@ tests/
   AnonGee.Core.Tests/        xUnit, runs on any OS
   AnonGee.Excel.Tests/       xUnit, runs on any OS
   AnonGee.Features.Essentials.Tests/   view models with a fake repository (Windows, no Revit)
+  AnonGee.UI.Tests/          opens every theme style and tool window offscreen (Windows, no Revit)
 ```
 
 ### Who may reference whom
@@ -57,7 +58,7 @@ dotnet build AnonGee.sln -c Release -p:RevitVersion=2025   # net8.0-windows
 dotnet build AnonGee.sln -c Release -p:RevitVersion=2026   # net8.0-windows (default)
 dotnet build AnonGee.sln -c Release -p:RevitVersion=2027   # net10.0-windows
 dotnet test tests/AnonGee.Core.Tests                       # any OS
-dotnet test AnonGee.sln -p:RevitVersion=2026                # Windows: adds the view-model tests
+dotnet test AnonGee.sln -p:RevitVersion=2026                # Windows: adds view-model and window tests
 ```
 
 Each build stages a ready-to-copy add-in in
@@ -158,6 +159,13 @@ No colours, fonts or header layouts in tool XAML. A new design system replaces t
 dictionaries in `src/AnonGee.UI/Themes/` (keeping the keys), `Data.xaml` and `Frame.xaml`, and
 every tool window follows without being edited.
 
+**Merging theme files.** Each theme file merges the parts it uses with
+`<themes:ThemePart Part="Controls"/>`, never with `Source=` on a sibling. Inside Revit there
+is no WPF `Application`, and a dictionary loaded by `Source` cannot see its siblings, so a
+`StaticResource` that relied on a sibling resolved to `UnsetValue` and every window failed to
+open (fixed in 3.0.0-alpha.3). `tests/test_theme_palette.py` checks each file's references
+statically on any OS; `tests/AnonGee.UI.Tests` loads every style and window on Windows CI.
+
 ## Porting a tool: checklist
 
 1. Read the pyRevit tool (`script.py`, `bundle.yaml`, any shared lib) and its tests.
@@ -166,7 +174,7 @@ every tool window follows without being edited.
 3. Put model access behind an interface in the feature project
    (`IBulkTargetRepository`) with a Revit implementation that only uses the dispatcher.
 4. Write the view model with CommunityToolkit.Mvvm and the window in XAML using the
-   shared theme (`pack://application:,,,/AnonGee.UI;component/Themes/Theme.xaml`)
+   shared theme (derive from `ToolWindow`; anything else merges `<themes:ThemePart Part="Theme"/>`)
    and `StatusBadge`.
 5. **Icons:** copy the tool's `icon.png` (and `icon.dark.png`) to
    `assets/brand/icons/<ToolKey>/`, then run

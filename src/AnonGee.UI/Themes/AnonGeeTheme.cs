@@ -1,6 +1,3 @@
-using System.Diagnostics.CodeAnalysis;
-using System.Windows;
-
 namespace AnonGee.UI.Themes;
 
 /// <summary>Which colour palette the AnonGee theme loads.</summary>
@@ -50,24 +47,4 @@ public static class AnonGeeTheme
 
     /// <summary>True when <see cref="Variant"/> differs from the palette already in use.</summary>
     public static bool RestartRequired => Loaded is { } loaded && loaded != _requested;
-}
-
-/// <summary>
-/// A <see cref="ResourceDictionary"/> that loads <c>Colors.Light.xaml</c> or
-/// <c>Colors.Dark.xaml</c> according to <see cref="AnonGeeTheme.Variant"/>.
-/// Theme.xaml merges it in place of a fixed colour file. Both palettes are
-/// generated with identical keys by tools/theme/build_palette.py.
-/// </summary>
-[SuppressMessage("Design", "CA1010", Justification = "A WPF ResourceDictionary; its collection shape is fixed by WPF.")]
-public sealed class PaletteDictionary : ResourceDictionary
-{
-    private const string Base = "pack://application:,,,/AnonGee.UI;component/Themes/";
-
-    /// <summary>Loads the palette for the current <see cref="AnonGeeTheme.Variant"/>.</summary>
-    public PaletteDictionary()
-    {
-        var variant = AnonGeeTheme.Variant;
-        Source = new Uri(Base + (variant == ThemeVariant.Dark ? "Colors.Dark.xaml" : "Colors.Light.xaml"), UriKind.Absolute);
-        AnonGeeTheme.Loaded = variant;
-    }
 }
