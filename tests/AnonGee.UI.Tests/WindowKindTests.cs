@@ -114,20 +114,42 @@ public partial class WindowKindTests
             }
         }
 
-        // Clipped without a scroll bar: the frame's content asks for more than it gets.
-        if (window.Content is FrameworkElement frame)
+        // Clipped without a scroll bar: an element got less height than it asked for in the
+        // real layout pass. Inside a scroll viewer that is the viewer's business (above).
+        // Start at the frame: on a CI screen smaller than the window, the window itself is cut.
+        if (window.Content is DependencyObject frame)
         {
-            var given = new Size(frame.ActualWidth, frame.ActualHeight);
-            var (width, height) = (frame.Width, frame.Height);
-            frame.Width = double.NaN;
-            frame.Height = double.NaN;
-            frame.Measure(new Size(given.Width, double.PositiveInfinity));
-            var needed = frame.DesiredSize.Height;
-            (frame.Width, frame.Height) = (width, height);
-            frame.UpdateLayout();
-            if (needed > given.Height + 1)
+            foreach (var clipped in Clipped(frame))
             {
-                yield return $"content needs {needed:0} of {given.Height:0} high";
+                yield return clipped;
+            }
+        }
+    }
+
+    private static IEnumerable<string> Clipped(DependencyObject root)
+    {
+        var stack = new Stack<DependencyObject>([root]);
+        while (stack.Count > 0)
+        {
+            var current = stack.Pop();
+            if (current is ScrollViewer || current is FrameworkElement { IsVisible: false })
+            {
+                continue;
+            }
+
+            if (current is FrameworkElement element && element != root)
+            {
+                var asked = element.DesiredSize.Height - element.Margin.Top - element.Margin.Bottom;
+                if (asked > element.ActualHeight + 1 && element.ActualHeight > 0)
+                {
+                    yield return $"{Describe(element)} clipped ({asked:0} asked, {element.ActualHeight:0} given)";
+                    continue; // its children are clipped with it; report the outermost only
+                }
+            }
+
+            for (var i = VisualTreeHelper.GetChildrenCount(current) - 1; i >= 0; i--)
+            {
+                stack.Push(VisualTreeHelper.GetChild(current, i));
             }
         }
     }

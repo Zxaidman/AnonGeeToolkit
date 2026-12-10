@@ -42,9 +42,35 @@ These apply to every window, now and later. The shared layer enforces what it ca
    among a few options with `TagToggle` chips rather than a drop-down. Keep `SectionGroup`
    for a group that holds the window's main list or table.
 6. **No scrolling at default size.** Every button and input is visible when the window
-   opens. `ToolWindow` grows a window to fit its content on first load (up to 92 % of the
-   screen) and keeps it centred. Buttons use `MinWidth`, never a fixed `Width`, so longer
-   labels are never clipped. Only long lists and tables scroll.
+   opens; only long lists, tables and reading text (a guide, a log: `Tag="AllowScroll"`
+   on its ScrollViewer) scroll. Split a crowded window with tabs or step chips and fold
+   options into cards. Buttons use `MinWidth`, never a fixed `Width`.
+7. **One of five window types.** See below. No window sets its own size.
+
+## Window types
+
+Every `ToolWindow` sets `Kind` on its XAML root and nothing else about its size: no
+`Width`, `Height`, `Min*`, `Max*`, `SizeToContent` or `ResizeMode`. The type fixes the shape
+and sizes the window as a share of the screen's usable width, between a minimum and a
+maximum; if that is taller than 85 % of the screen the window shrinks, keeping its shape.
+So a tool looks the same on a wide desktop and on a laptop. The table is
+`AnonGee.UI.Windows.WindowKinds`.
+
+| Kind | Use it for | Shape | Share of width | Min → max (DIP) | At 1920×1080 |
+|---|---|---|---|---|---|
+| `Confirm` | yes / no, messages, progress | 16:10 | 24 % | 400 → 520 wide | 461 × 288 |
+| `Picker` | a list and a few buttons | 3:4 portrait | 26 % | 400 → 520 wide | 499 × 666 |
+| `Panel` | one task with one list | 3:2 | 40 % | 640 → 900 wide | 768 × 512 |
+| `Workspace` | options next to a table | 16:10 | 62 % | 900 → 1280 wide | 1190 × 744 |
+| `Studio` | several areas at once | 16:10 | 75 % | 1100 → 1600 wide | 1414 × 884 |
+
+`Confirm` is fixed; the others can be resized and maximised by the user.
+
+`tests/AnonGee.UI.Tests` enforces this: every window names a kind and no size, and each is
+laid out at its size on a 1920×1080 screen, where any page scrolling fails the build. It
+is also laid out on a 1366×768 laptop; overflow there is reported, not failed. CI uploads
+screenshots of every window (light, dark, laptop) and the report as the `ui-snapshots`
+artifact of the Revit 2026 job: look at them before asking for a review.
 
 ## Changing a colour
 
