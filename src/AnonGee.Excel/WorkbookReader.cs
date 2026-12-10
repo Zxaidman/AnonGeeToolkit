@@ -1,4 +1,5 @@
 using System.Globalization;
+using AnonGee.Core.Tables;
 using ClosedXML.Excel;
 
 namespace AnonGee.Excel;
@@ -34,6 +35,37 @@ public static class WorkbookReader
     {
         using var workbook = Open(path);
         return workbook.Worksheets.TryGetWorksheet(sheetName, out var sheet) ? ReadSheet(sheet) : null;
+    }
+
+    /// <summary>
+    /// One sheet read by column name: the header row is found near the top and each row's
+    /// cells are looked up by <see cref="TableColumn.Key"/>. See <see cref="HeaderedTable"/>.
+    /// </summary>
+    /// <param name="path">The .xlsx or .xlsm file.</param>
+    /// <param name="sheetName">Sheet to read; null reads the first sheet.</param>
+    /// <param name="columns">The columns the tool understands; other headers come back as extra columns.</param>
+    /// <exception cref="TableFormatException">The sheet has no header row with the required columns.</exception>
+    /// <exception cref="ArgumentException">The workbook has no sheet named <paramref name="sheetName"/>.</exception>
+    public static HeaderedTable ReadTable(string path, string? sheetName, IReadOnlyList<TableColumn> columns)
+    {
+        ArgumentNullException.ThrowIfNull(columns);
+        using var workbook = Open(path);
+        IXLWorksheet? sheet;
+        if (sheetName is null)
+        {
+            sheet = workbook.Worksheets.FirstOrDefault();
+        }
+        else if (!workbook.Worksheets.TryGetWorksheet(sheetName, out sheet))
+        {
+            sheet = null;
+        }
+
+        if (sheet is null)
+        {
+            throw new ArgumentException($"The workbook has no sheet named \"{sheetName}\".", nameof(sheetName));
+        }
+
+        return HeaderedTable.Parse(ReadSheet(sheet), columns);
     }
 
     private static XLWorkbook Open(string path)

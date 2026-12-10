@@ -2,6 +2,8 @@ using System.Text;
 using AnonGee.Core.Bulk;
 using AnonGee.Core.Text;
 using AnonGee.Revit.Elements;
+// Core.Text also has an ElementNames (name sanitising); this file wants the Revit one.
+using ElementNames = AnonGee.Revit.Elements.ElementNames;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.DB.Architecture;
 

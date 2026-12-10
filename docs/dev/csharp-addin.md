@@ -31,12 +31,14 @@ src/
                                  Extract Template (one project: they share element builders)
   AnonGee.Features.Bulk/         Bulk Parameter Edit, Purge, Renumber, Duplicate, View Template
                                  Apply, Workset Assign, on the Bulk framework (Core/Revit/UI Bulk/)
+  AnonGee.Features.Data/         Parameter Sync with Excel (rules in Core/ParameterSync)
   AnonGee.App/               IExternalApplication, DI container, ribbon, .addin manifest
 tests/
   AnonGee.Core.Tests/        xUnit, runs on any OS
   AnonGee.Excel.Tests/       xUnit, runs on any OS
   AnonGee.Features.Essentials.Tests/   view models with a fake repository (Windows, no Revit)
   AnonGee.Features.Bulk.Tests/         Bulk tool view models with fake repositories (Windows, no Revit)
+  AnonGee.Features.Data.Tests/         Parameter Sync view model with fakes (Windows, no Revit)
   AnonGee.UI.Tests/          opens every theme style and tool window offscreen (Windows, no Revit)
 ```
 
@@ -195,7 +197,8 @@ statically on any OS; `tests/AnonGee.UI.Tests` loads every style and window on W
    Visibility splits; Rotate Column, Round Element Distance, Joins pulldown), **Views**
    (Filter Parameter split; Parameter Combine, Toggle Links), **Document** (AutoDIM, Export
    Schedule, Bulk Rename, Bulk Delete) and **Labs** (tools still in development: Filter View
-   Manager, RC Automation, BBS Generator, Extract Template, Excel Bridge pulldown). A new
+   Manager, RC Automation, BBS Generator, Extract Template, Excel Bridge pulldown, Link Manager,
+   Section and Callout Box). A new
    tool starts in Labs and moves to its discipline panel once it is checked in Revit.
 7. Add a thin command class (`[Transaction(TransactionMode.Manual)]`, derived from
    `AnonGeeCommand`) and register services in the feature's `Add...()` method.
@@ -209,6 +212,7 @@ statically on any OS; `tests/AnonGee.UI.Tests` loads every style and window on W
 | pyRevit button | C# command | Release |
 | --- | --- | --- |
 | Essential › Modify › ToggleLinked | `ToggleRevitLinksCommand` | 3.0.0-alpha.1 |
+| Labs › Link Manager (Revit + CAD links: reload, reload from, unload, pin, visibility; supersedes Toggle Links) | `LinkManagerCommand` | next alpha |
 | Document › Bulk Delete (one window, 14 element types, where-used preview) | `BulkDeleteCommand` | 3.0.0-alpha.3 |
 | Document › Bulk Rename (one window, 15 element types, rule cards, live preview) | `BulkRenameCommand` | 3.0.0-alpha.3 |
 | Essential › Action › Rotate Column, AutoDIM, Export Schedule | `RotateColumnCommand`, `AutoDimCommand`, `ExportScheduleCommand` | 3.0.0-alpha.2 |
@@ -221,3 +225,4 @@ statically on any OS; `tests/AnonGee.UI.Tests` loads every style and window on W
 | Dev › BBS Generator, Extract Template, RC Automation | `BbsGeneratorCommand`, `ExtractTemplateCommand`, `RcAutomationCommand` | 3.0.0-alpha.2 |
 | Core › BIM Generation, FramewinToBIM (one shared INP parser and builder) | `BimGenerationCommand`, `FramewinToBimCommand` | 3.0.0-alpha.2 |
 | Dev › Bridge Check, Bridge Listener (add-in serves the same /anongee routes) | `BridgeCheckCommand`, `BridgeListenerCommand` | 3.0.0-alpha.2 |
+| New › Labs › Section and Callout Box (no pyRevit predecessor) | `SectionBoxCommand` | unreleased |

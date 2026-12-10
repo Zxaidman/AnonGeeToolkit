@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    View-model tests for the view tools. Windows only (the project uses WPF) but Revit-free:
+    model access is replaced by a fake repository. The geometry itself is tested in
+    AnonGee.Core.Tests (Geometry2D, Geometry3D, SectionBoxes), which runs on any OS.
+    Run: dotnet test tests/AnonGee.Features.Views.Tests
+  -->
+  <PropertyGroup>
+    <TargetFramework>$(RevitTargetFramework)</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <NoWarn>$(NoWarn);CA1707</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\AnonGee.Features.Views\AnonGee.Features.Views.csproj" />
+  </ItemGroup>
+</Project>

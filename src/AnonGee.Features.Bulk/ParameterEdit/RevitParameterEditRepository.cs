@@ -6,6 +6,8 @@ using AnonGee.Features.Bulk.Shared;
 using AnonGee.Revit.Bulk;
 using AnonGee.Revit.Documents;
 using AnonGee.Revit.Elements;
+// Core.Text also has an ElementNames (name sanitising); this file wants the Revit one.
+using ElementNames = AnonGee.Revit.Elements.ElementNames;
 using AnonGee.Revit.Threading;
 using Autodesk.Revit.DB;
 

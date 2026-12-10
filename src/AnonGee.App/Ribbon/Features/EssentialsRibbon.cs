@@ -4,6 +4,7 @@ using AnonGee.Features.Essentials.ExportSchedule;
 using AnonGee.Features.Essentials.JoinPriority;
 using AnonGee.Features.Essentials.Resources;
 using AnonGee.Features.Essentials.RotateColumn;
+using AnonGee.Features.Essentials.LinkManager;
 using AnonGee.Features.Essentials.ToggleRevitLinks;
 using AnonGee.Features.Essentials.UnjoinByCategory;
 
@@ -50,6 +51,20 @@ internal static class EssentialsRibbon
         + "If the view template controls Revit Links visibility, you choose: stop the template "
         + "controlling that setting (affects every view using it), or remove the template from "
         + "this view. Undo reverses the whole change with one Ctrl+Z.",
+        Icons);
+
+    public static ButtonEntry LinkManager { get; } = new(LinkManagerCommand.Key, "Link\nManager", typeof(LinkManagerCommand),
+        "Reload, reload from, unload, pin and hide every Revit and CAD link from one list.",
+        "How to use\n"
+        + "  1. Every Revit link and CAD file is listed with its status, pins and visibility in the active view.\n"
+        + "  2. Filter with Revit / CAD / Needs attention, or search names and paths, then tick links.\n"
+        + "  3. Use the cards: Load (Reload, Reload from, Unload, Unload for me), Pin, Visibility.\n"
+        + "  4. The Visibility card also hides or shows the whole Revit Links category (the old Toggle Links).\n\n"
+        + "Notes\n"
+        + "  • Loading or unloading a Revit link clears Revit's Undo history, as Manage Links does; you are asked first.\n"
+        + "  • Pin, hide and CAD reloads are one Undo step each.\n"
+        + "  • The Revit API cannot unload CAD links; only DWG links can be reloaded from a new file.\n"
+        + "  • The window stays open while you work in the model; press Refresh after switching views.",
         Icons);
 
     public static ButtonEntry RotateColumn { get; } = new("RotateColumn", "Rotate\nColumn", typeof(RotateColumnCommand),
