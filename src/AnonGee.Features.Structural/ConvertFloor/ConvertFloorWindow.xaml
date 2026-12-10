@@ -1,0 +1,80 @@
+<win:ToolWindow x:Class="AnonGee.Features.Structural.ConvertFloor.ConvertFloorWindow"
+                xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                xmlns:local="clr-namespace:AnonGee.Features.Structural.ConvertFloor"
+                xmlns:win="clr-namespace:AnonGee.UI.Windows;assembly=AnonGee.UI"
+                xmlns:ctl="clr-namespace:AnonGee.UI.Controls;assembly=AnonGee.UI"
+                mc:Ignorable="d"
+                d:DataContext="{d:DesignInstance Type=local:ConvertFloorViewModel}"
+                Title="{Binding Title}"
+                Height="640" Width="980" MinHeight="460" MinWidth="720">
+    <ctl:ToolFrame Header="{Binding Title}"
+                   Subtitle="Structural Floor ↔ Foundation Slab. Every slab is recreated: check the losses before you convert."
+                   Status="{Binding Status}" IsBusy="{Binding IsBusy}">
+        <ctl:ToolFrame.Footer>
+            <StackPanel Orientation="Horizontal">
+                <Button Content="Close" Style="{StaticResource ButtonGhost}" Width="80" Click="OnCloseClick" IsCancel="True"/>
+                <Button Content="Report Only" Style="{StaticResource ButtonSecondary}" Width="120" Margin="8,0,0,0"
+                        Command="{Binding ReportOnlyCommand}" ToolTip="List what would happen to each ticked slab; the model is not changed"/>
+                <Button Content="Convert" Style="{StaticResource ButtonPrimary}" Width="120" Margin="8,0,0,0"
+                        Command="{Binding ConvertCommand}" ToolTip="Convert every ticked slab (one Ctrl+Z undoes the whole run)"/>
+            </StackPanel>
+        </ctl:ToolFrame.Footer>
+        <DockPanel>
+            <GroupBox DockPanel.Dock="Top" Header="Options" Style="{StaticResource SectionGroup}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="24"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0" Text="Target type" Style="{StaticResource TextCaption}" VerticalAlignment="Center" Margin="0,0,10,6"/>
+                    <ComboBox Grid.Row="0" Grid.Column="1" Style="{StaticResource InputComboBox}" Margin="0,0,0,6"
+                              ItemsSource="{Binding TypeNameModeOptions}" SelectedIndex="{Binding TypeNameModeIndex}"
+                              ToolTip="Same: the new type carries the source type's name, reused if it exists in the target category, else created with the same layers. Convention: prefix/suffix rules from the settings file, then a type with identical layers, then one of the same thickness."/>
+
+                    <CheckBox Grid.Row="1" Grid.ColumnSpan="2" Style="{StaticResource InputCheckBox}" Margin="0,4,0,4"
+                              Content="Create missing target types" IsChecked="{Binding CreateMissingTypes}"
+                              ToolTip="Duplicate a seed type of the target category and give it the source type's layers"/>
+                    <CheckBox Grid.Row="2" Grid.ColumnSpan="2" Style="{StaticResource InputCheckBox}" Margin="0,4,0,0"
+                              Content="Select the new slabs afterwards" IsChecked="{Binding SelectResultsAfterRun}"/>
+
+                    <CheckBox Grid.Row="0" Grid.Column="3" Style="{StaticResource InputCheckBox}" Margin="0,4,0,4" VerticalAlignment="Center"
+                              Content="Convert slabs inside model groups" IsChecked="{Binding GroupsEnabled}"
+                              ToolTip="Ungroup, convert, regroup. A group placed once round-trips cleanly with its name. Nested groups are always blocked."/>
+                    <CheckBox Grid.Row="1" Grid.Column="3" Style="{StaticResource InputCheckBox}" Margin="0,4,0,4"
+                              Content="Allow splitting group types placed more than once" IsChecked="{Binding AllowSplittingGroups}"
+                              IsEnabled="{Binding GroupsEnabled}"
+                              ToolTip="Regrouping makes a new group type; the other instances keep the old one, still full of the original slabs"/>
+                </Grid>
+            </GroupBox>
+
+            <Grid DockPanel.Dock="Top" Margin="0,0,0,10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="Pre-flight" Style="{StaticResource TextH3}"/>
+                    <TextBlock Text="{Binding SelectionText}" Style="{StaticResource TextCaption}"/>
+                </StackPanel>
+                <Button Grid.Column="1" Content="Select Slabs" Style="{StaticResource ButtonSecondary}" Width="130"
+                        Command="{Binding SelectCommand}"
+                        ToolTip="Use the current selection, or pick floors and foundation slabs in plan, 3D, section or elevation"/>
+            </Grid>
+
+            <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,8,0,0"
+                       Text="[ok] converts cleanly · [!] converts but loses dependents (tags, dimensions, hosted instances, parts, slab edges) · [BLOCKED] cannot convert, reason on the right. Preserved: sketch and openings, level and offset, slope arrow, shape edits, structural flag, phase, workset, pin, writable parameters, joins and join order, rebar (re-hosted), Opening elements (recreated)."/>
+            <ctl:CheckListBox DataContext="{Binding Slabs}" SearchHint="Search ids, types or reasons..."/>
+        </DockPanel>
+    </ctl:ToolFrame>
+</win:ToolWindow>
