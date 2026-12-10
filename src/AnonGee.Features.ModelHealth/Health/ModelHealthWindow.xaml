@@ -1,6 +1,7 @@
 <!--
   Model Health (Workspace): score and checks on the left, the detail behind them in tabs on
-  the right. Read-only. Select (or double-click a row) selects its elements in the model;
+  the right. Read-only. Select (or double-click a row; handled on each grid, since
+  an EventSetter in a style cannot be loaded without the code-behind) selects its elements in the model;
   Export saves the whole report as Excel or HTML.
 -->
 <win:ToolWindow Kind="Workspace" x:Class="AnonGee.Features.ModelHealth.Health.ModelHealthWindow"
@@ -40,10 +41,6 @@
                     <Setter Property="Foreground" Value="{StaticResource AG.Brush.Text.Primary}"/>
                 </DataTrigger>
             </Style.Triggers>
-        </Style>
-        <!-- Double-click on any row selects its elements. -->
-        <Style x:Key="SelectableRow" TargetType="DataGridRow" BasedOn="{StaticResource {x:Type DataGridRow}}">
-            <EventSetter Event="MouseDoubleClick" Handler="OnRowDoubleClick"/>
         </Style>
     </win:ToolWindow.Resources>
 
@@ -96,7 +93,7 @@
                            Text="Hover a check for why it matters; double-click to select its elements"/>
                 <DataGrid x:Name="ChecksGrid" ItemsSource="{Binding Metrics}" AutoGenerateColumns="False" IsReadOnly="True"
                           HeadersVisibility="Column" GridLinesVisibility="Horizontal" SelectionMode="Extended"
-                          RowStyle="{StaticResource SelectableRow}" GotFocus="OnGridFocused" AutomationProperties.Name="Checks">
+                          MouseDoubleClick="OnRowDoubleClick" GotFocus="OnGridFocused" AutomationProperties.Name="Checks">
                     <DataGrid.Columns>
                         <DataGridTemplateColumn Header="Check" Width="*">
                             <DataGridTemplateColumn.CellTemplate>
@@ -123,7 +120,7 @@
                 <TabItem Header="{Binding WarningsHeader}">
                     <DataGrid x:Name="WarningsGrid" ItemsSource="{Binding WarningGroups}" AutoGenerateColumns="False" IsReadOnly="True"
                               HeadersVisibility="Column" GridLinesVisibility="Horizontal" SelectionMode="Extended"
-                              EnableRowVirtualization="True" RowStyle="{StaticResource SelectableRow}" GotFocus="OnGridFocused"
+                              EnableRowVirtualization="True" MouseDoubleClick="OnRowDoubleClick" GotFocus="OnGridFocused"
                               AutomationProperties.Name="Warnings by type">
                         <DataGrid.Columns>
                             <DataGridTemplateColumn Header="Warning" Width="*">
@@ -142,7 +139,7 @@
                 <TabItem Header="{Binding InPlaceHeader}">
                     <DataGrid x:Name="InPlaceGrid" ItemsSource="{Binding InPlaceFamilies}" AutoGenerateColumns="False" IsReadOnly="True"
                               HeadersVisibility="Column" GridLinesVisibility="Horizontal" SelectionMode="Extended"
-                              EnableRowVirtualization="True" RowStyle="{StaticResource SelectableRow}" GotFocus="OnGridFocused"
+                              EnableRowVirtualization="True" MouseDoubleClick="OnRowDoubleClick" GotFocus="OnGridFocused"
                               AutomationProperties.Name="In-place families">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="Family" Binding="{Binding Name}" Width="2*"/>
@@ -154,7 +151,7 @@
                 <TabItem Header="{Binding CadHeader}">
                     <DataGrid x:Name="CadGrid" ItemsSource="{Binding Cad}" AutoGenerateColumns="False" IsReadOnly="True"
                               HeadersVisibility="Column" GridLinesVisibility="Horizontal" SelectionMode="Extended"
-                              EnableRowVirtualization="True" RowStyle="{StaticResource SelectableRow}" GotFocus="OnGridFocused"
+                              EnableRowVirtualization="True" MouseDoubleClick="OnRowDoubleClick" GotFocus="OnGridFocused"
                               AutomationProperties.Name="CAD files">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="File" Binding="{Binding Name}" Width="2*"/>

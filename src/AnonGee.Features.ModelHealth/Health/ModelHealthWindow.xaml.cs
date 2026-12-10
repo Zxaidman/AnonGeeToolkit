@@ -35,9 +35,11 @@ public partial class ModelHealthWindow
         }
     }
 
+    /// <summary>Double-click on a row (not the header or scroll bar) selects that row's elements.</summary>
     private void OnRowDoubleClick(object sender, MouseButtonEventArgs e)
     {
-        if (sender is DataGridRow { Item: { } item } && _viewModel.SelectCommand.CanExecute(item))
+        var row = ItemsControl.ContainerFromElement(sender as DataGrid, e.OriginalSource as DependencyObject) as DataGridRow;
+        if (row is { Item: { } item } && _viewModel.SelectCommand.CanExecute(item))
         {
             _viewModel.SelectCommand.Execute(item);
             e.Handled = true;
