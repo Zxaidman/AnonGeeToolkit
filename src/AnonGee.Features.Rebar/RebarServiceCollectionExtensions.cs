@@ -1,3 +1,5 @@
+using AnonGee.Features.Rebar.BbsGenerator;
+using AnonGee.Features.Rebar.Shared;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace AnonGee.Features.Rebar;
@@ -9,6 +11,9 @@ public static class RebarServiceCollectionExtensions
     public static IServiceCollection AddRebarTools(this IServiceCollection services)
     {
         ArgumentNullException.ThrowIfNull(services);
+        services.AddSingleton<IRebarViewRepository, RevitRebarViewRepository>();
+        services.AddSingleton<IBbsRebarReader, RevitBbsRebarReader>();
+        services.AddSingleton<IParameterListEditor, ParameterListEditor>();
         return services;
     }
 }
