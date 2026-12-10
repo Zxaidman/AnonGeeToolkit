@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Generate the AnonGee WPF colour palettes from one token table.
 
-The design system is **Blockwork Soft** (tokens 1.1.1). Every colour in the C#
+The design system is **Blockwork Soft** (tokens 1.2.0). Every colour in the C#
 add-in comes from :data:`TOKENS` below. This script writes two dictionaries
 with exactly the same keys, one per theme variant:
 
@@ -32,7 +32,7 @@ import os
 import sys
 from typing import Callable, Dict, List, Tuple, Union
 
-TOKENS_VERSION = "1.1.1"
+TOKENS_VERSION = "1.2.0"
 SYSTEM_NAME = "Blockwork Soft"
 
 _ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -44,31 +44,31 @@ VARIANTS = ("Light", "Dark")
 #    page. Names map to XAML keys as  bg.surface -> AG.Color.Bg.Surface.
 # ─────────────────────────────────────────────────────────────────────────────
 TOKENS: Dict[str, Tuple[str, str]] = {
-    "bg.canvas":      ("#ECEEF1", "#16181C"),
-    "bg.surface":     ("#FFFFFF", "#1E2126"),
-    "bg.raised":      ("#F6F7F9", "#252930"),
-    "bg.sunken":      ("#F1F3F5", "#1A1D21"),
-    "line.default":   ("#C4C9D1", "#3A4049"),
-    "line.strong":    ("#383E46", "#949DAA"),
-    "text.primary":   ("#1F2329", "#E6E8EB"),
-    "text.secondary": ("#555D68", "#A6ADB7"),
-    "text.disabled":  ("#9AA1AB", "#5F6670"),
-    "accent.default": ("#C8372D", "#E5564B"),
-    "accent.hover":   ("#AE2F26", "#EC6B61"),
-    "accent.pressed": ("#93271F", "#DC5247"),
-    "accent.on":      ("#FFFFFF", "#16181C"),
-    "accent.subtle":  ("#FBEAE8", "#3A2220"),
-    "select.bg":      ("#E3E8EF", "#2C333D"),
-    "focus.ring":     ("#2F6FDE", "#7FA6F0"),
-    "status.success": ("#1F7A4A", "#5CC98C"),
-    "status.warning": ("#8A5A00", "#E8B85A"),
-    "status.danger":  ("#B3261E", "#FF8A80"),
-    "status.info":    ("#2F5FB8", "#8FB0F0"),
+    "bg.canvas":      ("#ECEEF1", "#323A46"),
+    "bg.surface":     ("#FFFFFF", "#3B4453"),
+    "bg.raised":      ("#F6F7F9", "#434D5D"),
+    "bg.sunken":      ("#F1F3F5", "#353D4B"),
+    "line.default":   ("#C4C9D1", "#58637A"),
+    "line.strong":    ("#383E46", "#97A2B4"),
+    "text.primary":   ("#1F2329", "#F1F3F6"),
+    "text.secondary": ("#555D68", "#CBD2DC"),
+    "text.disabled":  ("#9AA1AB", "#8790A0"),
+    "accent.default": ("#C8372D", "#F27A70"),
+    "accent.hover":   ("#AE2F26", "#F58E85"),
+    "accent.pressed": ("#93271F", "#EE6D62"),
+    "accent.on":      ("#FFFFFF", "#1E232B"),
+    "accent.subtle":  ("#FBEAE8", "#55414A"),
+    "select.bg":      ("#E3E8EF", "#485369"),
+    "focus.ring":     ("#2F6FDE", "#8DB3F7"),
+    "status.success": ("#1F7A4A", "#8CE8B4"),
+    "status.warning": ("#8A5A00", "#F6D28A"),
+    "status.danger":  ("#B3261E", "#FFC2BC"),
+    "status.info":    ("#2F5FB8", "#B7CEF8"),
     "brand.red":      ("#E02020", "#E02020"),
     "brand.charcoal": ("#141414", "#141414"),
     "brand.silver":   ("#C0C8D8", "#C0C8D8"),
     # Blockwork Soft extras: the slate title bar is dark in both themes.
-    "titleBar.bg":    ("#2F343C", "#2A2E35"),
+    "titleBar.bg":    ("#2F343C", "#2B323D"),
     "titleBar.text":  ("#F2F3F5", "#F2F3F5"),
     "titleBar.muted": ("#C9CED6", "#C9CED6"),
 }
@@ -116,9 +116,9 @@ Value = Union[str, Callable[[Dict[str, str]], str]]
 
 
 def _subtle(status: str) -> Callable[[Dict[str, str]], str]:
-    """Badge background: the status colour at 12% (light) / 18% (dark) on surface."""
+    """Badge background: the status colour at 12% (light) / 14% (dark) on surface."""
     def f(t: Dict[str, str]) -> str:
-        share = 0.12 if luminance(t["bg.surface"]) > 0.5 else 0.18
+        share = 0.12 if luminance(t["bg.surface"]) > 0.5 else 0.14
         return mix(t[status], t["bg.surface"], share)
     return f
 

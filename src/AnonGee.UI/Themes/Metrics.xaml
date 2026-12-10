@@ -1,5 +1,5 @@
 <!--
-  Blockwork Soft metrics (tokens 1.1.1): radii, borders, sizes, spacing.
+  Blockwork Soft metrics (tokens 1.2.0): radii, borders, sizes, spacing.
   All values are WPF device-independent pixels (1/96 inch).
 
   Border width is 1.5. With UseLayoutRounding (ToolWindow turns it on) that draws

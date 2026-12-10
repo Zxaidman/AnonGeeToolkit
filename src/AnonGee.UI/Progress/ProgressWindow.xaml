@@ -6,7 +6,7 @@
                 SizeToContent="Height" Width="440" ResizeMode="NoResize" Topmost="False">
     <ctl:ToolFrame x:Name="Frame" Accent="Neutral">
         <ctl:ToolFrame.Footer>
-            <Button x:Name="CancelButton" Content="Cancel" Style="{StaticResource ButtonGhost}" Width="84"
+            <Button x:Name="CancelButton" Content="Cancel" Style="{StaticResource ButtonGhost}" MinWidth="84"
                     IsCancel="True" Click="OnCancelClick"/>
         </ctl:ToolFrame.Footer>
         <StackPanel>

@@ -1,6 +1,8 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Shell;
 using AnonGee.UI.Status;
+using AnonGee.UI.Windows;
 
 namespace AnonGee.UI.Controls;
 
@@ -19,15 +21,67 @@ public enum ToolAccent
 
 /// <summary>
 /// The frame every AnonGee window shares: header, accent rule, content, and a footer with
-/// the status badge and the window's action buttons.
+/// the status badge and the window's action buttons. Inside a <see cref="ToolWindow"/> the
+/// header is also the window's title bar: it is the drag area and carries the minimise,
+/// maximise and close buttons, in place of the white Windows title bar.
 /// </summary>
 /// <remarks>
 /// The frame has no look of its own. Its template is the implicit <c>ToolFrame</c> style in
 /// <c>Themes/Frame.xaml</c>, so a new design system restyles every tool window by replacing
 /// that one dictionary. Tool XAML sets only content: never colours or the header layout.
 /// </remarks>
+[TemplatePart(Name = TitleBarPart, Type = typeof(FrameworkElement))]
 public class ToolFrame : ContentControl
 {
+    /// <summary>Template part: the header, used as the window caption.</summary>
+    public const string TitleBarPart = "PART_TitleBar";
+
+    private static readonly DependencyPropertyKey ShowCaptionButtonsKey =
+        DependencyProperty.RegisterReadOnly(nameof(ShowCaptionButtons), typeof(bool), typeof(ToolFrame), new PropertyMetadata(false));
+
+    private static readonly DependencyPropertyKey CanMinimizeKey =
+        DependencyProperty.RegisterReadOnly(nameof(CanMinimize), typeof(bool), typeof(ToolFrame), new PropertyMetadata(false));
+
+    private static readonly DependencyPropertyKey CanMaximizeKey =
+        DependencyProperty.RegisterReadOnly(nameof(CanMaximize), typeof(bool), typeof(ToolFrame), new PropertyMetadata(false));
+
+    private static readonly DependencyPropertyKey IsWindowMaximizedKey =
+        DependencyProperty.RegisterReadOnly(nameof(IsWindowMaximized), typeof(bool), typeof(ToolFrame), new PropertyMetadata(false));
+
+    /// <summary>True inside a <see cref="ToolWindow"/>: the header draws the window buttons.</summary>
+    public static readonly DependencyProperty ShowCaptionButtonsProperty = ShowCaptionButtonsKey.DependencyProperty;
+
+    /// <summary>True when the window can be minimised.</summary>
+    public static readonly DependencyProperty CanMinimizeProperty = CanMinimizeKey.DependencyProperty;
+
+    /// <summary>True when the window can be maximised.</summary>
+    public static readonly DependencyProperty CanMaximizeProperty = CanMaximizeKey.DependencyProperty;
+
+    /// <summary>True while the window is maximised (the button shows Restore).</summary>
+    public static readonly DependencyProperty IsWindowMaximizedProperty = IsWindowMaximizedKey.DependencyProperty;
+
+    private FrameworkElement? _titleBar;
+    private ToolWindow? _window;
+
+    /// <summary>Creates the frame.</summary>
+    public ToolFrame()
+    {
+        Loaded += (_, _) => AttachToWindow();
+        Unloaded += (_, _) => DetachFromWindow();
+    }
+
+    /// <inheritdoc cref="ShowCaptionButtonsProperty"/>
+    public bool ShowCaptionButtons => (bool)GetValue(ShowCaptionButtonsProperty);
+
+    /// <inheritdoc cref="CanMinimizeProperty"/>
+    public bool CanMinimize => (bool)GetValue(CanMinimizeProperty);
+
+    /// <inheritdoc cref="CanMaximizeProperty"/>
+    public bool CanMaximize => (bool)GetValue(CanMaximizeProperty);
+
+    /// <inheritdoc cref="IsWindowMaximizedProperty"/>
+    public bool IsWindowMaximized => (bool)GetValue(IsWindowMaximizedProperty);
+
     /// <summary>Header text.</summary>
     public static readonly DependencyProperty HeaderProperty =
         DependencyProperty.Register(nameof(Header), typeof(string), typeof(ToolFrame), new PropertyMetadata(string.Empty));
@@ -92,5 +146,62 @@ public class ToolFrame : ContentControl
     {
         get => (bool)GetValue(IsBusyProperty);
         set => SetValue(IsBusyProperty, value);
+    }
+
+    /// <inheritdoc />
+    public override void OnApplyTemplate()
+    {
+        if (_titleBar is not null)
+        {
+            _titleBar.SizeChanged -= OnTitleBarSizeChanged;
+        }
+
+        base.OnApplyTemplate();
+        _titleBar = GetTemplateChild(TitleBarPart) as FrameworkElement;
+        if (_titleBar is not null)
+        {
+            _titleBar.SizeChanged += OnTitleBarSizeChanged;
+        }
+    }
+
+    private void AttachToWindow()
+    {
+        if (_window is not null || Window.GetWindow(this) is not ToolWindow window || !ReferenceEquals(window.Content, this))
+        {
+            return;
+        }
+
+        _window = window;
+        SetValue(ShowCaptionButtonsKey, true);
+        SetValue(CanMinimizeKey, window.ResizeMode != ResizeMode.NoResize);
+        SetValue(CanMaximizeKey, window.CanResize);
+        window.StateChanged += OnWindowStateChanged;
+        OnWindowStateChanged(window, EventArgs.Empty);
+        UpdateCaptionHeight();
+    }
+
+    private void DetachFromWindow()
+    {
+        if (_window is null)
+        {
+            return;
+        }
+
+        _window.StateChanged -= OnWindowStateChanged;
+        _window = null;
+    }
+
+    private void OnWindowStateChanged(object? sender, EventArgs e) =>
+        SetValue(IsWindowMaximizedKey, _window?.WindowState == WindowState.Maximized);
+
+    private void OnTitleBarSizeChanged(object sender, SizeChangedEventArgs e) => UpdateCaptionHeight();
+
+    // The drag area is exactly the header, whatever its height (one or two lines).
+    private void UpdateCaptionHeight()
+    {
+        if (_window is not null && _titleBar is { ActualHeight: > 0 } && WindowChrome.GetWindowChrome(_window) is { IsFrozen: false } chrome)
+        {
+            chrome.CaptionHeight = _titleBar.ActualHeight;
+        }
     }
 }

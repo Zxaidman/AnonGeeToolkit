@@ -17,12 +17,12 @@
     <ctl:ToolFrame Header="Join Priority" Subtitle="{Binding Subtitle}" Status="{Binding Status}" IsBusy="{Binding IsBusy}">
         <ctl:ToolFrame.Footer>
             <StackPanel Orientation="Horizontal">
-                <Button Content="Use Selection" Style="{StaticResource ButtonSecondary}" Width="120"
+                <Button Content="Use Selection" Style="{StaticResource ButtonSecondary}" MinWidth="120"
                         Command="{Binding LoadCommand}"
                         ToolTip="Read the current selection again (or pick elements when nothing is selected)"/>
-                <Button Content="Close" Style="{StaticResource ButtonGhost}" Width="80" Margin="8,0,0,0"
+                <Button Content="Close" Style="{StaticResource ButtonGhost}" MinWidth="80" Margin="8,0,0,0"
                         Click="OnCloseClick" IsCancel="True"/>
-                <Button Content="Apply" Style="{StaticResource ButtonPrimary}" Width="100" Margin="8,0,0,0"
+                <Button Content="Apply" Style="{StaticResource ButtonPrimary}" MinWidth="100" Margin="8,0,0,0"
                         Command="{Binding ApplyCommand}" IsDefault="True"
                         ToolTip="Join, refresh and reorder in one undo step"/>
             </StackPanel>
@@ -49,9 +49,9 @@
                 <ListBox Grid.Column="0" Style="{StaticResource InputListBox}" ItemsSource="{Binding Categories}"
                          SelectedIndex="{Binding SelectedIndex}" AutomationProperties.Name="Category priority"/>
                 <StackPanel Grid.Column="1" Margin="8,0,0,0">
-                    <Button Content="Up" Style="{StaticResource ButtonSecondary}" Width="72"
+                    <Button Content="Up" Style="{StaticResource ButtonSecondary}" MinWidth="72"
                             Command="{Binding MoveUpCommand}" ToolTip="Move the highlighted category up (it cuts more)"/>
-                    <Button Content="Down" Style="{StaticResource ButtonSecondary}" Width="72" Margin="0,6,0,0"
+                    <Button Content="Down" Style="{StaticResource ButtonSecondary}" MinWidth="72" Margin="0,6,0,0"
                             Command="{Binding MoveDownCommand}" ToolTip="Move the highlighted category down (it gets cut more)"/>
                 </StackPanel>
             </Grid>

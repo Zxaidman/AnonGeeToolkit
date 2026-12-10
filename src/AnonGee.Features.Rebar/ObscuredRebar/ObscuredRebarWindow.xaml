@@ -15,10 +15,10 @@
                    Status="{Binding Status}" IsBusy="{Binding IsBusy}">
         <ctl:ToolFrame.Footer>
             <StackPanel Orientation="Horizontal">
-                <Button Content="Refresh" Style="{StaticResource ButtonGhost}" Width="80"
+                <Button Content="Refresh" Style="{StaticResource ButtonGhost}" MinWidth="80"
                         Command="{Binding LoadCommand}" ToolTip="Re-read views, rebar and the current selection"/>
-                <Button Content="Close" Style="{StaticResource ButtonGhost}" Width="80" Margin="8,0,0,0" Click="OnCloseClick" IsCancel="True"/>
-                <Button Content="Apply" Style="{StaticResource ButtonPrimary}" Width="110" Margin="8,0,0,0"
+                <Button Content="Close" Style="{StaticResource ButtonGhost}" MinWidth="80" Margin="8,0,0,0" Click="OnCloseClick" IsCancel="True"/>
+                <Button Content="Apply" Style="{StaticResource ButtonPrimary}" MinWidth="110" Margin="8,0,0,0"
                         Command="{Binding ApplyCommand}" ToolTip="Set rebar Unobscured and the detail level in the checked views"/>
             </StackPanel>
         </ctl:ToolFrame.Footer>

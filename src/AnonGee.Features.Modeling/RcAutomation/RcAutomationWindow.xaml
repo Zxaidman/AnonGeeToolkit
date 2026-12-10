@@ -15,7 +15,7 @@
                    Accent="Primary" Status="{Binding Status}" IsBusy="{Binding IsBusy}">
         <ctl:ToolFrame.Footer>
             <DockPanel LastChildFill="True">
-                <Button DockPanel.Dock="Right" Content="Close" Style="{StaticResource ButtonGhost}" Width="80" Margin="12,0,0,0"
+                <Button DockPanel.Dock="Right" Content="Close" Style="{StaticResource ButtonGhost}" MinWidth="80" Margin="12,0,0,0"
                         Click="OnCloseClick" IsCancel="True" ToolTip="Close the window. Revit is left exactly as it is."/>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <TextBlock Text="{Binding ErrorCount}" Style="{StaticResource TextCaption}" Margin="0,0,12,0"/>
@@ -42,7 +42,7 @@
                     <TextBox Grid.Row="0" Grid.Column="1" Style="{StaticResource InputTextBox}"
                              Text="{Binding WorkbookPath, UpdateSourceTrigger=PropertyChanged}"
                              ToolTip="Full path to the schedule. An .xlsx or .xlsm workbook; a folder holding one .txt or .csv file per sheet; or a single .csv or .txt with every sheet in it, separated by '#SHEET,&lt;name&gt;' rows. Type it, or use Browse for a file."/>
-                    <Button Grid.Row="0" Grid.Column="2" Content="Browse" Style="{StaticResource ButtonSecondary}" Width="90" Margin="8,0,0,0"
+                    <Button Grid.Row="0" Grid.Column="2" Content="Browse" Style="{StaticResource ButtonSecondary}" MinWidth="90" Margin="8,0,0,0"
                             Command="{Binding BrowseCommand}" ToolTip="Pick the schedule workbook from disk."/>
                     <TextBlock Grid.Row="1" Grid.Column="0" Text="Mode" Style="{StaticResource TextBody}" VerticalAlignment="Center" Margin="0,8,0,0"/>
                     <ComboBox Grid.Row="1" Grid.Column="1" Style="{StaticResource InputComboBox}" Margin="0,8,0,0"

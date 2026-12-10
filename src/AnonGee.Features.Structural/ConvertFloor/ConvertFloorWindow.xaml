@@ -15,15 +15,15 @@
                    Status="{Binding Status}" IsBusy="{Binding IsBusy}">
         <ctl:ToolFrame.Footer>
             <StackPanel Orientation="Horizontal">
-                <Button Content="Close" Style="{StaticResource ButtonGhost}" Width="80" Click="OnCloseClick" IsCancel="True"/>
-                <Button Content="Report Only" Style="{StaticResource ButtonSecondary}" Width="120" Margin="8,0,0,0"
+                <Button Content="Close" Style="{StaticResource ButtonGhost}" MinWidth="80" Click="OnCloseClick" IsCancel="True"/>
+                <Button Content="Report Only" Style="{StaticResource ButtonSecondary}" MinWidth="120" Margin="8,0,0,0"
                         Command="{Binding ReportOnlyCommand}" ToolTip="List what would happen to each ticked slab; the model is not changed"/>
-                <Button Content="Convert" Style="{StaticResource ButtonPrimary}" Width="120" Margin="8,0,0,0"
+                <Button Content="Convert" Style="{StaticResource ButtonPrimary}" MinWidth="120" Margin="8,0,0,0"
                         Command="{Binding ConvertCommand}" ToolTip="Convert every ticked slab (one Ctrl+Z undoes the whole run)"/>
             </StackPanel>
         </ctl:ToolFrame.Footer>
         <DockPanel>
-            <GroupBox DockPanel.Dock="Top" Header="Options" Style="{StaticResource SectionGroup}">
+            <Expander DockPanel.Dock="Top" Header="Options" Style="{StaticResource CardExpander}">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto"/>
@@ -56,7 +56,7 @@
                               IsEnabled="{Binding GroupsEnabled}"
                               ToolTip="Regrouping makes a new group type; the other instances keep the old one, still full of the original slabs"/>
                 </Grid>
-            </GroupBox>
+            </Expander>
 
             <Grid DockPanel.Dock="Top" Margin="0,0,0,10">
                 <Grid.ColumnDefinitions>
@@ -67,7 +67,7 @@
                     <TextBlock Text="Pre-flight" Style="{StaticResource TextH3}"/>
                     <TextBlock Text="{Binding SelectionText}" Style="{StaticResource TextCaption}"/>
                 </StackPanel>
-                <Button Grid.Column="1" Content="Select Slabs" Style="{StaticResource ButtonSecondary}" Width="130"
+                <Button Grid.Column="1" Content="Select Slabs" Style="{StaticResource ButtonSecondary}" MinWidth="130"
                         Command="{Binding SelectCommand}"
                         ToolTip="Use the current selection, or pick floors and foundation slabs in plan, 3D, section or elevation"/>
             </Grid>

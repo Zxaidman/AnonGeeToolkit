@@ -159,6 +159,10 @@ No colours, fonts or header layouts in tool XAML. A new design system replaces t
 dictionaries in `src/AnonGee.UI/Themes/` (keeping the keys), `Data.xaml` and `Frame.xaml`, and
 every tool window follows without being edited.
 
+**Standing UI rules** (readable Segoe UI text, no system colours, Revit-like dark palette,
+themed title bar instead of the Windows one, collapsible cards and tags, no scrolling at the
+default size) are listed in `src/AnonGee.UI/Themes/README.md`. Read them before adding a window.
+
 **Merging theme files.** Each theme file merges the parts it uses with
 `<themes:ThemePart Part="Controls"/>`, never with `Source=` on a sibling. Inside Revit there
 is no WPF `Application`, and a dictionary loaded by `Source` cannot see its siblings, so a

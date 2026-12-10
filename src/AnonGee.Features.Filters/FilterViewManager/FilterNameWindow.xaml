@@ -8,8 +8,8 @@
     <ctl:ToolFrame Header="Create a view filter" Accent="Danger">
         <ctl:ToolFrame.Footer>
             <StackPanel Orientation="Horizontal">
-                <Button Content="Cancel" Style="{StaticResource ButtonGhost}" Width="80" IsCancel="True"/>
-                <Button Content="Create" Style="{StaticResource ButtonPrimary}" Width="100" Margin="8,0,0,0" IsDefault="True" Click="OnCreate"/>
+                <Button Content="Cancel" Style="{StaticResource ButtonGhost}" MinWidth="80" IsCancel="True"/>
+                <Button Content="Create" Style="{StaticResource ButtonPrimary}" MinWidth="100" Margin="8,0,0,0" IsDefault="True" Click="OnCreate"/>
             </StackPanel>
         </ctl:ToolFrame.Footer>
         <DockPanel>

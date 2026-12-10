@@ -1,6 +1,8 @@
 <!--
   The footer badge every tool window shows: blue for information, green for
-  success, red for errors. Bind Message to a StatusMessage.
+  success, red for errors. Bind Message to a StatusMessage; a null message or empty
+  text shows nothing (FallbackValue: a binding through a null Message never reaches
+  the converter, and Visibility would otherwise fall back to Visible).
 -->
 <UserControl x:Class="AnonGee.UI.Controls.StatusBadge"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -15,7 +17,7 @@
             </ResourceDictionary.MergedDictionaries>
             <conv:StatusKindToVisibilityConverter x:Key="KindToVisibility"/>
             <Style x:Key="BadgeText" TargetType="TextBlock">
-                <Setter Property="FontFamily" Value="{StaticResource FontMono}"/>
+                <Setter Property="FontFamily" Value="{StaticResource FontSans}"/>
                 <Setter Property="FontSize" Value="{StaticResource FontSizeCaption}"/>
                 <Setter Property="FontWeight" Value="SemiBold"/>
                 <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
@@ -24,17 +26,26 @@
             </Style>
         </ResourceDictionary>
     </UserControl.Resources>
-    <Grid>
+    <Grid x:Name="Badges">
+        <Grid.Style>
+            <Style TargetType="Grid">
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding Message.Text, ElementName=Root, FallbackValue=''}" Value="">
+                        <Setter Property="Visibility" Value="Collapsed"/>
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+        </Grid.Style>
         <Border Background="{StaticResource BrushInfoBadgeBackground}" CornerRadius="4" Padding="10,3"
-                Visibility="{Binding Message.Kind, ElementName=Root, Converter={StaticResource KindToVisibility}, ConverterParameter=Info}">
+                Visibility="{Binding Message.Kind, ElementName=Root, Converter={StaticResource KindToVisibility}, ConverterParameter=Info, FallbackValue=Collapsed}">
             <TextBlock Style="{StaticResource BadgeText}" Foreground="{StaticResource BrushInfoBadgeText}"/>
         </Border>
         <Border Background="{StaticResource BrushSuccessBadgeBackground}" CornerRadius="4" Padding="10,3"
-                Visibility="{Binding Message.Kind, ElementName=Root, Converter={StaticResource KindToVisibility}, ConverterParameter=Success}">
+                Visibility="{Binding Message.Kind, ElementName=Root, Converter={StaticResource KindToVisibility}, ConverterParameter=Success, FallbackValue=Collapsed}">
             <TextBlock Style="{StaticResource BadgeText}" Foreground="{StaticResource BrushSuccessBadgeText}"/>
         </Border>
         <Border Background="{StaticResource BrushErrorBadgeBackground}" CornerRadius="4" Padding="10,3"
-                Visibility="{Binding Message.Kind, ElementName=Root, Converter={StaticResource KindToVisibility}, ConverterParameter=Error}">
+                Visibility="{Binding Message.Kind, ElementName=Root, Converter={StaticResource KindToVisibility}, ConverterParameter=Error, FallbackValue=Collapsed}">
             <TextBlock Style="{StaticResource BadgeText}" Foreground="{StaticResource BrushErrorBadgeText}"/>
         </Border>
     </Grid>

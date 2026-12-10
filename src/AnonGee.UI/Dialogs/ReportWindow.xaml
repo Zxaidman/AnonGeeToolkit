@@ -7,9 +7,9 @@
     <ctl:ToolFrame x:Name="Frame">
         <ctl:ToolFrame.Footer>
             <StackPanel Orientation="Horizontal">
-                <Button Content="Copy" Style="{StaticResource ButtonGhost}" Width="84" Click="OnCopyClick"
+                <Button Content="Copy" Style="{StaticResource ButtonGhost}" MinWidth="84" Click="OnCopyClick"
                         ToolTip="Copy the whole report as text"/>
-                <Button Content="Close" Style="{StaticResource ButtonPrimary}" Width="84" Margin="8,0,0,0"
+                <Button Content="Close" Style="{StaticResource ButtonPrimary}" MinWidth="84" Margin="8,0,0,0"
                         IsDefault="True" IsCancel="True"/>
             </StackPanel>
         </ctl:ToolFrame.Footer>
