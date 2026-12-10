@@ -53,6 +53,10 @@ internal static class RibbonLayout
             new StackEntry([ModelingRibbon.RcAutomation, RebarRibbon.BbsGenerator, ModelingRibbon.ExtractTemplate]),
             ModelingRibbon.ExcelBridge,
             DataRibbon.ParameterSync,
+            ViewsRibbon.SectionBox,
+            AnnotationRibbon.TagAnnotate,
+            EssentialsRibbon.LinkManager,
+            ModelHealthRibbon.ModelHealth,
         ]),
     ];
 }

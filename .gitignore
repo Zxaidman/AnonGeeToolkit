@@ -8,6 +8,8 @@ build/
 .py3_previous_swap/
 installer/payload/
 installer/output/
+installer/addin/payload/
+installer/addin/output/
 installer/prerequisites/**/*.exe
 
 # --- Code-signing private material ---

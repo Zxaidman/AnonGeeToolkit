@@ -1,0 +1,182 @@
+<!--
+  Link Manager (Workspace): every Revit and CAD link in one table on the left, action cards
+  on the right (Load, Pin, Visibility in the active view). Only the table scrolls.
+-->
+<win:ToolWindow Kind="Workspace" x:Class="AnonGee.Features.Essentials.LinkManager.LinkManagerWindow"
+                xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                xmlns:local="clr-namespace:AnonGee.Features.Essentials.LinkManager"
+                xmlns:win="clr-namespace:AnonGee.UI.Windows;assembly=AnonGee.UI"
+                xmlns:ctl="clr-namespace:AnonGee.UI.Controls;assembly=AnonGee.UI"
+                xmlns:conv="clr-namespace:AnonGee.UI.Converters;assembly=AnonGee.UI"
+                mc:Ignorable="d"
+                d:DataContext="{d:DesignInstance Type=local:LinkManagerViewModel}"
+                Title="{Binding Title}">
+    <win:ToolWindow.Resources>
+        <conv:EnumToBoolConverter x:Key="EnumToBool"/>
+        <conv:BoolToVisibilityConverter x:Key="BoolToVisibility"/>
+    </win:ToolWindow.Resources>
+    <ctl:ToolFrame Header="{Binding Title}" Subtitle="{Binding Summary}" Status="{Binding Status}" IsBusy="{Binding IsBusy}">
+        <ctl:ToolFrame.Footer>
+            <StackPanel Orientation="Horizontal">
+                <Button Content="Refresh" Style="{StaticResource ButtonSecondary}" MinWidth="80"
+                        Command="{Binding LoadCommand}" ToolTip="Read the links and the active view again"/>
+                <Button Content="Close" Style="{StaticResource ButtonGhost}" MinWidth="80" Margin="8,0,0,0"
+                        Click="OnCloseClick" IsCancel="True"/>
+            </StackPanel>
+        </ctl:ToolFrame.Footer>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="5*" MinWidth="420"/>
+                <ColumnDefinition Width="12"/>
+                <ColumnDefinition Width="2*" MinWidth="250"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- 1. Every link -->
+            <DockPanel Grid.Column="0" DataContext="{Binding List}">
+                <Grid DockPanel.Dock="Top" Margin="0,0,0,8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBox Style="{StaticResource InputTextBox}" AutomationProperties.Name="Search links"
+                             ToolTip="Search link names and paths"
+                             Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"/>
+                    <WrapPanel Grid.Column="1" Margin="10,4,0,0" VerticalAlignment="Center"
+                               DataContext="{Binding DataContext, RelativeSource={RelativeSource AncestorType=win:ToolWindow}}">
+                        <RadioButton Content="All" Style="{StaticResource TagRadio}" GroupName="LinkKind"
+                                     IsChecked="{Binding KindFilter, Converter={StaticResource EnumToBool}, ConverterParameter=All}"/>
+                        <RadioButton Content="Revit" Style="{StaticResource TagRadio}" GroupName="LinkKind"
+                                     IsChecked="{Binding KindFilter, Converter={StaticResource EnumToBool}, ConverterParameter=Revit}"/>
+                        <RadioButton Content="CAD" Style="{StaticResource TagRadio}" GroupName="LinkKind"
+                                     IsChecked="{Binding KindFilter, Converter={StaticResource EnumToBool}, ConverterParameter=Cad}"/>
+                        <ToggleButton Content="Needs attention" Style="{StaticResource TagToggle}" Margin="8,0,4,4"
+                                      IsChecked="{Binding ProblemsOnly}"
+                                      ToolTip="Only links that are unloaded, missing, invalid or on a closed workset"/>
+                    </WrapPanel>
+                </Grid>
+
+                <Grid DockPanel.Dock="Bottom" Margin="0,10,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Orientation="Horizontal">
+                        <Button Content="All" Style="{StaticResource ButtonSecondary}" MinWidth="64"
+                                Command="{Binding SelectAllCommand}" ToolTip="Tick every listed link"/>
+                        <Button Content="None" Style="{StaticResource ButtonSecondary}" MinWidth="64" Margin="8,0,0,0"
+                                Command="{Binding SelectNoneCommand}" ToolTip="Untick every link"/>
+                    </StackPanel>
+                    <TextBlock Grid.Column="1" Text="{Binding CountText}" Style="{StaticResource TextCaption}"
+                               HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                </Grid>
+
+                <DataGrid ItemsSource="{Binding View}" AutoGenerateColumns="False" CanUserAddRows="False"
+                          CanUserDeleteRows="False" HeadersVisibility="Column" GridLinesVisibility="Horizontal"
+                          SelectionMode="Single" EnableRowVirtualization="True" AutomationProperties.Name="Links">
+                    <DataGrid.Columns>
+                        <DataGridTemplateColumn Width="Auto">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <CheckBox IsChecked="{Binding IsChecked, UpdateSourceTrigger=PropertyChanged}"
+                                              HorizontalAlignment="Center" AutomationProperties.Name="{Binding Label}"/>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Header="Name" Width="3*" SortMemberPath="Label">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
+                                               ToolTip="{Binding Detail}"/>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Header="Kind" Width="Auto" SortMemberPath="Value.KindLabel">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <ContentControl Content="{Binding Value.KindLabel}" Style="{StaticResource Tag}" Margin="0,2"/>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Header="Status" Width="Auto" SortMemberPath="Value.StatusLabel">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Grid>
+                                        <!-- A link that needs attention gets the accent tag. -->
+                                        <ContentControl Content="{Binding Value.StatusLabel}" Style="{StaticResource Tag}" Margin="0,2"
+                                                        Visibility="{Binding Value.HasProblem, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}"/>
+                                        <ContentControl Content="{Binding Value.StatusLabel}" Style="{StaticResource TagAccent}" Margin="0,2"
+                                                        Visibility="{Binding Value.HasProblem, Converter={StaticResource BoolToVisibility}}"/>
+                                    </Grid>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="Placed" Binding="{Binding Value.InstanceCount}" Width="Auto" IsReadOnly="True"/>
+                        <DataGridTextColumn Header="Pinned" Binding="{Binding Value.PinnedText}" Width="Auto" IsReadOnly="True"/>
+                        <DataGridTextColumn Header="In view" Binding="{Binding Value.InViewText}" Width="Auto" IsReadOnly="True"/>
+                        <DataGridTemplateColumn Header="Path" Width="4*" SortMemberPath="Detail">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Detail}" Style="{StaticResource TextCaption}" TextTrimming="CharacterEllipsis"
+                                               VerticalAlignment="Center" ToolTip="{Binding Detail}"/>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </DockPanel>
+
+            <!-- 2. What to do with the ticked links -->
+            <StackPanel Grid.Column="2">
+                <Expander Header="Load" Style="{StaticResource CardExpander}" IsExpanded="True"
+                          Tag="Revit links: clears Undo">
+                    <StackPanel>
+                        <UniformGrid Columns="2">
+                            <Button Content="Reload" Style="{StaticResource ButtonPrimary}" Margin="0,0,4,6"
+                                    Command="{Binding ReloadCommand}"
+                                    ToolTip="Load the ticked links again from their saved paths (also restores links unloaded for you)"/>
+                            <Button Content="Reload from..." Style="{StaticResource ButtonSecondary}" Margin="4,0,0,6"
+                                    Command="{Binding ReloadFromCommand}"
+                                    ToolTip="Tick one link, then pick the file to load it from (Revit models and DWG)"/>
+                            <Button Content="Unload" Style="{StaticResource ButtonSecondary}" Margin="0,0,4,0"
+                                    Command="{Binding UnloadCommand}"
+                                    ToolTip="Unload the ticked Revit links for everyone (the Revit API cannot unload CAD)"/>
+                            <Button Content="Unload for me" Style="{StaticResource ButtonSecondary}" Margin="4,0,0,0"
+                                    Command="{Binding UnloadForMeCommand}"
+                                    ToolTip="Workshared models: unload the ticked Revit links for you only"/>
+                        </UniformGrid>
+                        <TextBlock Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,8,0,0"
+                                   Text="Loading or unloading a Revit link clears Revit's Undo history, as Manage Links does; you are asked first. CAD reloads stay undoable."/>
+                    </StackPanel>
+                </Expander>
+
+                <Expander Header="Pin" Style="{StaticResource CardExpander}" IsExpanded="True" Tag="Every instance">
+                    <UniformGrid Columns="2">
+                        <Button Content="Pin" Style="{StaticResource ButtonSecondary}" Margin="0,0,4,0"
+                                Command="{Binding PinCommand}" ToolTip="Pin every placed instance of the ticked links (one Undo)"/>
+                        <Button Content="Unpin" Style="{StaticResource ButtonSecondary}" Margin="4,0,0,0"
+                                Command="{Binding UnpinCommand}" ToolTip="Unpin every placed instance of the ticked links (one Undo)"/>
+                    </UniformGrid>
+                </Expander>
+
+                <Expander Header="Visibility" Style="{StaticResource CardExpander}" IsExpanded="True" Tag="{Binding ViewName}">
+                    <StackPanel>
+                        <UniformGrid Columns="2">
+                            <Button Content="Hide in view" Style="{StaticResource ButtonSecondary}" Margin="0,0,4,0"
+                                    Command="{Binding HideCommand}" ToolTip="Hide the ticked links in the active view (one Undo)"/>
+                            <Button Content="Show in view" Style="{StaticResource ButtonSecondary}" Margin="4,0,0,0"
+                                    Command="{Binding ShowCommand}" ToolTip="Unhide the ticked links in the active view (one Undo)"/>
+                        </UniformGrid>
+                        <Rectangle Style="{StaticResource SectionDivider}"/>
+                        <TextBlock Text="{Binding CategoryText}" Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,0,0,6"/>
+                        <Button Content="{Binding CategoryButtonText}" Style="{StaticResource ButtonSecondary}"
+                                HorizontalAlignment="Stretch" Command="{Binding ToggleCategoryCommand}"
+                                ToolTip="Show or hide the whole Revit Links category in the active view (the old Toggle Links)"/>
+                    </StackPanel>
+                </Expander>
+            </StackPanel>
+        </Grid>
+    </ctl:ToolFrame>
+</win:ToolWindow>

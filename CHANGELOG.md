@@ -50,6 +50,51 @@ of view of someone using the thing rather than someone reading the diff:
 - Shared: `AnonGee.Revit.Elements.ParameterUnits` (measured values as display-unit numbers,
   culture-free), `SheetTable.ReadOnlyColumns` and `SheetTable.Hidden` in AnonGee.Excel, and
   `AnonGee.UI.Shell.ShellFiles.TryOpen`.
+### Unreleased (C# add-in)
+
+#### Added
+- Section and Callout Box (Labs): fits a 3D section box, a section or a callout around the
+  selection or around rooms and spaces, with side and top/bottom offsets. One box for all or
+  one per item, on the model axes or turned to the tightest fit (diagonal walls, skewed
+  wings). Sections run along a side of the box and look Auto/N/S/E/W with the cut on the
+  near face or through the middle; callouts are drawn in the active plan, section or
+  elevation. A preview lists every view with its size before anything is made, and one
+  Ctrl+Z undoes a run. New shared geometry: `Core/Geometry2D` convex hull and minimum-area
+  rectangle, `Core/Geometry3D` (`OrientedBox`, `BoxFitter`, `SectionFraming`, `ViewPlane`),
+  `Revit/Geometry` (`ElementExtents`, `ViewGeometry`, conversions), and
+  `Core/Text/ElementNames` (Revit-safe, unique names; the slab and type naming now use it).
+### Added
+- Tag and Annotate (Labs, minor): one window over the active view with three tabs. **Tag**
+  lists every taggable category in the view with its untagged count and the tag type to use,
+  and tags them above, below, left, right or on the centre at a gap measured on the printed
+  sheet (room, space and area tags go on their element). **Arrange** aligns selected tags
+  (left, centre, right, top, middle, bottom), spaces them evenly, or stacks them in a column
+  or row. **Dimension** places one chain per direction across parallel grids, and across
+  levels in sections and elevations, with an optional overall string and strings at both
+  ends; wall thickness uses AutoDIM's rule. Each run is one Undo; options are remembered.
+- AutoDIM's dimension code moved to `AnonGee.Revit.Annotation` (`SelfDimensioner`,
+  `ViewCapabilities`) and the pure rules to `AnonGee.Core.Annotation` /
+  `AnonGee.Core.Dimensions.DatumDimensionRules`, so AutoDIM and Tag and Annotate place
+  dimensions the same way. AutoDIM behaves as before, except that curved grids are now
+  skipped with a message instead of getting a straight dimension between their end chords.
+- Link Manager (Labs, minor): every Revit link and CAD file in one table with its status,
+  pins and visibility in the active view. Filter by Revit / CAD / Needs attention, search
+  names and paths, tick links and use the cards: Reload, Reload from, Unload, Unload for me
+  (workshared), Pin, Unpin, Hide or Show in view, and hide or show the whole Revit Links
+  category (what Toggle Links did, with the same view-template question). Loading or
+  unloading a Revit link clears Revit's Undo history, as Manage Links does, so it asks
+  first; pin, hide and CAD reloads are one Undo step. The Revit API cannot unload CAD
+  links and reloads only DWG from a new file; those links are skipped and named.
+  Toggle Links now runs the same shared code and asks its template question in the themed
+  dialog; its button goes once Link Manager is checked in Revit.
+- **Model Health** (Labs, new tool, minor): a score out of 100 from 14 checks (warnings,
+  file size, CAD imports and CAD in 3D, in-place families, purgeable elements, views not on
+  sheets, families, groups, images, imported line patterns, design options), with warnings
+  by type, in-place families and every CAD file in tabs. Double-click a row to select and
+  zoom to its elements; Export report saves everything as Excel or a self-contained HTML
+  page. Read-only.
+- Shared: `CadInstances.Scan` and `FamilyUsage.Scan` (Revit), `HtmlReportWriter` (Core) and
+  `ReportWorkbookWriter` (Excel), so any tool can export one report to both formats.
 
 ### 3.0.0-alpha.3 (C# add-in)
 - Bulk Rename and Bulk Delete are one button each (the six per-kind buttons are gone). Pick
