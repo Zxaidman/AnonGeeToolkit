@@ -27,8 +27,8 @@ src/
   AnonGee.Features.Rebar/        Copy Rebar Visibility, Obscured Rebar, BBS Generator
   AnonGee.Features.Structural/   Round Element Distance, Draw Floor, Convert Floor, AutoLevel
   AnonGee.Features.Filters/      One/Multi Filter Parameter, Parameter Combine, Filter View Manager
-  AnonGee.Features.Modeling/     BIM Generation, FramewinToBIM, RC Automation
-  AnonGee.Features.Dev/          Bridge Check, Bridge Listener, Extract Template
+  AnonGee.Features.Modeling/     BIM Generation, FramewinToBIM, RC Automation, Excel bridge,
+                                 Extract Template (one project: they share element builders)
   AnonGee.App/               IExternalApplication, DI container, ribbon, .addin manifest
 tests/
   AnonGee.Core.Tests/        xUnit, runs on any OS
