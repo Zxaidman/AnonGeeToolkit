@@ -59,7 +59,7 @@ public partial class WindowKindTests
         }
     }
 
-    /// <summary>Content fits its window type on a desktop and a laptop: only lists and tables scroll.</summary>
+    /// <summary>Content fits its window type without page scrolling: only lists and tables scroll.</summary>
     [Theory]
     [MemberData(nameof(Windows))]
     public void Content_fits_without_page_scrolling(string file)
@@ -72,17 +72,19 @@ public partial class WindowKindTests
                 AnonGeeTheme.Variant = ThemeVariant.Light;
                 Offscreen.Show(XamlFile.Load(file), screen, window =>
                 {
-                    problems.AddRange(PageOverflows(window).ToList().Select(p => $"{name} {window.Width}x{window.Height}: {p}"));
+                    var size = WindowKinds.SizeFor(((ToolWindow)window).Kind, screen);
+                    problems.AddRange(PageOverflows(window).ToList().Select(p => $"{name} {size.Width}x{size.Height}: {p}"));
                     Snapshot(window, file, name);
                 });
             });
         }
 
         Report(file, problems);
-        if (Environment.GetEnvironmentVariable("ANONGEE_UI_ENFORCE_FIT") == "1")
-        {
-            Assert.Empty(problems);
-        }
+
+        // Required on the reference desktop. On a 1366x768 laptop a window keeps its shape but
+        // shrinks, so the densest tools may scroll there; those are reported, not failed.
+        var onDesktop = problems.Where(p => p.StartsWith("desktop", StringComparison.Ordinal)).ToList();
+        Assert.True(onDesktop.Count == 0, string.Join(Environment.NewLine, onDesktop));
     }
 
     /// <summary>Dark snapshots, for eyes only.</summary>
@@ -100,7 +102,8 @@ public partial class WindowKindTests
     {
         foreach (var viewer in Descendants<ScrollViewer>(window))
         {
-            if (viewer.TemplatedParent is ItemsControl or TextBoxBase || !viewer.IsVisible)
+            // Tag="AllowScroll" marks reading text (a guide, a log) that may scroll.
+            if (viewer.TemplatedParent is ItemsControl or TextBoxBase || !viewer.IsVisible || Equals(viewer.Tag, "AllowScroll"))
             {
                 continue;
             }

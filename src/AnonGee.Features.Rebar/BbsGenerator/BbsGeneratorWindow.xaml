@@ -34,8 +34,14 @@
             <TabControl Grid.Column="0">
                 <!-- ── Settings ─────────────────────────────────────────── -->
                 <TabItem Header="Settings">
-                    <ScrollViewer VerticalScrollBarVisibility="Auto">
-                        <StackPanel Margin="12">
+                    <!-- Two columns so the whole tab shows without scrolling. -->
+                    <Grid Margin="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="24"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
                             <TextBlock Text="Standard" Style="{StaticResource TextH3}" Margin="0,0,0,6"/>
                             <ComboBox Style="{StaticResource InputComboBox}" Margin="0,0,0,14"
                                       ItemsSource="{Binding Standards}" SelectedItem="{Binding Standard}" DisplayMemberPath="Name"/>
@@ -101,7 +107,8 @@
                                         Command="{Binding EditParametersCommand}" CommandParameter="Detail"/>
                             </Grid>
 
-                            <TextBlock Text="Organisation" Style="{StaticResource TextH3}" Margin="0,0,0,6"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">                            <TextBlock Text="Organisation" Style="{StaticResource TextH3}" Margin="0,0,0,6"/>
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
                                 <RadioButton Content="Per Floor Level" GroupName="org" Style="{StaticResource InputRadioButton}" Margin="0,0,16,0" IsChecked="{Binding OrganizePerFloor}"/>
                                 <RadioButton Content="Per Element" GroupName="org" Style="{StaticResource InputRadioButton}" Margin="0,0,16,0" IsChecked="{Binding OrganizePerMember}"/>
@@ -155,7 +162,7 @@
                             <Button Content="Save Settings" Style="{StaticResource ButtonSecondary}" MinWidth="130" HorizontalAlignment="Left"
                                     Command="{Binding SaveSettingsCommand}" ToolTip="Remember these settings for next time"/>
                         </StackPanel>
-                    </ScrollViewer>
+                    </Grid>
                 </TabItem>
 
                 <!-- ── Scope ────────────────────────────────────────────── -->

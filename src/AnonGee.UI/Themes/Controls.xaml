@@ -1239,6 +1239,46 @@
         </Setter>
     </Style>
 
+    <!-- One-of-several choice drawn as chips (use instead of a row of radio buttons or a
+         short drop-down). Same look as TagToggle. -->
+    <Style x:Key="TagRadio" TargetType="RadioButton">
+        <Setter Property="Background"  Value="{StaticResource AG.Brush.Bg.Surface}"/>
+        <Setter Property="BorderBrush" Value="{StaticResource AG.Brush.Line.Strong}"/>
+        <Setter Property="Foreground"  Value="{StaticResource AG.Brush.Text.Primary}"/>
+        <Setter Property="FontFamily"  Value="{StaticResource FontSans}"/>
+        <Setter Property="FontSize"    Value="{StaticResource FontSizeSmall}"/>
+        <Setter Property="FontWeight"  Value="SemiBold"/>
+        <Setter Property="Padding"     Value="10,4"/>
+        <Setter Property="Margin"      Value="0,0,6,6"/>
+        <Setter Property="Cursor"      Value="Hand"/>
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RadioButton">
+                    <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{StaticResource AG.Border}" CornerRadius="12" Padding="{TemplateBinding Padding}">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource BrushTableRowHover}"/>
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Bd" Property="Background"  Value="{StaticResource AG.Brush.Accent.Subtle}"/>
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource AG.Brush.Accent.Default}"/>
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource AG.Brush.Focus.Ring}"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Foreground" Value="{StaticResource AG.Brush.Text.Disabled}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <!-- ════════════════════════════════════════════════════════════════
          WINDOW CAPTION BUTTONS (minimise / maximise / close)
          Drawn by the ToolFrame title bar, which replaces the white Windows title bar.

@@ -36,8 +36,10 @@ internal static class Offscreen
                 // Windows will not make a window larger than the machine's screen, and CI
                 // screens are small (1024x768). Lay the content out at the size the window
                 // type gives on the screen being simulated, whatever the window got.
-                frame.Width = sized.Width - sized.BorderThickness.Left - sized.BorderThickness.Right;
-                frame.Height = sized.Height - sized.BorderThickness.Top - sized.BorderThickness.Bottom;
+                // (Window.Width itself is coerced down to the screen, so use the table.)
+                var size = WindowKinds.SizeFor(sized.Kind, workArea ?? Desktop);
+                frame.Width = size.Width - sized.BorderThickness.Left - sized.BorderThickness.Right;
+                frame.Height = size.Height - sized.BorderThickness.Top - sized.BorderThickness.Bottom;
             }
 
             window.UpdateLayout();

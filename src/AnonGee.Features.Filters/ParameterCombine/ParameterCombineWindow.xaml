@@ -32,8 +32,8 @@
             <GroupBox Grid.Column="0" Header="Choose Elements" Style="{StaticResource SectionGroup}">
                 <DockPanel>
                     <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
-                        <RadioButton Content="Active View" Style="{StaticResource InputRadioButton}" GroupName="CombineScope" IsChecked="{Binding IsActiveView}"/>
-                        <RadioButton Content="Whole Model" Style="{StaticResource InputRadioButton}" GroupName="CombineScope" IsChecked="{Binding IsWholeModel}" Margin="12,0,0,0"/>
+                        <RadioButton Content="Active View" Style="{StaticResource TagRadio}" GroupName="CombineScope" IsChecked="{Binding IsActiveView}"/>
+                        <RadioButton Content="Whole Model" Style="{StaticResource TagRadio}" GroupName="CombineScope" IsChecked="{Binding IsWholeModel}" Margin="12,0,0,0"/>
                     </StackPanel>
                     <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
                         <Button Content="Load Elements" Style="{StaticResource ButtonPrimary}" Command="{Binding LoadElementsCommand}"
@@ -64,83 +64,86 @@
                 <Expander DockPanel.Dock="Top" Header="2. Operation" Style="{StaticResource CardExpander}" Margin="0,8,0,0">
                     <StackPanel>
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                            <RadioButton Content="Formula" Style="{StaticResource InputRadioButton}" GroupName="CombineMode" IsChecked="{Binding IsFormula}"/>
-                            <RadioButton Content="Find &amp; Replace" Style="{StaticResource InputRadioButton}" GroupName="CombineMode" IsChecked="{Binding IsFindReplace}" Margin="12,0,0,0"/>
-                            <RadioButton Content="Prefix / Suffix" Style="{StaticResource InputRadioButton}" GroupName="CombineMode" IsChecked="{Binding IsAffix}" Margin="12,0,0,0"/>
-                            <RadioButton Content="Sequence" Style="{StaticResource InputRadioButton}" GroupName="CombineMode" IsChecked="{Binding IsSequence}" Margin="12,0,0,0"/>
+                            <RadioButton Content="Formula" Style="{StaticResource TagRadio}" GroupName="CombineMode" IsChecked="{Binding IsFormula}"/>
+                            <RadioButton Content="Find &amp; Replace" Style="{StaticResource TagRadio}" GroupName="CombineMode" IsChecked="{Binding IsFindReplace}" Margin="12,0,0,0"/>
+                            <RadioButton Content="Prefix / Suffix" Style="{StaticResource TagRadio}" GroupName="CombineMode" IsChecked="{Binding IsAffix}" Margin="12,0,0,0"/>
+                            <RadioButton Content="Sequence" Style="{StaticResource TagRadio}" GroupName="CombineMode" IsChecked="{Binding IsSequence}" Margin="12,0,0,0"/>
                         </StackPanel>
 
-                        <Grid Visibility="{Binding IsFormula, Converter={StaticResource BoolToVisibility}}">
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="Auto"/>
-                            </Grid.RowDefinitions>
-                            <CheckBox Grid.Row="0" Content="Evaluate Math Formulas" Style="{StaticResource InputCheckBox}" IsChecked="{Binding EvaluateMath}" Margin="0,0,0,6"
-                                      ToolTip="Work out the maths between quoted text: {Width} * 2 &quot; mm&quot;"/>
-                            <TextBox x:Name="FormulaBox" Grid.Row="1" Style="{StaticResource InputTextBox}" Height="60" AcceptsReturn="False" TextWrapping="Wrap"
-                                     VerticalContentAlignment="Top" Text="{Binding Formula, UpdateSourceTrigger=PropertyChanged}"
-                                     PreviewKeyDown="OnFormulaKeyDown" TextChanged="OnFormulaChanged" SelectionChanged="OnFormulaChanged"
-                                     ToolTip="Type { to pick a parameter. Text and {Parameters} are joined as written."/>
-                            <Popup x:Name="SuggestPopup" Grid.Row="1" PlacementTarget="{Binding ElementName=FormulaBox}" Placement="Bottom" StaysOpen="False"
-                                   AllowsTransparency="True">
-                                <ListBox x:Name="SuggestList" Style="{StaticResource InputListBox}" MaxHeight="200" MinWidth="240"
-                                         MouseDoubleClick="OnSuggestDoubleClick"/>
-                            </Popup>
-                            <DockPanel Grid.Row="2" Margin="0,6,0,0">
-                                <Button DockPanel.Dock="Right" Content="Insert" Style="{StaticResource ButtonSecondary}" MinWidth="80" Margin="8,0,0,0" Click="OnInsertClick"
-                                        ToolTip="Insert the chosen parameter at the caret"/>
-                                <ComboBox Style="{StaticResource InputComboBox}" IsEditable="True" IsTextSearchEnabled="True"
-                                          ItemsSource="{Binding Sources}" SelectedItem="{Binding SelectedSource}"/>
-                            </DockPanel>
-                        </Grid>
+                        <!-- One editor per operation, in one cell: only the chosen one is visible. -->
+                        <Grid>
+                            <Grid Visibility="{Binding IsFormula, Converter={StaticResource BoolToVisibility}}">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <CheckBox Grid.Row="0" Content="Evaluate Math Formulas" Style="{StaticResource InputCheckBox}" IsChecked="{Binding EvaluateMath}" Margin="0,0,0,6"
+                                          ToolTip="Work out the maths between quoted text: {Width} * 2 &quot; mm&quot;"/>
+                                <TextBox x:Name="FormulaBox" Grid.Row="1" Style="{StaticResource InputTextBox}" Height="60" AcceptsReturn="False" TextWrapping="Wrap"
+                                         VerticalContentAlignment="Top" Text="{Binding Formula, UpdateSourceTrigger=PropertyChanged}"
+                                         PreviewKeyDown="OnFormulaKeyDown" TextChanged="OnFormulaChanged" SelectionChanged="OnFormulaChanged"
+                                         ToolTip="Type { to pick a parameter. Text and {Parameters} are joined as written."/>
+                                <Popup x:Name="SuggestPopup" Grid.Row="1" PlacementTarget="{Binding ElementName=FormulaBox}" Placement="Bottom" StaysOpen="False"
+                                       AllowsTransparency="True">
+                                    <ListBox x:Name="SuggestList" Style="{StaticResource InputListBox}" MaxHeight="200" MinWidth="240"
+                                             MouseDoubleClick="OnSuggestDoubleClick"/>
+                                </Popup>
+                                <DockPanel Grid.Row="2" Margin="0,6,0,0">
+                                    <Button DockPanel.Dock="Right" Content="Insert" Style="{StaticResource ButtonSecondary}" MinWidth="80" Margin="8,0,0,0" Click="OnInsertClick"
+                                            ToolTip="Insert the chosen parameter at the caret"/>
+                                    <ComboBox Style="{StaticResource InputComboBox}" IsEditable="True" IsTextSearchEnabled="True"
+                                              ItemsSource="{Binding Sources}" SelectedItem="{Binding SelectedSource}"/>
+                                </DockPanel>
+                            </Grid>
 
-                        <Grid Visibility="{Binding IsFindReplace, Converter={StaticResource BoolToVisibility}}">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="12"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
-                            <StackPanel Grid.Column="0">
-                                <TextBlock Text="Find what:" Style="{StaticResource TextCaption}"/>
-                                <TextBox Style="{StaticResource InputTextBox}" Text="{Binding Find, UpdateSourceTrigger=PropertyChanged}"/>
-                            </StackPanel>
-                            <StackPanel Grid.Column="2">
-                                <TextBlock Text="Replace with:" Style="{StaticResource TextCaption}"/>
-                                <TextBox Style="{StaticResource InputTextBox}" Text="{Binding Replace, UpdateSourceTrigger=PropertyChanged}"/>
-                            </StackPanel>
-                        </Grid>
+                            <Grid Visibility="{Binding IsFindReplace, Converter={StaticResource BoolToVisibility}}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="12"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="Find what:" Style="{StaticResource TextCaption}"/>
+                                    <TextBox Style="{StaticResource InputTextBox}" Text="{Binding Find, UpdateSourceTrigger=PropertyChanged}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="Replace with:" Style="{StaticResource TextCaption}"/>
+                                    <TextBox Style="{StaticResource InputTextBox}" Text="{Binding Replace, UpdateSourceTrigger=PropertyChanged}"/>
+                                </StackPanel>
+                            </Grid>
 
-                        <Grid Visibility="{Binding IsAffix, Converter={StaticResource BoolToVisibility}}">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="12"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
-                            <StackPanel Grid.Column="0">
-                                <TextBlock Text="Add Prefix:" Style="{StaticResource TextCaption}"/>
-                                <TextBox Style="{StaticResource InputTextBox}" Text="{Binding Prefix, UpdateSourceTrigger=PropertyChanged}"/>
-                            </StackPanel>
-                            <StackPanel Grid.Column="2">
-                                <TextBlock Text="Add Suffix:" Style="{StaticResource TextCaption}"/>
-                                <TextBox Style="{StaticResource InputTextBox}" Text="{Binding Suffix, UpdateSourceTrigger=PropertyChanged}"/>
-                            </StackPanel>
-                        </Grid>
+                            <Grid Visibility="{Binding IsAffix, Converter={StaticResource BoolToVisibility}}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="12"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="Add Prefix:" Style="{StaticResource TextCaption}"/>
+                                    <TextBox Style="{StaticResource InputTextBox}" Text="{Binding Prefix, UpdateSourceTrigger=PropertyChanged}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="Add Suffix:" Style="{StaticResource TextCaption}"/>
+                                    <TextBox Style="{StaticResource InputTextBox}" Text="{Binding Suffix, UpdateSourceTrigger=PropertyChanged}"/>
+                                </StackPanel>
+                            </Grid>
 
-                        <Grid Visibility="{Binding IsSequence, Converter={StaticResource BoolToVisibility}}">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="12"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
-                            <StackPanel Grid.Column="0">
-                                <TextBlock Text="Start Value (e.g., Door-01):" Style="{StaticResource TextCaption}"/>
-                                <TextBox Style="{StaticResource InputTextBox}" Text="{Binding SequenceStart, UpdateSourceTrigger=PropertyChanged}"/>
-                            </StackPanel>
-                            <StackPanel Grid.Column="2">
-                                <TextBlock Text="Numeric Step Increment:" Style="{StaticResource TextCaption}"/>
-                                <TextBox Style="{StaticResource InputTextBox}" Text="{Binding SequenceStep, UpdateSourceTrigger=PropertyChanged}"/>
-                            </StackPanel>
+                            <Grid Visibility="{Binding IsSequence, Converter={StaticResource BoolToVisibility}}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="12"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="Start Value (e.g., Door-01):" Style="{StaticResource TextCaption}"/>
+                                    <TextBox Style="{StaticResource InputTextBox}" Text="{Binding SequenceStart, UpdateSourceTrigger=PropertyChanged}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="Numeric Step Increment:" Style="{StaticResource TextCaption}"/>
+                                    <TextBox Style="{StaticResource InputTextBox}" Text="{Binding SequenceStep, UpdateSourceTrigger=PropertyChanged}"/>
+                                </StackPanel>
+                            </Grid>
                         </Grid>
                     </StackPanel>
                 </Expander>
