@@ -58,18 +58,17 @@ public sealed partial class CheckList<T> : ObservableObject
     {
         ArgumentNullException.ThrowIfNull(rows);
         var list = keepOrder ? rows.ToList() : rows.OrderBy(r => r.Label, NaturalComparer.Instance).ToList();
-        using (View.DeferRefresh())
+        // No DeferRefresh here: a CollectionView throws if its source changes while a
+        // refresh is deferred, which left the list holding only the first row.
+        foreach (var old in _items)
         {
-            foreach (var old in _items)
-            {
-                old.PropertyChanged -= OnRowChanged; // Clear() reports no OldItems.
-            }
+            old.PropertyChanged -= OnRowChanged; // Clear() reports no OldItems.
+        }
 
-            _items.Clear();
-            foreach (var row in list)
-            {
-                _items.Add(row);
-            }
+        _items.Clear();
+        foreach (var row in list)
+        {
+            _items.Add(row);
         }
 
         OnCheckedChanged();

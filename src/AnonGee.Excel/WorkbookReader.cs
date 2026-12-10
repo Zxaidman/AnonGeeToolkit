@@ -45,17 +45,17 @@ public static class WorkbookReader
             throw new NotSupportedException("Legacy .xls workbooks cannot be read. Save the file as .xlsx or .xlsm in Excel and try again.");
         }
 
-        // FileShare.ReadWrite so a workbook that is open in Excel can still be read.
-        var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
-        try
+        // FileShare.ReadWrite so a workbook that is open in Excel can still be read. The file is
+        // copied to memory and closed at once: XLWorkbook does not dispose a stream it is given,
+        // so reading straight from the FileStream kept the file locked.
+        var buffer = new MemoryStream();
+        using (var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
         {
-            return new XLWorkbook(stream);
+            file.CopyTo(buffer);
         }
-        catch
-        {
-            stream.Dispose();
-            throw;
-        }
+
+        buffer.Position = 0;
+        return new XLWorkbook(buffer);
     }
 
     private static List<IReadOnlyList<string>> ReadSheet(IXLWorksheet sheet)
