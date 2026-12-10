@@ -7,8 +7,7 @@ namespace AnonGee.App.Ribbon.Features;
 
 /// <summary>
 /// Ribbon buttons of the StrucBIM stack in AnonGee.Features.Structural (AutoLevel has its own
-/// fragment). <see cref="RibbonLayout"/> decides where they sit; pyRevit placed them on the
-/// Essential panel, StrucBIM stack, in the order Convert Floor, Draw Floor, Round Element Distance.
+/// fragment). <see cref="RibbonLayout"/> decides where they sit.
 /// </summary>
 internal static class StructuralRibbon
 {
@@ -56,4 +55,8 @@ internal static class StructuralRibbon
         + "  • Joined elements (core walls) move together as one rigid set, or not at all.\n"
         + "  • Touching pairs and shifts beyond the maximum are reported, never moved.",
         Icons);
+
+    /// <summary>Draw Floor and Convert Slab behind one split button.</summary>
+    public static SplitEntry Floors { get; } =
+        new("Floors", "Floors", ToolIcons.AssemblyName, [DrawFloor, ConvertFloor], IconKey: "DrawFloor");
 }

@@ -45,6 +45,9 @@ of view of someone using the thing rather than someone reading the diff:
   exception"). Theme files looked up colours and sizes defined in sibling files, which only
   works when a WPF Application exists; Revit has none. Each theme file now merges what it uses
   through `ThemePart`, loaded once and shared.
+- Ribbon reorganised into panels in work order: Model, Structure, Views, Document, and Labs for
+  tools still in development. Related tools share split buttons (Floors, Rebar Visibility,
+  Filter Parameter, BIM Generation) or pulldowns (Joins, Excel Bridge).
 - Tests: every theme file's references are checked statically, and a new Windows test project
   (`tests/AnonGee.UI.Tests`) opens every style and tool window offscreen in both palettes.
 

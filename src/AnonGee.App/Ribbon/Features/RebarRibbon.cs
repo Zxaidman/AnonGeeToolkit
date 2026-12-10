@@ -6,17 +6,15 @@ using AnonGee.Features.Rebar.Resources;
 namespace AnonGee.App.Ribbon.Features;
 
 /// <summary>
-/// Ribbon buttons of AnonGee.Features.Rebar. <see cref="RibbonLayout"/> decides where they sit:
-/// the Rebar pulldown in the Essential panel's first stack (before Bulk Rename and Bulk Delete),
-/// and BBS Generator in the Dev panel's first stack (before Extract Template).
+/// Ribbon buttons of AnonGee.Features.Rebar. <see cref="RibbonLayout"/> decides where they sit;
+/// this file only defines them (text, command, tooltip from bundle.yaml, icon).
 /// </summary>
 internal static class RebarRibbon
 {
     private const string Icons = ToolIcons.AssemblyName;
 
-    public static PulldownEntry Rebar { get; } = new("RebarPulldown", "Rebar", "Rebar visibility tools.", Icons,
-    [
-        new ButtonEntry(CopyRebarVisibilityWindow.ToolKey, "Copy Rebar Visibility", typeof(CopyRebarVisibilityCommand),
+    public static ButtonEntry CopyRebarVisibility { get; } =
+        new(CopyRebarVisibilityWindow.ToolKey, "Copy Rebar Visibility", typeof(CopyRebarVisibilityCommand),
             "Copy rebar visibility settings from one view to multiple target views.",
             "Copies the hidden/unhidden state and the Unobscured setting of every rebar in the model.\n\n"
             + "How to use\n"
@@ -26,15 +24,20 @@ internal static class RebarRibbon
             + "Notes\n"
             + "  • Plans, ceiling plans, structural plans, sections, elevations and 3D views are listed.\n"
             + "  • The window stays open while you work in the model.",
-            Icons),
-        new ButtonEntry(ObscuredRebarWindow.ToolKey, "Obscured Rebar", typeof(ObscuredRebarCommand),
+            Icons);
+
+    public static ButtonEntry ObscuredRebar { get; } =
+        new(ObscuredRebarWindow.ToolKey, "Obscured Rebar", typeof(ObscuredRebarCommand),
             "Set rebars as Unobscured across selected views.",
             "If rebars are pre-selected, applies only to the selection. Otherwise operates on all rebars in the document.\n\n"
             + "Also sets view detail level: Fine for 3D views (rebar then shows solid), Medium for plan, "
             + "section and elevation views (skipped when a view template is assigned).\n\n"
             + "The window stays open; Refresh re-reads the selection.",
-            Icons),
-    ]);
+            Icons);
+
+    /// <summary>Copy Rebar Visibility and Obscured Rebar behind one split button.</summary>
+    public static SplitEntry RebarVisibility { get; } =
+        new("RebarVisibility", "Rebar\nVisibility", Icons, [CopyRebarVisibility, ObscuredRebar], IconKey: "RebarPulldown");
 
     public static ButtonEntry BbsGenerator { get; } = new(BbsGeneratorWindow.ToolKey, "BBS\nGenerator", typeof(BbsGeneratorCommand),
         "Bar Bending Schedule Generator.",

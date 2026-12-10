@@ -8,8 +8,6 @@ namespace AnonGee.App.Ribbon.Features;
 /// <summary>
 /// Ribbon buttons of AnonGee.Features.Filters. <see cref="RibbonLayout"/> decides where
 /// they sit; this file only defines them (text, command, tooltip from bundle.yaml, icon).
-/// Intended placement: Advance panel [FilterParameter split, ParameterCombine]; Dev panel
-/// FilterViewManager as a large button at the end.
 /// </summary>
 internal static class FiltersRibbon
 {
