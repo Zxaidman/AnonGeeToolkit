@@ -9,7 +9,9 @@ public class BulkDeleteViewModelTests
     {
         var repo = new FakeRepository("AG-Hidden", "AG-Center", "Thin Lines");
         var dialogs = new FakeDialogs(confirm);
-        var vm = new BulkDeleteViewModel(BulkTarget.LineStyles, repo, dialogs);
+        var picker = new BulkTargetPicker(new MemorySettings(), info => info.CanDelete);
+        picker.Select(BulkTarget.LineStyles);
+        var vm = new BulkDeleteViewModel(repo, dialogs, picker);
         await vm.LoadCommand.ExecuteAsync(null);
         return (vm, repo, dialogs);
     }
@@ -25,15 +27,38 @@ public class BulkDeleteViewModelTests
     }
 
     [Fact]
-    public async Task Select_all_ticks_only_rows_the_search_shows()
+    public async Task Worksets_are_not_offered()
     {
         var (vm, _, _) = await LoadedAsync();
 
-        vm.List.SearchText = "ag-";
-        vm.List.SelectAllCommand.Execute(null);
+        Assert.DoesNotContain(vm.Picker.Options, o => o.Info.Target == BulkTarget.Worksets);
+    }
 
-        Assert.Equal(2, vm.List.Items.Count(i => i.IsChecked));
-        Assert.Equal("2 of 3 selected", vm.List.CountText);
+    [Fact]
+    public async Task Ticked_items_show_what_depends_on_them()
+    {
+        var (vm, repo, _) = await LoadedAsync();
+        repo.Impacts[1] = new ItemImpact(12, 0, "12 Lines");
+
+        vm.List.Items.Single(i => i.Label == "AG-Hidden").IsChecked = true;
+        vm.List.Items.Single(i => i.Label == "Thin Lines").IsChecked = true;
+        await vm.UpdateImpactAsync();
+
+        Assert.Equal(["12 Lines", "Not used"], vm.Preview.Select(r => r.Impact));
+        Assert.Equal("2 line styles ticked · 1 in use · 12 elements would go with them", vm.PreviewText);
+    }
+
+    [Fact]
+    public async Task Untick_in_use_keeps_only_unused_items()
+    {
+        var (vm, repo, _) = await LoadedAsync();
+        repo.Impacts[1] = new ItemImpact(3, 0, "3 Lines");
+        vm.List.SelectAllCommand.Execute(null);
+        await vm.UpdateImpactAsync();
+
+        vm.UntickInUseCommand.Execute(null);
+
+        Assert.Equal([2L, 3L], vm.List.CheckedValues.Order());
     }
 
     [Fact]
@@ -59,7 +84,7 @@ public class BulkDeleteViewModelTests
     }
 
     [Fact]
-    public async Task Delete_removes_ticked_items_and_reloads()
+    public async Task Delete_removes_ticked_items_reloads_and_ranks_the_type_higher()
     {
         var (vm, repo, _) = await LoadedAsync();
         vm.List.Items.Single(i => i.Label == "Thin Lines").IsChecked = true;

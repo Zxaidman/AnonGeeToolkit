@@ -40,6 +40,17 @@ of view of someone using the thing rather than someone reading the diff:
 ## Unreleased — C# add-in 3.0.0-alpha.1
 
 ### 3.0.0-alpha.3 (C# add-in)
+- Bulk Rename and Bulk Delete are one button each (the six per-kind buttons are gone). Pick
+  the element type from a drop-down that lists your three most used first; the tools now
+  cover views, sheets, families, family types, levels, grids, rooms, materials, view
+  filters, view templates, line and fill patterns, line styles, worksets (rename only) and
+  parameters. Bulk Rename stacks rules in cards (find and replace, prefix and suffix, case,
+  running number) with a live before/after preview that flags duplicates; type names only
+  need to be unique within their family. Bulk Delete lists what each ticked item takes with
+  it and where it is used, can untick everything in use, and deletes in one transaction.
+- Theme 1.2.1: Revit-native density. Body text is Segoe UI 9 pt (12 DIP, as Revit's
+  Properties palette), controls are 26 DIP tall, table rows 22, with tighter padding on
+  buttons, inputs, cards, tags, the window frame and the title bar.
 - Theme 1.2.0, after Akshad's first look in Revit: body text is Segoe UI 13 (it read as too
   thin), the dark palette follows Revit's blue-grey with softer contrast, and windows draw
   their own title bar with minimise / maximise / close instead of the white Windows one.

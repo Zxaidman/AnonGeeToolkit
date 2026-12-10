@@ -20,8 +20,19 @@ internal sealed class FakeRepository(params string[] names) : IBulkTargetReposit
 
     public DocumentKey ActiveModel { get; set; } = Model;
 
-    public Task<BulkSnapshot> LoadAsync(BulkTarget target) =>
-        Task.FromResult(new BulkSnapshot(ActiveModel, Items.OrderBy(i => i.Name, StringComparer.OrdinalIgnoreCase).ToList()));
+    public Task<BulkSnapshot> LoadAsync(BulkTarget target)
+    {
+        LastTarget = target;
+        return Task.FromResult(new BulkSnapshot(ActiveModel, Items.OrderBy(i => i.Name, StringComparer.OrdinalIgnoreCase).ToList()));
+    }
+
+    /// <summary>Impact by id; anything not listed is unused.</summary>
+    public Dictionary<long, ItemImpact> Impacts { get; } = [];
+
+    public BulkTarget? LastTarget { get; private set; }
+
+    public Task<IReadOnlyDictionary<long, ItemImpact>> InspectAsync(BulkTarget target, DocumentKey document, IReadOnlyCollection<long> ids) =>
+        Task.FromResult<IReadOnlyDictionary<long, ItemImpact>>(ids.ToDictionary(id => id, id => Impacts.GetValueOrDefault(id, ItemImpact.None)));
 
     public Task<OperationSummary> DeleteAsync(BulkTarget target, DocumentKey document, IReadOnlyCollection<long> ids)
     {
@@ -84,3 +95,4 @@ internal sealed class FakeDialogs(bool answer) : IDialogService
 
     public string? PickFolder(string title, string? initialDirectory = null) => throw new NotSupportedException();
 }
+

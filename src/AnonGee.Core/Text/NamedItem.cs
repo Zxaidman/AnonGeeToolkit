@@ -9,4 +9,8 @@ namespace AnonGee.Core.Text;
 /// </remarks>
 /// <param name="Id">The element id value.</param>
 /// <param name="Name">The element name as the model shows it.</param>
-public sealed record NamedItem(long Id, string Name);
+/// <param name="Detail">
+/// Secondary text: view type, family, sheet number. Names are unique within one detail
+/// when the kind's names are unique per family (see <see cref="NameScope"/>).
+/// </param>
+public sealed record NamedItem(long Id, string Name, string Detail = "");

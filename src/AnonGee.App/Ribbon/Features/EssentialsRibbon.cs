@@ -17,31 +17,32 @@ internal static class EssentialsRibbon
 {
     private const string Icons = ToolIcons.AssemblyName;
 
-    public static PulldownEntry BulkRename { get; } = Pulldown("BulkRename", "Bulk Rename", "Find and replace in many names at once.",
-    [
-        RenameButton(BulkTarget.LineStyles, typeof(BulkRenameLineStylesCommand),
-            "Bulk find-and-replace across all Line Style (Lines subcategory) names.",
-            "Built-in or system line styles that cannot be renamed are skipped and reported."),
-        RenameButton(BulkTarget.LinePatterns, typeof(BulkRenameLinePatternsCommand),
-            "Bulk find-and-replace across all Line Pattern names in the model.",
-            "System-locked or duplicate-name patterns are skipped and reported."),
-        RenameButton(BulkTarget.FillPatterns, typeof(BulkRenameFillPatternsCommand),
-            "Bulk find-and-replace across all Fill Pattern names in the model.",
-            "System-locked or duplicate-name patterns are skipped and reported."),
-    ]);
+    public static ButtonEntry BulkRename { get; } = new(BulkRenameCommand.Key, "Bulk Rename", typeof(BulkRenameCommand),
+        "Rename many views, sheets, types, levels, materials, patterns and more at once.",
+        "How to use\n"
+        + "  1. Pick the element type (your three most used are listed first) and tick the names.\n"
+        + "  2. Set rules in the cards: find and replace, prefix and suffix, case, running number.\n"
+        + "  3. The preview shows every current and new name as you type.\n"
+        + "  4. Click Rename: everything in the preview changes in one step (one Ctrl+Z).\n\n"
+        + "Notes\n"
+        + "  • Names that would duplicate an existing name are shown and skipped, not attempted.\n"
+        + "  • Type names only need to be unique within their family; room names may repeat.\n"
+        + "  • System items Revit will not rename (built-in line styles, shared parameters) are skipped and counted.\n"
+        + "  • The window stays open while you work in the model.",
+        Icons);
 
-    public static PulldownEntry BulkDelete { get; } = Pulldown("BulkDelete", "Bulk Delete", "Delete many unused styles and patterns at once.",
-    [
-        DeleteButton(BulkTarget.LineStyles, typeof(BulkDeleteLineStylesCommand),
-            "Bulk delete Line Styles (Lines subcategory) from the model.",
-            "Built-in or in-use line styles that cannot be deleted are skipped and reported."),
-        DeleteButton(BulkTarget.LinePatterns, typeof(BulkDeleteLinePatternsCommand),
-            "Bulk delete Line Patterns from the model.",
-            "System-locked or in-use patterns are skipped and reported."),
-        DeleteButton(BulkTarget.FillPatterns, typeof(BulkDeleteFillPatternsCommand),
-            "Bulk delete Fill Patterns from the model.",
-            "System-locked or in-use patterns are skipped and reported."),
-    ]);
+    public static ButtonEntry BulkDelete { get; } = new(BulkDeleteCommand.Key, "Bulk Delete", typeof(BulkDeleteCommand),
+        "Delete many views, sheets, types, filters, patterns and more at once, seeing what depends on them.",
+        "How to use\n"
+        + "  1. Pick the element type (your three most used are listed first) and tick the items.\n"
+        + "  2. The right side lists what each ticked item takes with it (instances, views) and where it is used.\n"
+        + "  3. Untick in use keeps only items nothing depends on: tick All, then Untick in use, to purge.\n"
+        + "  4. Click Delete Ticked and confirm: everything goes in one step (one Ctrl+Z).\n\n"
+        + "Notes\n"
+        + "  • Built-in items, the open view and the last view of a model are skipped and counted.\n"
+        + "  • Worksets are rename-only.\n"
+        + "  • The window stays open while you work in the model.",
+        Icons);
 
     public static ButtonEntry ToggleRevitLinks { get; } = new("ToggleRevitLinks", "Toggle\nLinks", typeof(ToggleRevitLinksCommand),
         "Shows or hides linked Revit models in the active view.",
@@ -119,33 +120,4 @@ internal static class EssentialsRibbon
     /// <summary>Join Priority and Unjoin by Category in one drop-down.</summary>
     public static PulldownEntry Joins { get; } = new("Joins", "Joins", "Set which category cuts which, or remove joins by category.",
         Icons, [JoinPriority, UnjoinByCategory], IconKey: "JoinPriority");
-
-    private static PulldownEntry Pulldown(string key, string text, string toolTip, IReadOnlyList<ButtonEntry> buttons) =>
-        new(key, text, toolTip, Icons, buttons);
-
-    private static ButtonEntry RenameButton(BulkTarget target, Type command, string summary, string skipNote) =>
-        new($"BulkRename.{target}", BulkTargetInfo.For(target).Title, command, summary,
-            "How to use\n"
-            + "  1. Enter the text to find and the replacement text.\n"
-            + "  2. Turn on Match case if the search should be case-sensitive.\n"
-            + "  3. The footer shows a live match count as you type.\n"
-            + "  4. Click Rename: every matching name changes in one transaction.\n\n"
-            + "Notes\n"
-            + "  • Leave Replace empty to delete the found text from names.\n"
-            + "  • Renames that would duplicate an existing name are reported, not attempted.\n"
-            + $"  • {skipNote}\n"
-            + "  • The window stays open while you work in the model.",
-            Icons);
-
-    private static ButtonEntry DeleteButton(BulkTarget target, Type command, string summary, string skipNote) =>
-        new($"BulkDelete.{target}", BulkTargetInfo.For(target).Title, command, summary,
-            "How to use\n"
-            + "  1. Search and tick the items to remove (All and None help).\n"
-            + "  2. The footer shows a live \"selected of total\" count.\n"
-            + "  3. Click Delete Selected and confirm: everything ticked goes in one transaction.\n\n"
-            + "Notes\n"
-            + "  • Destructive: only Ctrl+Z brings deleted items back.\n"
-            + $"  • {skipNote}\n"
-            + "  • The window stays open while you work in the model.",
-            Icons);
 }

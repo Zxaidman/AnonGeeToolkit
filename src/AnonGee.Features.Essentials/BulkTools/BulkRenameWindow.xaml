@@ -1,4 +1,8 @@
-<win:ToolWindow Kind="Picker" x:Class="AnonGee.Features.Essentials.BulkTools.BulkRenameWindow"
+<!--
+  Bulk Rename (Workspace): element type and names on the left, rule cards in the middle,
+  live before/after preview on the right. Nothing scrolls but the two lists.
+-->
+<win:ToolWindow Kind="Workspace" x:Class="AnonGee.Features.Essentials.BulkTools.BulkRenameWindow"
                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                 xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -11,61 +15,161 @@
                 d:DataContext="{d:DesignInstance Type=local:BulkRenameViewModel}"
                 Title="{Binding Title}">
     <win:ToolWindow.Resources>
-        <conv:EmptyToVisibleConverter x:Key="EmptyToVisible"/>
+        <conv:EnumToBoolConverter x:Key="EnumToBool"/>
     </win:ToolWindow.Resources>
     <ctl:ToolFrame Header="{Binding Title}" Status="{Binding Status}" IsBusy="{Binding IsBusy}">
         <ctl:ToolFrame.Footer>
             <StackPanel Orientation="Horizontal">
-                <TextBlock Text="{Binding CountText}" Style="{StaticResource TextCaption}" VerticalAlignment="Center" Margin="12,0"/>
                 <Button Content="Close" Style="{StaticResource ButtonGhost}" MinWidth="80" Click="OnCloseClick" IsCancel="True"/>
+                <Button Content="Rename" Style="{StaticResource ButtonPrimary}" MinWidth="120" Margin="8,0,0,0"
+                        Command="{Binding RenameCommand}" ToolTip="Rename every row of the preview in one step (one Undo)"/>
             </StackPanel>
         </ctl:ToolFrame.Footer>
         <Grid>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="*"/>
-                    <RowDefinition Height="Auto"/>
-                </Grid.RowDefinitions>
-    
-                <TextBlock Grid.Row="0" Text="Find &amp; Replace" Style="{StaticResource TextH3}" Margin="0,0,0,10"/>
-    
-                <TextBlock Grid.Row="1" Text="Existing names (reference)" Style="{StaticResource TextCaption}" Margin="0,0,0,4"/>
-                <ComboBox Grid.Row="2" Style="{StaticResource InputComboBox}" ItemsSource="{Binding Names}"
-                          Margin="0,0,0,12" ToolTip="Every current name, for reference"/>
-    
-                <TextBlock Grid.Row="3" Text="Find text" Style="{StaticResource TextCaption}" Margin="0,0,0,4"/>
-                <Grid Grid.Row="4" Margin="0,0,0,8">
-                    <TextBox Style="{StaticResource InputTextBox}" AutomationProperties.Name="Find text"
-                             Text="{Binding FindText, UpdateSourceTrigger=PropertyChanged}"/>
-                    <TextBlock Text="Text to find in names..." IsHitTestVisible="False" Margin="10,0" VerticalAlignment="Center"
-                               FontFamily="{StaticResource FontSans}" FontSize="{StaticResource FontSizeBody}"
-                               Foreground="{StaticResource BrushMidGrey}"
-                               Visibility="{Binding FindText, Converter={StaticResource EmptyToVisible}}"/>
-                </Grid>
-    
-                <TextBlock Grid.Row="5" Text="Replace with" Style="{StaticResource TextCaption}" Margin="0,0,0,4"/>
-                <Grid Grid.Row="6" Margin="0,0,0,10">
-                    <TextBox Style="{StaticResource InputTextBox}" AutomationProperties.Name="Replace with"
-                             Text="{Binding ReplaceText, UpdateSourceTrigger=PropertyChanged}"/>
-                    <TextBlock Text="Leave empty to delete the found text..." IsHitTestVisible="False" Margin="10,0"
-                               VerticalAlignment="Center" FontFamily="{StaticResource FontSans}"
-                               FontSize="{StaticResource FontSizeBody}" Foreground="{StaticResource BrushMidGrey}"
-                               Visibility="{Binding ReplaceText, Converter={StaticResource EmptyToVisible}}"/>
-                </Grid>
-    
-                <CheckBox Grid.Row="7" Style="{StaticResource InputCheckBox}" Content="Match case"
-                          IsChecked="{Binding MatchCase}" ToolTip="When on, the search is case-sensitive"/>
-    
-                <Button Grid.Row="9" Content="Rename" Style="{StaticResource ButtonPrimary}" MinWidth="140"
-                        HorizontalAlignment="Right" Command="{Binding RenameCommand}"
-                        ToolTip="Rename every matching item"/>
-            </Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="5*" MinWidth="240"/>
+                <ColumnDefinition Width="12"/>
+                <ColumnDefinition Width="6*" MinWidth="300"/>
+                <ColumnDefinition Width="12"/>
+                <ColumnDefinition Width="7*" MinWidth="280"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- 1. What to rename -->
+            <DockPanel Grid.Column="0">
+                <local:BulkTargetSelector DockPanel.Dock="Top" DataContext="{Binding Picker}" Margin="0,0,0,10"/>
+                <ctl:CheckListBox DataContext="{Binding List}" SearchHint="Search names..."/>
+            </DockPanel>
+
+            <!-- 2. Rules, applied top to bottom -->
+            <StackPanel Grid.Column="2">
+                <Expander Header="Find and replace" Style="{StaticResource CardExpander}" IsExpanded="True">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="8"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <TextBlock Text="Find" Style="{StaticResource TextCaption}" Margin="0,0,0,3"/>
+                        <TextBlock Grid.Column="2" Text="Replace with" Style="{StaticResource TextCaption}" Margin="0,0,0,3"/>
+                        <TextBox Grid.Row="1" Style="{StaticResource InputTextBox}" AutomationProperties.Name="Find"
+                                 Text="{Binding FindText, UpdateSourceTrigger=PropertyChanged}"/>
+                        <TextBox Grid.Row="1" Grid.Column="2" Style="{StaticResource InputTextBox}" AutomationProperties.Name="Replace with"
+                                 Text="{Binding ReplaceText, UpdateSourceTrigger=PropertyChanged}"
+                                 ToolTip="Leave empty to remove the found text"/>
+                        <CheckBox Grid.Row="2" Content="Match case" Style="{StaticResource InputCheckBox}" Margin="0,6,0,0"
+                                  IsChecked="{Binding MatchCase}"/>
+                    </Grid>
+                </Expander>
+
+                <Expander Header="Prefix and suffix" Style="{StaticResource CardExpander}" IsExpanded="True">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="8"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <TextBlock Text="Prefix" Style="{StaticResource TextCaption}" Margin="0,0,0,3"/>
+                        <TextBlock Grid.Column="2" Text="Suffix" Style="{StaticResource TextCaption}" Margin="0,0,0,3"/>
+                        <TextBox Grid.Row="1" Style="{StaticResource InputTextBox}" AutomationProperties.Name="Prefix"
+                                 Text="{Binding Prefix, UpdateSourceTrigger=PropertyChanged}"/>
+                        <TextBox Grid.Row="1" Grid.Column="2" Style="{StaticResource InputTextBox}" AutomationProperties.Name="Suffix"
+                                 Text="{Binding Suffix, UpdateSourceTrigger=PropertyChanged}"/>
+                    </Grid>
+                </Expander>
+
+                <Expander Header="Case" Style="{StaticResource CardExpander}" IsExpanded="True">
+                    <WrapPanel>
+                        <RadioButton Content="Keep" Style="{StaticResource TagRadio}" GroupName="RenameCase"
+                                     IsChecked="{Binding Case, Converter={StaticResource EnumToBool}, ConverterParameter=Keep}"/>
+                        <RadioButton Content="UPPER" Style="{StaticResource TagRadio}" GroupName="RenameCase"
+                                     IsChecked="{Binding Case, Converter={StaticResource EnumToBool}, ConverterParameter=Upper}"/>
+                        <RadioButton Content="lower" Style="{StaticResource TagRadio}" GroupName="RenameCase"
+                                     IsChecked="{Binding Case, Converter={StaticResource EnumToBool}, ConverterParameter=Lower}"/>
+                        <RadioButton Content="Title Case" Style="{StaticResource TagRadio}" GroupName="RenameCase"
+                                     IsChecked="{Binding Case, Converter={StaticResource EnumToBool}, ConverterParameter=Title}"/>
+                    </WrapPanel>
+                </Expander>
+
+                <Expander Header="Renumber" Style="{StaticResource CardExpander}" IsExpanded="True">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="8"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="8"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="8"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <CheckBox Grid.ColumnSpan="7" Content="Add a running number, in list order" Style="{StaticResource InputCheckBox}"
+                                  IsChecked="{Binding Renumber}" Margin="0,0,0,6"/>
+                        <TextBlock Grid.Row="1" Text="Start" Style="{StaticResource TextCaption}" Margin="0,0,0,3"/>
+                        <TextBlock Grid.Row="1" Grid.Column="2" Text="Step" Style="{StaticResource TextCaption}" Margin="0,0,0,3"/>
+                        <TextBlock Grid.Row="1" Grid.Column="4" Text="Digits" Style="{StaticResource TextCaption}" Margin="0,0,0,3"/>
+                        <TextBlock Grid.Row="1" Grid.Column="6" Text="Separator" Style="{StaticResource TextCaption}" Margin="0,0,0,3"/>
+                        <TextBox Grid.Row="2" Style="{StaticResource InputTextBox}" AutomationProperties.Name="Start"
+                                 Text="{Binding Start, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding Renumber}"/>
+                        <TextBox Grid.Row="2" Grid.Column="2" Style="{StaticResource InputTextBox}" AutomationProperties.Name="Step"
+                                 Text="{Binding Step, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding Renumber}"/>
+                        <TextBox Grid.Row="2" Grid.Column="4" Style="{StaticResource InputTextBox}" AutomationProperties.Name="Digits"
+                                 Text="{Binding Digits, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding Renumber}"/>
+                        <TextBox Grid.Row="2" Grid.Column="6" Style="{StaticResource InputTextBox}" AutomationProperties.Name="Separator"
+                                 Text="{Binding Separator, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding Renumber}"/>
+                        <WrapPanel Grid.Row="3" Grid.ColumnSpan="7" Margin="0,8,0,0" IsEnabled="{Binding Renumber}">
+                            <RadioButton Content="Number after name" Style="{StaticResource TagRadio}" GroupName="RenameNumberAt"
+                                         IsChecked="{Binding NumberAt, Converter={StaticResource EnumToBool}, ConverterParameter=After}"/>
+                            <RadioButton Content="Number before name" Style="{StaticResource TagRadio}" GroupName="RenameNumberAt"
+                                         IsChecked="{Binding NumberAt, Converter={StaticResource EnumToBool}, ConverterParameter=Before}"/>
+                        </WrapPanel>
+                    </Grid>
+                </Expander>
+            </StackPanel>
+
+            <!-- 3. Live preview: exactly what Rename will do -->
+            <DockPanel Grid.Column="4">
+                <TextBlock DockPanel.Dock="Top" Text="Preview" Style="{StaticResource TextH3}" Margin="0,0,0,2"/>
+                <TextBlock DockPanel.Dock="Top" Text="{Binding PreviewText}" Style="{StaticResource TextCaption}" Margin="0,0,0,8"
+                           TextTrimming="CharacterEllipsis"/>
+                <DataGrid ItemsSource="{Binding Preview}" AutoGenerateColumns="False" IsReadOnly="True"
+                          HeadersVisibility="Column" GridLinesVisibility="Horizontal" EnableRowVirtualization="True">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Current name" Binding="{Binding OldName}" Width="*"/>
+                        <DataGridTextColumn Header="New name" Binding="{Binding NewName}" Width="*"/>
+                        <DataGridTemplateColumn Header="" Width="Auto">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <ContentControl Content="{Binding State}" Margin="4,0">
+                                        <ContentControl.Style>
+                                            <Style TargetType="ContentControl" BasedOn="{StaticResource Tag}">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsConflict}" Value="True">
+                                                        <Setter Property="Foreground" Value="{StaticResource AG.Brush.Status.Danger}"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </ContentControl.Style>
+                                    </ContentControl>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </DockPanel>
+        </Grid>
     </ctl:ToolFrame>
 </win:ToolWindow>
