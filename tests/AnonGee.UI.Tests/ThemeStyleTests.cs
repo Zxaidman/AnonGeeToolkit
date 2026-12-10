@@ -1,4 +1,3 @@
-using System.IO.Packaging;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -9,8 +8,6 @@ namespace AnonGee.UI.Tests;
 /// <summary>Every style in the theme resolves its resources and can be applied, in both palettes.</summary>
 public class ThemeStyleTests
 {
-    static ThemeStyleTests() => _ = PackUriHelper.UriSchemePack; // registers pack://
-
     /// <summary>Styles for parts that only live inside a parent control; the parent's test covers them.</summary>
     private static readonly HashSet<Type> HostedParts =
     [

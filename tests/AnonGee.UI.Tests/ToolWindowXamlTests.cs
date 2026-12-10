@@ -1,4 +1,3 @@
-using System.IO.Packaging;
 
 namespace AnonGee.UI.Tests;
 
@@ -9,8 +8,6 @@ namespace AnonGee.UI.Tests;
 /// </summary>
 public class ToolWindowXamlTests
 {
-    static ToolWindowXamlTests() => _ = PackUriHelper.UriSchemePack; // registers pack://
-
     public static TheoryData<string> Files()
     {
         var data = new TheoryData<string>();

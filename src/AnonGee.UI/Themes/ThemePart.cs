@@ -68,7 +68,13 @@ public sealed class ThemePart : ResourceDictionary
                 "Palette" => variant == ThemeVariant.Dark ? "Colors.Dark.xaml" : "Colors.Light.xaml",
                 _ => part + ".xaml",
             };
-            dictionary = new ResourceDictionary { Source = new Uri($"pack://application:,,,/AnonGee.UI;component/Themes/{file}", UriKind.Absolute) };
+            // LoadComponent reads the compiled BAML straight from this assembly. Unlike
+            // Source = "pack://...", it does not depend on the pack:// scheme having been
+            // registered by someone else first (a WPF Application, or earlier XAML), which is
+            // not guaranteed inside Revit or a test host.
+            var uri = new Uri($"/AnonGee.UI;component/Themes/{file}", UriKind.Relative);
+            dictionary = Application.LoadComponent(uri) as ResourceDictionary
+                ?? throw new InvalidOperationException($"Themes/{file} is not a ResourceDictionary.");
             _cache[(part, variant)] = dictionary;
             if (part == "Palette")
             {
