@@ -40,6 +40,17 @@ of view of someone using the thing rather than someone reading the diff:
 ## Unreleased — C# add-in 3.0.0-alpha.1
 
 ### Added (minor)
+- **Sheet Manager** (Labs, new project `AnonGee.Features.Documentation`). One modeless window
+  with two tabs. *Sheets from Excel*: export the model's sheets to a workbook (Sheet Number,
+  Sheet Name, Title Block, Views, then one column per sheet or title-block parameter), edit or
+  add rows, open it back and see what each row does (create, update, unchanged, error) before
+  one Apply creates sheets, changes names and title blocks, fills title-block values and places
+  views in rows inside the title block. *Align viewports*: line the same view type up across
+  sheets by model origin (grids match), box centre or a corner. Every run is one Ctrl+Z.
+  Shared pieces: `AnonGee.Core.Tables.HeaderedTable` / `WorkbookReader.ReadTable` (read a
+  worksheet by column name), `AnonGee.Core.Sheets` (planner, viewport layout and alignment)
+  and `AnonGee.Revit.Sheets` (title blocks, placing and moving viewports). Guide:
+  `docs/tools/sheet-manager.md`.
 - Parameter Sync with Excel (Labs). Export a schedule's or a category's parameters to an
   .xlsx, edit it in Excel, and import it back through a preview that lists every change,
   conflict and problem before anything is written; Apply writes the ticked lines in one

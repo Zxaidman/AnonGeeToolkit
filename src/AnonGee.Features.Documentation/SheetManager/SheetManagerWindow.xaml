@@ -1,0 +1,206 @@
+<!--
+  Sheet Manager (Workspace): two tabs, one main action that follows the tab.
+    Sheets from Excel: workbook, options and export cards on the left; what each row will do on the right.
+    Align viewports:  reference and anchor cards on the left; the sheets whose viewport will move on the right.
+  Nothing scrolls but the preview table and the sheet list.
+-->
+<win:ToolWindow Kind="Workspace" x:Class="AnonGee.Features.Documentation.SheetManager.SheetManagerWindow"
+                xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                xmlns:local="clr-namespace:AnonGee.Features.Documentation.SheetManager"
+                xmlns:win="clr-namespace:AnonGee.UI.Windows;assembly=AnonGee.UI"
+                xmlns:ctl="clr-namespace:AnonGee.UI.Controls;assembly=AnonGee.UI"
+                xmlns:conv="clr-namespace:AnonGee.UI.Converters;assembly=AnonGee.UI"
+                mc:Ignorable="d"
+                d:DataContext="{d:DesignInstance Type=local:SheetManagerViewModel}"
+                Title="{Binding Title}">
+    <win:ToolWindow.Resources>
+        <conv:EnumToBoolConverter x:Key="EnumToBool"/>
+    </win:ToolWindow.Resources>
+    <ctl:ToolFrame Header="{Binding Title}" Status="{Binding Status}" IsBusy="{Binding IsBusy}">
+        <ctl:ToolFrame.Footer>
+            <StackPanel Orientation="Horizontal">
+                <Button Content="Reload model" Style="{StaticResource ButtonGhost}" MinWidth="100" Command="{Binding LoadCommand}"
+                        ToolTip="Read sheets, views and title blocks again after changing the model"/>
+                <Button Content="Close" Style="{StaticResource ButtonGhost}" MinWidth="80" Margin="8,0,0,0" Click="OnCloseClick" IsCancel="True"/>
+                <Button Content="{Binding PrimaryText}" Style="{StaticResource ButtonPrimary}" MinWidth="110" Margin="8,0,0,0"
+                        Command="{Binding RunCommand}" ToolTip="{Binding PrimaryToolTip}"/>
+            </StackPanel>
+        </ctl:ToolFrame.Footer>
+
+        <TabControl SelectedIndex="{Binding TabIndex}">
+            <!-- 1. Sheets from Excel -->
+            <TabItem Header="Sheets from Excel" DataContext="{Binding Import}">
+                <Grid Margin="0,10,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="2*" MinWidth="280"/>
+                        <ColumnDefinition Width="12"/>
+                        <ColumnDefinition Width="5*" MinWidth="420"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0">
+                        <Expander Header="Workbook" Tag="{Binding WorkbookName}" Style="{StaticResource CardExpander}" IsExpanded="True">
+                            <StackPanel>
+                                <TextBlock Text="{Binding WorkbookName}" Style="{StaticResource TextBody}" TextTrimming="CharacterEllipsis"
+                                           ToolTip="{Binding WorkbookPath}"/>
+                                <TextBlock Text="Worksheet" Style="{StaticResource TextCaption}" Margin="0,8,0,3"/>
+                                <ComboBox Style="{StaticResource InputComboBox}" ItemsSource="{Binding Worksheets}"
+                                          SelectedItem="{Binding SelectedWorksheet}" IsEnabled="{Binding HasWorkbook}"
+                                          AutomationProperties.Name="Worksheet"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                    <Button Content="Open..." Style="{StaticResource ButtonSecondary}" MinWidth="80" Command="{Binding BrowseCommand}"
+                                            ToolTip="Open a sheet list (.xlsx or .xlsm). Excel itself is not needed."/>
+                                    <Button Content="Read again" Style="{StaticResource ButtonGhost}" MinWidth="80" Margin="8,0,0,0"
+                                            Command="{Binding ReloadCommand}" ToolTip="Read the workbook again after editing it in Excel"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Expander>
+
+                        <Expander Header="Options" Style="{StaticResource CardExpander}" IsExpanded="True">
+                            <StackPanel>
+                                <TextBlock Text="Title block for rows without one" Style="{StaticResource TextCaption}" Margin="0,0,0,3"/>
+                                <ComboBox Style="{StaticResource InputComboBox}" ItemsSource="{Binding TitleBlocks}"
+                                          SelectedItem="{Binding DefaultTitleBlock}" DisplayMemberPath="Name"
+                                          AutomationProperties.Name="Default title block"/>
+                                <CheckBox Content="Update sheets that already exist" Style="{StaticResource InputCheckBox}" Margin="0,8,0,0"
+                                          IsChecked="{Binding UpdateExisting}"
+                                          ToolTip="Off: only new sheet numbers are created; existing sheets are left alone"/>
+                                <CheckBox Content="Place the views in the Views column" Style="{StaticResource InputCheckBox}" Margin="0,6,0,0"
+                                          IsChecked="{Binding PlaceViews}"
+                                          ToolTip="New views are laid out in rows inside the title block, in the order listed"/>
+                            </StackPanel>
+                        </Expander>
+
+                        <Expander Header="Start a sheet list" Style="{StaticResource CardExpander}" IsExpanded="True">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource TextSmall}" TextWrapping="Wrap"
+                                           Text="Export this model's sheets with their title blocks, views and values. Edit or add rows in Excel, then open the file here."/>
+                                <Button Content="Export sheets..." Style="{StaticResource ButtonSecondary}" MinWidth="110" Margin="0,8,0,0"
+                                        HorizontalAlignment="Left" Command="{Binding ExportCommand}"/>
+                            </StackPanel>
+                        </Expander>
+                    </StackPanel>
+
+                    <DockPanel Grid.Column="2">
+                        <Grid DockPanel.Dock="Top" Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="Preview" Style="{StaticResource TextH3}" Margin="0,0,0,2"/>
+                                <TextBlock Text="{Binding PreviewText}" Style="{StaticResource TextCaption}" TextTrimming="CharacterEllipsis"
+                                           ToolTip="{Binding PreviewText}"/>
+                            </StackPanel>
+                            <WrapPanel Grid.Column="1" VerticalAlignment="Center">
+                                <ContentControl Style="{StaticResource TagAccent}" Content="{Binding CreateCount}" ContentStringFormat="{}{0} create"/>
+                                <ContentControl Style="{StaticResource Tag}" Content="{Binding UpdateCount}" ContentStringFormat="{}{0} update"/>
+                                <ContentControl Style="{StaticResource Tag}" Content="{Binding UnchangedCount}" ContentStringFormat="{}{0} unchanged"/>
+                                <ContentControl Style="{StaticResource Tag}" Content="{Binding ErrorCount}" ContentStringFormat="{}{0} errors"/>
+                            </WrapPanel>
+                        </Grid>
+                        <DataGrid ItemsSource="{Binding Preview}" AutoGenerateColumns="False" IsReadOnly="True"
+                                  HeadersVisibility="Column" GridLinesVisibility="Horizontal" EnableRowVirtualization="True">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Row" Binding="{Binding Row}" Width="Auto"/>
+                                <DataGridTextColumn Header="Number" Binding="{Binding Number}" Width="2*"/>
+                                <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="4*"/>
+                                <DataGridTemplateColumn Header="Action" Width="Auto">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <ContentControl Content="{Binding Action}" Margin="4,0">
+                                                <ContentControl.Style>
+                                                    <Style TargetType="ContentControl" BasedOn="{StaticResource Tag}">
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsError}" Value="True">
+                                                                <Setter Property="Foreground" Value="{StaticResource AG.Brush.Status.Danger}"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </ContentControl.Style>
+                                            </ContentControl>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Header="What happens" Width="7*">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding Details}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
+                                                       ToolTip="{Binding Details}">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsError}" Value="True">
+                                                                <Setter Property="Foreground" Value="{StaticResource AG.Brush.Status.Danger}"/>
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding HasWarning}" Value="True">
+                                                                <Setter Property="FontWeight" Value="SemiBold"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </DockPanel>
+                </Grid>
+            </TabItem>
+
+            <!-- 2. Align viewports -->
+            <TabItem Header="Align viewports" DataContext="{Binding Align}">
+                <Grid Margin="0,10,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="2*" MinWidth="280"/>
+                        <ColumnDefinition Width="12"/>
+                        <ColumnDefinition Width="5*" MinWidth="420"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0">
+                        <Expander Header="Reference" Style="{StaticResource CardExpander}" IsExpanded="True">
+                            <StackPanel>
+                                <TextBlock Text="Sheet" Style="{StaticResource TextCaption}" Margin="0,0,0,3"/>
+                                <ComboBox Style="{StaticResource InputComboBox}" ItemsSource="{Binding Sheets}"
+                                          SelectedItem="{Binding ReferenceSheet}" DisplayMemberPath="Label"
+                                          IsTextSearchEnabled="True" AutomationProperties.Name="Reference sheet"/>
+                                <TextBlock Text="Viewport" Style="{StaticResource TextCaption}" Margin="0,8,0,3"/>
+                                <ComboBox Style="{StaticResource InputComboBox}" ItemsSource="{Binding ReferenceViewports}"
+                                          SelectedItem="{Binding ReferenceViewport}" DisplayMemberPath="Label"
+                                          AutomationProperties.Name="Reference viewport"/>
+                            </StackPanel>
+                        </Expander>
+
+                        <Expander Header="Line up by" Style="{StaticResource CardExpander}" IsExpanded="True">
+                            <StackPanel>
+                                <WrapPanel>
+                                    <RadioButton Content="Model origin" Style="{StaticResource TagRadio}" GroupName="SheetAlignAnchor"
+                                                 IsChecked="{Binding Anchor, Converter={StaticResource EnumToBool}, ConverterParameter=ModelOrigin}"/>
+                                    <RadioButton Content="Centre" Style="{StaticResource TagRadio}" GroupName="SheetAlignAnchor"
+                                                 IsChecked="{Binding Anchor, Converter={StaticResource EnumToBool}, ConverterParameter=Centre}"/>
+                                    <RadioButton Content="Top left" Style="{StaticResource TagRadio}" GroupName="SheetAlignAnchor"
+                                                 IsChecked="{Binding Anchor, Converter={StaticResource EnumToBool}, ConverterParameter=TopLeft}"/>
+                                    <RadioButton Content="Bottom left" Style="{StaticResource TagRadio}" GroupName="SheetAlignAnchor"
+                                                 IsChecked="{Binding Anchor, Converter={StaticResource EnumToBool}, ConverterParameter=BottomLeft}"/>
+                                </WrapPanel>
+                                <TextBlock Text="{Binding AnchorHint}" Style="{StaticResource TextSmall}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                            </StackPanel>
+                        </Expander>
+                    </StackPanel>
+
+                    <DockPanel Grid.Column="2">
+                        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                            <TextBlock Text="Sheets to align" Style="{StaticResource TextH3}" Margin="0,0,0,2"/>
+                            <TextBlock Style="{StaticResource TextCaption}" TextTrimming="CharacterEllipsis"
+                                       Text="Each sheet's viewport of the same view type (same scale and largest first) moves; nothing else changes."/>
+                        </StackPanel>
+                        <ctl:CheckListBox DataContext="{Binding Targets}" SearchHint="Search sheets..."/>
+                    </DockPanel>
+                </Grid>
+            </TabItem>
+        </TabControl>
+    </ctl:ToolFrame>
+</win:ToolWindow>

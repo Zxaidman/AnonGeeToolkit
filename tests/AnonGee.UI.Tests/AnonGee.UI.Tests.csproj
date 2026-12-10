@@ -29,6 +29,7 @@
     <ProjectReference Include="..\..\src\AnonGee.Features.Structural\AnonGee.Features.Structural.csproj" />
     <ProjectReference Include="..\..\src\AnonGee.Features.Filters\AnonGee.Features.Filters.csproj" />
     <ProjectReference Include="..\..\src\AnonGee.Features.Modeling\AnonGee.Features.Modeling.csproj" />
+    <ProjectReference Include="..\..\src\AnonGee.Features.Documentation\AnonGee.Features.Documentation.csproj" />
     <ProjectReference Include="..\..\src\AnonGee.Features.Data\AnonGee.Features.Data.csproj" />
     <ProjectReference Include="..\..\src\AnonGee.Features.Views\AnonGee.Features.Views.csproj" />
     <ProjectReference Include="..\..\src\AnonGee.Features.Annotation\AnonGee.Features.Annotation.csproj" />
