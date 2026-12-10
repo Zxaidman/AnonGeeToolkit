@@ -39,6 +39,15 @@ of view of someone using the thing rather than someone reading the diff:
 
 ## Unreleased — C# add-in 3.0.0-alpha.1
 
+### 3.0.0-alpha.3 (C# add-in)
+- Fixed: no tool window opened in Revit ("'{DependencyProperty.UnsetValue}' is not a valid value
+  for property 'Background'", "Initialization of 'System.Windows.Controls.DataGrid' threw an
+  exception"). Theme files looked up colours and sizes defined in sibling files, which only
+  works when a WPF Application exists; Revit has none. Each theme file now merges what it uses
+  through `ThemePart`, loaded once and shared.
+- Tests: every theme file's references are checked statically, and a new Windows test project
+  (`tests/AnonGee.UI.Tests`) opens every style and tool window offscreen in both palettes.
+
 ### 3.0.0-alpha.2 (C# add-in)
 - Ported to C#: Rotate Column, AutoDIM, Export Schedule, Join Priority, Unjoin by Category,
   Copy Rebar Visibility, Obscured Rebar, BBS Generator, Convert Floor, Draw Floor,

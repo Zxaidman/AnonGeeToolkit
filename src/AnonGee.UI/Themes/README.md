@@ -8,7 +8,8 @@ Blockwork Soft, tokens **1.1.1**.
 | File | What it holds | Edit by hand? |
 |---|---|---|
 | `Theme.xaml` | Merges everything below, in order. Windows get it through `ToolWindow`. | yes |
-| `AnonGeeTheme.cs` | `AnonGeeTheme.Variant` (Light / Dark) and `PaletteDictionary`, which loads one palette. | yes |
+| `ThemePart.cs` | Merges one theme file, cached per variant. Every file merges the parts it uses (siblings can't see each other in Revit). | yes |
+| `AnonGeeTheme.cs` | `AnonGeeTheme.Variant` (Light / Dark). | yes |
 | `Colors.Light.xaml`, `Colors.Dark.xaml` | Every colour and brush, same keys in both. | **no**, generated |
 | `Metrics.xaml` | Radii, border widths, control and row heights, spacing. | yes |
 | `Typography.xaml` | Embedded fonts and the `Text*` styles. | yes |

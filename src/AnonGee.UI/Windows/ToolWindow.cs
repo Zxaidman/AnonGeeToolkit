@@ -17,8 +17,6 @@ public class ToolWindow : Window
     /// <summary>Pack URI of the shared theme.</summary>
     public static readonly Uri ThemeUri = new("pack://application:,,,/AnonGee.UI;component/Themes/Theme.xaml", UriKind.Absolute);
 
-    private static ResourceDictionary? _theme;
-
     /// <summary>Applies the theme and defaults. Derived windows call <c>InitializeComponent</c> after this.</summary>
     public ToolWindow()
     {
@@ -41,12 +39,7 @@ public class ToolWindow : Window
     {
         get
         {
-            if (_theme is null || Themes.AnonGeeTheme.RestartRequired)
-            {
-                _theme = new ResourceDictionary { Source = ThemeUri };
-            }
-
-            return _theme;
+            return Themes.ThemePart.Load("Theme");
         }
     }
 }
