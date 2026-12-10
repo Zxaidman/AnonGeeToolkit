@@ -82,7 +82,8 @@ public class ParameterSyncViewModelTests
         model.Values["uid-1"] = "Revit says";
 
         await vm.RecheckCommand.ExecuteAsync(null);
-        var conflict = Assert.Single(vm.Preview);
+        Assert.True(vm.Preview.Count == 1, $"{vm.Status.Text} | {vm.PreviewText} | {vm.WarningText}");
+        var conflict = vm.Preview[0];
         Assert.Equal(SyncChangeStatus.Conflict, conflict.Change.Status);
         Assert.False(conflict.IsChecked);
         Assert.False(vm.ApplyCommand.CanExecute(null));
