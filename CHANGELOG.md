@@ -39,6 +39,18 @@ of view of someone using the thing rather than someone reading the diff:
 
 ## Unreleased — C# add-in 3.0.0-alpha.1
 
+### Added
+- Link Manager (Labs, minor): every Revit link and CAD file in one table with its status,
+  pins and visibility in the active view. Filter by Revit / CAD / Needs attention, search
+  names and paths, tick links and use the cards: Reload, Reload from, Unload, Unload for me
+  (workshared), Pin, Unpin, Hide or Show in view, and hide or show the whole Revit Links
+  category (what Toggle Links did, with the same view-template question). Loading or
+  unloading a Revit link clears Revit's Undo history, as Manage Links does, so it asks
+  first; pin, hide and CAD reloads are one Undo step. The Revit API cannot unload CAD
+  links and reloads only DWG from a new file; those links are skipped and named.
+  Toggle Links now runs the same shared code and asks its template question in the themed
+  dialog; its button goes once Link Manager is checked in Revit.
+
 ### 3.0.0-alpha.3 (C# add-in)
 - Bulk Rename and Bulk Delete are one button each (the six per-kind buttons are gone). Pick
   the element type from a drop-down that lists your three most used first; the tools now
