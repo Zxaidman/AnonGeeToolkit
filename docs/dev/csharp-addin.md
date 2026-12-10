@@ -150,10 +150,12 @@ Every window derives from `AnonGee.UI.Windows.ToolWindow` and wraps its content 
 - the named styles in `Themes/Controls.xaml` and `Themes/Typography.xaml`
   (`ButtonPrimary`, `ButtonSecondary`, `ButtonGhost`, `ButtonDanger`, `InputTextBox`,
   `InputComboBox`, `InputCheckBox`, `InputListBox`, `TextH3`, `TextBody`, `TextCaption`, ...);
-- the shared controls (`CheckListBox`, `StatusBadge`) and converters.
+- the shared controls (`CheckListBox`, `StatusBadge`) and converters;
+- plain `DataGrid`, `TabControl` and `ProgressBar`: they are styled implicitly by
+  `Themes/Data.xaml`, so tool XAML names no style for them.
 
 No colours, fonts or header layouts in tool XAML. A new design system replaces the
-dictionaries in `src/AnonGee.UI/Themes/` (keeping the keys) and `Frame.xaml`, and
+dictionaries in `src/AnonGee.UI/Themes/` (keeping the keys), `Data.xaml` and `Frame.xaml`, and
 every tool window follows without being edited.
 
 ## Porting a tool: checklist

@@ -19,6 +19,7 @@
         <ResourceDictionary Source="pack://application:,,,/AnonGee.UI;component/Themes/Controls.xaml"/>
         <ResourceDictionary Source="pack://application:,,,/AnonGee.UI;component/Themes/Panels.xaml"/>
         <ResourceDictionary Source="pack://application:,,,/AnonGee.UI;component/Themes/Icons.xaml"/>
+        <ResourceDictionary Source="pack://application:,,,/AnonGee.UI;component/Themes/Data.xaml"/>
         <ResourceDictionary Source="pack://application:,,,/AnonGee.UI;component/Themes/Frame.xaml"/>
     </ResourceDictionary.MergedDictionaries>
 </ResourceDictionary>
