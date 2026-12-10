@@ -1,0 +1,46 @@
+<!--
+  The Filter Views dockable pane. It sits in Revit's own chrome, so it wears the theme's
+  on-dark styles. The theme is merged in code (a pane is not a ToolWindow).
+-->
+<UserControl x:Class="AnonGee.Features.Filters.FilterViewManager.FilterViewPanePage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:local="clr-namespace:AnonGee.Features.Filters.FilterViewManager"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=local:FilterViewPaneViewModel}"
+             MinWidth="180" MinHeight="52" UseLayoutRounding="True"
+             Background="{DynamicResource BrushDarkCanvas}">
+    <DockPanel Margin="6">
+        <TextBlock DockPanel.Dock="Bottom" Text="{Binding Status.Text}" Style="{DynamicResource TextSmallOnDark}"
+                   TextWrapping="{Binding StatusWrapping}" TextTrimming="CharacterEllipsis" Margin="0,4,0,0"/>
+        <StackPanel x:Name="Actions" DockPanel.Dock="Right" Orientation="Horizontal" Margin="6,0,0,0" VerticalAlignment="Top">
+            <TextBox Width="120" Style="{DynamicResource InputTextBoxOnDark}" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}"
+                     ToolTip="Type to narrow the rule buttons by name"/>
+            <Button Content="Refresh" Style="{DynamicResource ButtonGhostOnDark}" Margin="6,0,0,0" Command="{Binding RefreshCommand}"
+                    ToolTip="Read the rules again: press it after saving a rule in Filter View Manager"/>
+            <Button Content="Clear" Style="{DynamicResource ButtonSecondaryOnDark}" Margin="6,0,0,0" Command="{Binding ClearCommand}"
+                    ToolTip="Put the active view back (Revit's Reset Temporary Hide/Isolate)"/>
+        </StackPanel>
+        <ScrollViewer x:Name="Scroll" VerticalScrollBarVisibility="Disabled" HorizontalScrollBarVisibility="Auto" PreviewMouseWheel="OnWheel">
+            <ItemsControl ItemsSource="{Binding Shown}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Orientation="{Binding DataContext.ChipOrientation, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Button Content="{Binding Name}" ToolTip="{Binding Summary}" Style="{DynamicResource ButtonRuleOnDark}"
+                                Margin="{Binding DataContext.ChipMargin, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                HorizontalAlignment="{Binding DataContext.ChipAlignment, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                MaxWidth="{Binding DataContext.ChipMaxWidth, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                Command="{Binding DataContext.PressCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                CommandParameter="{Binding}"/>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

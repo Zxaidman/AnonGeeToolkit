@@ -1,0 +1,259 @@
+<win:ToolWindow x:Class="AnonGee.Features.Filters.FilterViewManager.FilterViewManagerWindow"
+                xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                xmlns:local="clr-namespace:AnonGee.Features.Filters.FilterViewManager"
+                xmlns:win="clr-namespace:AnonGee.UI.Windows;assembly=AnonGee.UI"
+                xmlns:ctl="clr-namespace:AnonGee.UI.Controls;assembly=AnonGee.UI"
+                xmlns:conv="clr-namespace:AnonGee.UI.Converters;assembly=AnonGee.UI"
+                mc:Ignorable="d"
+                d:DataContext="{d:DesignInstance Type=local:FilterViewManagerViewModel}"
+                Title="{Binding Title}"
+                Height="780" Width="1320" MinHeight="600" MinWidth="1080">
+    <win:ToolWindow.Resources>
+        <conv:BoolToVisibilityConverter x:Key="BoolToVisibility"/>
+        <conv:InverseBoolConverter x:Key="InverseBool"/>
+    </win:ToolWindow.Resources>
+    <!-- Three columns in the order of Revit's own Filters dialog: Saved rules | Categories | Filter rules. -->
+    <ctl:ToolFrame Header="{Binding Title}" Subtitle="Pressing a rule isolates its matches in the active view only. Nothing is written to the project."
+                   Status="{Binding Status}" IsBusy="{Binding IsBusy}">
+        <ctl:ToolFrame.Footer>
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
+                    <Button Content="Diagnostics" Style="{StaticResource ButtonGhost}" Command="{Binding DiagnosticsCommand}"
+                            ToolTip="What this tool has done this session and anything that failed; opens the folder the log is in."/>
+                    <Button Content="Re-read model" Style="{StaticResource ButtonGhost}" Margin="6,0,0,0" Command="{Binding ReadModelCommand}"
+                            ToolTip="Read the categories, families, types and parameters again. Press it after changing the model, or after saving a model that had never been saved."/>
+                    <Button Content="Panel" Style="{StaticResource ButtonGhost}" Margin="6,0,0,0" Command="{Binding PanelCommand}"
+                            ToolTip="Show the dockable panel that holds these rules as buttons. It docks under the ribbon and can be dragged to either edge, like Properties."/>
+                    <TextBlock Text="{Binding LiveCount}" Style="{StaticResource TextSmall}" VerticalAlignment="Center" Margin="16,0,0,0"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Content="Save rule" Style="{StaticResource ButtonSecondary}" Command="{Binding SaveRuleCommand}"
+                            ToolTip="Save this rule so it is here next time, and in your next project."/>
+                    <Button Content="Count" Style="{StaticResource ButtonSecondary}" Margin="6,0,0,0" Command="{Binding CountCommand}"
+                            ToolTip="Count what this rule matches in the active view, without changing anything."/>
+                    <Button Content="Select" Style="{StaticResource ButtonSecondary}" Margin="6,0,0,0" Command="{Binding SelectCommand}"
+                            ToolTip="Put the matches into Revit's selection instead of isolating them."/>
+                    <Button Content="Make filter" Style="{StaticResource ButtonSecondary}" Margin="6,0,0,0" Command="{Binding MakeFilterCommand}"
+                            ToolTip="Create a REAL Revit view filter from this rule, in Manage &gt; Filters. The one thing here that WRITES to the project - you are shown exactly what first."/>
+                    <Button Content="Views..." Style="{StaticResource ButtonSecondary}" Margin="6,0,0,0" Command="{Binding ViewsCommand}"
+                            ToolTip="Isolate this rule in SEVERAL views at once. Views that cannot be isolated are listed with the reason, and one Undo puts every view back."/>
+                    <Button Content="Clear" Style="{StaticResource ButtonSecondary}" Margin="6,0,0,0" Command="{Binding ClearCommand}"
+                            ToolTip="Put the view back. The same as Revit's own Reset Temporary Hide/Isolate."/>
+                    <Button Content="Apply" Style="{StaticResource ButtonPrimary}" Width="90" Margin="6,0,0,0" Command="{Binding ApplyCommand}"
+                            ToolTip="Isolate the matches in the active view. Temporary, this view only, and nothing is written to the project."/>
+                    <Button Content="Close" Style="{StaticResource ButtonGhost}" Margin="6,0,0,0" Click="OnCloseClick" IsCancel="True"
+                            ToolTip="Close the window. Saved rules stay saved."/>
+                </StackPanel>
+            </DockPanel>
+        </ctl:ToolFrame.Footer>
+
+        <DockPanel>
+            <!-- Rule name and where it is saved. -->
+            <Grid DockPanel.Dock="Top" Margin="0,0,0,10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="320"/>
+                    <ColumnDefinition Width="24"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <TextBlock Text="Rule name" Style="{StaticResource TextCaption}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <TextBox Grid.Column="1" Style="{StaticResource InputTextBox}" Text="{Binding RuleName, UpdateSourceTrigger=PropertyChanged}"
+                         ToolTip="What the button will be called. It is the only thing you will see on the dockable panel, so name it for what it shows."/>
+                <TextBlock Grid.Column="3" Text="Saved in" Style="{StaticResource TextCaption}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Center">
+                    <RadioButton Content="This workstation" Style="{StaticResource InputRadioButton}" GroupName="Store" IsChecked="{Binding StoreMachine}"
+                                 ToolTip="Your AppData. The rule follows YOU into every project on this machine, and survives a Revit restart."/>
+                    <RadioButton Content="This project" Style="{StaticResource InputRadioButton}" GroupName="Store" Margin="12,0,0,0"
+                                 IsChecked="{Binding StoreProject}" IsEnabled="{Binding IsProjectAvailable}"
+                                 ToolTip="A file beside the model, in an AnonGee folder. The rule travels with the MODEL, so anyone opening it gets the same rule."/>
+                    <RadioButton Content="Shared" Style="{StaticResource InputRadioButton}" GroupName="Store" Margin="12,0,0,0"
+                                 IsChecked="{Binding StoreShared}" IsEnabled="{Binding IsSharedAvailable}"
+                                 ToolTip="One file the whole office points at, usually on a network share. Everyone reads and writes the same set."/>
+                    <Button Content="Choose..." Style="{StaticResource ButtonGhost}" Margin="8,0,0,0" Command="{Binding ChooseSharedCommand}"
+                            ToolTip="Point this workstation at the shared rules file. Pick the same file everybody else picks - typically on a network drive."/>
+                </StackPanel>
+                <TextBlock Grid.Row="1" Grid.Column="3" Grid.ColumnSpan="2" Text="{Binding StoreHint}" Style="{StaticResource TextCaption}"
+                           TextWrapping="Wrap" Margin="0,4,0,0"/>
+            </Grid>
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="300"/>
+                    <ColumnDefinition Width="12"/>
+                    <ColumnDefinition Width="300"/>
+                    <ColumnDefinition Width="12"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Saved rules -->
+                <GroupBox Grid.Column="0" Style="{StaticResource SectionGroup}">
+                    <GroupBox.Header>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Saved rules"/>
+                            <TextBlock Text="{Binding RuleCount}" Style="{StaticResource TextCaption}" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </GroupBox.Header>
+                    <DockPanel>
+                        <UniformGrid DockPanel.Dock="Bottom" Columns="3" Margin="0,8,0,0">
+                            <Button Content="New" Style="{StaticResource ButtonSecondary}" Margin="0,0,4,4" Command="{Binding NewRuleCommand}"
+                                    ToolTip="Clear the editor and start a new rule. Nothing is saved until you press Save rule."/>
+                            <Button Content="Duplicate" Style="{StaticResource ButtonSecondary}" Margin="0,0,4,4" Command="{Binding DuplicateCommand}"
+                                    ToolTip="Copy everything selected under new names."/>
+                            <Button Content="Delete rule" Style="{StaticResource ButtonDanger}" Margin="0,0,0,4" Command="{Binding DeleteRulesCommand}"
+                                    ToolTip="Delete everything selected. You are asked first. Nothing in the model changes."/>
+                            <Button Content="Move up" Style="{StaticResource ButtonGhost}" Margin="0,0,4,4" Command="{Binding MoveUpCommand}"
+                                    ToolTip="Move everything selected up one place. The order here is the order of the panel's buttons."/>
+                            <Button Content="Move down" Style="{StaticResource ButtonGhost}" Margin="0,0,4,4" Command="{Binding MoveDownCommand}"
+                                    ToolTip="Move everything selected down one place."/>
+                            <Button Content="Import" Style="{StaticResource ButtonGhost}" Margin="0,0,0,4" Command="{Binding ImportCommand}"
+                                    ToolTip="Add the rules from a file. Nothing is replaced: an incoming rule with a name you use is brought in numbered."/>
+                            <Button Content="To top" Style="{StaticResource ButtonGhost}" Margin="0,0,4,0" Command="{Binding MoveTopCommand}"
+                                    ToolTip="Send everything selected to the top, keeping its own order."/>
+                            <Button Content="To bottom" Style="{StaticResource ButtonGhost}" Margin="0,0,4,0" Command="{Binding MoveBottomCommand}"
+                                    ToolTip="Send everything selected to the bottom, keeping its own order."/>
+                            <Button Content="Export" Style="{StaticResource ButtonGhost}" Command="{Binding ExportCommand}"
+                                    ToolTip="Write rules to a file to send on: what is SELECTED, or all of them when nothing is."/>
+                        </UniformGrid>
+                        <ListBox ItemsSource="{Binding Rules}" Style="{StaticResource InputListBox}" SelectionMode="Extended"
+                                 ToolTip="Click a rule to load it. Ctrl+click adds to the selection, Shift+click takes a run.">
+                            <ListBox.ItemContainerStyle>
+                                <Style TargetType="ListBoxItem" BasedOn="{StaticResource ListBoxItemBase}">
+                                    <Setter Property="IsSelected" Value="{Binding IsSelected, Mode=TwoWay}"/>
+                                </Style>
+                            </ListBox.ItemContainerStyle>
+                            <ListBox.ItemTemplate>
+                                <DataTemplate DataType="{x:Type local:RuleListItem}">
+                                    <StackPanel Margin="2" ToolTip="{Binding Summary}">
+                                        <DockPanel>
+                                            <TextBlock DockPanel.Dock="Right" Text="{Binding Badge}" Style="{StaticResource TextCaption}" Margin="8,0,0,0"/>
+                                            <TextBlock Text="{Binding Name}" Style="{StaticResource TextBody}" TextTrimming="CharacterEllipsis"/>
+                                        </DockPanel>
+                                        <TextBlock Text="{Binding Summary}" Style="{StaticResource TextCaption}" TextTrimming="CharacterEllipsis"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </DockPanel>
+                </GroupBox>
+
+                <!-- Categories -->
+                <GroupBox Grid.Column="2" Header="Categories" Style="{StaticResource SectionGroup}">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Top" Text="Tick every category the rule looks in. Parameters common to these become the filter rules on the right."
+                                   Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,0,0,6"/>
+                        <TextBox DockPanel.Dock="Top" Style="{StaticResource InputTextBox}" Text="{Binding CategorySearch, UpdateSourceTrigger=PropertyChanged}"
+                                 ToolTip="Type to narrow the list below. The ticks you have already made are kept."/>
+                        <CheckBox DockPanel.Dock="Top" Content="Hide un-ticked categories" Style="{StaticResource InputCheckBox}" Margin="0,6,0,6"
+                                  IsChecked="{Binding HideUnpicked}" ToolTip="Show only what you have ticked."/>
+                        <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+                            <StackPanel Orientation="Horizontal">
+                                <Button Content="Check all" Style="{StaticResource ButtonSecondary}" Command="{Binding CheckAllCommand}"
+                                        ToolTip="Tick every category currently shown (with a search, the search results)."/>
+                                <Button Content="Check none" Style="{StaticResource ButtonSecondary}" Margin="6,0,0,0" Command="{Binding CheckNoneCommand}"
+                                        ToolTip="Untick every category currently shown."/>
+                            </StackPanel>
+                            <TextBlock Text="Family" Style="{StaticResource TextCaption}" Margin="0,10,0,2"/>
+                            <ComboBox Style="{StaticResource InputComboBox}" ItemsSource="{Binding Families}" SelectedItem="{Binding Family}"
+                                      IsEditable="True" IsTextSearchEnabled="True"
+                                      ToolTip="Optional. Leave on (any family) to match every family in the ticked categories. Basic Wall is a system family and appears here like any other."/>
+                            <TextBlock Text="Type" Style="{StaticResource TextCaption}" Margin="0,6,0,2"/>
+                            <ComboBox Style="{StaticResource InputComboBox}" ItemsSource="{Binding Types}" SelectedItem="{Binding TypeName}"
+                                      IsEditable="True" IsTextSearchEnabled="True"
+                                      ToolTip="Optional. Leave on (any type) to match every type in the chosen family."/>
+                        </StackPanel>
+                        <ListBox ItemsSource="{Binding CategoryRows}" Style="{StaticResource InputListBox}"
+                                 VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate DataType="{x:Type local:CategoryItem}">
+                                    <CheckBox Content="{Binding Name}" IsChecked="{Binding IsPicked}" Style="{StaticResource InputCheckBox}"/>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </DockPanel>
+                </GroupBox>
+
+                <!-- Filter rules -->
+                <GroupBox Grid.Column="4" Header="Filter rules" Style="{StaticResource SectionGroup}">
+                    <DockPanel>
+                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                            <Button DockPanel.Dock="Right" Content="Add rule" Style="{StaticResource ButtonSecondary}" Command="{Binding AddConditionCommand}"
+                                    ToolTip="Add an empty rule row. Choose its parameter, how to compare, and what to compare with."/>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <RadioButton Content="AND (all rules must be true)" Style="{StaticResource InputRadioButton}" GroupName="Match" IsChecked="{Binding MatchAll}"
+                                             ToolTip="An element must satisfy every rule below."/>
+                                <RadioButton Content="OR (any rule may be true)" Style="{StaticResource InputRadioButton}" GroupName="Match" Margin="12,0,0,0"
+                                             IsChecked="{Binding MatchAny}" ToolTip="An element only has to satisfy one of the rules below."/>
+                            </StackPanel>
+                        </DockPanel>
+                        <Grid DockPanel.Dock="Top" Margin="0,0,0,4">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="6"/>
+                                <ColumnDefinition Width="140"/>
+                                <ColumnDefinition Width="6"/>
+                                <ColumnDefinition Width="200"/>
+                                <ColumnDefinition Width="6"/>
+                                <ColumnDefinition Width="90"/>
+                                <ColumnDefinition Width="40"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="Parameter" Style="{StaticResource TextCaption}"/>
+                            <TextBlock Grid.Column="2" Text="Compare" Style="{StaticResource TextCaption}"/>
+                            <TextBlock Grid.Column="4" Text="Value" Style="{StaticResource TextCaption}"/>
+                            <TextBlock Grid.Column="6" Text="Unit" Style="{StaticResource TextCaption}"/>
+                        </Grid>
+                        <TextBlock DockPanel.Dock="Bottom" Text="{Binding ProblemText}" Style="{StaticResource TextSmall}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding Conditions}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="{x:Type local:ConditionEditorRow}">
+                                        <Grid Margin="0,0,0,6">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="6"/>
+                                                <ColumnDefinition Width="140"/>
+                                                <ColumnDefinition Width="6"/>
+                                                <ColumnDefinition Width="200"/>
+                                                <ColumnDefinition Width="6"/>
+                                                <ColumnDefinition Width="90"/>
+                                                <ColumnDefinition Width="40"/>
+                                            </Grid.ColumnDefinitions>
+                                            <ComboBox Grid.Column="0" Style="{StaticResource InputComboBox}" IsEditable="True" IsTextSearchEnabled="True"
+                                                      ItemsSource="{Binding DataContext.ParameterChoices, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                      SelectedItem="{Binding Parameter}"/>
+                                            <ComboBox Grid.Column="2" Style="{StaticResource InputComboBox}" ItemsSource="{x:Static local:ConditionEditorRow.Operators}"
+                                                      SelectedItem="{Binding Operator}"/>
+                                            <Grid Grid.Column="4">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBox Grid.Column="0" Style="{StaticResource InputTextBox}" IsEnabled="{Binding HasValue}"
+                                                         Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}"/>
+                                                <TextBox Grid.Column="1" Style="{StaticResource InputTextBox}" Width="90" Margin="6,0,0,0"
+                                                         Visibility="{Binding IsBetween, Converter={StaticResource BoolToVisibility}}"
+                                                         Text="{Binding Value2, UpdateSourceTrigger=PropertyChanged}" ToolTip="The upper end of the range"/>
+                                            </Grid>
+                                            <ComboBox Grid.Column="6" Style="{StaticResource InputComboBox}" ItemsSource="{x:Static local:ConditionEditorRow.Units}"
+                                                      SelectedItem="{Binding Unit}" IsEnabled="{Binding HasValue}"/>
+                                            <Button Grid.Column="7" Content="X" Style="{StaticResource ButtonGhost}" Margin="6,0,0,0"
+                                                    Command="{Binding DataContext.RemoveConditionCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                    CommandParameter="{Binding}" ToolTip="Remove this rule row."/>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </DockPanel>
+                </GroupBox>
+            </Grid>
+        </DockPanel>
+    </ctl:ToolFrame>
+</win:ToolWindow>

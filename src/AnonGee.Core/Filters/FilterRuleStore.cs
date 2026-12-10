@@ -99,7 +99,7 @@ public sealed class FilterRuleStore
     /// has never been saved (no folder to put anything in; the ordinary case for a new project).
     /// Both separators are understood, so a Windows path works on any machine.
     /// </summary>
-    /// <remarks>For a workshared model the caller passes the central path when there is one.</remarks>
+    /// <remarks>Pass <c>Document.PathName</c>; for a workshared local that is the local file, as in the Python tool.</remarks>
     public static string? ProjectPath(string? modelPath)
     {
         var body = (modelPath ?? string.Empty).Trim();
