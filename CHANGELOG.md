@@ -39,6 +39,21 @@ of view of someone using the thing rather than someone reading the diff:
 
 ## Unreleased — C# add-in 3.0.0-alpha.1
 
+### Added
+- Tag and Annotate (Labs, minor): one window over the active view with three tabs. **Tag**
+  lists every taggable category in the view with its untagged count and the tag type to use,
+  and tags them above, below, left, right or on the centre at a gap measured on the printed
+  sheet (room, space and area tags go on their element). **Arrange** aligns selected tags
+  (left, centre, right, top, middle, bottom), spaces them evenly, or stacks them in a column
+  or row. **Dimension** places one chain per direction across parallel grids, and across
+  levels in sections and elevations, with an optional overall string and strings at both
+  ends; wall thickness uses AutoDIM's rule. Each run is one Undo; options are remembered.
+- AutoDIM's dimension code moved to `AnonGee.Revit.Annotation` (`SelfDimensioner`,
+  `ViewCapabilities`) and the pure rules to `AnonGee.Core.Annotation` /
+  `AnonGee.Core.Dimensions.DatumDimensionRules`, so AutoDIM and Tag and Annotate place
+  dimensions the same way. AutoDIM behaves as before, except that curved grids are now
+  skipped with a message instead of getting a straight dimension between their end chords.
+
 ### 3.0.0-alpha.3 (C# add-in)
 - Bulk Rename and Bulk Delete are one button each (the six per-kind buttons are gone). Pick
   the element type from a drop-down that lists your three most used first; the tools now

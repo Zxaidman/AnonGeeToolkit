@@ -52,6 +52,7 @@ internal static class RibbonLayout
             FiltersRibbon.FilterViewManager,
             new StackEntry([ModelingRibbon.RcAutomation, RebarRibbon.BbsGenerator, ModelingRibbon.ExtractTemplate]),
             ModelingRibbon.ExcelBridge,
+            AnnotationRibbon.TagAnnotate,
         ]),
     ];
 }
