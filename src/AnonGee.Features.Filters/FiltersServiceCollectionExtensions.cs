@@ -1,3 +1,4 @@
+using AnonGee.Features.Filters.FilterParameter;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace AnonGee.Features.Filters;
@@ -9,6 +10,7 @@ public static class FiltersServiceCollectionExtensions
     public static IServiceCollection AddFilterTools(this IServiceCollection services)
     {
         ArgumentNullException.ThrowIfNull(services);
+        services.AddSingleton<IFilterParameterRepository, RevitFilterParameterRepository>();
         return services;
     }
 }
