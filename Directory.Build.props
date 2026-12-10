@@ -1,0 +1,61 @@
+<Project>
+  <!--
+    Shared build settings for every C# project in the AnonGee solution.
+
+    Revit year: pass -p:RevitVersion=2025|2026|2027 (default 2026). The year picks
+    the target framework, the Revit API reference package and the REVITxxxx
+    defines, and gets its own bin/ and obj/ folder so the three builds never mix.
+
+      dotnet build AnonGee.sln -c Release -p:RevitVersion=2027
+  -->
+  <PropertyGroup>
+    <RevitVersion Condition="'$(RevitVersion)' == ''">2026</RevitVersion>
+
+    <!-- Separate restore/intermediate output per Revit year. Must be set before
+         the SDK imports, which is why it lives here and not in a .targets file. -->
+    <BaseIntermediateOutputPath>$(MSBuildThisFileDirectory)obj\$(MSBuildProjectName)\R$(RevitVersion)\</BaseIntermediateOutputPath>
+    <BaseOutputPath>$(MSBuildThisFileDirectory)bin\$(MSBuildProjectName)\R$(RevitVersion)\</BaseOutputPath>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <!-- Revit 2025 and 2026 run on .NET 8 (or .NET 10 after their x.5 updates); a
+         net8.0 build loads on both runtimes. Revit 2027 requires net10.0. -->
+    <RevitTargetFramework Condition="'$(RevitVersion)' &gt;= '2027'">net10.0-windows</RevitTargetFramework>
+    <RevitTargetFramework Condition="'$(RevitVersion)' &lt; '2027'">net8.0-windows</RevitTargetFramework>
+
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- Missing XML docs on internal plumbing should not fail the build. -->
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+
+    <!-- Lets the Windows-only (WPF, Revit) projects compile on Linux CI too. -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+
+    <Company>AnonGee</Company>
+    <Product>AnonGee BIM Toolkit</Product>
+    <Authors>AnonGee</Authors>
+    <Copyright>Copyright © AnonGee</Copyright>
+    <NeutralLanguage>en</NeutralLanguage>
+
+    <!-- Semantic version comes from the git tag (v3.0.0-alpha.1, v3.0.0, ...)
+         through MinVer. Untagged commits after 3.0 read 3.0.0-alpha.0.<height>. -->
+    <MinVerTagPrefix>v</MinVerTagPrefix>
+    <MinVerMinimumMajorMinor>3.0</MinVerMinimumMajorMinor>
+    <MinVerDefaultPreReleaseIdentifiers>alpha.0</MinVerDefaultPreReleaseIdentifiers>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <DefineConstants>$(DefineConstants);REVIT$(RevitVersion)</DefineConstants>
+    <DefineConstants Condition="'$(RevitVersion)' &gt;= '2025'">$(DefineConstants);REVIT2025_OR_GREATER</DefineConstants>
+    <DefineConstants Condition="'$(RevitVersion)' &gt;= '2026'">$(DefineConstants);REVIT2026_OR_GREATER</DefineConstants>
+    <DefineConstants Condition="'$(RevitVersion)' &gt;= '2027'">$(DefineConstants);REVIT2027_OR_GREATER</DefineConstants>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MinVer" PrivateAssets="all" />
+  </ItemGroup>
+</Project>

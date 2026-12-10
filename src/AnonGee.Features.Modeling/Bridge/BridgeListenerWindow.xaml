@@ -1,0 +1,56 @@
+<win:ToolWindow Kind="Panel" x:Class="AnonGee.Features.Modeling.Bridge.BridgeListenerWindow"
+                xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                xmlns:local="clr-namespace:AnonGee.Features.Modeling.Bridge"
+                xmlns:win="clr-namespace:AnonGee.UI.Windows;assembly=AnonGee.UI"
+                xmlns:ctl="clr-namespace:AnonGee.UI.Controls;assembly=AnonGee.UI"
+                mc:Ignorable="d"
+                d:DataContext="{d:DesignInstance Type=local:BridgeListenerViewModel}"
+                Title="Bridge Listener">
+    <!-- Layout and colours come from the shared ToolFrame and named styles only. -->
+    <ctl:ToolFrame Header="Bridge Listener" Subtitle="Excel jobs, run on Revit's thread"
+                   Accent="Primary" Status="{Binding Status}">
+        <ctl:ToolFrame.Footer>
+            <DockPanel LastChildFill="True">
+                <Button DockPanel.Dock="Right" Content="Close" Style="{StaticResource ButtonGhost}" MinWidth="80" Margin="12,0,0,0"
+                        Click="OnCloseClick" IsCancel="True" ToolTip="Close the window. Watching stops with it."/>
+                <TextBlock Text="{Binding LastText}" Style="{StaticResource TextCaption}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+            </DockPanel>
+        </ctl:ToolFrame.Footer>
+        <DockPanel>
+            <Border DockPanel.Dock="Top" Style="{StaticResource CardBorder}" Margin="0,0,0,8">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="{Binding StateText}" Style="{StaticResource TextH3}" Margin="0,0,0,4"/>
+                        <TextBlock Text="{Binding FolderText}" Style="{StaticResource TextCode}" TextWrapping="Wrap"
+                                   ToolTip="The outbox Excel writes jobs into. Results go to the inbox beside it."/>
+                        <TextBlock Text="{Binding ServerText}" Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top">
+                        <Button Content="Retry port" Style="{StaticResource ButtonGhost}" Margin="0,0,8,0" Command="{Binding RetryServerCommand}"
+                                ToolTip="Try to bind the HTTP port again, after whatever held it has gone. Harmless when the routes are already served."/>
+                        <Button Content="{Binding ToggleText}" Style="{StaticResource ButtonPrimary}" MinWidth="130" Command="{Binding ToggleCommand}"
+                                ToolTip="Start or stop picking jobs up. A job waits in the folder until something is watching."/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+            <TextBlock DockPanel.Dock="Top" Text="{Binding CommandsText}" Style="{StaticResource TextCaption}" Margin="0,0,0,8" TextWrapping="Wrap"/>
+            <DataGrid ItemsSource="{Binding Jobs}" AutoGenerateColumns="False" IsReadOnly="True"
+                      CanUserAddRows="False" CanUserDeleteRows="False" HeadersVisibility="Column" SelectionMode="Extended"
+                      ToolTip="The last 25 jobs, newest first. A failed or rejected job says why in its result file.">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Job" Width="150" Binding="{Binding JobId, Mode=OneWay}"/>
+                    <DataGridTextColumn Header="Command" Width="120" Binding="{Binding Command, Mode=OneWay}"/>
+                    <DataGridTextColumn Header="Status" Width="80" Binding="{Binding Status, Mode=OneWay}"/>
+                    <DataGridTextColumn Header="Summary" Width="*" Binding="{Binding Summary, Mode=OneWay}"/>
+                </DataGrid.Columns>
+            </DataGrid>
+        </DockPanel>
+    </ctl:ToolFrame>
+</win:ToolWindow>

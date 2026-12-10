@@ -1,0 +1,540 @@
+<win:ToolWindow Kind="Studio" x:Class="AnonGee.Features.Structural.AutoLevel.AutoLevelWindow"
+                xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                xmlns:local="clr-namespace:AnonGee.Features.Structural.AutoLevel"
+                xmlns:levels="clr-namespace:AnonGee.Core.Levels;assembly=AnonGee.Core"
+                xmlns:win="clr-namespace:AnonGee.UI.Windows;assembly=AnonGee.UI"
+                xmlns:ctl="clr-namespace:AnonGee.UI.Controls;assembly=AnonGee.UI"
+                xmlns:conv="clr-namespace:AnonGee.UI.Converters;assembly=AnonGee.UI"
+                mc:Ignorable="d"
+                d:DataContext="{d:DesignInstance Type=local:AutoLevelViewModel}"
+                Title="Auto Level Manager">
+    <win:ToolWindow.Resources>
+        <conv:BoolToVisibilityConverter x:Key="BoolToVisibility"/>
+        <conv:EmptyToVisibleConverter x:Key="EmptyToVisible"/>
+    </win:ToolWindow.Resources>
+
+    <ctl:ToolFrame Header="Auto Level Manager" Subtitle="{Binding Subtitle}" Status="{Binding Status}" IsBusy="{Binding IsBusy}">
+        <ctl:ToolFrame.Footer>
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="{Binding LiveCount}" Style="{StaticResource TextCaption}" VerticalAlignment="Center" Margin="12,0"/>
+                <Button Content="Refresh" Style="{StaticResource ButtonSecondary}" MinWidth="90" Margin="0,0,8,0"
+                        Command="{Binding RefreshCommand}"
+                        ToolTip="Re-read the model's levels, throwing away anything staged."/>
+                <Button Content="Apply changes" Style="{StaticResource ButtonPrimary}" MinWidth="130" Margin="0,0,8,0"
+                        Command="{Binding ApplyCommand}"
+                        ToolTip="Write everything staged to the model, as one undo step."/>
+                <Button Content="Close" Style="{StaticResource ButtonGhost}" MinWidth="80" Click="OnCloseClick" IsCancel="True"
+                        ToolTip="Close the window. Anything staged and not applied is discarded."/>
+            </StackPanel>
+        </ctl:ToolFrame.Footer>
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="264"/>
+                <ColumnDefinition Width="14"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- ── the stack, to scale ─────────────────────────────────── -->
+            <Border Grid.Column="0" Style="{StaticResource CardBorder}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <Grid Grid.Row="0" Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Level Stack" Style="{StaticResource TextH3}" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="1" Text="{Binding BadgeText, ElementName=Stack}" Style="{StaticResource TextCaption}"
+                                   VerticalAlignment="Center"
+                                   ToolTip="The height on screen, and the zoom factor when you are zoomed in."/>
+                    </Grid>
+                    <local:LevelStackView Grid.Row="1" x:Name="Stack" Cursor="Hand"
+                                          Items="{Binding Rows}" Version="{Binding TickVersion}" SnapMm="{Binding SnapMm}"/>
+                    <Grid Grid.Row="2" Margin="0,8,0,4">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Orientation="Horizontal">
+                            <Button Content="–" MinWidth="32" Padding="0" Style="{StaticResource ButtonNeutral}" Margin="0,0,4,0" Click="OnZoomOut"
+                                    ToolTip="Zoom out. The mouse wheel does this too."/>
+                            <Button Content="+" MinWidth="32" Padding="0" Style="{StaticResource ButtonNeutral}" Margin="0,0,4,0" Click="OnZoomIn"
+                                    ToolTip="Zoom in on the middle of the view, so levels drawn on top of each other separate."/>
+                            <Button Content="Fit" MinWidth="44" Style="{StaticResource ButtonNeutral}" Click="OnZoomFit"
+                                    ToolTip="Back to the whole stack in one screen."/>
+                        </StackPanel>
+                        <TextBlock Grid.Column="2" Text="Snap" Style="{StaticResource TextCaption}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                        <ComboBox Grid.Column="3" Width="80" Style="{StaticResource InputComboBox}"
+                                  ItemsSource="{Binding SnapChoices}" SelectedIndex="{Binding SnapIndex}"
+                                  ToolTip="Dragging a level rounds it to this. Hold Shift while dragging for no rounding."/>
+                    </Grid>
+                    <TextBlock Grid.Row="3" Text="{Binding HintText, ElementName=Stack}" Style="{StaticResource TextCaption}" TextWrapping="Wrap"/>
+                </Grid>
+            </Border>
+
+            <!-- ── tabs, toolbar, table ────────────────────────────────── -->
+            <Grid Grid.Column="2">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="1.15*" MinHeight="300"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*" MinHeight="160"/>
+                </Grid.RowDefinitions>
+
+                <Grid Grid.Row="0" Margin="0,0,0,6">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Orientation="Horizontal">
+                        <RadioButton Content="1 · Detect" Style="{StaticResource TagRadio}" GroupName="AutoLevelTabs"
+                                     IsChecked="{Binding IsDetectTab}" ToolTip="Read levels out of drawing text, a DXF, or pasted lines."/>
+                        <RadioButton Content="2 · Generate" Style="{StaticResource TagRadio}" GroupName="AutoLevelTabs"
+                                     IsChecked="{Binding IsGenerateTab}" ToolTip="Add levels by count and storey height, named to match the model."/>
+                        <RadioButton Content="3 · Rename" Style="{StaticResource TagRadio}" GroupName="AutoLevelTabs"
+                                     IsChecked="{Binding IsRenameTab}" ToolTip="Batch rename or renumber the levels you have ticked."/>
+                        <RadioButton Content="4 · Views" Style="{StaticResource TagRadio}" GroupName="AutoLevelTabs"
+                                     IsChecked="{Binding IsViewsTab}" ToolTip="Plan views for new levels, and the summary of what Apply will do."/>
+                    </StackPanel>
+                    <RadioButton Grid.Column="1" Content="Guide" Style="{StaticResource TagRadio}" GroupName="AutoLevelTabs"
+                                 IsChecked="{Binding IsGuideTab}" ToolTip="What this tool does and how to drive it. Start here."/>
+                </Grid>
+
+                <Border Grid.Row="1" Style="{StaticResource CardBorder}" Margin="0,0,0,8">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <TextBlock Text="{Binding TabHint}" Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+
+                        <!-- 1 · Detect -->
+                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto"
+                                      Visibility="{Binding IsDetectTab, Converter={StaticResource BoolToVisibility}}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="14"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="Read levels from" Style="{StaticResource TextCaption}" Margin="0,0,0,4"/>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <ComboBox Style="{StaticResource InputComboBox}" ItemsSource="{Binding Sources}" SelectedItem="{Binding SelectedSource}"
+                                                  ToolTip="Where the level text lives. Active view reads the text notes and spot elevations you can see; Selection reads only what you pick in Revit; a drawing file or CAD link reads the file itself."/>
+                                        <Button Grid.Column="1" Content="Browse…" Style="{StaticResource ButtonSecondary}" Margin="6,0,0,0"
+                                                Command="{Binding BrowseCommand}"
+                                                Visibility="{Binding IsFileSource, Converter={StaticResource BoolToVisibility}}"
+                                                ToolTip="Pick a .dxf or .dwg on disk."/>
+                                    </Grid>
+                                    <TextBlock Text="{Binding SourcePathText}" Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,4,0,8"/>
+                                    <Grid Margin="0,0,0,8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="8"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="8"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                        </Grid.RowDefinitions>
+                                        <TextBlock Text="Drawing unit" Style="{StaticResource TextCaption}" Margin="0,0,0,4"/>
+                                        <TextBlock Grid.Column="2" Text="Datum offset (mm)" Style="{StaticResource TextCaption}" Margin="0,0,0,4"/>
+                                        <TextBlock Grid.Column="4" Text="Match ± (mm)" Style="{StaticResource TextCaption}" Margin="0,0,0,4"/>
+                                        <ComboBox Grid.Row="1" Style="{StaticResource InputComboBox}" ItemsSource="{Binding UnitChoices}" SelectedIndex="{Binding UnitIndex}"
+                                                  ToolTip="Leave on Auto-detect: the tool works out mm / cm / m / feet from the storey heights the numbers imply. Set it by hand only when Auto gets it wrong."/>
+                                        <TextBox Grid.Row="1" Grid.Column="2" Style="{StaticResource InputTextBox}" Text="{Binding DatumText, UpdateSourceTrigger=PropertyChanged}"
+                                                 AutomationProperties.Name="Datum offset"
+                                                 ToolTip="Subtracted from every detected value. Use it when the drawing is on a site datum - enter 100000 to turn RL 100.000 into 0."/>
+                                        <TextBox Grid.Row="1" Grid.Column="4" Style="{StaticResource InputTextBox}" Text="{Binding ToleranceText, UpdateSourceTrigger=PropertyChanged}"
+                                                 AutomationProperties.Name="Match tolerance"
+                                                 ToolTip="How close a detected level has to be to an existing one to count as the same level rather than a new one."/>
+                                    </Grid>
+                                    <TextBlock Text="Drawing layers (optional, comma separated)" Style="{StaticResource TextCaption}" Margin="0,0,0,4"/>
+                                    <TextBox Style="{StaticResource InputTextBox}" Text="{Binding LayersText, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,8"
+                                             AutomationProperties.Name="Drawing layers"
+                                             ToolTip="Drawing files only. Leave empty to read every layer, or name the text layers to read, separated by commas."/>
+                                    <CheckBox Style="{StaticResource InputCheckBox}" Content="Need a level word or a sign" IsChecked="{Binding RequireEvidence}" Margin="0,0,0,4"
+                                              ToolTip="On, a number only counts as a level if it has a level word (FFL, LVL, TOS) or a sign. Turn it off for a bare list of numbers - and expect more noise."/>
+                                    <CheckBox Style="{StaticResource InputCheckBox}" Content="Cross-check text positions" IsChecked="{Binding CrossCheckPositions}" Margin="0,0,0,4"
+                                              ToolTip="Checks each text against where it sits on the sheet. A value that contradicts its own position is flagged instead of quietly creating a level in the wrong place."/>
+                                    <CheckBox Style="{StaticResource InputCheckBox}" Content="Rename matching levels" IsChecked="{Binding AdoptNames}"
+                                              ToolTip="When a detected level matches one already in the model, take the drawing's name for it. Turn off to keep the model's names."/>
+                                </StackPanel>
+                                <Grid Grid.Column="2">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="90"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+                                    <TextBlock Text="Or paste level text — one per line" Style="{StaticResource TextCaption}" Margin="0,0,0,4"/>
+                                    <TextBox Grid.Row="1" Style="{StaticResource InputTextBox}" Text="{Binding PasteText, UpdateSourceTrigger=PropertyChanged}"
+                                             AcceptsReturn="True" TextWrapping="NoWrap" VerticalContentAlignment="Top"
+                                             VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
+                                             AutomationProperties.Name="Pasted level text"
+                                             ToolTip="Paste level text here, one per line, then press Read pasted text. Anything the detector understands works."/>
+                                    <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,8,0,8">
+                                        <Button Content="Scan for levels" Style="{StaticResource ButtonPrimary}" Margin="0,0,8,0" Command="{Binding ScanCommand}"
+                                                ToolTip="Read the source and stage what it finds in the table. Nothing is written to the model."/>
+                                        <Button Content="Read pasted text" Style="{StaticResource ButtonSecondary}" Command="{Binding ParsePasteCommand}"
+                                                ToolTip="Read the paste box instead of the source."/>
+                                    </StackPanel>
+                                    <TextBlock Grid.Row="3" Text="{Binding DetectSummary}" Style="{StaticResource TextCaption}" TextWrapping="Wrap"/>
+                                </Grid>
+                            </Grid>
+                        </ScrollViewer>
+
+                        <!-- 2 · Generate -->
+                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto"
+                                      Visibility="{Binding IsGenerateTab, Converter={StaticResource BoolToVisibility}}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="14"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <Grid Margin="0,0,0,8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="70"/>
+                                            <ColumnDefinition Width="8"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="8"/>
+                                            <ColumnDefinition Width="1.4*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                        </Grid.RowDefinitions>
+                                        <TextBlock Text="How many" Style="{StaticResource TextCaption}" Margin="0,0,0,4"/>
+                                        <TextBlock Grid.Column="2" Text="Storey height (mm)" Style="{StaticResource TextCaption}" Margin="0,0,0,4"/>
+                                        <TextBlock Grid.Column="4" Text="Start above" Style="{StaticResource TextCaption}" Margin="0,0,0,4"/>
+                                        <TextBox Grid.Row="1" Style="{StaticResource InputTextBox}" Text="{Binding CountText, UpdateSourceTrigger=PropertyChanged}"
+                                                 AutomationProperties.Name="How many" ToolTip="How many levels to add above the starting point."/>
+                                        <TextBox Grid.Row="1" Grid.Column="2" Style="{StaticResource InputTextBox}" Text="{Binding HeightText, UpdateSourceTrigger=PropertyChanged}"
+                                                 AutomationProperties.Name="Storey height" ToolTip="Floor-to-floor height for the levels being added. Re-space also uses this."/>
+                                        <ComboBox Grid.Row="1" Grid.Column="4" Style="{StaticResource InputComboBox}" ItemsSource="{Binding BaseOptions}" SelectedIndex="{Binding BaseIndex}"
+                                                  ToolTip="The level the new ones stack on top of. Top of the stack means the highest level there is."/>
+                                    </Grid>
+                                    <TextBlock Text="Name them" Style="{StaticResource TextCaption}" Margin="0,0,0,4"/>
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                        <RadioButton Content="Follow the model's naming" Style="{StaticResource InputRadioButton}" GroupName="AutoLevelNaming" Margin="0,0,16,0"
+                                                     IsChecked="{Binding FollowNaming}"
+                                                     ToolTip="Continue the model's own naming - 02 2ND FLOOR LVL. becomes 03 3RD FLOOR LVL. Falls back to the template if there is no pattern to follow."/>
+                                        <RadioButton Content="Use a template" Style="{StaticResource InputRadioButton}" GroupName="AutoLevelNaming"
+                                                     IsChecked="{Binding UseTemplate}"
+                                                     ToolTip="Name them from the template instead of copying the model."/>
+                                    </StackPanel>
+                                    <Grid Margin="0,0,0,8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="8"/>
+                                            <ColumnDefinition Width="70"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                        </Grid.RowDefinitions>
+                                        <TextBlock Text="Template" Style="{StaticResource TextCaption}" Margin="0,0,0,4"/>
+                                        <TextBlock Grid.Column="2" Text="Start at" Style="{StaticResource TextCaption}" Margin="0,0,0,4"/>
+                                        <TextBox Grid.Row="1" Style="{StaticResource InputTextBox}" Text="{Binding TemplateText, UpdateSourceTrigger=PropertyChanged}"
+                                                 AutomationProperties.Name="Naming template" ToolTip="{x:Static levels:LevelNaming.TemplateHelp}"/>
+                                        <TextBox Grid.Row="1" Grid.Column="2" Style="{StaticResource InputTextBox}" Text="{Binding StartText, UpdateSourceTrigger=PropertyChanged}"
+                                                 AutomationProperties.Name="Start at"
+                                                 ToolTip="First number to use. Leave empty to carry on from the highest number already in use."/>
+                                    </Grid>
+                                    <CheckBox Style="{StaticResource InputCheckBox}" Content="Editing an elevation pushes the levels above it" IsChecked="{Binding PushAbove}"
+                                              ToolTip="On, changing one level's elevation moves everything above it by the same amount, keeping the storey heights. Off, only that level moves."/>
+                                </StackPanel>
+                                <Grid Grid.Column="2">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="*"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+                                    <TextBlock Text="Preview" Style="{StaticResource TextCaption}" Margin="0,0,0,4"/>
+                                    <TextBlock Grid.Row="1" Text="{Binding NamePreview}" Style="{StaticResource TextCode}" TextWrapping="Wrap"/>
+                                    <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,8,0,0">
+                                        <Button Content="Add levels" Style="{StaticResource ButtonPrimary}" Margin="0,0,8,0" Command="{Binding GenerateCommand}"
+                                                ToolTip="Stage the new levels in the table. Nothing is written to the model."/>
+                                        <Button Content="Re-space ticked" Style="{StaticResource ButtonSecondary}" Command="{Binding RespaceCommand}"
+                                                ToolTip="Space the TICKED levels evenly at the storey height above. The lowest ticked level stays where it is; levels you have not ticked do not move. Tick at least two."/>
+                                    </StackPanel>
+                                </Grid>
+                            </Grid>
+                        </ScrollViewer>
+
+                        <!-- 3 · Rename -->
+                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto"
+                                      Visibility="{Binding IsRenameTab, Converter={StaticResource BoolToVisibility}}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="14"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <Grid Margin="0,0,0,8" IsEnabled="{Binding UseAffixes}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="8"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="6"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                        </Grid.RowDefinitions>
+                                        <TextBlock Text="Prefix" Style="{StaticResource TextCaption}" Margin="0,0,0,4"/>
+                                        <TextBlock Grid.Column="2" Text="Suffix" Style="{StaticResource TextCaption}" Margin="0,0,0,4"/>
+                                        <TextBox Grid.Row="1" Style="{StaticResource InputTextBox}" Text="{Binding Prefix, UpdateSourceTrigger=PropertyChanged}"
+                                                 AutomationProperties.Name="Prefix" ToolTip="Put this in front of each name."/>
+                                        <TextBox Grid.Row="1" Grid.Column="2" Style="{StaticResource InputTextBox}" Text="{Binding Suffix, UpdateSourceTrigger=PropertyChanged}"
+                                                 AutomationProperties.Name="Suffix" ToolTip="Put this after each name."/>
+                                        <TextBlock Grid.Row="3" Text="Find" Style="{StaticResource TextCaption}" Margin="0,0,0,4"/>
+                                        <TextBlock Grid.Row="3" Grid.Column="2" Text="Replace with" Style="{StaticResource TextCaption}" Margin="0,0,0,4"/>
+                                        <TextBox Grid.Row="4" Style="{StaticResource InputTextBox}" Text="{Binding FindText, UpdateSourceTrigger=PropertyChanged}"
+                                                 AutomationProperties.Name="Find" ToolTip="Text to look for in each name."/>
+                                        <TextBox Grid.Row="4" Grid.Column="2" Style="{StaticResource InputTextBox}" Text="{Binding ReplaceText, UpdateSourceTrigger=PropertyChanged}"
+                                                 AutomationProperties.Name="Replace with" ToolTip="What to put in its place. Leave empty to delete the found text."/>
+                                    </Grid>
+                                    <Grid Margin="0,0,0,8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="8"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                        </Grid.RowDefinitions>
+                                        <TextBlock Text="Case" Style="{StaticResource TextCaption}" Margin="0,0,0,4"/>
+                                        <TextBlock Grid.Column="2" Text="Apply to" Style="{StaticResource TextCaption}" Margin="0,0,0,4"/>
+                                        <ComboBox Grid.Row="1" Style="{StaticResource InputComboBox}" ItemsSource="{Binding CaseChoices}" SelectedIndex="{Binding CaseIndex}"
+                                                  ToolTip="Force the whole name to a case, or leave it as typed."/>
+                                        <StackPanel Grid.Row="1" Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                            <RadioButton Content="Ticked rows" Style="{StaticResource InputRadioButton}" GroupName="AutoLevelScope" Margin="0,0,12,0"
+                                                         IsChecked="{Binding ScopeTicked}" ToolTip="Rename only the rows ticked in the table."/>
+                                            <RadioButton Content="Every level" Style="{StaticResource InputRadioButton}" GroupName="AutoLevelScope"
+                                                         IsChecked="{Binding ScopeAll}" ToolTip="Rename every level, ticked or not."/>
+                                        </StackPanel>
+                                    </Grid>
+                                    <CheckBox Style="{StaticResource InputCheckBox}" Content="Renumber with a template instead" IsChecked="{Binding RenameUseTemplate}" Margin="0,0,0,6"
+                                              ToolTip="Renumber from scratch with a template instead of editing the names you have."/>
+                                    <Grid IsEnabled="{Binding RenameUseTemplate}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="8"/>
+                                            <ColumnDefinition Width="70"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBox Style="{StaticResource InputTextBox}" Text="{Binding RenameTemplate, UpdateSourceTrigger=PropertyChanged}"
+                                                 AutomationProperties.Name="Renumbering template"
+                                                 ToolTip="Same tokens as the Generate tab: {n} {nn} {ORDINAL} {Word} {roman} {elev_m} {elev_mm}.  Add an offset to shift the numbering: {n+1} starts one higher, {nn-1} one lower."/>
+                                        <TextBox Grid.Column="2" Style="{StaticResource InputTextBox}" Text="{Binding RenameStart, UpdateSourceTrigger=PropertyChanged}"
+                                                 AutomationProperties.Name="Renumber from" ToolTip="Number to give the lowest renamed level."/>
+                                    </Grid>
+                                </StackPanel>
+                                <Grid Grid.Column="2">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="*"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+                                    <TextBlock Text="Preview" Style="{StaticResource TextCaption}" Margin="0,0,0,4"/>
+                                    <TextBlock Grid.Row="1" Text="{Binding RenamePreview}" Style="{StaticResource TextCode}" TextWrapping="Wrap"/>
+                                    <Button Grid.Row="2" Content="Rename" Style="{StaticResource ButtonPrimary}" HorizontalAlignment="Left" MinWidth="120" Margin="0,8,0,0"
+                                            Command="{Binding ApplyRenameCommand}"
+                                            ToolTip="Stage the renames in the table. A name that would clash is skipped and reported, not forced."/>
+                                </Grid>
+                            </Grid>
+                        </ScrollViewer>
+
+                        <!-- 4 · Views -->
+                        <Grid Grid.Row="1" Visibility="{Binding IsViewsTab, Converter={StaticResource BoolToVisibility}}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="14"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid Grid.Column="0">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+                                <CheckBox Style="{StaticResource InputCheckBox}" Content="Create plan views for new levels" IsChecked="{Binding CreateViews}" Margin="0,0,0,6"
+                                          ToolTip="On, every level created by Apply also gets the plan views ticked below."/>
+                                <ctl:CheckListBox Grid.Row="1" DataContext="{Binding ViewTypes}" SearchHint="Search view types..."
+                                                  IsEnabled="{Binding DataContext.CreateViews, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                            </Grid>
+                            <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto">
+                                <StackPanel>
+                                    <TextBlock Text="View template for the new views" Style="{StaticResource TextCaption}" Margin="0,0,0,4"/>
+                                    <ComboBox Style="{StaticResource InputComboBox}" ItemsSource="{Binding ViewTemplateOptions}" SelectedIndex="{Binding ViewTemplateIndex}"
+                                              IsEnabled="{Binding CreateViews}" Margin="0,0,0,10"
+                                              ToolTip="Applied to each view this tool creates. Optional."/>
+                                    <TextBlock Text="What Apply changes will do" Style="{StaticResource TextCaption}" Margin="0,0,0,4"/>
+                                    <TextBlock Text="{Binding ChangeSummary}" Style="{StaticResource TextBody}" TextWrapping="Wrap" Margin="0,0,0,10"/>
+                                    <WrapPanel Margin="0,0,0,6">
+                                        <Button Content="Discard changes" Style="{StaticResource ButtonDanger}" Margin="0,0,8,6" Command="{Binding ResetCommand}"
+                                                ToolTip="Throw away everything staged and go back to the model's own levels."/>
+                                        <Button Content="Save as my defaults" Style="{StaticResource ButtonSecondary}" Margin="0,0,8,6" Command="{Binding SaveSettingsCommand}"
+                                                ToolTip="Remember every option on all four tabs, so the window opens set up this way next time. Preferences only — nothing about this model is stored."/>
+                                        <Button Content="Reset defaults" Style="{StaticResource ButtonGhost}" Margin="0,0,0,6" Command="{Binding ForgetSettingsCommand}"
+                                                ToolTip="Delete your saved settings and go back to the ones the tool ships with."/>
+                                    </WrapPanel>
+                                    <TextBlock Text="{Binding SettingsHint}" Style="{StaticResource TextCaption}" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </ScrollViewer>
+                        </Grid>
+
+                        <!-- Guide -->
+                        <ScrollViewer Tag="AllowScroll" Grid.Row="1" VerticalScrollBarVisibility="Auto"
+                                      Visibility="{Binding IsGuideTab, Converter={StaticResource BoolToVisibility}}">
+                            <StackPanel Margin="0,0,8,0">
+                                <TextBlock Text="The short version" Style="{StaticResource TextH4}" Margin="0,0,0,4"/>
+                                <TextBlock Style="{StaticResource TextBody}" TextWrapping="Wrap" Margin="0,0,0,10"
+                                           Text="Everything you do here is staged in the table first. The model is not touched until you press Apply changes, and that lands as a single undo step. Revit stays usable the whole time — go and look at a view, come back, the window is still here."/>
+                                <TextBlock Text="THE FOUR TABS, IN ORDER" Style="{StaticResource TextCaption}" Margin="0,0,0,4"/>
+                                <TextBlock Style="{StaticResource TextBody}" TextWrapping="Wrap" Margin="0,0,0,4"
+                                           Text="1 · Detect — open a section or elevation, pick &quot;Active view&quot;, press Scan for levels. Every &quot;FFL +3.500&quot; on the sheet becomes a row. A DXF or DWG on disk, or a CAD link's file, works too."/>
+                                <TextBlock Style="{StaticResource TextBody}" TextWrapping="Wrap" Margin="0,0,0,4"
+                                           Text="2 · Generate — no drawing to read? Say how many levels and how tall, and they are named to match what the model already calls its levels."/>
+                                <TextBlock Style="{StaticResource TextBody}" TextWrapping="Wrap" Margin="0,0,0,4"
+                                           Text="3 · Rename — tick rows in the table, then add a prefix, find-and-replace, or renumber from a template."/>
+                                <TextBlock Style="{StaticResource TextBody}" TextWrapping="Wrap" Margin="0,0,0,4"
+                                           Text="Re-space, on the Generate tab, works on the TICKED levels only. The lowest ticked one stays put and the rest are spaced evenly above it; anything you have not ticked does not move."/>
+                                <TextBlock Style="{StaticResource TextBody}" TextWrapping="Wrap" Margin="0,0,0,10"
+                                           Text="4 · Views — optionally give every new level its floor / ceiling / structural plan, then read the summary of what Apply will do."/>
+                                <TextBlock Text="NAMING TEMPLATES" Style="{StaticResource TextCaption}" Margin="0,0,0,4"/>
+                                <TextBlock Style="{StaticResource TextBody}" TextWrapping="Wrap" Margin="0,0,0,4"
+                                           Text="{}{n} 1 · {nn} 01 · {nnn} 001 · {ordinal} 1st · {ORDINAL} 1ST · {Word} First · {roman} I · {elev_m} 3.500 · {elev_mm} 3500"/>
+                                <TextBlock Style="{StaticResource TextBody}" TextWrapping="Wrap" Margin="0,0,0,10"
+                                           Text="{}Any index token takes an offset, for numbering that runs out of step: {n+1}, {nn-1}, {ORDINAL+2}. So &quot;{nn} {ORDINAL+1} FLOOR&quot; starting at 0 gives 00 1ST FLOOR, 01 2ND FLOOR, 02 3RD FLOOR."/>
+                                <TextBlock Text="WHAT THE DETECTOR READS" Style="{StaticResource TextCaption}" Margin="0,0,0,4"/>
+                                <TextBlock Style="{StaticResource TextCode}" Margin="0,0,0,10"
+                                           Text="FFL +3.500    LVL. +3500    TOS -1.200&#x0a;± 0.00        EL. 3.50 M    RL 100.500&#x0a;2ND FLOOR (+7.000)          TERRACE +14'-6&quot;"/>
+                                <TextBlock Text="THE TABLE" Style="{StaticResource TextCaption}" Margin="0,0,0,4"/>
+                                <TextBlock Style="{StaticResource TextBody}" TextWrapping="Wrap" Margin="0,0,0,4"
+                                           Text="Double-click Level name, Elevation or Δ below to edit it. An elevation takes any of 3500, 3.5 m, +3.500 or 11'-6&quot;."/>
+                                <TextBlock Style="{StaticResource TextBody}" TextWrapping="Wrap" Margin="0,0,0,4"
+                                           Text="Δ below is the storey height under that row, and editing it is not the same as editing an elevation: you are saying how tall that storey is, so the row moves and everything above moves with it, leaving every other storey exactly as tall as it was. A level at 7000 with 3000 above it, given a Δ of 4000, goes to 8000 and takes the 10000 up to 11000."/>
+                                <TextBlock Style="{StaticResource TextBody}" TextWrapping="Wrap" Margin="0,0,0,4"
+                                           Text="Tick rows with the checkbox column; Ctrl+click and Shift+click work as usual. The buttons above the table act on what is ticked."/>
+                                <TextBlock Style="{StaticResource TextBody}" TextWrapping="Wrap" Margin="0,0,0,4"
+                                           Text="State says what will happen: In model, New, Rename, Move, Delete. Confidence is how sure the detector was — green is safe, red wants a look."/>
+                                <TextBlock Style="{StaticResource TextBody}" TextWrapping="Wrap" Margin="0,0,0,10"
+                                           Text="Elements counts what is hosted on a level, so you know what a delete would take with it."/>
+                                <TextBlock Text="THE STACK DRAWING" Style="{StaticResource TextCaption}" Margin="0,0,0,4"/>
+                                <TextBlock Style="{StaticResource TextBody}" TextWrapping="Wrap" Margin="0,0,0,4"
+                                           Text="Click a level to select it. Drag it up or down to change its elevation, rounded to the Snap value — hold Shift for no rounding."/>
+                                <TextBlock Style="{StaticResource TextBody}" TextWrapping="Wrap" Margin="0,0,0,4"
+                                           Text="Double-click a level to rename it. Wheel zooms, Shift+wheel pans, dragging empty space pans, Fit shows everything."/>
+                                <TextBlock Style="{StaticResource TextBody}" TextWrapping="Wrap" Margin="0,0,0,10"
+                                           Text="Zoom in when levels sit on top of each other — names are hidden rather than overprinted, and the line under the drawing says how many."/>
+                                <TextBlock Text="UNDOING, AND KEEPING YOUR SETUP" Style="{StaticResource TextCaption}" Margin="0,0,0,4"/>
+                                <TextBlock Style="{StaticResource TextBody}" TextWrapping="Wrap" Margin="0,0,0,4"
+                                           Text="Undo and Redo above the table step through the changes staged here — Ctrl+Z and Ctrl+Y. This is the tool's own history; nothing has reached the model, and each button says what it is about to undo."/>
+                                <TextBlock Style="{StaticResource TextBody}" TextWrapping="Wrap" Margin="0,0,0,4"
+                                           Text="Revit's own undo still covers what Apply writes — one step for the whole batch."/>
+                                <TextBlock Style="{StaticResource TextBody}" TextWrapping="Wrap" Margin="0,0,0,10"
+                                           Text="Save as my defaults on the Views tab remembers every option on all four tabs for next time. Preferences only — view types are remembered by name, never by id, so they still make sense in the next project."/>
+                                <TextBlock Style="{StaticResource TextCaption}" TextWrapping="Wrap"
+                                           Text="Stuck? The line under the tabs always says what this tab is for, and the line above the table always says what to do next."/>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Grid>
+                </Border>
+
+                <!-- toolbar over the table -->
+                <Grid Grid.Row="2" Margin="0,0,0,8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <WrapPanel>
+                        <Button Content="Undo" Style="{StaticResource ButtonNeutral}" Margin="0,0,4,0" Command="{Binding UndoCommand}" ToolTip="{Binding UndoToolTip}"/>
+                        <Button Content="Redo" Style="{StaticResource ButtonNeutral}" Margin="0,0,12,0" Command="{Binding RedoCommand}" ToolTip="{Binding RedoToolTip}"/>
+                        <Button Content="Tick all" Style="{StaticResource ButtonNeutral}" Margin="0,0,4,0" Command="{Binding TickAllCommand}" ToolTip="Tick every row."/>
+                        <Button Content="Clear" Style="{StaticResource ButtonNeutral}" Margin="0,0,4,0" Command="{Binding ClearTicksCommand}" ToolTip="Untick everything."/>
+                        <Button Content="Select in Revit" Style="{StaticResource ButtonNeutral}" Margin="0,0,4,0" Command="{Binding SelectInRevitCommand}"
+                                ToolTip="Select the ticked levels in Revit itself, so you can see them in a view."/>
+                        <Button Content="Open plan" Style="{StaticResource ButtonNeutral}" Margin="0,0,4,0" Command="{Binding OpenPlanCommand}"
+                                ToolTip="Open a plan view of the first ticked level. This is why the window is modeless - it stays open while Revit changes view."/>
+                        <Button Content="Restore" Style="{StaticResource ButtonNeutral}" Margin="0,0,4,0" Command="{Binding RestoreCommand}"
+                                ToolTip="Undo a Mark for delete on the ticked rows."/>
+                        <Button Content="Mark for delete" Style="{StaticResource ButtonDanger}" Command="{Binding MarkDeleteCommand}"
+                                ToolTip="Stage the ticked levels for deletion. It tells you first how many elements are hosted on them. Nothing is deleted until Apply."/>
+                    </WrapPanel>
+                    <TextBlock Grid.Column="1" Text="{Binding GridHint}" Style="{StaticResource TextCaption}" TextWrapping="Wrap"
+                               TextAlignment="Right" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                </Grid>
+
+                <!-- the levels themselves (the theme has no DataGrid style yet, so this one is plain) -->
+                <DataGrid Grid.Row="3" x:Name="LevelGrid" ItemsSource="{Binding Rows}"
+                          AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False"
+                          CanUserReorderColumns="False" CanUserSortColumns="False"
+                          HeadersVisibility="Column" GridLinesVisibility="Horizontal"
+                          SelectionMode="Extended" SelectionUnit="FullRow"
+                          SelectionChanged="OnGridSelectionChanged" CellEditEnding="OnCellEditEnding"
+                          ToolTip="Double-click to edit Level name, Elevation, or Δ below.  Δ below is the storey height under that row: type 4000 and the row moves so it sits 4000 above the one beneath it, carrying everything above it with it so no other gap changes.  Tick rows to act on them with the buttons above.">
+                    <DataGrid.RowStyle>
+                        <Style TargetType="DataGridRow">
+                            <Setter Property="ToolTip" Value="{Binding Tooltip}"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsDeleted}" Value="True">
+                                    <Setter Property="Opacity" Value="0.55"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </DataGrid.RowStyle>
+                    <DataGrid.Columns>
+                        <DataGridTemplateColumn Header="" Width="36" CanUserResize="False" IsReadOnly="True">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <CheckBox Style="{StaticResource InputCheckBox}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                              IsChecked="{Binding IsSelected, Mode=TwoWay, RelativeSource={RelativeSource AncestorType=DataGridRow}}"/>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn x:Name="NameColumn" Header="Level name" Width="2*" Binding="{Binding Name, Mode=OneWay}"/>
+                        <DataGridTextColumn x:Name="ElevationColumn" Header="Elevation (mm)" Width="*" Binding="{Binding ElevationText, Mode=OneWay}"/>
+                        <DataGridTextColumn Header="In project units" Width="*" IsReadOnly="True" Binding="{Binding ProjectText, Mode=OneWay}"/>
+                        <DataGridTextColumn x:Name="GapColumn" Header="Δ below" Width="0.8*" Binding="{Binding DeltaText, Mode=OneWay}"/>
+                        <DataGridTextColumn Header="State" Width="0.8*" IsReadOnly="True" Binding="{Binding StateText, Mode=OneWay}"/>
+                        <DataGridTextColumn Header="Source" Width="*" IsReadOnly="True" Binding="{Binding SourceText, Mode=OneWay}"/>
+                        <DataGridTemplateColumn Header="Confidence" Width="0.9*" IsReadOnly="True">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <ctl:StatusBadge Message="{Binding Confidence}" VerticalAlignment="Center"/>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="Plans" Width="0.6*" IsReadOnly="True" Binding="{Binding ViewsText, Mode=OneWay}"/>
+                        <DataGridTextColumn Header="Elements" Width="0.7*" IsReadOnly="True" Binding="{Binding CountText, Mode=OneWay}"/>
+                        <DataGridTextColumn Header="Note" Width="1.6*" IsReadOnly="True" Binding="{Binding NoteText, Mode=OneWay}"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+        </Grid>
+    </ctl:ToolFrame>
+</win:ToolWindow>

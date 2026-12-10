@@ -1,0 +1,263 @@
+<!--
+  Implicit (key-less) styles for tables, tabs and progress bars, Blockwork Soft 1.2.1.
+  They apply to every DataGrid, TabControl and ProgressBar in every AnonGee window
+  without the tool XAML naming a style, so a design system restyles them here.
+
+  Tables: graphite outline, sunken header with a strong rule under it, quiet
+          horizontal lines, select colour for the selected row, 28 DIP compact rows.
+  Tabs:   folder tabs. The selected tab is lifted onto the surface colour, outlined in
+          graphite, with a short red bar on top. Others are sunken and quiet.
+  Progress: 10 DIP outlined bar with a red fill; indeterminate shows a moving block.
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:themes="clr-namespace:AnonGee.UI.Themes">
+    <!-- The parts this file uses (see ThemePart for why each file merges its own). -->
+    <ResourceDictionary.MergedDictionaries>
+        <themes:ThemePart Part="Palette"/>
+        <themes:ThemePart Part="Metrics"/>
+        <themes:ThemePart Part="Typography"/>
+        <themes:ThemePart Part="Controls"/>
+    </ResourceDictionary.MergedDictionaries>
+
+
+    <!-- ── Tables ── -->
+    <Style TargetType="DataGrid">
+        <Setter Property="Background"                Value="{StaticResource AG.Brush.Bg.Surface}"/>
+        <Setter Property="Foreground"                Value="{StaticResource AG.Brush.Text.Primary}"/>
+        <Setter Property="BorderBrush"               Value="{StaticResource AG.Brush.Line.Strong}"/>
+        <Setter Property="BorderThickness"           Value="{StaticResource AG.Border}"/>
+        <Setter Property="RowBackground"             Value="{StaticResource AG.Brush.Bg.Surface}"/>
+        <Setter Property="AlternatingRowBackground"  Value="{StaticResource AG.Brush.Bg.Raised}"/>
+        <Setter Property="GridLinesVisibility"       Value="Horizontal"/>
+        <Setter Property="HorizontalGridLinesBrush"  Value="{StaticResource AG.Brush.Line.Default}"/>
+        <Setter Property="VerticalGridLinesBrush"    Value="{StaticResource AG.Brush.Line.Default}"/>
+        <Setter Property="HeadersVisibility"         Value="Column"/>
+        <Setter Property="RowHeaderWidth"            Value="0"/>
+        <Setter Property="FontFamily"                Value="{StaticResource FontSans}"/>
+        <Setter Property="FontSize"                  Value="{StaticResource FontSizeSmall}"/>
+        <Setter Property="RowHeight"                 Value="{StaticResource AG.Size.Row}"/>
+        <Setter Property="SelectionUnit"             Value="FullRow"/>
+        <Setter Property="CanUserResizeRows"         Value="False"/>
+        <Setter Property="SnapsToDevicePixels"       Value="True"/>
+        <Setter Property="FocusVisualStyle"          Value="{x:Null}"/>
+    </Style>
+
+    <Style TargetType="DataGridColumnHeader">
+        <Setter Property="Background"      Value="{StaticResource BrushTableHeaderBackground}"/>
+        <Setter Property="Foreground"      Value="{StaticResource BrushTableHeaderText}"/>
+        <Setter Property="FontWeight"      Value="SemiBold"/>
+        <Setter Property="Padding"         Value="6,4"/>
+        <Setter Property="BorderBrush"     Value="{StaticResource AG.Brush.Line.Strong}"/>
+        <Setter Property="BorderThickness" Value="{StaticResource AG.Border.Bottom}"/>
+        <Setter Property="HorizontalContentAlignment" Value="Left"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="DataGridColumnHeader">
+                    <Grid>
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                Padding="{TemplateBinding Padding}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                  VerticalAlignment="Center"
+                                                  RecognizesAccessKey="True"/>
+                                <Path x:Name="SortArrow" Grid.Column="1" Margin="6,0,0,0" Visibility="Collapsed"
+                                      Data="M0,4 L4,0 L8,4" Stroke="{StaticResource AG.Brush.Text.Secondary}"
+                                      StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                      VerticalAlignment="Center"/>
+                            </Grid>
+                        </Border>
+                        <!-- Column resize grip on the right edge; a faint divider between headers. -->
+                        <Rectangle Width="1" HorizontalAlignment="Right" Margin="0,7,0,9"
+                                   Fill="{StaticResource AG.Brush.Line.Default}"/>
+                        <Thumb x:Name="PART_RightHeaderGripper" HorizontalAlignment="Right" Width="6"
+                               Cursor="SizeWE" Opacity="0"/>
+                        <Thumb x:Name="PART_LeftHeaderGripper" HorizontalAlignment="Left" Width="6"
+                               Cursor="SizeWE" Opacity="0"/>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter Property="Background" Value="{StaticResource AG.Brush.Select.Bg}"/>
+                        </Trigger>
+                        <Trigger Property="SortDirection" Value="Ascending">
+                            <Setter TargetName="SortArrow" Property="Visibility" Value="Visible"/>
+                        </Trigger>
+                        <Trigger Property="SortDirection" Value="Descending">
+                            <Setter TargetName="SortArrow" Property="Visibility" Value="Visible"/>
+                            <Setter TargetName="SortArrow" Property="Data" Value="M0,0 L4,4 L8,0"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="DataGridRow">
+        <Setter Property="SnapsToDevicePixels" Value="True"/>
+        <Setter Property="FocusVisualStyle"    Value="{x:Null}"/>
+        <Setter Property="Validation.ErrorTemplate" Value="{x:Null}"/>
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{StaticResource BrushTableRowHover}"/>
+            </Trigger>
+            <Trigger Property="IsSelected" Value="True">
+                <Setter Property="Background" Value="{StaticResource BrushTableRowSelected}"/>
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style TargetType="DataGridCell">
+        <Setter Property="Padding"          Value="8,0"/>
+        <Setter Property="BorderThickness"  Value="0"/>
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="DataGridCell">
+                    <Border x:Name="Bd" Padding="{TemplateBinding Padding}" Background="Transparent"
+                            BorderThickness="1" BorderBrush="Transparent">
+                        <ContentPresenter VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <!-- Keyboard position in the grid: a thin blue outline on the cell. -->
+                        <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource AG.Brush.Focus.Ring}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <Trigger Property="IsSelected" Value="True">
+                <!-- The row colour shows the selection; keep the text readable, no extra box. -->
+                <Setter Property="Foreground" Value="{StaticResource AG.Brush.Text.Primary}"/>
+                <Setter Property="Background" Value="Transparent"/>
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- ── Tabs: folder tabs ── -->
+    <Style TargetType="TabControl">
+        <Setter Property="Background"      Value="Transparent"/>
+        <Setter Property="BorderBrush"     Value="{StaticResource AG.Brush.Line.Strong}"/>
+        <Setter Property="BorderThickness" Value="{StaticResource AG.Border.Top}"/>
+        <Setter Property="Padding"         Value="0,12,0,0"/>
+        <Setter Property="SnapsToDevicePixels" Value="True"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TabControl">
+                    <Grid KeyboardNavigation.TabNavigation="Local">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <!-- Tabs sit above the rule and overlap it by the border width. -->
+                        <TabPanel x:Name="HeaderPanel" Grid.Row="0" Panel.ZIndex="1" IsItemsHost="True"
+                                  Margin="0,0,0,-1.5" KeyboardNavigation.TabIndex="1"/>
+                        <Border Grid.Row="1"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                Padding="{TemplateBinding Padding}"
+                                KeyboardNavigation.TabNavigation="Local"
+                                KeyboardNavigation.DirectionalNavigation="Contained"
+                                KeyboardNavigation.TabIndex="2">
+                            <ContentPresenter x:Name="PART_SelectedContentHost" ContentSource="SelectedContent"/>
+                        </Border>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="TabItem">
+        <Setter Property="FontFamily"       Value="{StaticResource FontSans}"/>
+        <Setter Property="FontSize"         Value="{StaticResource FontSizeBody}"/>
+        <Setter Property="FontWeight"       Value="Medium"/>
+        <Setter Property="Foreground"       Value="{StaticResource AG.Brush.Text.Secondary}"/>
+        <Setter Property="FocusVisualStyle" Value="{StaticResource AG.FocusVisual.Flat}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TabItem">
+                    <!-- Unselected tabs stop 1.5 DIP above the rule so it shows under them;
+                         the selected tab drops onto it and covers it. -->
+                    <Grid x:Name="Root" Margin="0,0,4,1.5">
+                        <Border x:Name="Tab" Padding="14,7,14,7"
+                                Background="{StaticResource AG.Brush.Bg.Sunken}"
+                                BorderBrush="{StaticResource AG.Brush.Line.Default}"
+                                BorderThickness="1.5,1.5,1.5,0"
+                                CornerRadius="{StaticResource AG.Radius.Tab}">
+                            <ContentPresenter ContentSource="Header" HorizontalAlignment="Center"
+                                              VerticalAlignment="Top" RecognizesAccessKey="True"/>
+                        </Border>
+                        <!-- Red marker on the selected tab, inset 10 DIP from each side. -->
+                        <Border x:Name="Marker" Height="3" CornerRadius="1.5" Margin="10,4,10,0"
+                                VerticalAlignment="Top" Visibility="Collapsed"
+                                Background="{StaticResource AG.Brush.Accent.Default}"/>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter Property="Foreground" Value="{StaticResource AG.Brush.Text.Primary}"/>
+                            <Setter TargetName="Tab" Property="Background" Value="{StaticResource AG.Brush.Bg.Raised}"/>
+                        </Trigger>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter Property="Panel.ZIndex" Value="2"/>
+                            <Setter Property="Foreground" Value="{StaticResource AG.Brush.Text.Primary}"/>
+                            <Setter Property="FontWeight" Value="SemiBold"/>
+                            <Setter TargetName="Tab" Property="Background"  Value="{StaticResource AG.Brush.Bg.Surface}"/>
+                            <Setter TargetName="Tab" Property="BorderBrush" Value="{StaticResource AG.Brush.Line.Strong}"/>
+                            <Setter TargetName="Root" Property="Margin" Value="0,0,4,0"/>
+                            <Setter TargetName="Marker" Property="Visibility" Value="Visible"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Foreground" Value="{StaticResource AG.Brush.Text.Disabled}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- ── Progress bars ──
+         PART_Track / PART_Indicator / PART_GlowRect are the names ProgressBar looks
+         for: it sizes the indicator and, when indeterminate, animates the glow
+         rectangle across the track itself. -->
+    <Style TargetType="ProgressBar">
+        <Setter Property="Height"          Value="10"/>
+        <Setter Property="Background"      Value="{StaticResource AG.Brush.Bg.Surface}"/>
+        <Setter Property="Foreground"      Value="{StaticResource AG.Brush.Accent.Default}"/>
+        <Setter Property="BorderBrush"     Value="{StaticResource AG.Brush.Line.Strong}"/>
+        <Setter Property="BorderThickness" Value="{StaticResource AG.Border}"/>
+        <Setter Property="SnapsToDevicePixels" Value="True"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ProgressBar">
+                    <Border Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="4">
+                        <Grid x:Name="PART_Track" ClipToBounds="True">
+                            <Grid x:Name="PART_Indicator" HorizontalAlignment="Left" ClipToBounds="True">
+                                <Rectangle x:Name="Fill" Fill="{TemplateBinding Foreground}"/>
+                                <Rectangle x:Name="PART_GlowRect" Width="80" HorizontalAlignment="Left"
+                                           Margin="-80,0,0,0" Fill="{TemplateBinding Foreground}"
+                                           Visibility="Collapsed"/>
+                            </Grid>
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsIndeterminate" Value="True">
+                            <Setter TargetName="Fill" Property="Visibility" Value="Collapsed"/>
+                            <Setter TargetName="PART_GlowRect" Property="Visibility" Value="Visible"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

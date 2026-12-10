@@ -37,6 +37,84 @@ of view of someone using the thing rather than someone reading the diff:
 
 ---
 
+## Unreleased — C# add-in 3.0.0-alpha.1
+
+### 3.0.0-alpha.3 (C# add-in)
+- Bulk Rename and Bulk Delete are one button each (the six per-kind buttons are gone). Pick
+  the element type from a drop-down that lists your three most used first; the tools now
+  cover views, sheets, families, family types, levels, grids, rooms, materials, view
+  filters, view templates, line and fill patterns, line styles, worksets (rename only) and
+  parameters. Bulk Rename stacks rules in cards (find and replace, prefix and suffix, case,
+  running number) with a live before/after preview that flags duplicates; type names only
+  need to be unique within their family. Bulk Delete lists what each ticked item takes with
+  it and where it is used, can untick everything in use, and deletes in one transaction.
+- Theme 1.2.1: Revit-native density. Body text is Segoe UI 9 pt (12 DIP, as Revit's
+  Properties palette), controls are 26 DIP tall, table rows 22, with tighter padding on
+  buttons, inputs, cards, tags, the window frame and the title bar.
+- Theme 1.2.0, after Akshad's first look in Revit: body text is Segoe UI 13 (it read as too
+  thin), the dark palette follows Revit's blue-grey with softer contrast, and windows draw
+  their own title bar with minimise / maximise / close instead of the white Windows one.
+  Unstyled check boxes and labels no longer show black text in dark mode, and empty
+  status badges (Auto Level's confidence column) no longer show as a blank red pill.
+- Every window is one of five fixed window types (`WindowKind`): Confirm (yes/no, 16:10),
+  Picker (portrait list, 3:4), Panel (3:2), Workspace (16:10) and Studio (16:10, large).
+  Each type has a fixed aspect ratio, a width that is a share of the screen's work area,
+  and minimum/maximum sizes, so a window looks the same on wide desktops and laptops.
+  Windows no longer set their own sizes; a UI test fails any window that sets one, or whose
+  content needs page scrolling or is cut off at the desktop size. Rules are in
+  `src/AnonGee.UI/Themes/README.md` ("Window types"). Buttons size to their label.
+  Filter Parameter now walks through Categories / Filter / Edit tabs, BBS settings use two
+  columns, and Auto Level's step list no longer has a fixed height.
+- New collapsible card (`CardExpander`)
+  and tag (`Tag`, `TagToggle`, `TagRadio`) styles; Filter Parameter, Parameter Combine, Convert Floor
+  and Round Element Distance use cards for their option groups, and check lists show
+  their detail as tags.
+- Fixed: no tool window opened in Revit ("'{DependencyProperty.UnsetValue}' is not a valid value
+  for property 'Background'", "Initialization of 'System.Windows.Controls.DataGrid' threw an
+  exception"). Theme files looked up colours and sizes defined in sibling files, which only
+  works when a WPF Application exists; Revit has none. Each theme file now merges what it uses
+  through `ThemePart`, loaded once and shared.
+- Fixed: windows and icons could fail depending on what loaded first ("Invalid URI: Invalid port
+  specified", "The URI prefix is not recognized"). Revit has no WPF Application to register the
+  pack:// scheme, so the add-in now does it at start-up and before every theme, window and icon
+  load (`AnonGee.UI.PackScheme`).
+- Ribbon reorganised into panels in work order: Model, Structure, Views, Document, and Labs for
+  tools still in development. Related tools share split buttons (Floors, Rebar Visibility,
+  Filter Parameter, BIM Generation) or pulldowns (Joins, Excel Bridge).
+- Tests: every theme file's references are checked statically, and a new Windows test project
+  (`tests/AnonGee.UI.Tests`) opens every style and tool window offscreen in both palettes.
+
+### 3.0.0-alpha.2 (C# add-in)
+- Ported to C#: Rotate Column, AutoDIM, Export Schedule, Join Priority, Unjoin by Category,
+  Copy Rebar Visibility, Obscured Rebar, BBS Generator, Convert Floor, Draw Floor,
+  Round Element Distance, AutoLevel (reads DWG as well as DXF, via ACadSharp), One/Multi
+  Filter Parameter, Parameter Combine, Filter View Manager (with its dockable rule pane),
+  RC Automation, Extract Template, BIM Generation, FramewinToBIM, Bridge Check and Bridge
+  Listener (the add-in serves the same localhost routes, so the Excel macro is unchanged). The pyRevit buttons stay until each is checked in Revit.
+- Shared building blocks so tools do not duplicate code: themed dialogs, pick lists, report and
+  progress windows, a shared window frame (one swappable theme layer), selection, units,
+  settings, Excel read/write (ClosedXML), structural element builders.
+- Python bugs fixed on the way are noted in the code (for example BBS floor totals and the
+  Beam/Column host swap).
+
+The first tools of the C# add-in, shown on a separate **AnonGee Beta** ribbon tab
+for Revit 2025, 2026 and 2027. The pyRevit tab is unchanged. Build and try it:
+[`docs/dev/csharp-addin.md`](docs/dev/csharp-addin.md).
+
+### Added
+- Solution skeleton: `AnonGee.Core`, `AnonGee.Revit` (ExternalEvent dispatcher for
+  modeless windows), `AnonGee.UI` (theme, window manager), `AnonGee.App` (ribbon,
+  dependency injection), one build per Revit year.
+- **Toggle Revit Links**, ported from ToggleLinked.
+- **Bulk Delete** and **Bulk Rename** for fill patterns, line patterns and line
+  styles, now modeless: the window stays open while you work.
+- Bulk Rename reports renames that would duplicate an existing name before trying
+  them, instead of skipping them silently.
+- Ribbon icons at 16 and 32 px generated from the brand masters, with dark-theme
+  variants where the tool has one.
+
+---
+
 ## Unreleased — 2.1.0 candidate
 
 > Not a release. Adding a tool is a **MINOR** extension change under the table

@@ -1,0 +1,195 @@
+<win:ToolWindow Kind="Workspace" x:Class="AnonGee.Features.Filters.ParameterCombine.ParameterCombineWindow"
+                xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                xmlns:local="clr-namespace:AnonGee.Features.Filters.ParameterCombine"
+                xmlns:win="clr-namespace:AnonGee.UI.Windows;assembly=AnonGee.UI"
+                xmlns:ctl="clr-namespace:AnonGee.UI.Controls;assembly=AnonGee.UI"
+                xmlns:conv="clr-namespace:AnonGee.UI.Converters;assembly=AnonGee.UI"
+                mc:Ignorable="d"
+                d:DataContext="{d:DesignInstance Type=local:ParameterCombineViewModel}"
+                Title="{Binding Title}">
+    <win:ToolWindow.Resources>
+        <conv:BoolToVisibilityConverter x:Key="BoolToVisibility"/>
+    </win:ToolWindow.Resources>
+    <ctl:ToolFrame Header="{Binding Title}" Subtitle="Batch Processor" Status="{Binding Status}" IsBusy="{Binding IsBusy}">
+        <ctl:ToolFrame.Footer>
+            <StackPanel Orientation="Horizontal">
+                <Button Content="Close" Style="{StaticResource ButtonGhost}" MinWidth="80" Click="OnCloseClick" IsCancel="True"/>
+                <Button Content="Apply Changes to Checked Elements" Style="{StaticResource ButtonPrimary}" Margin="8,0,0,0" Padding="16,0"
+                        Command="{Binding ApplyCommand}" ToolTip="Write the preview into the target parameter of every ticked row, in one transaction"/>
+            </StackPanel>
+        </ctl:ToolFrame.Footer>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="300"/>
+                <ColumnDefinition Width="12"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Choose Elements: what the Python picker dialog asked before the main window. -->
+            <GroupBox Grid.Column="0" Header="Choose Elements" Style="{StaticResource SectionGroup}">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
+                        <RadioButton Content="Active View" Style="{StaticResource TagRadio}" GroupName="CombineScope" IsChecked="{Binding IsActiveView}"/>
+                        <RadioButton Content="Whole Model" Style="{StaticResource TagRadio}" GroupName="CombineScope" IsChecked="{Binding IsWholeModel}"/>
+                    </StackPanel>
+                    <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+                        <Button Content="Load Elements" Style="{StaticResource ButtonPrimary}" Command="{Binding LoadElementsCommand}"
+                                ToolTip="Load every element of the ticked categories in the scope"/>
+                        <TextBlock Text="Or pick elements directly in the active view." Style="{StaticResource TextCaption}" Margin="0,10,0,4" TextWrapping="Wrap"/>
+                        <Button Content="Select in View" Style="{StaticResource ButtonSecondary}" Command="{Binding PickInViewCommand}"
+                                ToolTip="Pick elements in the Revit view, then click Finish"/>
+                    </StackPanel>
+                    <ctl:CheckListBox DataContext="{Binding Categories}" SearchHint="Search categories..."/>
+                </DockPanel>
+            </GroupBox>
+
+            <DockPanel Grid.Column="2">
+                <Expander DockPanel.Dock="Top" Header="1. Target Parameter" Style="{StaticResource CardExpander}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="12"/>
+                            <ColumnDefinition Width="200"/>
+                        </Grid.ColumnDefinitions>
+                        <ComboBox Grid.Column="0" Style="{StaticResource InputComboBox}" IsEditable="True" IsTextSearchEnabled="True"
+                                  ItemsSource="{Binding Targets}" SelectedItem="{Binding Target}" ToolTip="The parameter every ticked element gets the preview written into. Type parameters read [Type] X."/>
+                        <ComboBox Grid.Column="2" Style="{StaticResource InputComboBox}" ItemsSource="{Binding TextCases}" SelectedItem="{Binding TextCase}"
+                                  ToolTip="Output text case (text targets only)"/>
+                    </Grid>
+                </Expander>
+
+                <Expander DockPanel.Dock="Top" Header="2. Operation" Style="{StaticResource CardExpander}" Margin="0,8,0,0">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                            <RadioButton Content="Formula" Style="{StaticResource TagRadio}" GroupName="CombineMode" IsChecked="{Binding IsFormula}"/>
+                            <RadioButton Content="Find &amp; Replace" Style="{StaticResource TagRadio}" GroupName="CombineMode" IsChecked="{Binding IsFindReplace}"/>
+                            <RadioButton Content="Prefix / Suffix" Style="{StaticResource TagRadio}" GroupName="CombineMode" IsChecked="{Binding IsAffix}"/>
+                            <RadioButton Content="Sequence" Style="{StaticResource TagRadio}" GroupName="CombineMode" IsChecked="{Binding IsSequence}"/>
+                        </StackPanel>
+
+                        <!-- One editor per operation, in one cell: only the chosen one is visible. -->
+                        <Grid>
+                            <Grid Visibility="{Binding IsFormula, Converter={StaticResource BoolToVisibility}}">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <CheckBox Grid.Row="0" Content="Evaluate Math Formulas" Style="{StaticResource InputCheckBox}" IsChecked="{Binding EvaluateMath}" Margin="0,0,0,6"
+                                          ToolTip="Work out the maths between quoted text: {Width} * 2 &quot; mm&quot;"/>
+                                <TextBox x:Name="FormulaBox" Grid.Row="1" Style="{StaticResource InputTextBox}" Height="48" AcceptsReturn="False" TextWrapping="Wrap"
+                                         VerticalContentAlignment="Top" Text="{Binding Formula, UpdateSourceTrigger=PropertyChanged}"
+                                         PreviewKeyDown="OnFormulaKeyDown" TextChanged="OnFormulaChanged" SelectionChanged="OnFormulaChanged"
+                                         ToolTip="Type { to pick a parameter. Text and {Parameters} are joined as written."/>
+                                <Popup x:Name="SuggestPopup" Grid.Row="1" PlacementTarget="{Binding ElementName=FormulaBox}" Placement="Bottom" StaysOpen="False"
+                                       AllowsTransparency="True">
+                                    <ListBox x:Name="SuggestList" Style="{StaticResource InputListBox}" MaxHeight="200" MinWidth="240"
+                                             MouseDoubleClick="OnSuggestDoubleClick"/>
+                                </Popup>
+                                <DockPanel Grid.Row="2" Margin="0,6,0,0">
+                                    <Button DockPanel.Dock="Right" Content="Insert" Style="{StaticResource ButtonSecondary}" MinWidth="80" Margin="8,0,0,0" Click="OnInsertClick"
+                                            ToolTip="Insert the chosen parameter at the caret"/>
+                                    <ComboBox Style="{StaticResource InputComboBox}" IsEditable="True" IsTextSearchEnabled="True"
+                                              ItemsSource="{Binding Sources}" SelectedItem="{Binding SelectedSource}"/>
+                                </DockPanel>
+                            </Grid>
+
+                            <Grid Visibility="{Binding IsFindReplace, Converter={StaticResource BoolToVisibility}}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="12"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="Find what:" Style="{StaticResource TextCaption}"/>
+                                    <TextBox Style="{StaticResource InputTextBox}" Text="{Binding Find, UpdateSourceTrigger=PropertyChanged}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="Replace with:" Style="{StaticResource TextCaption}"/>
+                                    <TextBox Style="{StaticResource InputTextBox}" Text="{Binding Replace, UpdateSourceTrigger=PropertyChanged}"/>
+                                </StackPanel>
+                            </Grid>
+
+                            <Grid Visibility="{Binding IsAffix, Converter={StaticResource BoolToVisibility}}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="12"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="Add Prefix:" Style="{StaticResource TextCaption}"/>
+                                    <TextBox Style="{StaticResource InputTextBox}" Text="{Binding Prefix, UpdateSourceTrigger=PropertyChanged}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="Add Suffix:" Style="{StaticResource TextCaption}"/>
+                                    <TextBox Style="{StaticResource InputTextBox}" Text="{Binding Suffix, UpdateSourceTrigger=PropertyChanged}"/>
+                                </StackPanel>
+                            </Grid>
+
+                            <Grid Visibility="{Binding IsSequence, Converter={StaticResource BoolToVisibility}}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="12"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="Start Value (e.g., Door-01):" Style="{StaticResource TextCaption}"/>
+                                    <TextBox Style="{StaticResource InputTextBox}" Text="{Binding SequenceStart, UpdateSourceTrigger=PropertyChanged}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="Numeric Step Increment:" Style="{StaticResource TextCaption}"/>
+                                    <TextBox Style="{StaticResource InputTextBox}" Text="{Binding SequenceStep, UpdateSourceTrigger=PropertyChanged}"/>
+                                </StackPanel>
+                            </Grid>
+                        </Grid>
+                    </StackPanel>
+                </Expander>
+
+                <GroupBox Header="3. Real-Time Result Preview" Style="{StaticResource SectionGroup}" Margin="0,8,0,0">
+                    <DockPanel>
+                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                            <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
+                                <Button Content="Select All" Style="{StaticResource ButtonSecondary}" MinWidth="90" Command="{Binding SelectAllCommand}"/>
+                                <Button Content="Select None" Style="{StaticResource ButtonSecondary}" MinWidth="100" Margin="8,0,0,0" Command="{Binding SelectNoneCommand}"/>
+                            </StackPanel>
+                            <TextBox Style="{StaticResource InputTextBox}" Width="240" HorizontalAlignment="Right"
+                                     Text="{Binding GridFilter, UpdateSourceTrigger=PropertyChanged}" ToolTip="Filter results by ID, family or type"/>
+                        </DockPanel>
+                        <!-- The theme has no DataGrid style yet. Space toggles the highlighted rows together. -->
+                        <DataGrid x:Name="Grid" ItemsSource="{Binding RowsView}" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False"
+                                  HeadersVisibility="Column" GridLinesVisibility="Horizontal" SelectionMode="Extended" PreviewKeyDown="OnGridKeyDown">
+                            <DataGrid.Columns>
+                                <DataGridTemplateColumn Header="" Width="36">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <CheckBox Style="{StaticResource InputCheckBox}" HorizontalAlignment="Center"
+                                                      IsChecked="{Binding Apply, UpdateSourceTrigger=PropertyChanged}"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTextColumn Header="ID" Binding="{Binding Id}" IsReadOnly="True" Width="90"/>
+                                <DataGridTextColumn Header="Family" Binding="{Binding Family}" IsReadOnly="True" Width="*"/>
+                                <DataGridTextColumn Header="Type" Binding="{Binding Type}" IsReadOnly="True" Width="*"/>
+                                <DataGridTemplateColumn Header="Preview Result (To Be Applied)" Width="2*">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Grid>
+                                                <TextBlock Text="{Binding Preview.Text}" Style="{StaticResource TextBody}"
+                                                           Visibility="{Binding Preview.Ok, Converter={StaticResource BoolToVisibility}}"/>
+                                                <TextBlock Text="{Binding Preview.Text}" Style="{StaticResource TextError}"
+                                                           Visibility="{Binding Preview.Ok, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}"/>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </DockPanel>
+                </GroupBox>
+            </DockPanel>
+        </Grid>
+    </ctl:ToolFrame>
+</win:ToolWindow>
