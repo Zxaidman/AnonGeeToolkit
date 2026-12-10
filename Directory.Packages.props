@@ -21,6 +21,9 @@
     <!-- Excel read/write (MIT). Pulls DocumentFormat.OpenXml (MIT). -->
     <PackageVersion Include="ClosedXML" Version="0.105.1" />
 
+    <!-- DXF/DWG reading (MIT): AutoLevel reads TEXT/MTEXT/ATTRIB from drawings. -->
+    <PackageVersion Include="ACadSharp" Version="3.8.67" />
+
     <!-- Versioning from git tags (Apache-2.0). -->
     <PackageVersion Include="MinVer" Version="7.0.0" />
 

@@ -9,6 +9,13 @@ public static class StructuralServiceCollectionExtensions
     public static IServiceCollection AddStructuralTools(this IServiceCollection services)
     {
         ArgumentNullException.ThrowIfNull(services);
+
+        // ── Auto Level Manager (AutoLevel/) ──
+        // The model behind the level window, and the DXF/DWG text reader (ACadSharp).
+        services.AddSingleton<AutoLevel.IAutoLevelRepository, AutoLevel.RevitAutoLevelRepository>();
+        services.AddSingleton<AutoLevel.ICadTextReader, AutoLevel.AcadTextReader>();
+        // ── end Auto Level Manager ──
+
         return services;
     }
 }
