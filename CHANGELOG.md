@@ -44,7 +44,8 @@ of view of someone using the thing rather than someone reading the diff:
   Copy Rebar Visibility, Obscured Rebar, BBS Generator, Convert Floor, Draw Floor,
   Round Element Distance, AutoLevel (reads DWG as well as DXF, via ACadSharp), One/Multi
   Filter Parameter, Parameter Combine, Filter View Manager (with its dockable rule pane),
-  RC Automation and Extract Template. The pyRevit buttons stay until each is checked in Revit.
+  RC Automation, Extract Template, BIM Generation, FramewinToBIM, Bridge Check and Bridge
+  Listener (the add-in serves the same localhost routes, so the Excel macro is unchanged). The pyRevit buttons stay until each is checked in Revit.
 - Shared building blocks so tools do not duplicate code: themed dialogs, pick lists, report and
   progress windows, a shared window frame (one swappable theme layer), selection, units,
   settings, Excel read/write (ClosedXML), structural element builders.

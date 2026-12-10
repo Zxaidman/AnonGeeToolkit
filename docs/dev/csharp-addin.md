@@ -197,3 +197,5 @@ every tool window follows without being edited.
 | Advance › One / Multi Filter Parameter, Parameter Combine | `OneFilterParameterCommand`, `MultiFilterParameterCommand`, `ParameterCombineCommand` | 3.0.0-alpha.2 |
 | Dev › Filter View Manager (+ dockable rule pane) | `FilterViewManagerCommand` | 3.0.0-alpha.2 |
 | Dev › BBS Generator, Extract Template, RC Automation | `BbsGeneratorCommand`, `ExtractTemplateCommand`, `RcAutomationCommand` | 3.0.0-alpha.2 |
+| Core › BIM Generation, FramewinToBIM (one shared INP parser and builder) | `BimGenerationCommand`, `FramewinToBimCommand` | 3.0.0-alpha.2 |
+| Dev › Bridge Check, Bridge Listener (add-in serves the same /anongee routes) | `BridgeCheckCommand`, `BridgeListenerCommand` | 3.0.0-alpha.2 |

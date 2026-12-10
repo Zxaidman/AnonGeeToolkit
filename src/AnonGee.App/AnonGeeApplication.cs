@@ -53,6 +53,9 @@ public sealed class AnonGeeApplication : IExternalApplication
             // a failure is reported when the user opens the pane.
             AnonGee.Features.Filters.FilterViewManager.FilterViewPane.Register(application, _services);
 
+            // Excel bridge (HTTP routes + job folder). Never throws; disposed with the container.
+            AnonGee.Features.Modeling.Bridge.BridgeStartup.Start(_services);
+
             _ribbon = new RibbonBuilder(application);
             _ribbon.Build(RibbonLayout.TabName, RibbonLayout.Panels);
             application.ThemeChanged += OnThemeChanged;

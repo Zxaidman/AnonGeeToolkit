@@ -35,10 +35,14 @@ internal static class RibbonLayout
             FiltersRibbon.FilterParameter,
             FiltersRibbon.ParameterCombine,
         ]),
+        new PanelEntry("Core",
+        [
+            new StackEntry([ModelingRibbon.BimGeneration, ModelingRibbon.FramewinToBim]),
+        ]),
         new PanelEntry("Dev",
         [
             new StackEntry([RebarRibbon.BbsGenerator, ModelingRibbon.ExtractTemplate]),
-            ModelingRibbon.RcAutomation,
+            new StackEntry([ModelingRibbon.BridgeCheck, ModelingRibbon.BridgeListener, ModelingRibbon.RcAutomation]),
             FiltersRibbon.FilterViewManager,
         ]),
     ];
