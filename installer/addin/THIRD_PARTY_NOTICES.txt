@@ -26,5 +26,9 @@ RBush.dll                                           RBush.Signed (4.0.0)        
 SixLabors.Fonts.dll                                 SixLabors.Fonts (1.0.0)                             Apache-2.0
 System.IO.Packaging.dll                             System.IO.Packaging (8.0.1)                         MIT
 
+Setup also installs the Space Grotesk font files (SIL Open Font License 1.1,
+OFL.txt beside them) in its own folder, used only to draw the setup and
+uninstall windows. They are loaded privately and not installed into Windows.
+
 Autodesk Revit API assemblies (RevitAPI.dll, RevitAPIUI.dll) are used at
 compile time only and are NOT redistributed; Revit supplies them at run time.

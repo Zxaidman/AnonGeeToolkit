@@ -66,3 +66,4 @@ jobs:
       version: ${{ needs.plan.outputs.version }}+pr.${{ github.event.pull_request.number }}
       file-version: ${{ needs.plan.outputs.file-version }}
       sign: false
+      screenshots: true

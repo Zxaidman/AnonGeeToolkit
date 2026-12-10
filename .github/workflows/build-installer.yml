@@ -26,6 +26,10 @@ on:
         description: Sign when the signing variables are configured (releases only)
         type: boolean
         default: false
+      screenshots:
+        description: Run setup.exe on the runner and capture its pages (PR review only)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -184,6 +188,25 @@ jobs:
             "$hash  $($_.Name)" | Set-Content -NoNewline -Encoding ascii "$($_.FullName).sha256"
             "$($_.Name)  $hash" >> $env:GITHUB_STEP_SUMMARY
           }
+
+      # Lets reviewers see the wizard without downloading it. Best effort: a
+      # runner without a usable desktop only loses the screenshots.
+      - name: Screenshot the wizard
+        if: inputs.screenshots
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          $exe = (Get-ChildItem installer/addin/output -Filter *.exe | Select-Object -First 1).FullName
+          & "$env:GITHUB_WORKSPACE/tools/release/screenshot_installer.ps1" -Setup $exe -OutDir "$env:RUNNER_TEMP/installer-screenshots"
+
+      - uses: actions/upload-artifact@v7
+        if: inputs.screenshots
+        continue-on-error: true
+        with:
+          name: installer-screenshots
+          path: ${{ runner.temp }}/installer-screenshots/
+          if-no-files-found: warn
+          retention-days: 14
 
       - uses: actions/upload-artifact@v7
         with:

@@ -71,10 +71,16 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0
 
-WizardStyle=modern
+; Blockwork Soft look (AnonGee.UI tokens 1.1.1). Follows the Windows light/dark
+; setting like the add-in follows Revit's. Images come from make_wizard_images.py.
+WizardStyle=modern dynamic windows11
+WizardBackColor=#ECEEF1
+WizardBackColorDynamicDark=#16181C
+WizardImageFile=assets\welcome-light.png
+WizardImageFileDynamicDark=assets\welcome-dark.png
+WizardSmallImageFile=assets\small-light.png
+WizardSmallImageFileDynamicDark=assets\small-dark.png
 SetupIconFile=..\assets\anongee-setup.ico
-WizardImageFile=..\assets\wizard\welcome-light.png
-WizardSmallImageFile=..\assets\wizard\small-light.png
 LicenseFile=..\legal\EULA.txt
 
 Compression=lzma2/max
@@ -95,6 +101,15 @@ VersionInfoDescription={#AppName} {#AppVersion} setup
 ; instead of Restart Manager trying to close it for them.
 CloseApplications=no
 RestartApplications=no
+
+[LangOptions]
+; Space Grotesk is the add-in's UI font. It is not installed on Windows, so
+; [Code] loads the copy shipped with Setup privately (for this process only)
+; before the wizard is created. If that fails Windows substitutes a system font.
+DialogFontName=Space Grotesk
+DialogFontSize=9
+WelcomeFontName=Space Grotesk
+WelcomeFontSize=14
 
 [Types]
 Name: "custom"; Description: "Choose Revit versions"; Flags: iscustom
@@ -121,6 +136,11 @@ Source: "{#PayloadDir}\R2027\*"; DestDir: "{#AddinsRoot}\2027"; Components: r202
 Source: "..\assets\anongee-setup.ico"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\legal\EULA.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "THIRD_PARTY_NOTICES.txt"; DestDir: "{app}"; Flags: ignoreversion
+; Wizard font (SIL OFL 1.1), kept in {app} so the uninstaller can use it too.
+Source: "..\..\src\AnonGee.UI\Themes\Fonts\SpaceGrotesk-Regular.ttf"; DestDir: "{app}\fonts"; Flags: ignoreversion
+Source: "..\..\src\AnonGee.UI\Themes\Fonts\SpaceGrotesk-SemiBold.ttf"; DestDir: "{app}\fonts"; Flags: ignoreversion
+Source: "..\..\src\AnonGee.UI\Themes\Fonts\SpaceGrotesk-Bold.ttf"; DestDir: "{app}\fonts"; Flags: ignoreversion
+Source: "..\..\src\AnonGee.UI\Themes\Fonts\OFL.txt"; DestDir: "{app}\fonts"; Flags: ignoreversion
 
 [UninstallDelete]
 ; Files the add-in may create next to itself at run time. User settings and
@@ -255,6 +275,47 @@ begin
 end;
 
 { ---------------------------------------------------------------------------
+  Brand font: loaded privately (FR_PRIVATE), never installed into Windows
+  --------------------------------------------------------------------------- }
+
+const
+  FR_PRIVATE = $10;
+  FontFiles  = 'SpaceGrotesk-Regular.ttf,SpaceGrotesk-SemiBold.ttf,SpaceGrotesk-Bold.ttf';
+
+function AddFontResourceEx(FileName: String; Flags: Cardinal; Reserved: Cardinal): Integer;
+  external 'AddFontResourceExW@gdi32.dll stdcall';
+function RemoveFontResourceEx(FileName: String; Flags: Cardinal; Reserved: Cardinal): Integer;
+  external 'RemoveFontResourceExW@gdi32.dll stdcall';
+
+// Loads (or with Load = False unloads) every font file found in Dir. When
+// Extract is True the files are first unpacked from Setup into Dir (the temp folder).
+procedure UseBrandFonts(const Dir: String; const Load, Extract: Boolean);
+var
+  Names, Name: String;
+begin
+  Names := FontFiles;
+  while Names <> '' do
+  begin
+    Name := TakeToken(Names, ',');
+    try
+      if Extract then
+        ExtractTemporaryFile(Name);
+      if not FileExists(Dir + '\' + Name) then
+        Log('Font file missing: ' + Dir + '\' + Name)
+      else if Load then
+      begin
+        if AddFontResourceEx(Dir + '\' + Name, FR_PRIVATE, 0) = 0 then
+          Log('Could not load font ' + Name);
+      end
+      else
+        RemoveFontResourceEx(Dir + '\' + Name, FR_PRIVATE, 0);
+    except
+      Log('Font ' + Name + ': ' + GetExceptionMessage);
+    end;
+  end;
+end;
+
+{ ---------------------------------------------------------------------------
   Environment checks
   --------------------------------------------------------------------------- }
 
@@ -316,6 +377,7 @@ var
   Installed: String;
 begin
   Result := True;
+  UseBrandFonts(ExpandConstant('{tmp}'), True, True);
   Installed := InstalledVersion;
   Log('Installing ' + ThisVersion + '; installed version: ' + Installed);
 
@@ -383,5 +445,13 @@ end;
 
 function InitializeUninstall: Boolean;
 begin
+  UseBrandFonts(ExpandConstant('{app}\fonts'), True, False);
   Result := WaitForRevitToClose('uninstall');
+end;
+
+procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
+begin
+  // Release the font files before Uninstall deletes the fonts folder.
+  if CurUninstallStep = usUninstall then
+    UseBrandFonts(ExpandConstant('{app}\fonts'), False, False);
 end;

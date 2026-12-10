@@ -26,7 +26,9 @@ Every release has two assets:
 | `tools/release/next_version.py` | Version rules (pure Python, tested in `tests/test_release_version.py`) |
 | `tools/release/check_payload.py` | Payload gate: manifest valid, no Revit API DLLs, every third-party DLL in the notices |
 | `installer/addin/AnonGeeAddin.iss` | Inno Setup script for the add-in |
-| `installer/addin/THIRD_PARTY_NOTICES.txt` | Licenses of shipped NuGet assemblies |
+| `installer/addin/THIRD_PARTY_NOTICES.txt` | Licenses of shipped NuGet assemblies and the font |
+| `installer/addin/make_wizard_images.py`, `installer/addin/assets/` | Blockwork Soft wizard images (generated, committed) |
+| `tools/release/screenshot_installer.ps1` | PR dry run: screenshots of the wizard pages |
 
 The pyRevit extension installer (`installer/AnonGee.iss`, 2.x line) is separate
 and unchanged. The two have different AppIds and install side by side.
@@ -75,6 +77,17 @@ Revit 2027 no longer loads add-ins from machine-wide `ProgramData`.
 - Refuses to downgrade unless the user confirms (silent: `/ALLOWDOWNGRADE`).
 - Uninstall removes the add-in from every year and keeps settings and logs in `%LOCALAPPDATA%\AnonGee`.
 - Silent: `AnonGee-Addin-Setup-<v>.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART [/COMPONENTS="r2025,r2027"] [/LOG="setup.log"]`.
+
+**Look.** The wizard uses the Blockwork Soft design system as far as Inno Setup
+allows: the canvas colours, Space Grotesk (loaded privately, never installed into
+Windows), wizard images drawn from the theme tokens by
+`installer/addin/make_wizard_images.py` (slate title block, numbered step blocks
+with the offset shadow), and it follows the Windows light/dark setting. Buttons,
+check boxes and edit fields are drawn by Inno's built-in `windows11` style; the
+red primary button and 1.5 px graphite borders would need a custom VCL style file
+(`WizardStyleFile`, made with Embarcadero's Bitmap Style Designer) or a WPF
+installer front end. The PR dry run saves screenshots of the pages as the
+`installer-screenshots` artifact.
 
 A Debug build also copies into these folders (`DeployToRevit` in
 `AnonGee.App.csproj`); installing a release replaces that developer copy.
