@@ -1,5 +1,5 @@
 <!--
-  Implicit (key-less) styles for tables, tabs and progress bars, Blockwork Soft 1.2.0.
+  Implicit (key-less) styles for tables, tabs and progress bars, Blockwork Soft 1.2.1.
   They apply to every DataGrid, TabControl and ProgressBar in every AnonGee window
   without the tool XAML naming a style, so a design system restyles them here.
 
@@ -47,7 +47,7 @@
         <Setter Property="Background"      Value="{StaticResource BrushTableHeaderBackground}"/>
         <Setter Property="Foreground"      Value="{StaticResource BrushTableHeaderText}"/>
         <Setter Property="FontWeight"      Value="SemiBold"/>
-        <Setter Property="Padding"         Value="8,7"/>
+        <Setter Property="Padding"         Value="6,4"/>
         <Setter Property="BorderBrush"     Value="{StaticResource AG.Brush.Line.Strong}"/>
         <Setter Property="BorderThickness" Value="{StaticResource AG.Border.Bottom}"/>
         <Setter Property="HorizontalContentAlignment" Value="Left"/>

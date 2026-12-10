@@ -494,7 +494,7 @@
                           AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False"
                           CanUserReorderColumns="False" CanUserSortColumns="False"
                           HeadersVisibility="Column" GridLinesVisibility="Horizontal"
-                          SelectionMode="Extended" SelectionUnit="FullRow" RowHeight="28"
+                          SelectionMode="Extended" SelectionUnit="FullRow"
                           SelectionChanged="OnGridSelectionChanged" CellEditEnding="OnCellEditEnding"
                           ToolTip="Double-click to edit Level name, Elevation, or Δ below.  Δ below is the storey height under that row: type 4000 and the row moves so it sits 4000 above the one beneath it, carrying everything above it with it so no other gap changes.  Tick rows to act on them with the buttons above.">
                     <DataGrid.RowStyle>

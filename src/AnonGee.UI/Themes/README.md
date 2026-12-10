@@ -1,7 +1,7 @@
 # AnonGee theme: Blockwork Soft
 
 The look of every C# AnonGee window. Design page (light and dark, every control):
-Blockwork Soft, tokens **1.2.0**.
+Blockwork Soft, tokens **1.2.1**.
 
 ## Files
 
@@ -24,8 +24,10 @@ Blockwork Soft, tokens **1.2.0**.
 
 These apply to every window, now and later. The shared layer enforces what it can.
 
-1. **Readable text.** Body, labels, inputs and tables are Segoe UI 13 (small and caption
-   12). Space Grotesk is for headings only; JetBrains Mono only for code and fixed-width
+1. **Readable text at Revit's density.** Body, labels, inputs and tables are Segoe UI 12 DIP
+   (9 pt, the size of Revit's Properties palette); small and caption 11. Controls are 26
+   DIP tall, compact controls 22, table rows 22, card padding 10. A window should read as
+   part of Revit, not as a larger app beside it. Space Grotesk is for headings only; JetBrains Mono only for code and fixed-width
    numbers, never for prose or badges. Nothing thinner than Normal weight.
 2. **No system colours.** Every control is themed, so no black text on the dark palette.
    `Controls.xaml` gives CheckBox, RadioButton, TextBox, ComboBox, ListBox, Label, ToolTip

@@ -1,5 +1,5 @@
 <!--
-  Blockwork Soft metrics (tokens 1.2.0): radii, borders, sizes, spacing.
+  Blockwork Soft metrics (tokens 1.2.1): radii, borders, sizes, spacing.
   All values are WPF device-independent pixels (1/96 inch).
 
   Border width is 1.5. With UseLayoutRounding (ToolWindow turns it on) that draws
@@ -33,11 +33,11 @@
     <Thickness x:Key="AG.Shadow.Card">3,3,-3,-3</Thickness>
 
     <!-- Sizes -->
-    <sys:Double x:Key="AG.Size.Control">32</sys:Double>
-    <sys:Double x:Key="AG.Size.ControlCompact">26</sys:Double>
-    <sys:Double x:Key="AG.Size.Row">28</sys:Double>
-    <sys:Double x:Key="AG.Size.RowComfortable">36</sys:Double>
-    <sys:Double x:Key="AG.Size.Check">16</sys:Double>
+    <sys:Double x:Key="AG.Size.Control">26</sys:Double>
+    <sys:Double x:Key="AG.Size.ControlCompact">22</sys:Double>
+    <sys:Double x:Key="AG.Size.Row">22</sys:Double>
+    <sys:Double x:Key="AG.Size.RowComfortable">28</sys:Double>
+    <sys:Double x:Key="AG.Size.Check">14</sys:Double>
     <sys:Double x:Key="AG.Size.ScrollBar">10</sys:Double>
 
     <!-- Spacing scale -->

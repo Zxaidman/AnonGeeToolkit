@@ -80,7 +80,7 @@
                                 </Grid.RowDefinitions>
                                 <CheckBox Grid.Row="0" Content="Evaluate Math Formulas" Style="{StaticResource InputCheckBox}" IsChecked="{Binding EvaluateMath}" Margin="0,0,0,6"
                                           ToolTip="Work out the maths between quoted text: {Width} * 2 &quot; mm&quot;"/>
-                                <TextBox x:Name="FormulaBox" Grid.Row="1" Style="{StaticResource InputTextBox}" Height="60" AcceptsReturn="False" TextWrapping="Wrap"
+                                <TextBox x:Name="FormulaBox" Grid.Row="1" Style="{StaticResource InputTextBox}" Height="48" AcceptsReturn="False" TextWrapping="Wrap"
                                          VerticalContentAlignment="Top" Text="{Binding Formula, UpdateSourceTrigger=PropertyChanged}"
                                          PreviewKeyDown="OnFormulaKeyDown" TextChanged="OnFormulaChanged" SelectionChanged="OnFormulaChanged"
                                          ToolTip="Type { to pick a parameter. Text and {Parameters} are joined as written."/>

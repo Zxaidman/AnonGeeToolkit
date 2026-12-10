@@ -1,5 +1,5 @@
 <!--
-  The look of the shared window frame (AnonGee.UI.Controls.ToolFrame), Blockwork Soft 1.2.0.
+  The look of the shared window frame (AnonGee.UI.Controls.ToolFrame), Blockwork Soft 1.2.1.
 
     ┌───────────────────────────────────────────┐
     │▌ Header              _ □ ✕   (slate bar)  │  the window's title bar, dark in both themes
@@ -37,14 +37,14 @@
         <Setter Property="Foreground" Value="{StaticResource AG.Brush.Text.Primary}"/>
         <Setter Property="FontFamily" Value="{StaticResource FontSans}"/>
         <Setter Property="FontSize"   Value="{StaticResource FontSizeBody}"/>
-        <Setter Property="Padding"    Value="20,16,20,14"/>
+        <Setter Property="Padding"    Value="12,10,12,10"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ctl:ToolFrame">
                     <DockPanel LastChildFill="True" Background="{TemplateBinding Background}">
                         <!-- Title bar. Inside a ToolWindow it is also the window caption: drag area,
                              double-click to maximise, and the window buttons on the right. -->
-                        <Border x:Name="PART_TitleBar" DockPanel.Dock="Top" Background="{StaticResource AG.Brush.TitleBar.Bg}" Padding="16,10,6,11">
+                        <Border x:Name="PART_TitleBar" DockPanel.Dock="Top" Background="{StaticResource AG.Brush.TitleBar.Bg}" Padding="12,4,4,4">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto"/>

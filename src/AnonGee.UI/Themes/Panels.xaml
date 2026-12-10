@@ -11,7 +11,7 @@
 
 
     <!-- ════════════════════════════════════════════════════════════════
-         AnonGee — Panels, Blockwork Soft 1.2.0
+         AnonGee — Panels, Blockwork Soft 1.2.1
          Window templates, dockable panels, dialogs, group boxes
          ════════════════════════════════════════════════════════════════ -->
 
@@ -153,8 +153,8 @@
         <Setter Property="BorderThickness" Value="{StaticResource AG.Border}"/>
         <Setter Property="Background"      Value="{StaticResource AG.Brush.Bg.Surface}"/>
         <Setter Property="Foreground"      Value="{StaticResource AG.Brush.Text.Primary}"/>
-        <Setter Property="Padding"         Value="14,12"/>
-        <Setter Property="Margin"          Value="0,0,0,16"/>
+        <Setter Property="Padding"         Value="10,8"/>
+        <Setter Property="Margin"          Value="0,0,0,10"/>
         <Setter Property="FontFamily"      Value="{StaticResource FontSans}"/>
         <Setter Property="SnapsToDevicePixels" Value="True"/>
         <Setter Property="Template">
@@ -184,7 +184,7 @@
     <Style x:Key="SectionDivider" TargetType="Rectangle">
         <Setter Property="Height"  Value="1"/>
         <Setter Property="Fill"    Value="{StaticResource AG.Brush.Line.Default}"/>
-        <Setter Property="Margin"  Value="0,16"/>
+        <Setter Property="Margin"  Value="0,10"/>
     </Style>
 
 </ResourceDictionary>
