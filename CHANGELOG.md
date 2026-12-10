@@ -45,9 +45,17 @@ of view of someone using the thing rather than someone reading the diff:
   their own title bar with minimise / maximise / close instead of the white Windows one.
   Unstyled check boxes and labels no longer show black text in dark mode, and empty
   status badges (Auto Level's confidence column) no longer show as a blank red pill.
-- Windows grow to fit their content when they open, so every button and input shows
-  without scrolling; buttons size to their label. New collapsible card (`CardExpander`)
-  and tag (`Tag`, `TagToggle`) styles; Filter Parameter, Parameter Combine, Convert Floor
+- Every window is one of five fixed window types (`WindowKind`): Confirm (yes/no, 16:10),
+  Picker (portrait list, 3:4), Panel (3:2), Workspace (16:10) and Studio (16:10, large).
+  Each type has a fixed aspect ratio, a width that is a share of the screen's work area,
+  and minimum/maximum sizes, so a window looks the same on wide desktops and laptops.
+  Windows no longer set their own sizes; a UI test fails any window that sets one, or whose
+  content needs page scrolling or is cut off at the desktop size. Rules are in
+  `src/AnonGee.UI/Themes/README.md` ("Window types"). Buttons size to their label.
+  Filter Parameter now walks through Categories / Filter / Edit tabs, BBS settings use two
+  columns, and Auto Level's step list no longer has a fixed height.
+- New collapsible card (`CardExpander`)
+  and tag (`Tag`, `TagToggle`, `TagRadio`) styles; Filter Parameter, Parameter Combine, Convert Floor
   and Round Element Distance use cards for their option groups, and check lists show
   their detail as tags.
 - Fixed: no tool window opened in Revit ("'{DependencyProperty.UnsetValue}' is not a valid value
