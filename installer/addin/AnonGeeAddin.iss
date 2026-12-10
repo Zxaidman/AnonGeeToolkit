@@ -422,10 +422,23 @@ begin
   end;
 end;
 
+// The built-in style paints list and memo boxes near-black in dark mode; give
+// them the theme's surface colour so they sit on the softer Revit-like canvas.
+procedure ApplyDarkSurfaces;
+begin
+  if not IsDarkInstallMode then
+    Exit;
+  WizardForm.ComponentsList.StyleElements := [seFont, seBorder];
+  WizardForm.ComponentsList.Color := {#ThemeSurfaceDarkTColor};
+  WizardForm.LicenseMemo.StyleElements := [seFont, seBorder];
+  WizardForm.LicenseMemo.Color := {#ThemeSurfaceDarkTColor};
+end;
+
 procedure InitializeWizard;
 var
   Deselect: String;
 begin
+  ApplyDarkSurfaces;
   Deselect := '';
   MarkYear(0, '2025', Deselect);
   MarkYear(1, '2026', Deselect);

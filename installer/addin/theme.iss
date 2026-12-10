@@ -5,3 +5,4 @@
 #define ThemeBackDark  "#323A46"
 #define ThemeSurfaceLight "#FFFFFF"
 #define ThemeSurfaceDark  "#3B4453"
+#define ThemeSurfaceDarkTColor "$53443B"

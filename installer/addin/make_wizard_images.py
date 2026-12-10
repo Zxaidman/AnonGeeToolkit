@@ -152,6 +152,9 @@ def theme_iss(tokens):
         light, dark = tokens[token]
         lines.append('#define %sLight "%s"' % (define, light.upper()))
         lines.append('#define %sDark  "%s"' % (define, dark.upper()))
+    # Pascal Script TColor is $BBGGRR, for controls coloured from [Code].
+    surface_dark = tokens["bg.surface"][1].lstrip("#")[-6:].upper()
+    lines.append('#define ThemeSurfaceDarkTColor "$%s%s%s"' % (surface_dark[4:6], surface_dark[2:4], surface_dark[0:2]))
     return "\n".join(lines) + "\n"
 
 
