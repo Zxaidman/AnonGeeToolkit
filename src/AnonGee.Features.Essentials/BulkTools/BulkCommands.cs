@@ -1,3 +1,4 @@
+using AnonGee.Core.Settings;
 using AnonGee.Revit.Hosting;
 using AnonGee.UI.Windows;
 using Autodesk.Revit.Attributes;
@@ -6,97 +7,51 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace AnonGee.Features.Essentials.BulkTools;
 
-/// <summary>Opens a modeless Bulk Delete window for one target kind.</summary>
-public abstract class BulkDeleteCommand : AnonGeeCommand
+/// <summary>Essential › Bulk Rename: one modeless window for every kind of named element.</summary>
+[Transaction(TransactionMode.Manual)] // Every change opens its own named transaction.
+public sealed class BulkRenameCommand : AnonGeeCommand
 {
-    /// <summary>Which elements this button deletes.</summary>
-    protected abstract BulkTarget Target { get; }
+    /// <summary>Window and icon key.</summary>
+    public const string Key = "BulkRename";
 
     /// <inheritdoc />
-    protected override string ToolName => $"Delete {BulkTargetInfo.For(Target).Title}";
+    protected override string ToolName => "Bulk Rename";
 
     /// <inheritdoc />
     protected override Result Run(UIApplication app)
     {
         var services = ServiceHost.Provider;
-        var iconKey = $"BulkDelete.{Target}";
-        services.GetRequiredService<IWindowManager>().ShowSingle(iconKey, () =>
-            new BulkDeleteWindow(
-                new BulkDeleteViewModel(Target, services.GetRequiredService<IBulkTargetRepository>(), services.GetRequiredService<IDialogService>()),
-                iconKey));
-        return Result.Succeeded;
-    }
-}
-
-/// <summary>Opens a modeless Bulk Rename window for one target kind.</summary>
-public abstract class BulkRenameCommand : AnonGeeCommand
-{
-    /// <summary>Which elements this button renames.</summary>
-    protected abstract BulkTarget Target { get; }
-
-    /// <inheritdoc />
-    protected override string ToolName => $"Rename {BulkTargetInfo.For(Target).Title}";
-
-    /// <inheritdoc />
-    protected override Result Run(UIApplication app)
-    {
-        var services = ServiceHost.Provider;
-        var iconKey = $"BulkRename.{Target}";
-        services.GetRequiredService<IWindowManager>().ShowSingle(iconKey, () =>
+        services.GetRequiredService<IWindowManager>().ShowSingle(Key, () =>
             new BulkRenameWindow(
-                new BulkRenameViewModel(Target, services.GetRequiredService<IBulkTargetRepository>()),
-                iconKey));
+                new BulkRenameViewModel(
+                    services.GetRequiredService<IBulkTargetRepository>(),
+                    new BulkTargetPicker(services.GetRequiredService<ISettingsStore>())),
+                Key));
         return Result.Succeeded;
     }
 }
 
-// Revit needs one concrete IExternalCommand class per ribbon button.
-// Transaction mode is Manual everywhere: every change opens its own named transaction.
-
-/// <summary>Essential › Bulk Delete › Fill Patterns.</summary>
-[Transaction(TransactionMode.Manual)]
-public sealed class BulkDeleteFillPatternsCommand : BulkDeleteCommand
+/// <summary>Essential › Bulk Delete: one modeless window for every kind that can be deleted.</summary>
+[Transaction(TransactionMode.Manual)] // Every change opens its own named transaction.
+public sealed class BulkDeleteCommand : AnonGeeCommand
 {
-    /// <inheritdoc />
-    protected override BulkTarget Target => BulkTarget.FillPatterns;
-}
+    /// <summary>Window and icon key.</summary>
+    public const string Key = "BulkDelete";
 
-/// <summary>Essential › Bulk Delete › Line Patterns.</summary>
-[Transaction(TransactionMode.Manual)]
-public sealed class BulkDeleteLinePatternsCommand : BulkDeleteCommand
-{
     /// <inheritdoc />
-    protected override BulkTarget Target => BulkTarget.LinePatterns;
-}
+    protected override string ToolName => "Bulk Delete";
 
-/// <summary>Essential › Bulk Delete › Line Styles.</summary>
-[Transaction(TransactionMode.Manual)]
-public sealed class BulkDeleteLineStylesCommand : BulkDeleteCommand
-{
     /// <inheritdoc />
-    protected override BulkTarget Target => BulkTarget.LineStyles;
-}
-
-/// <summary>Essential › Bulk Rename › Fill Patterns.</summary>
-[Transaction(TransactionMode.Manual)]
-public sealed class BulkRenameFillPatternsCommand : BulkRenameCommand
-{
-    /// <inheritdoc />
-    protected override BulkTarget Target => BulkTarget.FillPatterns;
-}
-
-/// <summary>Essential › Bulk Rename › Line Patterns.</summary>
-[Transaction(TransactionMode.Manual)]
-public sealed class BulkRenameLinePatternsCommand : BulkRenameCommand
-{
-    /// <inheritdoc />
-    protected override BulkTarget Target => BulkTarget.LinePatterns;
-}
-
-/// <summary>Essential › Bulk Rename › Line Styles.</summary>
-[Transaction(TransactionMode.Manual)]
-public sealed class BulkRenameLineStylesCommand : BulkRenameCommand
-{
-    /// <inheritdoc />
-    protected override BulkTarget Target => BulkTarget.LineStyles;
+    protected override Result Run(UIApplication app)
+    {
+        var services = ServiceHost.Provider;
+        services.GetRequiredService<IWindowManager>().ShowSingle(Key, () =>
+            new BulkDeleteWindow(
+                new BulkDeleteViewModel(
+                    services.GetRequiredService<IBulkTargetRepository>(),
+                    services.GetRequiredService<IDialogService>(),
+                    new BulkTargetPicker(services.GetRequiredService<ISettingsStore>(), info => info.CanDelete)),
+                Key));
+        return Result.Succeeded;
+    }
 }

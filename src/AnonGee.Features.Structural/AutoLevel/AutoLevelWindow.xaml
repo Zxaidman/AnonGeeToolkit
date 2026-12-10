@@ -1,4 +1,4 @@
-<win:ToolWindow x:Class="AnonGee.Features.Structural.AutoLevel.AutoLevelWindow"
+<win:ToolWindow Kind="Studio" x:Class="AnonGee.Features.Structural.AutoLevel.AutoLevelWindow"
                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                 xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -10,8 +10,7 @@
                 xmlns:conv="clr-namespace:AnonGee.UI.Converters;assembly=AnonGee.UI"
                 mc:Ignorable="d"
                 d:DataContext="{d:DesignInstance Type=local:AutoLevelViewModel}"
-                Title="Auto Level Manager"
-                Height="780" Width="1240" MinHeight="620" MinWidth="980">
+                Title="Auto Level Manager">
     <win:ToolWindow.Resources>
         <conv:BoolToVisibilityConverter x:Key="BoolToVisibility"/>
         <conv:EmptyToVisibleConverter x:Key="EmptyToVisible"/>
@@ -88,7 +87,7 @@
             <Grid Grid.Column="2">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="1.15*" MinHeight="300"/>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="*" MinHeight="160"/>
                 </Grid.RowDefinitions>
@@ -99,20 +98,20 @@
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
                     <StackPanel Orientation="Horizontal">
-                        <RadioButton Content="1 · Detect" Style="{StaticResource InputRadioButton}" Margin="0,0,16,0" GroupName="AutoLevelTabs"
+                        <RadioButton Content="1 · Detect" Style="{StaticResource TagRadio}" GroupName="AutoLevelTabs"
                                      IsChecked="{Binding IsDetectTab}" ToolTip="Read levels out of drawing text, a DXF, or pasted lines."/>
-                        <RadioButton Content="2 · Generate" Style="{StaticResource InputRadioButton}" Margin="0,0,16,0" GroupName="AutoLevelTabs"
+                        <RadioButton Content="2 · Generate" Style="{StaticResource TagRadio}" GroupName="AutoLevelTabs"
                                      IsChecked="{Binding IsGenerateTab}" ToolTip="Add levels by count and storey height, named to match the model."/>
-                        <RadioButton Content="3 · Rename" Style="{StaticResource InputRadioButton}" Margin="0,0,16,0" GroupName="AutoLevelTabs"
+                        <RadioButton Content="3 · Rename" Style="{StaticResource TagRadio}" GroupName="AutoLevelTabs"
                                      IsChecked="{Binding IsRenameTab}" ToolTip="Batch rename or renumber the levels you have ticked."/>
-                        <RadioButton Content="4 · Views" Style="{StaticResource InputRadioButton}" GroupName="AutoLevelTabs"
+                        <RadioButton Content="4 · Views" Style="{StaticResource TagRadio}" GroupName="AutoLevelTabs"
                                      IsChecked="{Binding IsViewsTab}" ToolTip="Plan views for new levels, and the summary of what Apply will do."/>
                     </StackPanel>
-                    <RadioButton Grid.Column="1" Content="Guide" Style="{StaticResource InputRadioButton}" GroupName="AutoLevelTabs"
+                    <RadioButton Grid.Column="1" Content="Guide" Style="{StaticResource TagRadio}" GroupName="AutoLevelTabs"
                                  IsChecked="{Binding IsGuideTab}" ToolTip="What this tool does and how to drive it. Start here."/>
                 </Grid>
 
-                <Border Grid.Row="1" Style="{StaticResource CardBorder}" Margin="0,0,0,8" Height="300">
+                <Border Grid.Row="1" Style="{StaticResource CardBorder}" Margin="0,0,0,8">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
@@ -409,7 +408,7 @@
                         </Grid>
 
                         <!-- Guide -->
-                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto"
+                        <ScrollViewer Tag="AllowScroll" Grid.Row="1" VerticalScrollBarVisibility="Auto"
                                       Visibility="{Binding IsGuideTab, Converter={StaticResource BoolToVisibility}}">
                             <StackPanel Margin="0,0,8,0">
                                 <TextBlock Text="The short version" Style="{StaticResource TextH4}" Margin="0,0,0,4"/>
@@ -495,7 +494,7 @@
                           AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False"
                           CanUserReorderColumns="False" CanUserSortColumns="False"
                           HeadersVisibility="Column" GridLinesVisibility="Horizontal"
-                          SelectionMode="Extended" SelectionUnit="FullRow" RowHeight="28"
+                          SelectionMode="Extended" SelectionUnit="FullRow"
                           SelectionChanged="OnGridSelectionChanged" CellEditEnding="OnCellEditEnding"
                           ToolTip="Double-click to edit Level name, Elevation, or Δ below.  Δ below is the storey height under that row: type 4000 and the row moves so it sits 4000 above the one beneath it, carrying everything above it with it so no other gap changes.  Tick rows to act on them with the buttons above.">
                     <DataGrid.RowStyle>

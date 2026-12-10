@@ -1,4 +1,4 @@
-<win:ToolWindow x:Class="AnonGee.Features.Filters.FilterViewManager.FilterViewManagerWindow"
+<win:ToolWindow Kind="Studio" x:Class="AnonGee.Features.Filters.FilterViewManager.FilterViewManagerWindow"
                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                 xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -9,8 +9,7 @@
                 xmlns:conv="clr-namespace:AnonGee.UI.Converters;assembly=AnonGee.UI"
                 mc:Ignorable="d"
                 d:DataContext="{d:DesignInstance Type=local:FilterViewManagerViewModel}"
-                Title="{Binding Title}"
-                Height="780" Width="1320" MinHeight="600" MinWidth="1080">
+                Title="{Binding Title}">
     <win:ToolWindow.Resources>
         <conv:BoolToVisibilityConverter x:Key="BoolToVisibility"/>
         <conv:InverseBoolConverter x:Key="InverseBool"/>

@@ -1,4 +1,4 @@
-<win:ToolWindow x:Class="AnonGee.Features.Modeling.Bridge.BridgeListenerWindow"
+<win:ToolWindow Kind="Panel" x:Class="AnonGee.Features.Modeling.Bridge.BridgeListenerWindow"
                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                 xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -8,8 +8,7 @@
                 xmlns:ctl="clr-namespace:AnonGee.UI.Controls;assembly=AnonGee.UI"
                 mc:Ignorable="d"
                 d:DataContext="{d:DesignInstance Type=local:BridgeListenerViewModel}"
-                Title="Bridge Listener"
-                Height="480" Width="720" MinHeight="340" MinWidth="520">
+                Title="Bridge Listener">
     <!-- Layout and colours come from the shared ToolFrame and named styles only. -->
     <ctl:ToolFrame Header="Bridge Listener" Subtitle="Excel jobs, run on Revit's thread"
                    Accent="Primary" Status="{Binding Status}">

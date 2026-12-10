@@ -1,7 +1,7 @@
 # AnonGee theme: Blockwork Soft
 
 The look of every C# AnonGee window. Design page (light and dark, every control):
-Blockwork Soft, tokens **1.2.0**.
+Blockwork Soft, tokens **1.2.1**.
 
 ## Files
 
@@ -24,8 +24,10 @@ Blockwork Soft, tokens **1.2.0**.
 
 These apply to every window, now and later. The shared layer enforces what it can.
 
-1. **Readable text.** Body, labels, inputs and tables are Segoe UI 13 (small and caption
-   12). Space Grotesk is for headings only; JetBrains Mono only for code and fixed-width
+1. **Readable text at Revit's density.** Body, labels, inputs and tables are Segoe UI 12 DIP
+   (9 pt, the size of Revit's Properties palette); small and caption 11. Controls are 26
+   DIP tall, compact controls 22, table rows 22, card padding 10. A window should read as
+   part of Revit, not as a larger app beside it. Space Grotesk is for headings only; JetBrains Mono only for code and fixed-width
    numbers, never for prose or badges. Nothing thinner than Normal weight.
 2. **No system colours.** Every control is themed, so no black text on the dark palette.
    `Controls.xaml` gives CheckBox, RadioButton, TextBox, ComboBox, ListBox, Label, ToolTip
@@ -42,9 +44,35 @@ These apply to every window, now and later. The shared layer enforces what it ca
    among a few options with `TagToggle` chips rather than a drop-down. Keep `SectionGroup`
    for a group that holds the window's main list or table.
 6. **No scrolling at default size.** Every button and input is visible when the window
-   opens. `ToolWindow` grows a window to fit its content on first load (up to 92 % of the
-   screen) and keeps it centred. Buttons use `MinWidth`, never a fixed `Width`, so longer
-   labels are never clipped. Only long lists and tables scroll.
+   opens; only long lists, tables and reading text (a guide, a log: `Tag="AllowScroll"`
+   on its ScrollViewer) scroll. Split a crowded window with tabs or step chips and fold
+   options into cards. Buttons use `MinWidth`, never a fixed `Width`.
+7. **One of five window types.** See below. No window sets its own size.
+
+## Window types
+
+Every `ToolWindow` sets `Kind` on its XAML root and nothing else about its size: no
+`Width`, `Height`, `Min*`, `Max*`, `SizeToContent` or `ResizeMode`. The type fixes the shape
+and sizes the window as a share of the screen's usable width, between a minimum and a
+maximum; if that is taller than 85 % of the screen the window shrinks, keeping its shape.
+So a tool looks the same on a wide desktop and on a laptop. The table is
+`AnonGee.UI.Windows.WindowKinds`.
+
+| Kind | Use it for | Shape | Share of width | Min → max (DIP) | At 1920×1080 |
+|---|---|---|---|---|---|
+| `Confirm` | yes / no, messages, progress | 16:10 | 24 % | 400 → 520 wide | 461 × 288 |
+| `Picker` | a list and a few buttons | 3:4 portrait | 26 % | 400 → 520 wide | 499 × 666 |
+| `Panel` | one task with one list | 3:2 | 40 % | 640 → 900 wide | 768 × 512 |
+| `Workspace` | options next to a table | 16:10 | 62 % | 900 → 1280 wide | 1190 × 744 |
+| `Studio` | several areas at once | 16:10 | 75 % | 1100 → 1600 wide | 1414 × 884 |
+
+`Confirm` is fixed; the others can be resized and maximised by the user.
+
+`tests/AnonGee.UI.Tests` enforces this: every window names a kind and no size, and each is
+laid out at its size on a 1920×1080 screen, where any page scrolling fails the build. It
+is also laid out on a 1366×768 laptop; overflow there is reported, not failed. CI uploads
+screenshots of every window (light, dark, laptop) and the report as the `ui-snapshots`
+artifact of the Revit 2026 job: look at them before asking for a review.
 
 ## Changing a colour
 

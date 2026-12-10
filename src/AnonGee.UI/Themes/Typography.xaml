@@ -1,5 +1,5 @@
 <!--
-  Blockwork Soft typography (tokens 1.2.0).
+  Blockwork Soft typography (tokens 1.2.1).
 
   Body text, labels, inputs, buttons and tables use Segoe UI: it ships with every
   Windows install, is the face Revit's own dialogs use, and is drawn for small sizes on
@@ -7,8 +7,9 @@
   read as too thin inside Revit (Akshad, 2026-12-10). JetBrains Mono is for code and
   fixed-width numbers, never for prose or badges.
 
-  Sizes are WPF DIPs: body 13, small and caption 12, headings 14 / 16 / 20. Windows fit
-  their content (ToolWindow), so the larger text does not cost scrolling.
+  Sizes are WPF DIPs and match Revit's own UI density (tokens 1.2.1, Akshad 2026-12-10):
+  body 12 DIP = Segoe UI 9 pt, the size of Revit's Properties palette; small, caption and
+  code 11; headings 12 / 13 / 14 / 16. Controls are 26 tall, table rows 22 (Metrics.xaml).
 
   Key names are the theme contract: tool XAML uses TextH1..H4, TextBody, TextSmall,
   TextCaption, TextCode, TextError and the *OnDark variants.
@@ -32,14 +33,14 @@
     <FontFamily x:Key="AG.Font.Mono">pack://application:,,,/AnonGee.UI;component/Themes/Fonts/#JetBrains Mono, Consolas</FontFamily>
 
     <!-- ═══ Font sizes ═══ -->
-    <sys:Double x:Key="FontSizeH1">20</sys:Double>       <!-- window titles, display -->
-    <sys:Double x:Key="FontSizeH2">16</sys:Double>       <!-- section headings, title bar -->
-    <sys:Double x:Key="FontSizeH3">14</sys:Double>       <!-- card and group headings -->
-    <sys:Double x:Key="FontSizeH4">13</sys:Double>       <!-- sub-section labels -->
-    <sys:Double x:Key="FontSizeBody">13</sys:Double>
-    <sys:Double x:Key="FontSizeSmall">12</sys:Double>
-    <sys:Double x:Key="FontSizeCaption">12</sys:Double>
-    <sys:Double x:Key="FontSizeCode">12</sys:Double>
+    <sys:Double x:Key="FontSizeH1">16</sys:Double>       <!-- window titles, display -->
+    <sys:Double x:Key="FontSizeH2">14</sys:Double>       <!-- section headings, title bar -->
+    <sys:Double x:Key="FontSizeH3">13</sys:Double>       <!-- card and group headings -->
+    <sys:Double x:Key="FontSizeH4">12</sys:Double>       <!-- sub-section labels -->
+    <sys:Double x:Key="FontSizeBody">12</sys:Double>
+    <sys:Double x:Key="FontSizeSmall">11</sys:Double>
+    <sys:Double x:Key="FontSizeCaption">11</sys:Double>
+    <sys:Double x:Key="FontSizeCode">11</sys:Double>
 
     <!-- ═══ Text styles ═══ -->
 

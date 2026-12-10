@@ -174,7 +174,7 @@ statically on any OS; `tests/AnonGee.UI.Tests` loads every style and window on W
 
 1. Read the pyRevit tool (`script.py`, `bundle.yaml`, any shared lib) and its tests.
 2. Put pure rules in `AnonGee.Core` with xUnit tests (Linux-runnable). Example:
-   `NameReplacer` and `RenamePlan` for Bulk Rename.
+   `NameReplacer`, `RenameRules` and `RenamePlan` for Bulk Rename (the preview and the rename share them).
 3. Put model access behind an interface in the feature project
    (`IBulkTargetRepository`) with a Revit implementation that only uses the dispatcher.
 4. Write the view model with CommunityToolkit.Mvvm and the window in XAML using the
@@ -206,8 +206,8 @@ statically on any OS; `tests/AnonGee.UI.Tests` loads every style and window on W
 | pyRevit button | C# command | Release |
 | --- | --- | --- |
 | Essential › Modify › ToggleLinked | `ToggleRevitLinksCommand` | 3.0.0-alpha.1 |
-| Essential › Bulk Tool › Bulk Delete (3 buttons) | `BulkDelete*Command` | 3.0.0-alpha.1 |
-| Essential › Bulk Tool › Bulk Rename (3 buttons) | `BulkRename*Command` | 3.0.0-alpha.1 |
+| Document › Bulk Delete (one window, 14 element types, where-used preview) | `BulkDeleteCommand` | 3.0.0-alpha.3 |
+| Document › Bulk Rename (one window, 15 element types, rule cards, live preview) | `BulkRenameCommand` | 3.0.0-alpha.3 |
 | Essential › Action › Rotate Column, AutoDIM, Export Schedule | `RotateColumnCommand`, `AutoDimCommand`, `ExportScheduleCommand` | 3.0.0-alpha.2 |
 | Essential › Modify › JoinPriority, UnjoinByCategory | `JoinPriorityCommand`, `UnjoinByCategoryCommand` | 3.0.0-alpha.2 |
 | Essential › Rebar › Copy Rebar Visibility, Obscured Rebar | `CopyRebarVisibilityCommand`, `ObscuredRebarCommand` | 3.0.0-alpha.2 |

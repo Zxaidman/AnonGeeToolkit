@@ -31,7 +31,7 @@ public static class AnonGeeTheme
     public const string SystemName = "Blockwork Soft";
 
     /// <summary>Token version (semver). Keep in step with tools/theme/build_palette.py.</summary>
-    public const string TokensVersion = "1.2.0";
+    public const string TokensVersion = "1.2.1";
 
     private static ThemeVariant _requested = ThemeVariant.Light;
 

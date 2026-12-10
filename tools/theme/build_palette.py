@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Generate the AnonGee WPF colour palettes from one token table.
 
-The design system is **Blockwork Soft** (tokens 1.2.0). Every colour in the C#
+The design system is **Blockwork Soft** (tokens 1.2.1). Every colour in the C#
 add-in comes from :data:`TOKENS` below. This script writes two dictionaries
 with exactly the same keys, one per theme variant:
 
@@ -32,7 +32,7 @@ import os
 import sys
 from typing import Callable, Dict, List, Tuple, Union
 
-TOKENS_VERSION = "1.2.0"
+TOKENS_VERSION = "1.2.1"
 SYSTEM_NAME = "Blockwork Soft"
 
 _ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
