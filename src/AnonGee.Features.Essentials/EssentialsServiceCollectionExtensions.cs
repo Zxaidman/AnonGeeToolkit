@@ -1,4 +1,6 @@
 using AnonGee.Features.Essentials.BulkTools;
+using AnonGee.Features.Essentials.ExportSchedule;
+using AnonGee.Features.Essentials.JoinPriority;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace AnonGee.Features.Essentials;
@@ -11,6 +13,9 @@ public static class EssentialsServiceCollectionExtensions
     {
         ArgumentNullException.ThrowIfNull(services);
         services.AddSingleton<IBulkTargetRepository, RevitBulkTargetRepository>();
+        services.AddSingleton<IJoinPriorityRepository, RevitJoinPriorityRepository>();
+        services.AddSingleton<IScheduleRepository, RevitScheduleRepository>();
+        services.AddSingleton<IScheduleWorkbookExporter, ScheduleWorkbookExporter>();
         return services;
     }
 }

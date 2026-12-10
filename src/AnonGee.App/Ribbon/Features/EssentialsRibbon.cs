@@ -1,6 +1,11 @@
+using AnonGee.Features.Essentials.AutoDim;
 using AnonGee.Features.Essentials.BulkTools;
+using AnonGee.Features.Essentials.ExportSchedule;
+using AnonGee.Features.Essentials.JoinPriority;
 using AnonGee.Features.Essentials.Resources;
+using AnonGee.Features.Essentials.RotateColumn;
 using AnonGee.Features.Essentials.ToggleRevitLinks;
+using AnonGee.Features.Essentials.UnjoinByCategory;
 
 namespace AnonGee.App.Ribbon.Features;
 
@@ -44,6 +49,71 @@ internal static class EssentialsRibbon
         + "If the view template controls Revit Links visibility, you choose: stop the template "
         + "controlling that setting (affects every view using it), or remove the template from "
         + "this view. Undo reverses the whole change with one Ctrl+Z.",
+        Icons);
+
+    public static ButtonEntry RotateColumn { get; } = new("RotateColumn", "Rotate\nColumn", typeof(RotateColumnCommand),
+        "Rotates the selected columns one after another by a growing angle.",
+        "How to use\n"
+        + "  1. Select architectural or structural columns (or run the tool and pick them).\n"
+        + "  2. Columns are ordered row by row (by Y, then X).\n"
+        + "  3. With n columns, the k-th turns k × 360°/n about its own vertical axis.\n\n"
+        + "Notes\n"
+        + "  • Slanted columns turn about the vertical through their midpoint.\n"
+        + "  • Columns Revit refuses to rotate (pinned, grouped) are reported; the rest go ahead.\n"
+        + "  • One Ctrl+Z undoes the whole run.",
+        Icons);
+
+    public static ButtonEntry AutoDim { get; } = new("AutoDim", "AutoDIM", typeof(AutoDimCommand),
+        "Dimensions each selected element's own extents in the active view.",
+        "How to use\n"
+        + "  • Select one or several elements: each is dimensioned along its own orientation.\n"
+        + "  • Select 2+ parallel grids or levels: one chained dimension between them.\n\n"
+        + "Placement\n"
+        + "  • Columns and family instances: both extents, outside the element.\n"
+        + "  • Walls and beams: width only, on the body.\n"
+        + "  • Floors and foundations: both extents, inset onto the body.\n"
+        + "  • Grids and levels: near their ends.\n\n"
+        + "Works in plans, elevations and sections. One Ctrl+Z undoes the whole run.",
+        Icons);
+
+    public static ButtonEntry ExportSchedule { get; } = new("ExportSchedule", "Export\nSchedule", typeof(ExportScheduleCommand),
+        "Exports Revit schedules to one Excel workbook (.xlsx) with borders, fonts and header styling.",
+        "How to use\n"
+        + "  1. The window lists every schedule, all ticked; search, All and None help.\n"
+        + "  2. Set the options, click Export and choose where to save.\n"
+        + "  3. The workbook opens when it is done.\n\n"
+        + "Options\n"
+        + "  Strip Units: removes unit suffixes (mm, m, kg...) and stores numbers.\n"
+        + "  Include Hidden: exports hidden fields too; the model is left unchanged.\n"
+        + "  Zebra Shading: alternating row background.\n"
+        + "  Save PDF: also saves a PDF next to the workbook (needs Microsoft Excel).\n\n"
+        + "Notes\n"
+        + "  • Excel is not needed for the .xlsx; when installed it fits the columns exactly.\n"
+        + "  • Schedule templates and schedules with 3 rows or fewer are not listed.",
+        Icons);
+
+    public static ButtonEntry UnjoinByCategory { get; } = new("UnjoinByCategory", "Unjoin by\nCategory", typeof(UnjoinByCategoryCommand),
+        "Unjoins the selected elements from everything they are joined to in the categories you pick.",
+        "How to use\n"
+        + "  1. Select one or more elements (or run the tool and pick on screen).\n"
+        + "  2. Tick one or more categories in the list (for example Floors).\n"
+        + "  3. Every join between a selected element and an element of a ticked category is removed.\n\n"
+        + "Notes\n"
+        + "  • All other joins stay untouched.\n"
+        + "  • Revit warnings are dismissed and counted in the report; one Ctrl+Z undoes the run.",
+        Icons);
+
+    public static ButtonEntry JoinPriority { get; } = new("JoinPriority", "Join\nPriority", typeof(JoinPriorityCommand),
+        "Reorders joins so higher-priority categories cut lower-priority ones.",
+        "How to use\n"
+        + "  1. Select elements (or open the tool and pick on screen).\n"
+        + "  2. Order the categories: the top one cuts everything below it. The order is remembered.\n"
+        + "  3. Optional: auto-join model elements that overlap the selection but are not joined yet.\n"
+        + "  4. Optional: refresh edge-to-edge joins (unjoin + rejoin) so the joined-edge linework shows again.\n"
+        + "  5. Click Apply: one Ctrl+Z undoes everything.\n\n"
+        + "Notes\n"
+        + "  • Same-category joins are left untouched.\n"
+        + "  • The window stays open; Use Selection reads a new selection.",
         Icons);
 
     private static PulldownEntry Pulldown(string key, string text, string toolTip, IReadOnlyList<ButtonEntry> buttons) =>
