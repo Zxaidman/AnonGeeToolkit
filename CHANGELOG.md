@@ -39,6 +39,20 @@ of view of someone using the thing rather than someone reading the diff:
 
 ## Unreleased — C# add-in 3.0.0-alpha.1
 
+### Unreleased (C# add-in)
+
+#### Added
+- Section and Callout Box (Labs): fits a 3D section box, a section or a callout around the
+  selection or around rooms and spaces, with side and top/bottom offsets. One box for all or
+  one per item, on the model axes or turned to the tightest fit (diagonal walls, skewed
+  wings). Sections run along a side of the box and look Auto/N/S/E/W with the cut on the
+  near face or through the middle; callouts are drawn in the active plan, section or
+  elevation. A preview lists every view with its size before anything is made, and one
+  Ctrl+Z undoes a run. New shared geometry: `Core/Geometry2D` convex hull and minimum-area
+  rectangle, `Core/Geometry3D` (`OrientedBox`, `BoxFitter`, `SectionFraming`, `ViewPlane`),
+  `Revit/Geometry` (`ElementExtents`, `ViewGeometry`, conversions), and
+  `Core/Text/ElementNames` (Revit-safe, unique names; the slab and type naming now use it).
+
 ### 3.0.0-alpha.3 (C# add-in)
 - Bulk Rename and Bulk Delete are one button each (the six per-kind buttons are gone). Pick
   the element type from a drop-down that lists your three most used first; the tools now

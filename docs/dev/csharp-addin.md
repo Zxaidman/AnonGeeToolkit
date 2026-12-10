@@ -192,7 +192,8 @@ statically on any OS; `tests/AnonGee.UI.Tests` loads every style and window on W
    Visibility splits; Rotate Column, Round Element Distance, Joins pulldown), **Views**
    (Filter Parameter split; Parameter Combine, Toggle Links), **Document** (AutoDIM, Export
    Schedule, Bulk Rename, Bulk Delete) and **Labs** (tools still in development: Filter View
-   Manager, RC Automation, BBS Generator, Extract Template, Excel Bridge pulldown). A new
+   Manager, RC Automation, BBS Generator, Extract Template, Excel Bridge pulldown, Section and
+   Callout Box). A new
    tool starts in Labs and moves to its discipline panel once it is checked in Revit.
 7. Add a thin command class (`[Transaction(TransactionMode.Manual)]`, derived from
    `AnonGeeCommand`) and register services in the feature's `Add...()` method.
@@ -218,3 +219,4 @@ statically on any OS; `tests/AnonGee.UI.Tests` loads every style and window on W
 | Dev › BBS Generator, Extract Template, RC Automation | `BbsGeneratorCommand`, `ExtractTemplateCommand`, `RcAutomationCommand` | 3.0.0-alpha.2 |
 | Core › BIM Generation, FramewinToBIM (one shared INP parser and builder) | `BimGenerationCommand`, `FramewinToBimCommand` | 3.0.0-alpha.2 |
 | Dev › Bridge Check, Bridge Listener (add-in serves the same /anongee routes) | `BridgeCheckCommand`, `BridgeListenerCommand` | 3.0.0-alpha.2 |
+| New › Labs › Section and Callout Box (no pyRevit predecessor) | `SectionBoxCommand` | unreleased |

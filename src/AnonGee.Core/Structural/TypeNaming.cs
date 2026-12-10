@@ -1,4 +1,5 @@
 using System.Text;
+using AnonGee.Core.Text;
 
 namespace AnonGee.Core.Structural;
 
@@ -24,7 +25,7 @@ public static class TypeNaming
     /// <summary>
     /// Characters Revit refuses in an element name. Passing one to <c>Duplicate</c> throws.
     /// </summary>
-    public const string Forbidden = "\\:{}[]|;<>?`~";
+    public const string Forbidden = ElementNames.Forbidden;
 
     /// <summary>
     /// Numbered variants to try before giving up: enough to get past a clash, few enough
@@ -33,16 +34,7 @@ public static class TypeNaming
     public const int Variants = 3;
 
     /// <summary>A name Revit accepts: forbidden characters become spaces, runs of spaces collapse.</summary>
-    public static string Sanitise(string? name)
-    {
-        var builder = new StringBuilder();
-        foreach (var ch in name ?? string.Empty)
-        {
-            builder.Append(Forbidden.Contains(ch, StringComparison.Ordinal) ? ' ' : ch);
-        }
-
-        return string.Join(" ", builder.ToString().Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)).Trim();
-    }
+    public static string Sanitise(string? name) => ElementNames.Sanitise(name);
 
     /// <summary>
     /// Which loaded type to use, by index into <paramref name="loaded"/>, with a note when the
