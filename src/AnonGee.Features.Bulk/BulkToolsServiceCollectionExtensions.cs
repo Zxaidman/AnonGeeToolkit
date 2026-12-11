@@ -2,6 +2,7 @@ using AnonGee.Features.Bulk.Duplicate;
 using AnonGee.Features.Bulk.ParameterEdit;
 using AnonGee.Features.Bulk.Purge;
 using AnonGee.Features.Bulk.Renumber;
+using AnonGee.Features.Bulk.ViewFilters;
 using AnonGee.Features.Bulk.ViewTemplateApply;
 using AnonGee.Features.Bulk.WorksetAssign;
 using AnonGee.Revit.Bulk;
@@ -23,6 +24,7 @@ public static class BulkToolsServiceCollectionExtensions
         services.AddSingleton<IDuplicateRepository, RevitDuplicateRepository>();
         services.AddSingleton<IViewTemplateApplyRepository, RevitViewTemplateApplyRepository>();
         services.AddSingleton<IWorksetAssignRepository, RevitWorksetAssignRepository>();
+        services.AddSingleton<IViewFiltersRepository, RevitViewFiltersRepository>();
         return services;
     }
 }

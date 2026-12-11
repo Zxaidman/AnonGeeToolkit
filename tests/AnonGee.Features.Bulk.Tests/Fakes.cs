@@ -11,6 +11,8 @@ using AnonGee.Features.Bulk.ParameterEdit;
 using AnonGee.Features.Bulk.Purge;
 using AnonGee.Features.Bulk.Renumber;
 using AnonGee.Features.Bulk.Shared;
+using AnonGee.Core.Bulk.Filters;
+using AnonGee.Features.Bulk.ViewFilters;
 using AnonGee.Features.Bulk.ViewTemplateApply;
 using AnonGee.Features.Bulk.WorksetAssign;
 using AnonGee.Revit.Documents;
@@ -156,11 +158,27 @@ internal sealed class FakeWorksets : FakeRuleAssign, IWorksetAssignRepository
 
 internal sealed class FakeTemplates : FakeRuleAssign, IViewTemplateApplyRepository
 {
+    public Task<OperationSummary> ApplyAsync(DocumentKey document, IReadOnlyCollection<AssignStep> steps) => Record(steps);
+}
+
+internal sealed class FakeViewFilters : IViewFiltersRepository
+{
+    public List<NamedItem> Items { get; } = [];
+
+    public List<NamedItem> Filters { get; } = [];
+
+    public Dictionary<long, FilterHolder> Holders { get; } = [];
+
+    public List<FilterSetStep> Applied { get; } = [];
+
     public ViewTemplateFix? Fix { get; private set; }
 
-    public Task<OperationSummary> ApplyAsync(DocumentKey document, string kind, IReadOnlyCollection<AssignStep> steps, ViewTemplateFix templateFix)
+    public Task<ViewFiltersLoad> LoadAsync(string kind) => Task.FromResult(new ViewFiltersLoad(Fake.Model, Items, Filters, Holders));
+
+    public Task<OperationSummary> ApplyAsync(DocumentKey document, IReadOnlyCollection<FilterSetStep> steps, ViewTemplateFix templateFix)
     {
         Fix = templateFix;
-        return Record(steps);
+        Applied.AddRange(steps);
+        return Task.FromResult(new OperationSummary(steps.Count, 0));
     }
 }

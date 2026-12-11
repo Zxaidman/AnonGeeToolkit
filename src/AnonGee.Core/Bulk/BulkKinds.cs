@@ -64,7 +64,7 @@ public static class BulkKinds
         new(Furniture, "furniture item", "furniture items", "Furniture", NameScope.Free, ModelElement),
         new(GenericModels, "generic model", "generic models", "Generic Models", NameScope.Free, ModelElement),
         new(Materials, "material", "materials", "Materials", NameScope.Unique, RenameDelete | BulkCapabilities.Purge),
-        new(Filters, "filter", "filters", "View Filters", NameScope.Unique, RenameDelete | BulkCapabilities.Purge | BulkCapabilities.ApplyToViews),
+        new(Filters, "filter", "filters", "View Filters", NameScope.Unique, RenameDelete | BulkCapabilities.Purge),
         new(ViewTemplates, "view template", "view templates", "View Templates", NameScope.Unique, RenameDelete | BulkCapabilities.Purge | BulkCapabilities.Duplicate | BulkCapabilities.ApplyToViews),
         new(LinePatterns, "line pattern", "line patterns", "Line Patterns", NameScope.Unique, RenameDelete | BulkCapabilities.Purge),
         new(FillPatterns, "fill pattern", "fill patterns", "Fill Patterns", NameScope.Unique, RenameDelete | BulkCapabilities.Purge),

@@ -1,5 +1,6 @@
 using AnonGee.Core.Bulk;
 using AnonGee.Core.Bulk.Duplicate;
+using AnonGee.Core.Bulk.Filters;
 using AnonGee.Core.Bulk.Numbering;
 using AnonGee.Core.Bulk.Parameters;
 using AnonGee.Core.Bulk.Purge;
@@ -10,9 +11,11 @@ using AnonGee.Features.Bulk.ParameterEdit;
 using AnonGee.Features.Bulk.Purge;
 using AnonGee.Features.Bulk.Renumber;
 using AnonGee.Features.Bulk.Shared;
+using AnonGee.Features.Bulk.ViewFilters;
 using AnonGee.Features.Bulk.ViewTemplateApply;
 using AnonGee.Features.Bulk.WorksetAssign;
 using AnonGee.Revit.Views;
+using AnonGee.UI.Bulk;
 using AnonGee.UI.Status;
 
 namespace AnonGee.Features.Bulk.Tests;
@@ -206,32 +209,6 @@ public class RuleAssignViewModelTests
     }
 
     [Fact]
-    public async Task A_filter_already_on_the_view_changes_nothing_and_the_template_choice_is_passed_on()
-    {
-        var repo = new FakeTemplates();
-        repo.Facts.AddRange([
-            new ElementFacts(1, "L1 Plan", "Floor Plan", "Level 1", NoParameters),
-            new ElementFacts(2, "L2 Plan", "Floor Plan", "Level 2", NoParameters),
-        ]);
-        repo.Targets.Add(new NamedItem(20, "Fire rated"));
-        repo.Current[1] = new AssignCurrent("Fire rated", new HashSet<long> { 20 });
-        repo.Current[2] = new AssignCurrent(string.Empty, new HashSet<long>());
-        var vm = new ViewTemplateApplyViewModel(repo, Fake.Picker(BulkCapabilities.ApplyToViews, BulkKinds.Filters));
-        await vm.LoadCommand.ExecuteAsync(null);
-
-        vm.Rules.Rows.Single().Field = ElementFacts.CategoryField;
-        vm.Rules.Rows.Single().Value = "Floor Plan";
-        vm.Rules.Rows.Single().Target = "Fire rated";
-        vm.TemplateFix = ViewTemplateFix.RemoveTemplate;
-
-        Assert.True(vm.IsFilters);
-        Assert.Equal(ChangeState.Unchanged, vm.Preview.Single(r => r.Id == 1).State);
-        await vm.ApplyCommand.ExecuteAsync(null);
-        Assert.Equal([2L], repo.Applied.Select(s => s.Id));
-        Assert.Equal(ViewTemplateFix.RemoveTemplate, repo.Fix);
-    }
-
-    [Fact]
     public async Task An_unknown_target_is_named_instead_of_previewed()
     {
         var repo = new FakeWorksets();
@@ -242,5 +219,66 @@ public class RuleAssignViewModelTests
         vm.Rules.Rows.Single().Target = "Missing";
 
         Assert.Equal("Not in this model: Missing.", vm.PreviewText);
+    }
+}
+
+public class ViewFiltersViewModelTests
+{
+    private static BulkKindPicker Picker() =>
+        new(new MemorySettings(), "Bulk.ViewFilters", [BulkKinds.Get(BulkKinds.Views), BulkKinds.Get(BulkKinds.ViewTemplates)], [BulkKinds.Views]);
+
+    private static FakeViewFilters ThreeViews()
+    {
+        var repo = new FakeViewFilters();
+        repo.Items.AddRange([new NamedItem(1, "L1 Plan", "Floor Plan"), new NamedItem(2, "L2 Plan", "Floor Plan"), new NamedItem(3, "L3 Plan", "Floor Plan")]);
+        repo.Filters.AddRange([new NamedItem(20, "Fire rated"), new NamedItem(21, "Structural")]);
+        repo.Holders[1] = new FilterHolder(1, [20]);
+        repo.Holders[2] = new FilterHolder(2, []);
+        repo.Holders[3] = new FilterHolder(3, [], "A-Plan");
+        return repo;
+    }
+
+    [Fact]
+    public async Task Adds_a_set_of_filters_and_skips_template_controlled_views()
+    {
+        var repo = ThreeViews();
+        var vm = new ViewFiltersViewModel(repo, Picker());
+        await vm.LoadCommand.ExecuteAsync(null);
+        vm.List.SelectAllCommand.Execute(null);
+
+        Assert.Equal("Tick the filters to add.", vm.PreviewText);
+
+        vm.Filters.SelectAllCommand.Execute(null);
+
+        var first = vm.Preview.Single(r => r.Id == 1);
+        Assert.Equal(("Fire rated", "Fire rated, Structural"), (first.Before, first.After));
+        Assert.Equal(ChangeState.Skip, vm.Preview.Single(r => r.Id == 3).State);
+        Assert.True(vm.HasControlledViews);
+
+        await vm.ApplyCommand.ExecuteAsync(null);
+
+        Assert.Equal([1L, 2L], repo.Applied.Select(s => s.Id));
+        Assert.Equal(ViewTemplateFix.None, repo.Fix);
+    }
+
+    [Fact]
+    public async Task Removes_filters_and_passes_the_template_choice_on()
+    {
+        var repo = ThreeViews();
+        repo.Holders[3] = new FilterHolder(3, [20], "A-Plan");
+        var vm = new ViewFiltersViewModel(repo, Picker());
+        await vm.LoadCommand.ExecuteAsync(null);
+        vm.List.SelectAllCommand.Execute(null);
+        vm.Filters.Items.Single(f => f.Value == 20).IsChecked = true;
+
+        vm.Action = FilterSetAction.Remove;
+        vm.TemplateFix = ViewTemplateFix.ReleaseSetting;
+
+        Assert.Equal(ChangeState.Unchanged, vm.Preview.Single(r => r.Id == 2).State);
+        await vm.ApplyCommand.ExecuteAsync(null);
+
+        Assert.Equal([1L, 3L], repo.Applied.Select(s => s.Id));
+        Assert.All(repo.Applied, s => Assert.Equal([20L], s.Remove));
+        Assert.Equal(ViewTemplateFix.ReleaseSetting, repo.Fix);
     }
 }

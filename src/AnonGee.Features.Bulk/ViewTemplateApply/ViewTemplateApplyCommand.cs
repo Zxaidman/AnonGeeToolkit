@@ -29,6 +29,6 @@ public sealed class ViewTemplateApplyCommand : BulkToolCommand
                 services.GetRequiredService<IViewTemplateApplyRepository>(),
                 new BulkKindPicker(services.GetRequiredService<ISettingsStore>(), "Bulk.ViewTemplateApply",
                     services.GetRequiredService<IBulkKindRegistry>().Kinds(BulkCapabilities.ApplyToViews),
-                    [BulkKinds.ViewTemplates, BulkKinds.Filters])),
+                    [BulkKinds.ViewTemplates])),
             ToolKey);
 }

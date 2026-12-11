@@ -3,6 +3,7 @@ using AnonGee.Features.Bulk.ParameterEdit;
 using AnonGee.Features.Bulk.Purge;
 using AnonGee.Features.Bulk.Renumber;
 using AnonGee.Features.Bulk.Resources;
+using AnonGee.Features.Bulk.ViewFilters;
 using AnonGee.Features.Bulk.ViewTemplateApply;
 using AnonGee.Features.Bulk.WorksetAssign;
 
@@ -59,12 +60,21 @@ internal static class BulkRibbon
         Icons);
 
     public static ButtonEntry ViewTemplateApply { get; } = new(ViewTemplateApplyCommand.ToolKey, "View Template Apply", typeof(ViewTemplateApplyCommand),
-        "Apply view templates, or add view filters, to many views by rules.",
+        "Apply view templates to many views by rules.",
         "How to use\n"
-        + "  1. Pick View Templates or View Filters at the top left; the list shows the model's views.\n"
-        + "  2. Add rules: when Category (view type), Name, Level or a parameter matches → template or filter.\n"
-        + "  3. The first rule that matches a view wins.\n"
-        + "  4. Filters: choose what to do with views whose template controls filters." + Common,
+        + "  1. Tick the views.\n"
+        + "  2. Add rules: when Category (view type), Name, Level or a parameter matches → template.\n"
+        + "  3. The first rule that matches a view wins." + Common,
+        Icons);
+
+    public static ButtonEntry ViewFilters { get; } = new(ViewFiltersCommand.ToolKey, "View Filters", typeof(ViewFiltersCommand),
+        "Add or remove a set of view filters on many views or view templates at once.",
+        "How to use\n"
+        + "  1. Pick Views or View Templates at the top left and tick them.\n"
+        + "  2. Choose Add or Remove and tick the filters.\n"
+        + "  3. The preview shows each view's filters now and after.\n"
+        + "  4. A view whose template controls filters is skipped unless you choose to release the setting\n"
+        + "     or remove the template." + Common,
         Icons);
 
     public static ButtonEntry WorksetAssign { get; } = new(WorksetAssignCommand.ToolKey, "Workset Assign", typeof(WorksetAssignCommand),
@@ -76,5 +86,5 @@ internal static class BulkRibbon
         Icons);
 
     public static PulldownEntry Bulk { get; } = new("BulkTools", "Bulk", "Bulk tools: edit many elements at once with a live preview and one Undo.",
-        Icons, [ParameterEdit, Purge, Renumber, Duplicate, ViewTemplateApply, WorksetAssign], IconKey: ParameterEditCommand.ToolKey);
+        Icons, [ParameterEdit, Purge, Renumber, Duplicate, ViewTemplateApply, ViewFilters, WorksetAssign], IconKey: ParameterEditCommand.ToolKey);
 }
