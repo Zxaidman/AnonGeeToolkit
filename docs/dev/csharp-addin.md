@@ -81,16 +81,39 @@ the unsigned add-in; choose *Always Load*. Logs are in `%LOCALAPPDATA%\AnonGee\l
 
 ## Versioning
 
-One semantic version for the whole add-in, read from the git tag by MinVer:
+One semantic version, `MAJOR.MINOR.PATCH`, for the whole add-in, read from the git tag by
+MinVer and chosen at merge by the PR's `release:*` label
+([release pipeline](release-pipeline.md)). Judge a change by what it does to the person
+using the add-in or to code built on it, not by the size of the diff:
 
-| Tag | Version | Meaning |
+| Bump | When | Examples |
 | --- | --- | --- |
-| none | 3.0.0-alpha.0.N | untagged development build |
-| v3.0.0-alpha.1 | 3.0.0-alpha.1 | first tools ported (this release) |
-| v3.0.0-beta.1 | 3.0.0-beta.1 | every tool ported |
-| v3.0.0 | 3.0.0 | pyRevit extension deleted |
+| **Major** | Something the user made or set up stops working, or a job the add-in did is gone with no replacement. | A Revit version dropped; saved settings, rule files or workbooks no longer read; a public API or bridge route changed incompatibly; an install step the user must redo. |
+| **Minor** | The add-in can do something new, or a tool changes, while everything made before still works. | A new tool or option; tools merged, moved, renamed or retired when another tool does their job; a ribbon or design change; a new Revit version. |
+| **Patch** | Fixes only: nothing new to learn. | A bug fix, wording, speed. |
 
-The pyRevit extension keeps its own 2.x line (fixes only) until then.
+- Pre-releases from `dev` read `<version>-alpha.N`; `main` publishes the stable version.
+- Name what changed for users in `CHANGELOG.md` under the coming version: **Changed**,
+  **Added**, **Fixed**, **Removed** (say what replaces a removed tool).
+- Versioned contracts inside the add-in (theme tokens, workbook format, rule files) use the
+  same rule from the point of view of their readers.
+- The pyRevit extension's 2.x rule (a removed tool was major) no longer applies.
+
+## Code standard
+
+Every change should leave the code **minimal, simple, modular and API-ready**, and improve
+user, developer and agent experience together without breaking anything.
+
+- **Minimal:** the least code that does the job. Delete dead code, duplicate tools and
+  unused options in the same PR; never keep two ways to do one task.
+- **Simple:** plain names, one obvious path, no cleverness. If a window needs helper text
+  to make sense, fix the layout instead.
+- **Modular:** pure rules in `AnonGee.Core` (tested anywhere), Revit access in
+  `AnonGee.Revit` behind interfaces, windows in `AnonGee.UI` / features. One tool, one
+  folder; shared code lives once (see *Shared building blocks*).
+- **API-ready when needed:** keep inputs and results plain records with no Revit or WPF
+  types, so a rule can be called from a test, the bridge or a future API without change.
+  Add the API itself only when something needs it.
 
 ## Modeless windows: the rules
 

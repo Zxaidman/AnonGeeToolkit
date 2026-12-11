@@ -4,20 +4,13 @@ The version of the extension as a whole, as declared in `extension.json`.
 
 ## How this repository is versioned
 
-There are two levels, on purpose.
+**The C# add-in (3.x)** has one version for the whole add-in. The rule is in
+[`docs/dev/csharp-addin.md`](docs/dev/csharp-addin.md#versioning). In short:
+**major** when something you made or set up stops working, **minor** when the add-in
+can do something new or a tool changes, **patch** for fixes.
 
-**The extension** has one version covering the ribbon as a whole — which tools
-exist, what the shared library and design system provide, how the thing is
-installed. That is what this file records.
-
-**A tool** may carry its own version and its own `CHANGELOG.md`, beside its
-`bundle.yaml`, when it changes often enough that "which build am I running"
-becomes a real question. A tool's version moves independently of the
-extension's, and the version shown in a tool's own window is the build
-actually running — quote it when reporting anything.
-
-So `AnonGee BIM Tools 1.1.0` ships `Auto Level Manager 2.0.0`, and neither
-number is wrong.
+**The pyRevit extension (2.x)** is frozen: fixes only, until its last tool is ported.
+Some of its tools carry their own version and changelog:
 
 | Tool | Version | Changelog |
 | ---- | ------- | --------- |
@@ -26,20 +19,14 @@ number is wrong.
 | RC Automation | 0.7.0 | [`RC Automation.pushbutton/CHANGELOG.md`](AnonGee.extension/AnonGee.tab/Dev.panel/col2.stack/RC%20Automation.pushbutton/CHANGELOG.md) |
 | CAD2BIM Audit | 0.3.0 | [`CAD2BIM Audit.pushbutton/CHANGELOG.md`](AnonGee.extension/AnonGee.tab/Core.panel/CAD2BIM%20Audit.pushbutton/CHANGELOG.md) |
 
-Both levels use [semantic versioning](https://semver.org), read from the point
-of view of someone using the thing rather than someone reading the diff:
-
-| Part      | For the extension                                                                                 | For a tool                                                                       |
-| --------- | ------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| **MAJOR** | A tool was removed or renamed, the tab was reorganised, or an installation step changed.          | The tool behaves differently on purpose — a workflow moved, or what it writes to the model changed shape. |
-| **MINOR** | A tool was added, or an existing one gained a capability.                                          | A new capability. Everything you already did still works.                        |
-| **PATCH** | Fixes only.                                                                                        | A fix. Nothing new to learn.                                                     |
-
 ---
 
 ## Unreleased — C# add-in 3.1.0
 
 ### Changed (minor)
+- **Versioning rule for the add-in** (docs/dev/csharp-addin.md): major only when something
+  users made or set up stops working; merging, moving or retiring a tool whose job lives on
+  is minor. A code standard (minimal, simple, modular, API-ready) sits beside it.
 - **Plain theme replaces Blockwork Soft** in every C# window and the installer (theme
   tokens 2.0.0). One font (Segoe UI 12, Revit's own size), one 1 DIP border, small radius,
   no shadows, a plain title bar in the window's own colour. Red now fills only the main
