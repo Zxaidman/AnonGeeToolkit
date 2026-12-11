@@ -58,8 +58,22 @@ internal sealed class FakeParameterEdit : IParameterEditRepository
     public Task<IReadOnlyList<string>> ParameterNamesAsync(DocumentKey document, IReadOnlyCollection<long> ids) =>
         Task.FromResult<IReadOnlyList<string>>(["Comments", "Mark"]);
 
-    public Task<IReadOnlyList<ParameterTarget>> ReadAsync(DocumentKey document, IReadOnlyCollection<long> ids, string parameter, string? source) =>
-        Task.FromResult<IReadOnlyList<ParameterTarget>>(Targets.Where(t => ids.Contains(t.Id)).ToList());
+    public List<IReadOnlyCollection<string>> Reads { get; } = [];
+
+    public List<long> Selected { get; } = [];
+
+    public Task<IReadOnlyList<ParameterTarget>> ReadAsync(DocumentKey document, IReadOnlyCollection<long> ids, string parameter, IReadOnlyCollection<string> fields)
+    {
+        Reads.Add(fields);
+        return Task.FromResult<IReadOnlyList<ParameterTarget>>(Targets.Where(t => ids.Contains(t.Id)).ToList());
+    }
+
+    public Task<int> SelectAsync(DocumentKey document, IReadOnlyCollection<long> ids)
+    {
+        Selected.Clear();
+        Selected.AddRange(ids);
+        return Task.FromResult(ids.Count);
+    }
 
     public Task<OperationSummary> ApplyAsync(DocumentKey document, string parameter, IReadOnlyCollection<ParameterStep> steps)
     {

@@ -9,7 +9,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace AnonGee.Features.Bulk.ViewTemplateApply;
 
-/// <summary>Labs › Bulk › View Template Apply.</summary>
+/// <summary>Document › Bulk › View Template Apply.</summary>
 [Transaction(TransactionMode.Manual)] // Every change opens its own named transaction.
 public sealed class ViewTemplateApplyCommand : BulkToolCommand
 {

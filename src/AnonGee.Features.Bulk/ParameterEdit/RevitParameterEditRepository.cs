@@ -15,8 +15,9 @@ namespace AnonGee.Features.Bulk.ParameterEdit;
 
 /// <summary>Revit implementation of <see cref="IParameterEditRepository"/>.</summary>
 /// <remarks>
-/// Reads with <see cref="ParameterReader"/> and writes with <see cref="ParameterWriter"/>, the
-/// same code Filter Parameter uses, so units, yes/no words and "[id] name" values behave alike.
+/// Reads with <see cref="ParameterReader"/> and <see cref="ElementFactsReader"/>, writes with
+/// <see cref="ParameterWriter"/>, so units, yes/no words and "[id] name" values behave as in
+/// the other Bulk tools.
 /// </remarks>
 public sealed class RevitParameterEditRepository(IRevitDispatcher revit, IBulkKindRegistry kinds) : IParameterEditRepository
 {
@@ -38,14 +39,16 @@ public sealed class RevitParameterEditRepository(IRevitDispatcher revit, IBulkKi
     }
 
     /// <inheritdoc />
-    public Task<IReadOnlyList<ParameterTarget>> ReadAsync(DocumentKey document, IReadOnlyCollection<long> ids, string parameter, string? source)
+    public Task<IReadOnlyList<ParameterTarget>> ReadAsync(DocumentKey document, IReadOnlyCollection<long> ids, string parameter, IReadOnlyCollection<string> fields)
     {
         ArgumentNullException.ThrowIfNull(ids);
+        ArgumentNullException.ThrowIfNull(fields);
         ArgumentException.ThrowIfNullOrWhiteSpace(parameter);
+        var extra = fields.Where(f => !ElementFactsReader.BuiltInFields.Contains(f)).ToList();
         return _revit.RunAsync<IReadOnlyList<ParameterTarget>>(app =>
         {
             var doc = app.RequireDocument(document);
-            return BulkReads.Elements(doc, ids).Select(element => Read(element, parameter, source)).ToList();
+            return BulkReads.Elements(doc, ids).Select(element => Read(element, parameter, extra)).ToList();
         });
     }
 
@@ -80,22 +83,30 @@ public sealed class RevitParameterEditRepository(IRevitDispatcher revit, IBulkKi
         });
     }
 
-    private static ParameterTarget Read(Element element, string parameter, string? source)
+    /// <inheritdoc />
+    public Task<int> SelectAsync(DocumentKey document, IReadOnlyCollection<long> ids)
+    {
+        ArgumentNullException.ThrowIfNull(ids);
+        return _revit.RunAsync(app =>
+        {
+            var doc = app.RequireDocument(document);
+            var existing = BulkReads.Elements(doc, ids).Select(e => e.Id).ToList();
+            app.ActiveUIDocument.Selection.SetElementIds(existing);
+            return existing.Count;
+        });
+    }
+
+    private static ParameterTarget Read(Element element, string parameter, IReadOnlyCollection<string> fields)
     {
         var name = $"{ElementNames.Family(element, ElementNames.TypeOf(element))}: {element.Name}";
-        string? sourceValue = null;
-        if (!string.IsNullOrWhiteSpace(source) && ParameterReader.Lookup(element, source) is { } from)
-        {
-            sourceValue = from.StorageType == StorageType.String ? from.AsString() ?? string.Empty : from.DisplayValue();
-        }
-
+        var facts = ElementFactsReader.Read(element, fields);
         if (ParameterReader.Lookup(element, parameter) is not { } p)
         {
-            return new ParameterTarget(element.Id.Value, name, ParameterStorage.None, string.Empty, string.Empty, true, sourceValue);
+            return new ParameterTarget(element.Id.Value, name, ParameterStorage.None, string.Empty, string.Empty, true, facts);
         }
 
         var display = p.DisplayValue();
         var text = p.StorageType == StorageType.String ? p.AsString() ?? string.Empty : display;
-        return new ParameterTarget(element.Id.Value, name, ParameterReader.StorageOf(p), display, text, p.IsReadOnly, sourceValue);
+        return new ParameterTarget(element.Id.Value, name, ParameterReader.StorageOf(p), display, text, p.IsReadOnly, facts);
     }
 }

@@ -39,8 +39,7 @@ internal static class RibbonLayout
         ]),
         new PanelEntry("Views",
         [
-            FiltersRibbon.FilterParameter,
-            new StackEntry([FiltersRibbon.ParameterCombine, EssentialsRibbon.LinkManager]),
+            EssentialsRibbon.LinkManager,
         ]),
         new PanelEntry("Document",
         [

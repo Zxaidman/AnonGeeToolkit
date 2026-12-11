@@ -34,16 +34,16 @@ Some of its tools carry their own version and changelog:
   Tabs are text tabs with a blue underline. Dark stays on Revit's blue-grey.
 - Window headers carry the tool name only, plus live context where there is some (a count,
   the active model). Taglines are gone from Bridge Listener, RC Automation, Parameter Sync,
-  Filter View Manager, Parameter Combine, Export Schedule, BBS parameter list, Convert
+  Filter View Manager, Export Schedule, BBS parameter list, Convert
   Floor, Round Element Distance, BIM Generation / FramewinToBIM and Auto Level.
 - Installer: Segoe UI throughout, text-free side panel with the brand mark, Revit versions
   that are not installed are marked "(not installed)".
 - Helper paragraphs removed from inside the windows (Bulk tools, Parameter Sync, Sheet
-  Manager, Join Priority, Link Manager, Model Health, Parameter Combine, BIM Generation, RC
+  Manager, Join Priority, Link Manager, Model Health, BIM Generation, RC
   Automation, BBS, Obscured / Copy Rebar Visibility, Convert Floor, Round Element Distance).
   What still matters moved to the tooltip of the control it explains. Long labels shortened
   ("Default title block", "Copy from", "Apply"). Start-up "do this, then that" status lines
-  removed. Parameter Combine has one red button (Apply); Load is now secondary.
+  removed.
 - Auto Level: the Guide tab, the per-tab hint line and the "Next —" coaching line are gone;
   the line over the table now only shows what blocks Apply, in red. Tabs read Detect,
   Generate, Rename, Views.
@@ -51,10 +51,24 @@ Some of its tools carry their own version and changelog:
 - Ribbon: Bulk Rename and Bulk Delete moved into the one **Bulk** drop-down (Document panel),
   with Parameter Edit, Purge, Renumber, Duplicate, View Template Apply and Workset Assign.
   Link Manager moved from Labs to the Views panel.
+- **Bulk Parameter Edit does what Filter Parameter and Parameter Combine did**, in one window:
+  - new operations **Formula** (`{Mark}-{Level}` into text; `{Width} * 2 + 50` into a number,
+    written in the target's unit), **Sequence** (D-01, D-02... in list order, with a step; only
+    elements it writes are counted) and **Case** (UPPER, lower, Title). Formula replaces
+    **Copy from** (`{Other parameter}` copies it);
+  - a **Where** card: conditions on Category, Level, Name or any parameter, all or any must
+    pass; only passing ticked elements are previewed, applied and selected;
+  - new element lists: **Selected Elements**, **Elements in Active View** and **All Model
+    Elements** (any category), also in Workset Assign;
+  - a **Select** button puts the passing elements in Revit's selection.
 
 ### Removed
 - **Toggle Links**: Link Manager's Visibility card does the same (show or hide the Revit
   Links category, same view-template question).
+- **One Filter Parameter, Multi Filter Parameter and Parameter Combine**: Bulk Parameter Edit
+  does their jobs (see above). Not carried over: several edits in one run (run the tool once
+  per parameter), and Combine's maths between quoted text in a text formula (a text formula
+  now fills in values as shown, units included).
 - Embedded Space Grotesk and JetBrains Mono fonts (the add-in and the installer use
   Windows' own Segoe UI and Consolas). Unused theme keys: the window, dialog and
   dockable-panel templates in Panels.xaml, `CardElevated`, `DialogShadow`,
