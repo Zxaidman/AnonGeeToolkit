@@ -39,6 +39,26 @@ of view of someone using the thing rather than someone reading the diff:
 
 ## Unreleased — C# add-in 3.1.0
 
+### Added (minor): many items per run
+- **Rotate Column** opens a window instead of rotating at once. Every column is listed with
+  its level and grid mark ("Level 2 · A-3"), so a search picks columns by level or grid; the
+  Revit selection starts ticked. Rules: turn by an angle, set to an angle, or step row by row
+  (the old behaviour). Preview of each column's angle now and after; one Undo.
+- **Tag and Annotate › Dimension** works on a list of views (the active view starts ticked)
+  and takes over AutoDIM: "Selected elements" dimensions each selected element's own size and
+  chains selected parallel grids or levels, in every ticked view that shows them. Printed
+  sizes follow each view's scale. Tag and Annotate moves from Labs to the Document panel.
+- **Section and Callout Box**: callouts go into every ticked plan, section, elevation or
+  detail view; a plan takes a box only when its cut height passes through it, so room
+  callouts land on their own level.
+- **Bulk › View Filters** (new): add or remove a set of filters on many views or view
+  templates, with each one's filters before and after. Views whose template controls filters
+  are skipped unless you release the setting or remove the template.
+
+### Removed (one tool per task)
+- **AutoDIM** button and command: Tag and Annotate's Dimension tab does the same, in many views.
+- View Template Apply's View Filters mode: Bulk › View Filters does it, with Remove and filter sets.
+
 ### Changed (minor)
 - **Plain theme replaces Blockwork Soft** in every C# window and the installer (theme
   tokens 2.0.0). One font (Segoe UI 12, Revit's own size), one 1 DIP border, small radius,

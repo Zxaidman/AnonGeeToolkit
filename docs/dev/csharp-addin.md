@@ -195,8 +195,8 @@ statically on any OS; `tests/AnonGee.UI.Tests` loads every style and window on W
    from `bundle.yaml`), and place it in `RibbonLayout.cs`. The tab's panels run in work
    order: **Model** (Auto Level, BIM Generation split), **Structure** (Floors and Rebar
    Visibility splits; Rotate Column, Round Element Distance, Joins pulldown), **Views**
-   (Filter Parameter split; Parameter Combine, Toggle Links), **Document** (AutoDIM, Export
-   Schedule, Bulk Rename, Bulk Delete) and **Labs** (tools still in development: Filter View
+   (Filter Parameter split; Parameter Combine, Toggle Links), **Document** (Tag and Annotate,
+   Export Schedule, Bulk Rename, Bulk Delete) and **Labs** (tools still in development: Filter View
    Manager, RC Automation, BBS Generator, Extract Template, Excel Bridge pulldown, Link Manager,
    Section and Callout Box). A new
    tool starts in Labs and moves to its discipline panel once it is checked in Revit.
@@ -215,7 +215,7 @@ statically on any OS; `tests/AnonGee.UI.Tests` loads every style and window on W
 | Labs › Link Manager (Revit + CAD links: reload, reload from, unload, pin, visibility; supersedes Toggle Links) | `LinkManagerCommand` | next alpha |
 | Document › Bulk Delete (one window, 14 element types, where-used preview) | `BulkDeleteCommand` | 3.0.0-alpha.3 |
 | Document › Bulk Rename (one window, 15 element types, rule cards, live preview) | `BulkRenameCommand` | 3.0.0-alpha.3 |
-| Essential › Action › Rotate Column, AutoDIM, Export Schedule | `RotateColumnCommand`, `AutoDimCommand`, `ExportScheduleCommand` | 3.0.0-alpha.2 |
+| Essential › Action › Rotate Column, AutoDIM, Export Schedule | `RotateColumnCommand` (a window since 3.1.0), `ExportScheduleCommand`; AutoDIM became Tag and Annotate's Dimension tab in 3.1.0 | 3.0.0-alpha.2 |
 | Essential › Modify › JoinPriority, UnjoinByCategory | `JoinPriorityCommand`, `UnjoinByCategoryCommand` | 3.0.0-alpha.2 |
 | Essential › Rebar › Copy Rebar Visibility, Obscured Rebar | `CopyRebarVisibilityCommand`, `ObscuredRebarCommand` | 3.0.0-alpha.2 |
 | Essential › StrucBIM › Convert Floor, Draw Floor, Round Element Distance | `ConvertFloorCommand`, `DrawFloorCommand`, `RoundElementDistCommand` | 3.0.0-alpha.2 |
