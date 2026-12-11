@@ -67,15 +67,15 @@ internal static class EssentialsRibbon
         + "  • The window stays open while you work in the model; press Refresh after switching views.",
         Icons);
 
-    public static ButtonEntry RotateColumn { get; } = new("RotateColumn", "Rotate\nColumn", typeof(RotateColumnCommand),
-        "Rotates the selected columns one after another by a growing angle.",
+    public static ButtonEntry RotateColumn { get; } = new(RotateColumnCommand.Key, "Rotate\nColumn", typeof(RotateColumnCommand),
+        "Rotate many columns at once: turn by an angle, set to an angle, or step row by row.",
         "How to use\n"
-        + "  1. Select architectural or structural columns (or run the tool and pick them).\n"
-        + "  2. Columns are ordered row by row (by Y, then X).\n"
-        + "  3. With n columns, the k-th turns k × 360°/n about its own vertical axis.\n\n"
+        + "  1. Every column is listed with its level and grid (\"Level 2 · A-3\"); search to narrow by level or grid.\n"
+        + "  2. Columns selected in Revit start ticked.\n"
+        + "  3. Pick the rule and the angle; the preview shows each column's angle now and after.\n\n"
         + "Notes\n"
         + "  • Slanted columns turn about the vertical through their midpoint.\n"
-        + "  • Columns Revit refuses to rotate (pinned, grouped) are reported; the rest go ahead.\n"
+        + "  • Columns Revit refuses to rotate (pinned, grouped) are skipped and counted.\n"
         + "  • One Ctrl+Z undoes the whole run.",
         Icons);
 

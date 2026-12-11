@@ -3,6 +3,7 @@ using AnonGee.Features.Essentials.ExportSchedule;
 using AnonGee.Features.Essentials.JoinPriority;
 using AnonGee.Revit.Bulk;
 using AnonGee.Features.Essentials.LinkManager;
+using AnonGee.Features.Essentials.RotateColumn;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace AnonGee.Features.Essentials;
@@ -20,6 +21,7 @@ public static class EssentialsServiceCollectionExtensions
         services.AddSingleton<IScheduleRepository, RevitScheduleRepository>();
         services.AddSingleton<IScheduleWorkbookExporter, ScheduleWorkbookExporter>();
         services.AddSingleton<ILinkRepository, RevitLinkRepository>();
+        services.AddSingleton<IRotateColumnRepository, RevitRotateColumnRepository>();
         return services;
     }
 }

@@ -8,7 +8,11 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:bulk="clr-namespace:AnonGee.UI.Bulk"
              xmlns:ctl="clr-namespace:AnonGee.UI.Controls"
+             xmlns:conv="clr-namespace:AnonGee.UI.Converters"
              x:Name="Root">
+    <UserControl.Resources>
+        <conv:BoolToVisibilityConverter x:Key="BoolToVisibility"/>
+    </UserControl.Resources>
     <Grid>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="5*" MinWidth="240"/>
@@ -20,7 +24,9 @@
 
         <!-- 1. What to work on -->
         <DockPanel Grid.Column="0">
-            <bulk:BulkKindSelector DockPanel.Dock="Top" DataContext="{Binding Picker}" Margin="0,0,0,10"/>
+            <!-- Hidden when the tool offers one kind only (Rotate Column). -->
+            <bulk:BulkKindSelector DockPanel.Dock="Top" DataContext="{Binding Picker}" Margin="0,0,0,10"
+                                   Visibility="{Binding HasChoice, Converter={StaticResource BoolToVisibility}}"/>
             <ctl:CheckListBox DataContext="{Binding List}" SearchHint="{Binding SearchHint, ElementName=Root}"/>
         </DockPanel>
 

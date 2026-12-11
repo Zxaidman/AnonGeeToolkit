@@ -84,6 +84,12 @@ public abstract partial class BulkToolViewModel : ObservableObject
     /// <summary>True when every item starts ticked (rename-like tools); false when the user picks (delete-like tools).</summary>
     protected virtual bool TickAllOnLoad => true;
 
+    /// <summary>
+    /// Whether <paramref name="item"/> starts ticked after a load. Defaults to <see cref="TickAllOnLoad"/>;
+    /// a tool that starts from Revit's selection overrides it.
+    /// </summary>
+    protected virtual bool TickOnLoad(NamedItem item) => TickAllOnLoad;
+
     /// <summary>The verb in "12 to change": "renumber", "purge".</summary>
     protected virtual string Verb => "change";
 
@@ -197,7 +203,7 @@ public abstract partial class BulkToolViewModel : ObservableObject
     {
         _items = await LoadItemsAsync(Info).ConfigureAwait(true);
         List.SearchText = string.Empty;
-        List.Reset(_items.Select(i => new SelectableItem<long>(i.Id, i.Name, i.Detail, isChecked: TickAllOnLoad)), keepOrder: true);
+        List.Reset(_items.Select(i => new SelectableItem<long>(i.Id, i.Name, i.Detail, isChecked: TickOnLoad(i))), keepOrder: true);
         await OnItemsLoadedAsync().ConfigureAwait(true);
         RefreshPreview();
     }

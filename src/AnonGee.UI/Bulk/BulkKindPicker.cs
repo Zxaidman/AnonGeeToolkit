@@ -77,6 +77,9 @@ public sealed partial class BulkKindPicker : ObservableObject
     /// <summary>The selected kind.</summary>
     public BulkKindInfo Info => Selected.Info;
 
+    /// <summary>False when the tool offers one kind only: the drop-down is then hidden.</summary>
+    public bool HasChoice => Options.Count > 1;
+
     /// <summary>Selects <paramref name="key"/> if the picker offers it.</summary>
     public void Select(string key) =>
         Selected = Options.FirstOrDefault(o => string.Equals(o.Info.Key, key, StringComparison.Ordinal)) ?? Selected;
