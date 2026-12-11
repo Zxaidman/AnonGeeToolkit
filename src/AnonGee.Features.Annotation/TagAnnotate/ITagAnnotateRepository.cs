@@ -1,5 +1,6 @@
 using AnonGee.Core.Annotation;
 using AnonGee.Core.Results;
+using AnonGee.Core.Text;
 using AnonGee.Revit.Documents;
 
 namespace AnonGee.Features.Annotation.TagAnnotate;
@@ -33,7 +34,8 @@ public sealed record CategoryCoverage(long CategoryId, string Name, int Total, i
 /// <param name="Grids">Grids visible in the view.</param>
 /// <param name="Levels">Levels visible in the view.</param>
 /// <param name="Walls">Walls visible in the view.</param>
-/// <param name="SelectedWalls">Walls in the current selection.</param>
+/// <param name="SelectedElements">Model elements, grids and levels in the current selection (what Dimension's "Selected elements" works on).</param>
+/// <param name="Views">Every view that can hold dimensions, for the Dimension tab's view list; detail is the view type.</param>
 public sealed record ViewSnapshot(
     DocumentKey Document,
     long ViewId,
@@ -46,11 +48,12 @@ public sealed record ViewSnapshot(
     int Grids,
     int Levels,
     int Walls,
-    int SelectedWalls)
+    int SelectedElements,
+    IReadOnlyList<NamedItem> Views)
 {
-    /// <summary>The snapshot for a view that can't be annotated.</summary>
-    public static ViewSnapshot NotAnnotatable(DocumentKey document, long viewId, string viewName) =>
-        new(document, viewId, viewName, 1, false, [], 0, 0, 0, 0, 0, 0);
+    /// <summary>The snapshot for a view that can't be annotated; the Dimension tab can still work on other views.</summary>
+    public static ViewSnapshot NotAnnotatable(DocumentKey document, long viewId, string viewName, IReadOnlyList<NamedItem> views) =>
+        new(document, viewId, viewName, 1, false, [], 0, 0, 0, 0, 0, 0, views);
 }
 
 /// <summary>Tag one category's untagged elements with one tag type.</summary>
@@ -101,8 +104,11 @@ public sealed record ArrangeOptions(ArrangeMode Mode, ArrangeScope Scope, double
 /// <param name="Overall">An overall string outside each chain of 3+.</param>
 /// <param name="InsetPaperMm">How far in from the datum ends the chain sits, in printed mm.</param>
 /// <param name="StringGapPaperMm">Gap between chain and overall string, in printed mm.</param>
-/// <param name="WallThickness">Dimension each wall's thickness (AutoDIM's wall rule).</param>
-/// <param name="SelectedWallsOnly">Only the walls selected in Revit, instead of every wall in the view.</param>
+/// <param name="WallThickness">Dimension the thickness of every wall each view shows.</param>
+/// <param name="SelectedElements">
+/// AutoDIM's rule for the Revit selection: each selected element's own extents, and one string
+/// across each set of 2+ parallel selected grids or levels. In each view, only what it shows.
+/// </param>
 public sealed record DimensionOptions(
     bool Grids,
     bool Levels,
@@ -111,7 +117,11 @@ public sealed record DimensionOptions(
     double InsetPaperMm,
     double StringGapPaperMm,
     bool WallThickness,
-    bool SelectedWallsOnly);
+    bool SelectedElements)
+{
+    /// <summary>True when at least one kind of dimension is asked for.</summary>
+    public bool Any => Grids || Levels || WallThickness || SelectedElements;
+}
 
 /// <summary>
 /// Model access for Tag and Annotate. Every call runs through the Revit dispatcher, so the
@@ -130,7 +140,10 @@ public interface ITagAnnotateRepository
     /// <exception cref="ModelChangedException">The active model or view is no longer the snapshot's.</exception>
     Task<OperationSummary> ArrangeAsync(ViewSnapshot view, ArrangeOptions options);
 
-    /// <summary>Places the requested dimensions in the snapshot's view.</summary>
-    /// <exception cref="ModelChangedException">The active model or view is no longer the snapshot's.</exception>
-    Task<OperationSummary> DimensionAsync(ViewSnapshot view, DimensionOptions options);
+    /// <summary>
+    /// Places the requested dimensions in each of <paramref name="viewIds"/>, in one transaction
+    /// (one Undo). Printed sizes are scaled by each view's own scale. Reads the selection when it runs.
+    /// </summary>
+    /// <exception cref="ModelChangedException">The active model is no longer the snapshot's.</exception>
+    Task<OperationSummary> DimensionAsync(ViewSnapshot view, IReadOnlyList<long> viewIds, DimensionOptions options);
 }

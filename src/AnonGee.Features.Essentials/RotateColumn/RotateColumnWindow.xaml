@@ -1,0 +1,50 @@
+<!-- Rotate Column (Workspace): columns on the left (search by level or grid), the rule in the middle, preview on the right. -->
+<win:ToolWindow Kind="Workspace" x:Class="AnonGee.Features.Essentials.RotateColumn.RotateColumnWindow"
+                xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                xmlns:local="clr-namespace:AnonGee.Features.Essentials.RotateColumn"
+                xmlns:win="clr-namespace:AnonGee.UI.Windows;assembly=AnonGee.UI"
+                xmlns:ctl="clr-namespace:AnonGee.UI.Controls;assembly=AnonGee.UI"
+                xmlns:bulk="clr-namespace:AnonGee.UI.Bulk;assembly=AnonGee.UI"
+                xmlns:conv="clr-namespace:AnonGee.UI.Converters;assembly=AnonGee.UI"
+                mc:Ignorable="d"
+                d:DataContext="{d:DesignInstance Type=local:RotateColumnViewModel}"
+                Title="{Binding Title}">
+    <win:ToolWindow.Resources>
+        <conv:EnumToBoolConverter x:Key="EnumToBool"/>
+        <conv:BoolToVisibilityConverter x:Key="BoolToVisibility"/>
+    </win:ToolWindow.Resources>
+    <ctl:ToolFrame Header="{Binding Title}" Status="{Binding Status}" IsBusy="{Binding IsBusy}">
+        <ctl:ToolFrame.Footer>
+            <StackPanel Orientation="Horizontal">
+                <Button Content="Close" Style="{StaticResource ButtonGhost}" MinWidth="80" Click="OnCloseClick" IsCancel="True"/>
+                <Button Content="Rotate" Style="{StaticResource ButtonPrimary}" MinWidth="120" Margin="8,0,0,0"
+                        Command="{Binding ApplyCommand}"/>
+            </StackPanel>
+        </ctl:ToolFrame.Footer>
+        <bulk:BulkWorkspace SearchHint="Search level, grid or type..." BeforeHeader="Now" AfterHeader="After">
+            <bulk:BulkWorkspace.Rules>
+                <Expander Header="Rotation" Style="{StaticResource CardExpander}" IsExpanded="True">
+                    <StackPanel>
+                        <WrapPanel>
+                            <RadioButton Content="Turn by" Style="{StaticResource TagRadio}" GroupName="RotationMode"
+                                         IsChecked="{Binding Mode, Converter={StaticResource EnumToBool}, ConverterParameter=TurnBy}"/>
+                            <RadioButton Content="Set to" Style="{StaticResource TagRadio}" GroupName="RotationMode"
+                                         IsChecked="{Binding Mode, Converter={StaticResource EnumToBool}, ConverterParameter=SetTo}"/>
+                            <RadioButton Content="Step" Style="{StaticResource TagRadio}" GroupName="RotationMode"
+                                         ToolTip="Row by row, each column turns one step further: 360° ÷ number of columns."
+                                         IsChecked="{Binding Mode, Converter={StaticResource EnumToBool}, ConverterParameter=Step}"/>
+                        </WrapPanel>
+                        <DockPanel Margin="0,8,0,0" Visibility="{Binding UsesAngle, Converter={StaticResource BoolToVisibility}}">
+                            <TextBlock DockPanel.Dock="Right" Text="°" VerticalAlignment="Center" Margin="6,0,0,0"/>
+                            <TextBox Style="{StaticResource InputTextBox}" AutomationProperties.Name="Angle in degrees"
+                                     Text="{Binding Angle, UpdateSourceTrigger=PropertyChanged}"/>
+                        </DockPanel>
+                    </StackPanel>
+                </Expander>
+            </bulk:BulkWorkspace.Rules>
+        </bulk:BulkWorkspace>
+    </ctl:ToolFrame>
+</win:ToolWindow>

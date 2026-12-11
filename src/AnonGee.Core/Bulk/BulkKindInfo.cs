@@ -30,7 +30,7 @@ public enum BulkCapabilities
     /// <summary>Bulk Workset Assign (model elements).</summary>
     AssignWorkset = 1 << 6,
 
-    /// <summary>Bulk View Template Apply: the kind is what gets applied to views (templates, filters).</summary>
+    /// <summary>Bulk View Template Apply: the kind is what gets applied to views (view templates).</summary>
     ApplyToViews = 1 << 7,
 }
 

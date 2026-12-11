@@ -218,8 +218,8 @@ statically on any OS; `tests/AnonGee.UI.Tests` loads every style and window on W
    from `bundle.yaml`), and place it in `RibbonLayout.cs`. The tab's panels run in work
    order: **Model** (Auto Level, BIM Generation split), **Structure** (Floors and Rebar
    Visibility splits; Rotate Column, Round Element Distance, Joins pulldown), **Views**
-   (Link Manager), **Document** (AutoDIM, Export
-   Schedule, the Bulk pulldown with Rename, Delete and the other Bulk tools) and **Labs** (tools
+   (Link Manager), **Document** (Tag and
+   Annotate, Export Schedule, the Bulk pulldown with Rename, Delete and the other Bulk tools) and **Labs** (tools
    still in development: Filter View Manager, RC Automation, BBS Generator, Extract Template,
    Excel Bridge pulldown, Section and Callout Box, and the rest). One task, one tool: before
    adding a button, check no other tool already does the job. A new
@@ -239,7 +239,7 @@ statically on any OS; `tests/AnonGee.UI.Tests` loads every style and window on W
 | Views › Link Manager (Revit + CAD links: reload, reload from, unload, pin, visibility) | `LinkManagerCommand` | 3.0.0 |
 | Document › Bulk › Delete (one window, 14 element types, where-used preview) | `BulkDeleteCommand` | 3.0.0-alpha.3 |
 | Document › Bulk › Rename (one window, 15 element types, rule cards, live preview) | `BulkRenameCommand` | 3.0.0-alpha.3 |
-| Essential › Action › Rotate Column, AutoDIM, Export Schedule | `RotateColumnCommand`, `AutoDimCommand`, `ExportScheduleCommand` | 3.0.0-alpha.2 |
+| Essential › Action › Rotate Column, AutoDIM, Export Schedule | `RotateColumnCommand` (a window since 3.1.0), `ExportScheduleCommand`; AutoDIM became Tag and Annotate's Dimension tab in 3.1.0 | 3.0.0-alpha.2 |
 | Essential › Modify › JoinPriority, UnjoinByCategory | `JoinPriorityCommand`, `UnjoinByCategoryCommand` | 3.0.0-alpha.2 |
 | Essential › Rebar › Copy Rebar Visibility, Obscured Rebar | `CopyRebarVisibilityCommand`, `ObscuredRebarCommand` | 3.0.0-alpha.2 |
 | Essential › StrucBIM › Convert Floor, Draw Floor, Round Element Distance | `ConvertFloorCommand`, `DrawFloorCommand`, `RoundElementDistCommand` | 3.0.0-alpha.2 |

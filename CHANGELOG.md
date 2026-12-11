@@ -23,6 +23,38 @@ Some of its tools carry their own version and changelog:
 
 ## Unreleased — C# add-in 3.1.0
 
+### Added (minor): many items per run
+- **Rotate Column** opens a window instead of rotating at once. Every column is listed with
+  its level and grid mark ("Level 2 · A-3"), so a search picks columns by level or grid; the
+  Revit selection starts ticked. Rules: turn by an angle, set to an angle, or step row by row
+  (the old behaviour). Preview of each column's angle now and after; one Undo.
+- **Tag and Annotate › Dimension** works on a list of views (the active view starts ticked)
+  and takes over AutoDIM: "Selected elements" dimensions each selected element's own size and
+  chains selected parallel grids or levels, in every ticked view that shows them. Printed
+  sizes follow each view's scale. Tag and Annotate moves from Labs to the Document panel.
+- **Section and Callout Box**: callouts go into every ticked plan, section, elevation or
+  detail view; a plan takes a box only when its cut height passes through it, so room
+  callouts land on their own level.
+- **Bulk › View Filters** (new): add or remove a set of filters on many views or view
+  templates, with each one's filters before and after. Views whose template controls filters
+  are skipped unless you release the setting or remove the template.
+
+### Removed (one tool per task)
+- **AutoDIM** button and command: Tag and Annotate's Dimension tab does the same, in many views.
+- View Template Apply's View Filters mode: Bulk › View Filters does it, with Remove and filter sets.
+- **Toggle Links**: Link Manager's Visibility card does the same (show or hide the Revit
+  Links category, same view-template question).
+- **One Filter Parameter, Multi Filter Parameter and Parameter Combine**: Bulk Parameter Edit
+  does their jobs (see above). Not carried over: several edits in one run (run the tool once
+  per parameter), and Combine's maths between quoted text in a text formula (a text formula
+  now fills in values as shown, units included).
+- Embedded Space Grotesk and JetBrains Mono fonts (the add-in and the installer use
+  Windows' own Segoe UI and Consolas). Unused theme keys: the window, dialog and
+  dockable-panel templates in Panels.xaml, `CardElevated`, `DialogShadow`,
+  `ElevationLevel*`, `CardBorderOnDark`, `TextBodyOnDark`, `TextH2/H3/CaptionOnDark`,
+  `AG.Shadow.*`, `AG.Brush.Shadow`, `AG.Font.Display`. `ToolFrame.Accent` (the coloured
+  block left of the title) and `ToolAccent`.
+
 ### Changed (minor)
 - **Versioning rule for the add-in** (docs/dev/csharp-addin.md): major only when something
   users made or set up stops working; merging, moving or retiring a tool whose job lives on
@@ -49,7 +81,7 @@ Some of its tools carry their own version and changelog:
   Generate, Rename, Views.
 
 - Ribbon: Bulk Rename and Bulk Delete moved into the one **Bulk** drop-down (Document panel),
-  with Parameter Edit, Purge, Renumber, Duplicate, View Template Apply and Workset Assign.
+  with Parameter Edit, Purge, Renumber, Duplicate, View Template Apply, View Filters and Workset Assign.
   Link Manager moved from Labs to the Views panel.
 - **Bulk Parameter Edit does what Filter Parameter and Parameter Combine did**, in one window:
   - new operations **Formula** (`{Mark}-{Level}` into text; `{Width} * 2 + 50` into a number,
@@ -61,20 +93,6 @@ Some of its tools carry their own version and changelog:
   - new element lists: **Selected Elements**, **Elements in Active View** and **All Model
     Elements** (any category), also in Workset Assign;
   - a **Select** button puts the passing elements in Revit's selection.
-
-### Removed
-- **Toggle Links**: Link Manager's Visibility card does the same (show or hide the Revit
-  Links category, same view-template question).
-- **One Filter Parameter, Multi Filter Parameter and Parameter Combine**: Bulk Parameter Edit
-  does their jobs (see above). Not carried over: several edits in one run (run the tool once
-  per parameter), and Combine's maths between quoted text in a text formula (a text formula
-  now fills in values as shown, units included).
-- Embedded Space Grotesk and JetBrains Mono fonts (the add-in and the installer use
-  Windows' own Segoe UI and Consolas). Unused theme keys: the window, dialog and
-  dockable-panel templates in Panels.xaml, `CardElevated`, `DialogShadow`,
-  `ElevationLevel*`, `CardBorderOnDark`, `TextBodyOnDark`, `TextH2/H3/CaptionOnDark`,
-  `AG.Shadow.*`, `AG.Brush.Shadow`, `AG.Font.Display`. `ToolFrame.Accent` (the coloured
-  block left of the title) and `ToolAccent`.
 
 ## Unreleased — C# add-in 3.0.0-alpha.1
 

@@ -71,7 +71,7 @@ public static class BulkKinds
         new(ActiveView, "element", "elements", "Elements in Active View", NameScope.Free, ModelElement),
         new(ModelElements, "element", "elements", "All Model Elements", NameScope.Free, ModelElement),
         new(Materials, "material", "materials", "Materials", NameScope.Unique, RenameDelete | BulkCapabilities.Purge),
-        new(Filters, "filter", "filters", "View Filters", NameScope.Unique, RenameDelete | BulkCapabilities.Purge | BulkCapabilities.ApplyToViews),
+        new(Filters, "filter", "filters", "View Filters", NameScope.Unique, RenameDelete | BulkCapabilities.Purge),
         new(ViewTemplates, "view template", "view templates", "View Templates", NameScope.Unique, RenameDelete | BulkCapabilities.Purge | BulkCapabilities.Duplicate | BulkCapabilities.ApplyToViews),
         new(LinePatterns, "line pattern", "line patterns", "Line Patterns", NameScope.Unique, RenameDelete | BulkCapabilities.Purge),
         new(FillPatterns, "fill pattern", "fill patterns", "Fill Patterns", NameScope.Unique, RenameDelete | BulkCapabilities.Purge),

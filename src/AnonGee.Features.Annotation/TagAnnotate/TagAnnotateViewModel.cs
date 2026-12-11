@@ -6,6 +6,7 @@ using AnonGee.Core.Results;
 using AnonGee.Core.Settings;
 using AnonGee.Core.Text;
 using AnonGee.Revit.Documents;
+using AnonGee.UI.Lists;
 using AnonGee.UI.Status;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -21,23 +22,20 @@ public enum AnnotateMode
     /// <summary>Align, distribute or stack tags.</summary>
     Arrange,
 
-    /// <summary>Dimension grids, levels and walls.</summary>
+    /// <summary>Dimension grids, levels, walls and the selection, in many views.</summary>
     Dimension,
 }
 
-/// <summary>One row of the Dimension tab's "in this view" table.</summary>
-/// <param name="Name">"Grids", "Levels", "Walls".</param>
-/// <param name="Count">How many the view shows.</param>
-/// <param name="Note">What will happen to them.</param>
-public sealed record DimensionRow(string Name, int Count, string Note);
-
 /// <summary>
-/// Tag and Annotate: tag untagged elements by category, arrange tags, and dimension grids,
-/// levels and walls in the active view. One modeless window; each run is one Ctrl+Z.
+/// Tag and Annotate: tag untagged elements by category and arrange tags in the active view, and
+/// dimension grids, levels, walls and the selection in any number of views. One modeless
+/// window; each run is one Ctrl+Z.
 /// </summary>
 /// <remarks>
-/// Builds on AutoDIM: the Dimension tab uses the same <c>SelfDimensioner</c>, with strings sized
-/// in printed millimetres so they read the same at every view scale.
+/// <para>The Dimension tab is the add-in's one dimensioning tool: since 3.1.0 it also does what
+/// the AutoDIM button did ("Selected elements"), with the same <c>SelfDimensioner</c>. Strings are
+/// sized in printed millimetres so they read the same at every view scale.</para>
+/// <para>The active view starts ticked in the view list; ticks survive a Refresh.</para>
 /// </remarks>
 public sealed partial class TagAnnotateViewModel : ObservableObject
 {
@@ -46,7 +44,7 @@ public sealed partial class TagAnnotateViewModel : ObservableObject
     private static readonly HashSet<string> SummaryInputs =
     [
         nameof(Mode), nameof(ArrangeScope), nameof(Grids), nameof(Levels), nameof(BothEnds), nameof(Overall),
-        nameof(WallThickness), nameof(SelectedWallsOnly), nameof(View),
+        nameof(WallThickness), nameof(SelectedElements), nameof(View),
     ];
 
     private readonly ITagAnnotateRepository _repository;
@@ -73,7 +71,12 @@ public sealed partial class TagAnnotateViewModel : ObservableObject
         _insetPaperMm = Clamp(s.InsetPaperMm);
         _stringGapPaperMm = Clamp(s.StringGapPaperMm);
         _wallThickness = s.WallThickness;
-        _selectedWallsOnly = s.SelectedWallsOnly;
+        _selectedElements = s.SelectedElements;
+        Views.CheckedChanged += (_, _) =>
+        {
+            UpdateSummary();
+            RunCommand.NotifyCanExecuteChanged();
+        };
         UpdateSummary();
     }
 
@@ -83,8 +86,8 @@ public sealed partial class TagAnnotateViewModel : ObservableObject
     /// <summary>Taggable categories in the view.</summary>
     public ObservableCollection<CategoryRow> Categories { get; } = [];
 
-    /// <summary>Grids, levels and walls in the view.</summary>
-    public ObservableCollection<DimensionRow> DimensionRows { get; } = [];
+    /// <summary>The views the Dimension tab works on; the active view starts ticked.</summary>
+    public CheckList<long> Views { get; } = new();
 
     /// <summary>The last read of the active view.</summary>
     [ObservableProperty]
@@ -197,9 +200,10 @@ public sealed partial class TagAnnotateViewModel : ObservableObject
     [NotifyCanExecuteChangedFor(nameof(RunCommand))]
     private bool _wallThickness;
 
-    /// <summary>Only the selected walls.</summary>
+    /// <summary>The selected elements, by AutoDIM's rule.</summary>
     [ObservableProperty]
-    private bool _selectedWallsOnly;
+    [NotifyCanExecuteChangedFor(nameof(RunCommand))]
+    private bool _selectedElements;
 
     /// <summary>Footer badge.</summary>
     [ObservableProperty]
@@ -237,18 +241,18 @@ public sealed partial class TagAnnotateViewModel : ObservableObject
 
     private bool CanLoad() => !IsBusy;
 
-    private bool CanRun() => !IsBusy && View is { CanAnnotate: true } && Mode switch
+    private bool CanRun() => !IsBusy && View is not null && Mode switch
     {
-        AnnotateMode.Tag => TagRequests().Count > 0,
-        AnnotateMode.Dimension => Grids || Levels || WallThickness,
-        _ => true, // Arrange reads the selection when it runs, which may be newer than the snapshot.
+        AnnotateMode.Tag => View.CanAnnotate && TagRequests().Count > 0,
+        AnnotateMode.Dimension => DimensionOptions.Any && Views.CheckedCount > 0,
+        _ => View.CanAnnotate, // Arrange reads the selection when it runs, which may be newer than the snapshot.
     };
 
     /// <summary>Runs the open tab's job in one transaction, then reads the view again.</summary>
     [RelayCommand(CanExecute = nameof(CanRun))]
     private async Task RunAsync()
     {
-        if (View is not { CanAnnotate: true } view)
+        if (View is not { } view || (Mode != AnnotateMode.Dimension && !view.CanAnnotate))
         {
             return;
         }
@@ -261,7 +265,7 @@ public sealed partial class TagAnnotateViewModel : ObservableObject
             Status = Mode switch
             {
                 AnnotateMode.Arrange => DescribeArrange(await _repository.ArrangeAsync(view, ArrangeOptions).ConfigureAwait(true)),
-                AnnotateMode.Dimension => DescribeDimensions(await _repository.DimensionAsync(view, DimensionOptions).ConfigureAwait(true)),
+                AnnotateMode.Dimension => DescribeDimensions(await _repository.DimensionAsync(view, Views.CheckedValues, DimensionOptions).ConfigureAwait(true)),
                 _ => DescribeTags(await _repository.TagAsync(view, TagRequests(), TagOptions).ConfigureAwait(true)),
             };
             await ReloadAsync().ConfigureAwait(true);
@@ -299,7 +303,7 @@ public sealed partial class TagAnnotateViewModel : ObservableObject
 
     /// <summary>Dimension options as the inputs stand.</summary>
     public DimensionOptions DimensionOptions =>
-        new(Grids, Levels, BothEnds, Overall, InsetPaperMm, StringGapPaperMm, WallThickness, SelectedWallsOnly);
+        new(Grids, Levels, BothEnds, Overall, InsetPaperMm, StringGapPaperMm, WallThickness, SelectedElements);
 
     /// <inheritdoc />
     protected override void OnPropertyChanged(PropertyChangedEventArgs e)
@@ -342,7 +346,7 @@ public sealed partial class TagAnnotateViewModel : ObservableObject
 
     private static StatusMessage DescribeDimensions(OperationSummary summary) =>
         summary.Done == 0 && summary.Skipped == 0
-            ? StatusMessage.Info("Nothing to dimension: need 2+ parallel grids or levels, or walls")
+            ? StatusMessage.Info("Nothing to dimension: the views need 2+ parallel grids or levels, walls, or the selection")
             : summary.Done == 0
                 ? StatusMessage.Error(summary.Describe("Placed", "dimension", "no usable references"))
                 : StatusMessage.Success(summary.Describe("Placed", "dimension", "no usable references"));
@@ -364,7 +368,7 @@ public sealed partial class TagAnnotateViewModel : ObservableObject
         InsetPaperMm = InsetPaperMm,
         StringGapPaperMm = StringGapPaperMm,
         WallThickness = WallThickness,
-        SelectedWallsOnly = SelectedWallsOnly,
+        SelectedElements = SelectedElements,
     });
 
     private async Task TryReloadAsync()
@@ -406,10 +410,11 @@ public sealed partial class TagAnnotateViewModel : ObservableObject
             Categories.Add(row);
         }
 
-        DimensionRows.Clear();
-        DimensionRows.Add(new DimensionRow("Grids", snapshot.Grids, snapshot.Grids >= 2 ? "Strings per direction" : "Need 2 or more"));
-        DimensionRows.Add(new DimensionRow("Levels", snapshot.Levels, snapshot.Levels >= 2 ? "One string" : "Need 2 or more (sections, elevations)"));
-        DimensionRows.Add(new DimensionRow("Walls", snapshot.Walls, $"{snapshot.SelectedWalls} selected"));
+        // Keep the ticked views across a refresh; the first read ticks the active view.
+        var ticked = View is null
+            ? (snapshot.CanAnnotate ? new HashSet<long> { snapshot.ViewId } : [])
+            : Views.CheckedValues.ToHashSet();
+        Views.Reset(snapshot.Views.Select(v => new SelectableItem<long>(v.Id, v.Name, v.Detail, ticked.Contains(v.Id))), keepOrder: true);
 
         View = snapshot;
         UpdateSummary();
@@ -423,6 +428,12 @@ public sealed partial class TagAnnotateViewModel : ObservableObject
 
     private void UpdateSummary()
     {
+        if (Mode == AnnotateMode.Dimension && View is { } any)
+        {
+            Summary = DimensionSummary(any);
+            return;
+        }
+
         if (View is not { CanAnnotate: true } view)
         {
             Summary = "Open a plan, section or elevation, then click Refresh.";
@@ -454,19 +465,32 @@ public sealed partial class TagAnnotateViewModel : ObservableObject
         var parts = new List<string>();
         if (Grids)
         {
-            parts.Add(Plural.Of(view.Grids, "grid"));
+            parts.Add("grids");
         }
 
         if (Levels)
         {
-            parts.Add(Plural.Of(view.Levels, "level"));
+            parts.Add("levels");
         }
 
         if (WallThickness)
         {
-            parts.Add(SelectedWallsOnly ? $"{Plural.Of(view.SelectedWalls, "selected wall")}" : Plural.Of(view.Walls, "wall"));
+            parts.Add("walls");
         }
 
-        return parts.Count == 0 ? "Tick grids, levels or walls." : $"Dimensions for {string.Join(" · ", parts)}.";
+        if (SelectedElements)
+        {
+            parts.Add(Plural.Of(view.SelectedElements, "selected element"));
+        }
+
+        if (parts.Count == 0)
+        {
+            return "Tick grids, levels, walls or selected elements.";
+        }
+
+        var views = Views.CheckedCount;
+        return views == 0
+            ? "Tick the views to dimension."
+            : $"Dimension {string.Join(", ", parts)} in {Plural.Of(views, "view")}.";
     }
 }

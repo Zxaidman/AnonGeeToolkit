@@ -12,7 +12,7 @@ internal static class AnnotationRibbon
     private const string Icons = ToolIcons.AssemblyName;
 
     public static ButtonEntry TagAnnotate { get; } = new(TagAnnotateCommand.Key, "Tag and\nAnnotate", typeof(TagAnnotateCommand),
-        "Tags untagged elements, lines tags up, and dimensions grids, levels and walls in the active view.",
+        "Tag untagged elements and line tags up in the active view; dimension grids, levels, walls and selected elements in many views.",
         "Tag tab\n"
         + "  • Lists every taggable category in the view with its untagged count. Pick the tag type per category.\n"
         + "  • Tags go above, below, left, right or on the centre, a set gap away on the printed sheet.\n"
@@ -20,9 +20,12 @@ internal static class AnnotationRibbon
         + "Arrange tab\n"
         + "  • Select tags in Revit, click Refresh, then align (left, centre, right, top, middle, bottom),\n"
         + "    space them evenly, or stack them in a column or row.\n\n"
-        + "Dimension tab\n"
+        + "Dimension tab (replaces AutoDIM)\n"
+        + "  • Tick the views to dimension; the active view starts ticked.\n"
         + "  • One chain per direction across parallel grids, and across levels in sections and elevations,\n"
-        + "    with an optional overall string; wall thickness uses AutoDIM's rule.\n\n"
+        + "    with an optional overall string.\n"
+        + "  • Selected elements: each one's own size; selected grids or levels get one string.\n"
+        + "  • Wall thickness: every wall each view shows.\n\n"
         + "The window stays open while you work. Every run is one Ctrl+Z.",
         Icons);
 }
