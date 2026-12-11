@@ -37,6 +37,9 @@ public static class BulkKinds
     public const string Foundations = nameof(Foundations);
     public const string Furniture = nameof(Furniture);
     public const string GenericModels = nameof(GenericModels);
+    public const string Selection = nameof(Selection);
+    public const string ActiveView = nameof(ActiveView);
+    public const string ModelElements = nameof(ModelElements);
 #pragma warning restore CS1591
 
     private const BulkCapabilities RenameDelete = BulkCapabilities.Rename | BulkCapabilities.Delete;
@@ -63,8 +66,12 @@ public static class BulkKinds
         new(Foundations, "foundation", "foundations", "Foundations", NameScope.Free, ModelElement),
         new(Furniture, "furniture item", "furniture items", "Furniture", NameScope.Free, ModelElement),
         new(GenericModels, "generic model", "generic models", "Generic Models", NameScope.Free, ModelElement),
+        // Mixed categories: what is selected, what the active view shows, every placed model element.
+        new(Selection, "element", "elements", "Selected Elements", NameScope.Free, ModelElement),
+        new(ActiveView, "element", "elements", "Elements in Active View", NameScope.Free, ModelElement),
+        new(ModelElements, "element", "elements", "All Model Elements", NameScope.Free, ModelElement),
         new(Materials, "material", "materials", "Materials", NameScope.Unique, RenameDelete | BulkCapabilities.Purge),
-        new(Filters, "filter", "filters", "View Filters", NameScope.Unique, RenameDelete | BulkCapabilities.Purge | BulkCapabilities.ApplyToViews),
+        new(Filters, "filter", "filters", "View Filters", NameScope.Unique, RenameDelete | BulkCapabilities.Purge),
         new(ViewTemplates, "view template", "view templates", "View Templates", NameScope.Unique, RenameDelete | BulkCapabilities.Purge | BulkCapabilities.Duplicate | BulkCapabilities.ApplyToViews),
         new(LinePatterns, "line pattern", "line patterns", "Line Patterns", NameScope.Unique, RenameDelete | BulkCapabilities.Purge),
         new(FillPatterns, "fill pattern", "fill patterns", "Fill Patterns", NameScope.Unique, RenameDelete | BulkCapabilities.Purge),

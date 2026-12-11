@@ -1,11 +1,9 @@
-using AnonGee.Features.Essentials.AutoDim;
 using AnonGee.Features.Essentials.BulkTools;
 using AnonGee.Features.Essentials.ExportSchedule;
 using AnonGee.Features.Essentials.JoinPriority;
 using AnonGee.Features.Essentials.Resources;
 using AnonGee.Features.Essentials.RotateColumn;
 using AnonGee.Features.Essentials.LinkManager;
-using AnonGee.Features.Essentials.ToggleRevitLinks;
 using AnonGee.Features.Essentials.UnjoinByCategory;
 
 namespace AnonGee.App.Ribbon.Features;
@@ -18,7 +16,7 @@ internal static class EssentialsRibbon
 {
     private const string Icons = ToolIcons.AssemblyName;
 
-    public static ButtonEntry BulkRename { get; } = new(BulkRenameCommand.Key, "Bulk Rename", typeof(BulkRenameCommand),
+    public static ButtonEntry BulkRename { get; } = new(BulkRenameCommand.Key, "Rename", typeof(BulkRenameCommand),
         "Rename many views, sheets, types, levels, materials, patterns and more at once.",
         "How to use\n"
         + "  1. Pick the element type (your three most used are listed first) and tick the names.\n"
@@ -32,7 +30,7 @@ internal static class EssentialsRibbon
         + "  • The window stays open while you work in the model.",
         Icons);
 
-    public static ButtonEntry BulkDelete { get; } = new(BulkDeleteCommand.Key, "Bulk Delete", typeof(BulkDeleteCommand),
+    public static ButtonEntry BulkDelete { get; } = new(BulkDeleteCommand.Key, "Delete", typeof(BulkDeleteCommand),
         "Delete many views, sheets, types, filters, patterns and more at once, seeing what depends on them.",
         "How to use\n"
         + "  1. Pick the element type (your three most used are listed first) and tick the items.\n"
@@ -45,21 +43,13 @@ internal static class EssentialsRibbon
         + "  • The window stays open while you work in the model.",
         Icons);
 
-    public static ButtonEntry ToggleRevitLinks { get; } = new("ToggleRevitLinks", "Toggle\nLinks", typeof(ToggleRevitLinksCommand),
-        "Shows or hides linked Revit models in the active view.",
-        "One click toggles the Revit Links category in the current view.\n\n"
-        + "If the view template controls Revit Links visibility, you choose: stop the template "
-        + "controlling that setting (affects every view using it), or remove the template from "
-        + "this view. Undo reverses the whole change with one Ctrl+Z.",
-        Icons);
-
     public static ButtonEntry LinkManager { get; } = new(LinkManagerCommand.Key, "Link\nManager", typeof(LinkManagerCommand),
         "Reload, reload from, unload, pin and hide every Revit and CAD link from one list.",
         "How to use\n"
         + "  1. Every Revit link and CAD file is listed with its status, pins and visibility in the active view.\n"
         + "  2. Filter with Revit / CAD / Needs attention, or search names and paths, then tick links.\n"
         + "  3. Use the cards: Load (Reload, Reload from, Unload, Unload for me), Pin, Visibility.\n"
-        + "  4. The Visibility card also hides or shows the whole Revit Links category (the old Toggle Links).\n\n"
+        + "  4. The Visibility card also hides or shows the whole Revit Links category.\n\n"
         + "Notes\n"
         + "  • Loading or unloading a Revit link clears Revit's Undo history, as Manage Links does; you are asked first.\n"
         + "  • Pin, hide and CAD reloads are one Undo step each.\n"
@@ -67,29 +57,16 @@ internal static class EssentialsRibbon
         + "  • The window stays open while you work in the model; press Refresh after switching views.",
         Icons);
 
-    public static ButtonEntry RotateColumn { get; } = new("RotateColumn", "Rotate\nColumn", typeof(RotateColumnCommand),
-        "Rotates the selected columns one after another by a growing angle.",
+    public static ButtonEntry RotateColumn { get; } = new(RotateColumnCommand.Key, "Rotate\nColumn", typeof(RotateColumnCommand),
+        "Rotate many columns at once: turn by an angle, set to an angle, or step row by row.",
         "How to use\n"
-        + "  1. Select architectural or structural columns (or run the tool and pick them).\n"
-        + "  2. Columns are ordered row by row (by Y, then X).\n"
-        + "  3. With n columns, the k-th turns k × 360°/n about its own vertical axis.\n\n"
+        + "  1. Every column is listed with its level and grid (\"Level 2 · A-3\"); search to narrow by level or grid.\n"
+        + "  2. Columns selected in Revit start ticked.\n"
+        + "  3. Pick the rule and the angle; the preview shows each column's angle now and after.\n\n"
         + "Notes\n"
         + "  • Slanted columns turn about the vertical through their midpoint.\n"
-        + "  • Columns Revit refuses to rotate (pinned, grouped) are reported; the rest go ahead.\n"
+        + "  • Columns Revit refuses to rotate (pinned, grouped) are skipped and counted.\n"
         + "  • One Ctrl+Z undoes the whole run.",
-        Icons);
-
-    public static ButtonEntry AutoDim { get; } = new("AutoDim", "AutoDIM", typeof(AutoDimCommand),
-        "Dimensions each selected element's own extents in the active view.",
-        "How to use\n"
-        + "  • Select one or several elements: each is dimensioned along its own orientation.\n"
-        + "  • Select 2+ parallel grids or levels: one chained dimension between them.\n\n"
-        + "Placement\n"
-        + "  • Columns and family instances: both extents, outside the element.\n"
-        + "  • Walls and beams: width only, on the body.\n"
-        + "  • Floors and foundations: both extents, inset onto the body.\n"
-        + "  • Grids and levels: near their ends.\n\n"
-        + "Works in plans, elevations and sections. One Ctrl+Z undoes the whole run.",
         Icons);
 
     public static ButtonEntry ExportSchedule { get; } = new("ExportSchedule", "Export\nSchedule", typeof(ExportScheduleCommand),

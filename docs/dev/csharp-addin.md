@@ -26,7 +26,7 @@ src/
   AnonGee.Features.Essentials/   Essential panel: bulk tools, links, joins, columns, dims, schedules
   AnonGee.Features.Rebar/        Copy Rebar Visibility, Obscured Rebar, BBS Generator
   AnonGee.Features.Structural/   Round Element Distance, Draw Floor, Convert Floor, AutoLevel
-  AnonGee.Features.Filters/      One/Multi Filter Parameter, Parameter Combine, Filter View Manager
+  AnonGee.Features.Filters/      Filter View Manager
   AnonGee.Features.Modeling/     BIM Generation, FramewinToBIM, RC Automation, Excel bridge,
                                  Extract Template (one project: they share element builders)
   AnonGee.Features.Bulk/         Bulk Parameter Edit, Purge, Renumber, Duplicate, View Template
@@ -81,16 +81,39 @@ the unsigned add-in; choose *Always Load*. Logs are in `%LOCALAPPDATA%\AnonGee\l
 
 ## Versioning
 
-One semantic version for the whole add-in, read from the git tag by MinVer:
+One semantic version, `MAJOR.MINOR.PATCH`, for the whole add-in, read from the git tag by
+MinVer and chosen at merge by the PR's `release:*` label
+([release pipeline](release-pipeline.md)). Judge a change by what it does to the person
+using the add-in or to code built on it, not by the size of the diff:
 
-| Tag | Version | Meaning |
+| Bump | When | Examples |
 | --- | --- | --- |
-| none | 3.0.0-alpha.0.N | untagged development build |
-| v3.0.0-alpha.1 | 3.0.0-alpha.1 | first tools ported (this release) |
-| v3.0.0-beta.1 | 3.0.0-beta.1 | every tool ported |
-| v3.0.0 | 3.0.0 | pyRevit extension deleted |
+| **Major** | Something the user made or set up stops working, or a job the add-in did is gone with no replacement. | A Revit version dropped; saved settings, rule files or workbooks no longer read; a public API or bridge route changed incompatibly; an install step the user must redo. |
+| **Minor** | The add-in can do something new, or a tool changes, while everything made before still works. | A new tool or option; tools merged, moved, renamed or retired when another tool does their job; a ribbon or design change; a new Revit version. |
+| **Patch** | Fixes only: nothing new to learn. | A bug fix, wording, speed. |
 
-The pyRevit extension keeps its own 2.x line (fixes only) until then.
+- Pre-releases from `dev` read `<version>-alpha.N`; `main` publishes the stable version.
+- Name what changed for users in `CHANGELOG.md` under the coming version: **Changed**,
+  **Added**, **Fixed**, **Removed** (say what replaces a removed tool).
+- Versioned contracts inside the add-in (theme tokens, workbook format, rule files) use the
+  same rule from the point of view of their readers.
+- The pyRevit extension's 2.x rule (a removed tool was major) no longer applies.
+
+## Code standard
+
+Every change should leave the code **minimal, simple, modular and API-ready**, and improve
+user, developer and agent experience together without breaking anything.
+
+- **Minimal:** the least code that does the job. Delete dead code, duplicate tools and
+  unused options in the same PR; never keep two ways to do one task.
+- **Simple:** plain names, one obvious path, no cleverness. If a window needs helper text
+  to make sense, fix the layout instead.
+- **Modular:** pure rules in `AnonGee.Core` (tested anywhere), Revit access in
+  `AnonGee.Revit` behind interfaces, windows in `AnonGee.UI` / features. One tool, one
+  folder; shared code lives once (see *Shared building blocks*).
+- **API-ready when needed:** keep inputs and results plain records with no Revit or WPF
+  types, so a rule can be called from a test, the bridge or a future API without change.
+  Add the API itself only when something needs it.
 
 ## Modeless windows: the rules
 
@@ -195,10 +218,11 @@ statically on any OS; `tests/AnonGee.UI.Tests` loads every style and window on W
    from `bundle.yaml`), and place it in `RibbonLayout.cs`. The tab's panels run in work
    order: **Model** (Auto Level, BIM Generation split), **Structure** (Floors and Rebar
    Visibility splits; Rotate Column, Round Element Distance, Joins pulldown), **Views**
-   (Filter Parameter split; Parameter Combine, Toggle Links), **Document** (AutoDIM, Export
-   Schedule, Bulk Rename, Bulk Delete) and **Labs** (tools still in development: Filter View
-   Manager, RC Automation, BBS Generator, Extract Template, Excel Bridge pulldown, Link Manager,
-   Section and Callout Box). A new
+   (Link Manager), **Document** (Tag and
+   Annotate, Export Schedule, the Bulk pulldown with Rename, Delete and the other Bulk tools) and **Labs** (tools
+   still in development: Filter View Manager, RC Automation, BBS Generator, Extract Template,
+   Excel Bridge pulldown, Section and Callout Box, and the rest). One task, one tool: before
+   adding a button, check no other tool already does the job. A new
    tool starts in Labs and moves to its discipline panel once it is checked in Revit.
 7. Add a thin command class (`[Transaction(TransactionMode.Manual)]`, derived from
    `AnonGeeCommand`) and register services in the feature's `Add...()` method.
@@ -211,16 +235,16 @@ statically on any OS; `tests/AnonGee.UI.Tests` loads every style and window on W
 
 | pyRevit button | C# command | Release |
 | --- | --- | --- |
-| Essential › Modify › ToggleLinked | `ToggleRevitLinksCommand` | 3.0.0-alpha.1 |
-| Labs › Link Manager (Revit + CAD links: reload, reload from, unload, pin, visibility; supersedes Toggle Links) | `LinkManagerCommand` | next alpha |
-| Document › Bulk Delete (one window, 14 element types, where-used preview) | `BulkDeleteCommand` | 3.0.0-alpha.3 |
-| Document › Bulk Rename (one window, 15 element types, rule cards, live preview) | `BulkRenameCommand` | 3.0.0-alpha.3 |
-| Essential › Action › Rotate Column, AutoDIM, Export Schedule | `RotateColumnCommand`, `AutoDimCommand`, `ExportScheduleCommand` | 3.0.0-alpha.2 |
+| Essential › Modify › ToggleLinked | `LinkManagerCommand` (Toggle Links merged into Link Manager in 3.1.0) | 3.0.0-alpha.1 |
+| Views › Link Manager (Revit + CAD links: reload, reload from, unload, pin, visibility) | `LinkManagerCommand` | 3.0.0 |
+| Document › Bulk › Delete (one window, 14 element types, where-used preview) | `BulkDeleteCommand` | 3.0.0-alpha.3 |
+| Document › Bulk › Rename (one window, 15 element types, rule cards, live preview) | `BulkRenameCommand` | 3.0.0-alpha.3 |
+| Essential › Action › Rotate Column, AutoDIM, Export Schedule | `RotateColumnCommand` (a window since 3.1.0), `ExportScheduleCommand`; AutoDIM became Tag and Annotate's Dimension tab in 3.1.0 | 3.0.0-alpha.2 |
 | Essential › Modify › JoinPriority, UnjoinByCategory | `JoinPriorityCommand`, `UnjoinByCategoryCommand` | 3.0.0-alpha.2 |
 | Essential › Rebar › Copy Rebar Visibility, Obscured Rebar | `CopyRebarVisibilityCommand`, `ObscuredRebarCommand` | 3.0.0-alpha.2 |
 | Essential › StrucBIM › Convert Floor, Draw Floor, Round Element Distance | `ConvertFloorCommand`, `DrawFloorCommand`, `RoundElementDistCommand` | 3.0.0-alpha.2 |
 | Essential › AutoLevel (now also DWG) | `AutoLevelCommand` | 3.0.0-alpha.2 |
-| Advance › One / Multi Filter Parameter, Parameter Combine | `OneFilterParameterCommand`, `MultiFilterParameterCommand`, `ParameterCombineCommand` | 3.0.0-alpha.2 |
+| Advance › One / Multi Filter Parameter, Parameter Combine | `ParameterEditCommand` (Document › Bulk › Parameter Edit; the three merged into it in 3.1.0) | 3.0.0-alpha.2 |
 | Dev › Filter View Manager (+ dockable rule pane) | `FilterViewManagerCommand` | 3.0.0-alpha.2 |
 | Dev › BBS Generator, Extract Template, RC Automation | `BbsGeneratorCommand`, `ExtractTemplateCommand`, `RcAutomationCommand` | 3.0.0-alpha.2 |
 | Core › BIM Generation, FramewinToBIM (one shared INP parser and builder) | `BimGenerationCommand`, `FramewinToBimCommand` | 3.0.0-alpha.2 |

@@ -11,6 +11,8 @@ using AnonGee.Features.Bulk.ParameterEdit;
 using AnonGee.Features.Bulk.Purge;
 using AnonGee.Features.Bulk.Renumber;
 using AnonGee.Features.Bulk.Shared;
+using AnonGee.Core.Bulk.Filters;
+using AnonGee.Features.Bulk.ViewFilters;
 using AnonGee.Features.Bulk.ViewTemplateApply;
 using AnonGee.Features.Bulk.WorksetAssign;
 using AnonGee.Revit.Documents;
@@ -58,8 +60,22 @@ internal sealed class FakeParameterEdit : IParameterEditRepository
     public Task<IReadOnlyList<string>> ParameterNamesAsync(DocumentKey document, IReadOnlyCollection<long> ids) =>
         Task.FromResult<IReadOnlyList<string>>(["Comments", "Mark"]);
 
-    public Task<IReadOnlyList<ParameterTarget>> ReadAsync(DocumentKey document, IReadOnlyCollection<long> ids, string parameter, string? source) =>
-        Task.FromResult<IReadOnlyList<ParameterTarget>>(Targets.Where(t => ids.Contains(t.Id)).ToList());
+    public List<IReadOnlyCollection<string>> Reads { get; } = [];
+
+    public List<long> Selected { get; } = [];
+
+    public Task<IReadOnlyList<ParameterTarget>> ReadAsync(DocumentKey document, IReadOnlyCollection<long> ids, string parameter, IReadOnlyCollection<string> fields)
+    {
+        Reads.Add(fields);
+        return Task.FromResult<IReadOnlyList<ParameterTarget>>(Targets.Where(t => ids.Contains(t.Id)).ToList());
+    }
+
+    public Task<int> SelectAsync(DocumentKey document, IReadOnlyCollection<long> ids)
+    {
+        Selected.Clear();
+        Selected.AddRange(ids);
+        return Task.FromResult(ids.Count);
+    }
 
     public Task<OperationSummary> ApplyAsync(DocumentKey document, string parameter, IReadOnlyCollection<ParameterStep> steps)
     {
@@ -156,11 +172,27 @@ internal sealed class FakeWorksets : FakeRuleAssign, IWorksetAssignRepository
 
 internal sealed class FakeTemplates : FakeRuleAssign, IViewTemplateApplyRepository
 {
+    public Task<OperationSummary> ApplyAsync(DocumentKey document, IReadOnlyCollection<AssignStep> steps) => Record(steps);
+}
+
+internal sealed class FakeViewFilters : IViewFiltersRepository
+{
+    public List<NamedItem> Items { get; } = [];
+
+    public List<NamedItem> Filters { get; } = [];
+
+    public Dictionary<long, FilterHolder> Holders { get; } = [];
+
+    public List<FilterSetStep> Applied { get; } = [];
+
     public ViewTemplateFix? Fix { get; private set; }
 
-    public Task<OperationSummary> ApplyAsync(DocumentKey document, string kind, IReadOnlyCollection<AssignStep> steps, ViewTemplateFix templateFix)
+    public Task<ViewFiltersLoad> LoadAsync(string kind) => Task.FromResult(new ViewFiltersLoad(Fake.Model, Items, Filters, Holders));
+
+    public Task<OperationSummary> ApplyAsync(DocumentKey document, IReadOnlyCollection<FilterSetStep> steps, ViewTemplateFix templateFix)
     {
         Fix = templateFix;
-        return Record(steps);
+        Applied.AddRange(steps);
+        return Task.FromResult(new OperationSummary(steps.Count, 0));
     }
 }

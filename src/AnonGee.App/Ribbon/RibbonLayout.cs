@@ -39,25 +39,21 @@ internal static class RibbonLayout
         ]),
         new PanelEntry("Views",
         [
-            FiltersRibbon.FilterParameter,
-            new StackEntry([FiltersRibbon.ParameterCombine, EssentialsRibbon.ToggleRevitLinks]),
+            EssentialsRibbon.LinkManager,
         ]),
         new PanelEntry("Document",
         [
-            new StackEntry([EssentialsRibbon.AutoDim, EssentialsRibbon.ExportSchedule]),
-            new StackEntry([EssentialsRibbon.BulkRename, EssentialsRibbon.BulkDelete]),
+            new StackEntry([AnnotationRibbon.TagAnnotate, EssentialsRibbon.ExportSchedule]),
+            BulkRibbon.Bulk,
         ]),
         new PanelEntry("Labs",
         [
             FiltersRibbon.FilterViewManager,
             new StackEntry([ModelingRibbon.RcAutomation, RebarRibbon.BbsGenerator, ModelingRibbon.ExtractTemplate]),
             ModelingRibbon.ExcelBridge,
-            BulkRibbon.Bulk,
             DocumentationRibbon.SheetManager,
             DataRibbon.ParameterSync,
             ViewsRibbon.SectionBox,
-            AnnotationRibbon.TagAnnotate,
-            EssentialsRibbon.LinkManager,
             ModelHealthRibbon.ModelHealth,
         ]),
     ];

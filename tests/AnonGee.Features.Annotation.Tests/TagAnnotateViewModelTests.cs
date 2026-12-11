@@ -111,19 +111,50 @@ public class TagAnnotateViewModelTests
         vm.Grids = false;
         vm.Levels = false;
         vm.WallThickness = false;
+        vm.SelectedElements = false;
         Assert.False(vm.RunCommand.CanExecute(null));
-        Assert.Equal("Tick grids, levels or walls.", vm.Summary);
+        Assert.Equal("Tick grids, levels, walls or selected elements.", vm.Summary);
 
         vm.Grids = true;
-        vm.WallThickness = true;
-        Assert.Equal("Dimensions for 9 grids · 2 selected walls.", vm.Summary);
+        vm.SelectedElements = true;
+        Assert.Equal("Dimension grids, 2 selected elements in 1 view.", vm.Summary);
         await vm.RunCommand.ExecuteAsync(null);
 
-        var options = Assert.Single(repo.Dimensioned);
+        var (views, options) = Assert.Single(repo.Dimensioned);
+        Assert.Equal([42L], views); // The active view starts ticked.
         Assert.True(options.Grids);
-        Assert.True(options.WallThickness);
-        Assert.True(options.SelectedWallsOnly);
-        Assert.Equal(["Grids", "Levels", "Walls"], vm.DimensionRows.Select(r => r.Name));
+        Assert.True(options.SelectedElements);
+        Assert.False(options.WallThickness);
+    }
+
+    [Fact]
+    public async Task Dimension_runs_in_every_ticked_view_and_keeps_the_ticks_after_a_refresh()
+    {
+        var (vm, repo, _) = await LoadedAsync();
+        vm.Mode = AnnotateMode.Dimension;
+        vm.Grids = true;
+        vm.Views.Items.Single(v => v.Value == 50).IsChecked = true;
+
+        await vm.RunCommand.ExecuteAsync(null); // Reads the model again afterwards.
+
+        Assert.Equal([42L, 50L], repo.Dimensioned.Single().Views);
+        Assert.Equal([42L, 50L], vm.Views.CheckedValues);
+    }
+
+    [Fact]
+    public async Task Dimension_works_on_other_views_when_the_active_one_cannot_be_annotated()
+    {
+        var repo = new FakeRepository();
+        repo.Snapshot = ViewSnapshot.NotAnnotatable(FakeRepository.Model, 7, "Sheet A101", repo.Snapshot.Views);
+        var vm = new TagAnnotateViewModel(repo, new MemorySettings()) { Mode = AnnotateMode.Dimension, Grids = true };
+        await vm.LoadCommand.ExecuteAsync(null);
+
+        Assert.Empty(vm.Views.CheckedValues);
+        Assert.False(vm.RunCommand.CanExecute(null));
+
+        vm.Views.Items[1].IsChecked = true;
+
+        Assert.True(vm.RunCommand.CanExecute(null));
     }
 
     [Fact]
@@ -143,7 +174,7 @@ public class TagAnnotateViewModelTests
     [Fact]
     public async Task A_view_that_cannot_be_annotated_disables_the_run()
     {
-        var repo = new FakeRepository { Snapshot = ViewSnapshot.NotAnnotatable(FakeRepository.Model, 7, "3D View 1") };
+        var repo = new FakeRepository { Snapshot = ViewSnapshot.NotAnnotatable(FakeRepository.Model, 7, "3D View 1", []) };
         var vm = new TagAnnotateViewModel(repo, new MemorySettings());
 
         await vm.LoadCommand.ExecuteAsync(null);

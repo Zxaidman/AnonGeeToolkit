@@ -1,0 +1,54 @@
+<!-- Bulk View Filters (Workspace): views or templates on the left, the filters to add or remove in the middle, preview on the right. -->
+<win:ToolWindow Kind="Workspace" x:Class="AnonGee.Features.Bulk.ViewFilters.ViewFiltersWindow"
+                xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                xmlns:local="clr-namespace:AnonGee.Features.Bulk.ViewFilters"
+                xmlns:win="clr-namespace:AnonGee.UI.Windows;assembly=AnonGee.UI"
+                xmlns:ctl="clr-namespace:AnonGee.UI.Controls;assembly=AnonGee.UI"
+                xmlns:bulk="clr-namespace:AnonGee.UI.Bulk;assembly=AnonGee.UI"
+                xmlns:conv="clr-namespace:AnonGee.UI.Converters;assembly=AnonGee.UI"
+                mc:Ignorable="d"
+                d:DataContext="{d:DesignInstance Type=local:ViewFiltersViewModel}"
+                Title="{Binding Title}">
+    <win:ToolWindow.Resources>
+        <conv:EnumToBoolConverter x:Key="EnumToBool"/>
+        <conv:BoolToVisibilityConverter x:Key="BoolToVisibility"/>
+    </win:ToolWindow.Resources>
+    <ctl:ToolFrame Header="{Binding Title}" Status="{Binding Status}" IsBusy="{Binding IsBusy}">
+        <ctl:ToolFrame.Footer>
+            <StackPanel Orientation="Horizontal">
+                <Button Content="Close" Style="{StaticResource ButtonGhost}" MinWidth="80" Click="OnCloseClick" IsCancel="True"/>
+                <Button Content="Apply" Style="{StaticResource ButtonPrimary}" MinWidth="120" Margin="8,0,0,0"
+                        Command="{Binding ApplyCommand}"/>
+            </StackPanel>
+        </ctl:ToolFrame.Footer>
+        <bulk:BulkWorkspace SearchHint="Search views..." BeforeHeader="Now" AfterHeader="After">
+            <bulk:BulkWorkspace.Rules>
+                <DockPanel>
+                    <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                        <RadioButton Content="Add" Style="{StaticResource TagRadio}" GroupName="FilterAction"
+                                     IsChecked="{Binding Action, Converter={StaticResource EnumToBool}, ConverterParameter=Add}"/>
+                        <RadioButton Content="Remove" Style="{StaticResource TagRadio}" GroupName="FilterAction"
+                                     IsChecked="{Binding Action, Converter={StaticResource EnumToBool}, ConverterParameter=Remove}"/>
+                    </WrapPanel>
+                    <Expander DockPanel.Dock="Bottom" Header="Template controls filters" Style="{StaticResource CardExpander}" IsExpanded="True"
+                              Margin="0,8,0,0" Visibility="{Binding HasControlledViews, Converter={StaticResource BoolToVisibility}}">
+                        <WrapPanel>
+                            <RadioButton Content="Skip the view" Style="{StaticResource TagRadio}" GroupName="TemplateFix"
+                                         IsChecked="{Binding TemplateFix, Converter={StaticResource EnumToBool}, ConverterParameter=None}"/>
+                            <RadioButton Content="Release the setting" Style="{StaticResource TagRadio}" GroupName="TemplateFix"
+                                         ToolTip="The template stops controlling filters, for every view that uses it"
+                                         IsChecked="{Binding TemplateFix, Converter={StaticResource EnumToBool}, ConverterParameter=ReleaseSetting}"/>
+                            <RadioButton Content="Remove the template" Style="{StaticResource TagRadio}" GroupName="TemplateFix"
+                                         ToolTip="Takes the template off this view only"
+                                         IsChecked="{Binding TemplateFix, Converter={StaticResource EnumToBool}, ConverterParameter=RemoveTemplate}"/>
+                        </WrapPanel>
+                    </Expander>
+                    <ctl:CheckListBox DataContext="{Binding Filters}" SearchHint="Search filters..."/>
+                </DockPanel>
+            </bulk:BulkWorkspace.Rules>
+        </bulk:BulkWorkspace>
+    </ctl:ToolFrame>
+</win:ToolWindow>

@@ -6,6 +6,7 @@ using AnonGee.Revit.Elements;
 using ElementNames = AnonGee.Revit.Elements.ElementNames;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.DB.Architecture;
+using Autodesk.Revit.UI;
 
 namespace AnonGee.Revit.Bulk;
 
@@ -40,6 +41,9 @@ public static class BuiltInKindProviders
         BulkKinds.Foundations => new KindProvider(info, d => Instances(d, BuiltInCategory.OST_StructuralFoundation)),
         BulkKinds.Furniture => new KindProvider(info, d => Instances(d, BuiltInCategory.OST_Furniture)),
         BulkKinds.GenericModels => new KindProvider(info, d => Instances(d, BuiltInCategory.OST_GenericModel)),
+        BulkKinds.Selection => new KindProvider(info, Selected),
+        BulkKinds.ActiveView => new KindProvider(info, InActiveView),
+        BulkKinds.ModelElements => new KindProvider(info, ModelElements),
         BulkKinds.Materials => new KindProvider(info, d => Of<Material>(d).Select(m => new NamedItem(m.Id.Value, m.Name, m.MaterialClass ?? string.Empty))),
         BulkKinds.Filters => new KindProvider(info, Filters, usage: FilterUsage),
         BulkKinds.LinePatterns => new KindProvider(info, d => Of<LinePatternElement>(d).Select(p => new NamedItem(p.Id.Value, p.Name))),
@@ -116,6 +120,53 @@ public static class BuiltInKindProviders
                     string.IsNullOrEmpty(mark) ? $"#{e.Id.Value}" : mark);
             });
     }
+
+    /// <summary>The elements selected in Revit now (any category), when <paramref name="document"/> is the active model.</summary>
+    /// <remarks><c>new UIDocument(document)</c> reads the selection of the active model's window.</remarks>
+    public static IEnumerable<NamedItem> Selected(Document document)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        return Mixed(new UIDocument(document).Selection.GetElementIds()
+            .Select(document.GetElement)
+            .Where(e => e is not null and not ElementType));
+    }
+
+    /// <summary>Every element the active view shows that has a category (annotation included).</summary>
+    public static IEnumerable<NamedItem> InActiveView(Document document)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        if (document.ActiveView is not { } view)
+        {
+            return [];
+        }
+
+        return Mixed(new FilteredElementCollector(document, view.Id).WhereElementIsNotElementType());
+    }
+
+    /// <summary>Every placed element of a model category that takes project parameters.</summary>
+    public static IEnumerable<NamedItem> ModelElements(Document document)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        return Mixed(new FilteredElementCollector(document)
+            .WhereElementIsNotElementType()
+            .Where(e => e.Category is { CategoryType: CategoryType.Model, AllowsBoundParameters: true } && !e.ViewSpecific));
+    }
+
+    /// <summary>
+    /// Elements of mixed categories: "Family: Type" (or the element name) with "Category · mark"
+    /// as detail, so the list tells a door from a wall with the same type name.
+    /// </summary>
+    private static IEnumerable<NamedItem> Mixed(IEnumerable<Element> elements) =>
+        elements
+            .Where(e => e.Category is not null)
+            .Select(e =>
+            {
+                var type = ElementNames.TypeOf(e);
+                var name = type is null ? e.Name : $"{ElementNames.Family(e, type)}: {ElementNames.Type(type)}";
+                var mark = e.get_Parameter(BuiltInParameter.ALL_MODEL_MARK)?.AsString();
+                return new NamedItem(e.Id.Value, string.IsNullOrEmpty(name) ? $"#{e.Id.Value}" : name,
+                    $"{e.Category.Name} · {(string.IsNullOrEmpty(mark) ? $"#{e.Id.Value}" : mark)}");
+            });
 
     private static IEnumerable<NamedItem> Filters(Document document) =>
         Of<ParameterFilterElement>(document).Select(f => new NamedItem(f.Id.Value, f.Name, "Rules"))

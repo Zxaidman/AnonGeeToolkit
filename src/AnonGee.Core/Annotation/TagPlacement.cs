@@ -1,4 +1,5 @@
 using AnonGee.Core.Geometry2D;
+using AnonGee.Core.Geometry3D;
 
 namespace AnonGee.Core.Annotation;
 
@@ -47,17 +48,17 @@ public static class TagPlacement
     /// <param name="element">The element's rectangle in view coordinates.</param>
     /// <param name="position">Which side the tag goes on.</param>
     /// <param name="offset">Gap from the element's edge, in the rectangle's unit; not negative.</param>
-    public static Point2 HeadPoint(ViewRect element, TagPosition position, double offset)
+    public static Point2 HeadPoint(ViewRectangle element, TagPosition position, double offset)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(offset);
-        var c = element.Center;
+        var (u, v) = element.Center;
         return position switch
         {
-            TagPosition.Above => new Point2(c.X, element.MaxV + offset),
-            TagPosition.Below => new Point2(c.X, element.MinV - offset),
-            TagPosition.Left => new Point2(element.MinU - offset, c.Y),
-            TagPosition.Right => new Point2(element.MaxU + offset, c.Y),
-            _ => c,
+            TagPosition.Above => new Point2(u, element.MaxV + offset),
+            TagPosition.Below => new Point2(u, element.MinV - offset),
+            TagPosition.Left => new Point2(element.MinU - offset, v),
+            TagPosition.Right => new Point2(element.MaxU + offset, v),
+            _ => new Point2(u, v),
         };
     }
 }

@@ -1,7 +1,6 @@
 using System.Text;
 using System.Windows;
 using AnonGee.Core.Results;
-using AnonGee.UI.Controls;
 using AnonGee.UI.Status;
 
 namespace AnonGee.UI.Dialogs;
@@ -21,13 +20,6 @@ public partial class ReportWindow
         InitializeComponent();
         Title = report.Title;
         Frame.Header = report.Title;
-        Frame.Accent = report.Outcome switch
-        {
-            RunOutcome.Failed => ToolAccent.Danger,
-            RunOutcome.Partial => ToolAccent.Danger,
-            RunOutcome.NothingToDo => ToolAccent.Neutral,
-            _ => ToolAccent.Primary,
-        };
         Frame.Status = report.Outcome switch
         {
             RunOutcome.Success => StatusMessage.Success("Done"),

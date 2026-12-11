@@ -11,7 +11,6 @@
                 Title="{Binding Title}">
     <!-- Three steps, top-left to bottom-right: settings + Select, groups + Check, report + fixes + Apply. -->
     <ctl:ToolFrame Header="{Binding Title}"
-                   Subtitle="Round element distances from a correct datum per direction group. Reports first; you approve every move."
                    Status="{Binding Status}" IsBusy="{Binding IsBusy}">
         <ctl:ToolFrame.Footer>
             <StackPanel Orientation="Horizontal">
@@ -179,9 +178,8 @@
                     </ListBox.ItemTemplate>
                 </ListBox>
 
-                <TextBlock Grid.Row="4" Text="Approve fixes" Style="{StaticResource TextH3}" Margin="0,14,0,4"/>
-                <TextBlock Grid.Row="5" Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,0,0,6"
-                           Text="Ticked rows are moved. SET rows move every member together as one rigid body. A ! means the set is also joined to elements outside your selection; moving it will shear at that boundary."/>
+                <TextBlock Grid.Row="4" Text="Fixes" Style="{StaticResource TextH3}" Margin="0,14,0,6"
+                           ToolTip="Ticked rows are moved. SET rows move every member together. A ! means the set is joined to elements outside your selection and will shear at that boundary."/>
                 <ctl:CheckListBox Grid.Row="6" DataContext="{Binding Fixes}" SearchHint="Filter fixes..."/>
             </Grid>
         </Grid>

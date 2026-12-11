@@ -3,14 +3,16 @@ using AnonGee.Features.Bulk.ParameterEdit;
 using AnonGee.Features.Bulk.Purge;
 using AnonGee.Features.Bulk.Renumber;
 using AnonGee.Features.Bulk.Resources;
+using AnonGee.Features.Bulk.ViewFilters;
 using AnonGee.Features.Bulk.ViewTemplateApply;
 using AnonGee.Features.Bulk.WorksetAssign;
 
 namespace AnonGee.App.Ribbon.Features;
 
 /// <summary>
-/// Ribbon buttons of AnonGee.Features.Bulk: one "Bulk" drop-down in Labs until each tool is
-/// checked in Revit. <see cref="RibbonLayout"/> decides where it sits.
+/// Ribbon buttons of AnonGee.Features.Bulk, and the one "Bulk" drop-down that holds every
+/// edit-many-at-once tool (Rename and Delete included). <see cref="RibbonLayout"/> decides
+/// where it sits.
 /// </summary>
 internal static class BulkRibbon
 {
@@ -24,12 +26,13 @@ internal static class BulkRibbon
         + "  • The window stays open while you work in the model.";
 
     public static ButtonEntry ParameterEdit { get; } = new(ParameterEditCommand.ToolKey, "Parameter Edit", typeof(ParameterEditCommand),
-        "Set, prefix, suffix, find and replace, clear, copy or calculate one parameter on many elements.",
+        "Change one parameter on many elements: set, prefix, suffix, find and replace, case, clear, calculate, formula or sequence.",
         "How to use\n"
-        + "  1. Pick the element type and tick the elements.\n"
+        + "  1. Pick the elements: a category, Selected Elements, Elements in Active View or All Model Elements.\n"
         + "  2. Pick the parameter (instance or type) and an operation.\n"
-        + "  3. Calculate works in the value's own units: 3000 mm × 1.1 = 3300 mm.\n"
-        + "  4. Read-only values show as skipped in the preview." + Common,
+        + "  3. Where (optional): only elements that pass these conditions are changed. Select puts them in Revit's selection.\n"
+        + "  4. Formula: {Mark}-{Level} for text, {Width} * 2 for a number. Sequence: D-01, D-02... in list order.\n"
+        + "  5. Calculate works in the value's own units: 3000 mm × 1.1 = 3300 mm. Read-only values show as skipped." + Common,
         Icons);
 
     public static ButtonEntry Purge { get; } = new(PurgeCommand.ToolKey, "Purge and Cleanup", typeof(PurgeCommand),
@@ -59,12 +62,21 @@ internal static class BulkRibbon
         Icons);
 
     public static ButtonEntry ViewTemplateApply { get; } = new(ViewTemplateApplyCommand.ToolKey, "View Template Apply", typeof(ViewTemplateApplyCommand),
-        "Apply view templates, or add view filters, to many views by rules.",
+        "Apply view templates to many views by rules.",
         "How to use\n"
-        + "  1. Pick View Templates or View Filters at the top left; the list shows the model's views.\n"
-        + "  2. Add rules: when Category (view type), Name, Level or a parameter matches → template or filter.\n"
-        + "  3. The first rule that matches a view wins.\n"
-        + "  4. Filters: choose what to do with views whose template controls filters." + Common,
+        + "  1. Tick the views.\n"
+        + "  2. Add rules: when Category (view type), Name, Level or a parameter matches → template.\n"
+        + "  3. The first rule that matches a view wins." + Common,
+        Icons);
+
+    public static ButtonEntry ViewFilters { get; } = new(ViewFiltersCommand.ToolKey, "View Filters", typeof(ViewFiltersCommand),
+        "Add or remove a set of view filters on many views or view templates at once.",
+        "How to use\n"
+        + "  1. Pick Views or View Templates at the top left and tick them.\n"
+        + "  2. Choose Add or Remove and tick the filters.\n"
+        + "  3. The preview shows each view's filters now and after.\n"
+        + "  4. A view whose template controls filters is skipped unless you choose to release the setting\n"
+        + "     or remove the template." + Common,
         Icons);
 
     public static ButtonEntry WorksetAssign { get; } = new(WorksetAssignCommand.ToolKey, "Workset Assign", typeof(WorksetAssignCommand),
@@ -76,5 +88,6 @@ internal static class BulkRibbon
         Icons);
 
     public static PulldownEntry Bulk { get; } = new("BulkTools", "Bulk", "Bulk tools: edit many elements at once with a live preview and one Undo.",
-        Icons, [ParameterEdit, Purge, Renumber, Duplicate, ViewTemplateApply, WorksetAssign], IconKey: ParameterEditCommand.ToolKey);
+        Icons, [EssentialsRibbon.BulkRename, EssentialsRibbon.BulkDelete, ParameterEdit, Purge, Renumber, Duplicate, ViewTemplateApply, ViewFilters, WorksetAssign],
+        IconKey: ParameterEditCommand.ToolKey);
 }

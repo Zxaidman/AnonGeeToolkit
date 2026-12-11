@@ -4,20 +4,13 @@ The version of the extension as a whole, as declared in `extension.json`.
 
 ## How this repository is versioned
 
-There are two levels, on purpose.
+**The C# add-in (3.x)** has one version for the whole add-in. The rule is in
+[`docs/dev/csharp-addin.md`](docs/dev/csharp-addin.md#versioning). In short:
+**major** when something you made or set up stops working, **minor** when the add-in
+can do something new or a tool changes, **patch** for fixes.
 
-**The extension** has one version covering the ribbon as a whole — which tools
-exist, what the shared library and design system provide, how the thing is
-installed. That is what this file records.
-
-**A tool** may carry its own version and its own `CHANGELOG.md`, beside its
-`bundle.yaml`, when it changes often enough that "which build am I running"
-becomes a real question. A tool's version moves independently of the
-extension's, and the version shown in a tool's own window is the build
-actually running — quote it when reporting anything.
-
-So `AnonGee BIM Tools 1.1.0` ships `Auto Level Manager 2.0.0`, and neither
-number is wrong.
+**The pyRevit extension (2.x)** is frozen: fixes only, until its last tool is ported.
+Some of its tools carry their own version and changelog:
 
 | Tool | Version | Changelog |
 | ---- | ------- | --------- |
@@ -26,16 +19,80 @@ number is wrong.
 | RC Automation | 0.7.0 | [`RC Automation.pushbutton/CHANGELOG.md`](AnonGee.extension/AnonGee.tab/Dev.panel/col2.stack/RC%20Automation.pushbutton/CHANGELOG.md) |
 | CAD2BIM Audit | 0.3.0 | [`CAD2BIM Audit.pushbutton/CHANGELOG.md`](AnonGee.extension/AnonGee.tab/Core.panel/CAD2BIM%20Audit.pushbutton/CHANGELOG.md) |
 
-Both levels use [semantic versioning](https://semver.org), read from the point
-of view of someone using the thing rather than someone reading the diff:
-
-| Part      | For the extension                                                                                 | For a tool                                                                       |
-| --------- | ------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| **MAJOR** | A tool was removed or renamed, the tab was reorganised, or an installation step changed.          | The tool behaves differently on purpose — a workflow moved, or what it writes to the model changed shape. |
-| **MINOR** | A tool was added, or an existing one gained a capability.                                          | A new capability. Everything you already did still works.                        |
-| **PATCH** | Fixes only.                                                                                        | A fix. Nothing new to learn.                                                     |
-
 ---
+
+## Unreleased — C# add-in 3.1.0
+
+### Added (minor): many items per run
+- **Rotate Column** opens a window instead of rotating at once. Every column is listed with
+  its level and grid mark ("Level 2 · A-3"), so a search picks columns by level or grid; the
+  Revit selection starts ticked. Rules: turn by an angle, set to an angle, or step row by row
+  (the old behaviour). Preview of each column's angle now and after; one Undo.
+- **Tag and Annotate › Dimension** works on a list of views (the active view starts ticked)
+  and takes over AutoDIM: "Selected elements" dimensions each selected element's own size and
+  chains selected parallel grids or levels, in every ticked view that shows them. Printed
+  sizes follow each view's scale. Tag and Annotate moves from Labs to the Document panel.
+- **Section and Callout Box**: callouts go into every ticked plan, section, elevation or
+  detail view; a plan takes a box only when its cut height passes through it, so room
+  callouts land on their own level.
+- **Bulk › View Filters** (new): add or remove a set of filters on many views or view
+  templates, with each one's filters before and after. Views whose template controls filters
+  are skipped unless you release the setting or remove the template.
+
+### Removed (one tool per task)
+- **AutoDIM** button and command: Tag and Annotate's Dimension tab does the same, in many views.
+- View Template Apply's View Filters mode: Bulk › View Filters does it, with Remove and filter sets.
+- **Toggle Links**: Link Manager's Visibility card does the same (show or hide the Revit
+  Links category, same view-template question).
+- **One Filter Parameter, Multi Filter Parameter and Parameter Combine**: Bulk Parameter Edit
+  does their jobs (see above). Not carried over: several edits in one run (run the tool once
+  per parameter), and Combine's maths between quoted text in a text formula (a text formula
+  now fills in values as shown, units included).
+- Embedded Space Grotesk and JetBrains Mono fonts (the add-in and the installer use
+  Windows' own Segoe UI and Consolas). Unused theme keys: the window, dialog and
+  dockable-panel templates in Panels.xaml, `CardElevated`, `DialogShadow`,
+  `ElevationLevel*`, `CardBorderOnDark`, `TextBodyOnDark`, `TextH2/H3/CaptionOnDark`,
+  `AG.Shadow.*`, `AG.Brush.Shadow`, `AG.Font.Display`. `ToolFrame.Accent` (the coloured
+  block left of the title) and `ToolAccent`.
+
+### Changed (minor)
+- **Versioning rule for the add-in** (docs/dev/csharp-addin.md): major only when something
+  users made or set up stops working; merging, moving or retiring a tool whose job lives on
+  is minor. A code standard (minimal, simple, modular, API-ready) sits beside it.
+- **Plain theme replaces Blockwork Soft** in every C# window and the installer (theme
+  tokens 2.0.0). One font (Segoe UI 12, Revit's own size), one 1 DIP border, small radius,
+  no shadows, a plain title bar in the window's own colour. Red now fills only the main
+  action; what is selected or checked (rows, tabs, check boxes, chips, progress) is blue.
+  Tabs are text tabs with a blue underline. Dark stays on Revit's blue-grey.
+- Window headers carry the tool name only, plus live context where there is some (a count,
+  the active model). Taglines are gone from Bridge Listener, RC Automation, Parameter Sync,
+  Filter View Manager, Export Schedule, BBS parameter list, Convert
+  Floor, Round Element Distance, BIM Generation / FramewinToBIM and Auto Level.
+- Installer: Segoe UI throughout, text-free side panel with the brand mark, Revit versions
+  that are not installed are marked "(not installed)".
+- Helper paragraphs removed from inside the windows (Bulk tools, Parameter Sync, Sheet
+  Manager, Join Priority, Link Manager, Model Health, BIM Generation, RC
+  Automation, BBS, Obscured / Copy Rebar Visibility, Convert Floor, Round Element Distance).
+  What still matters moved to the tooltip of the control it explains. Long labels shortened
+  ("Default title block", "Copy from", "Apply"). Start-up "do this, then that" status lines
+  removed.
+- Auto Level: the Guide tab, the per-tab hint line and the "Next —" coaching line are gone;
+  the line over the table now only shows what blocks Apply, in red. Tabs read Detect,
+  Generate, Rename, Views.
+
+- Ribbon: Bulk Rename and Bulk Delete moved into the one **Bulk** drop-down (Document panel),
+  with Parameter Edit, Purge, Renumber, Duplicate, View Template Apply, View Filters and Workset Assign.
+  Link Manager moved from Labs to the Views panel.
+- **Bulk Parameter Edit does what Filter Parameter and Parameter Combine did**, in one window:
+  - new operations **Formula** (`{Mark}-{Level}` into text; `{Width} * 2 + 50` into a number,
+    written in the target's unit), **Sequence** (D-01, D-02... in list order, with a step; only
+    elements it writes are counted) and **Case** (UPPER, lower, Title). Formula replaces
+    **Copy from** (`{Other parameter}` copies it);
+  - a **Where** card: conditions on Category, Level, Name or any parameter, all or any must
+    pass; only passing ticked elements are previewed, applied and selected;
+  - new element lists: **Selected Elements**, **Elements in Active View** and **All Model
+    Elements** (any category), also in Workset Assign;
+  - a **Select** button puts the passing elements in Revit's selection.
 
 ## Unreleased — C# add-in 3.0.0-alpha.1
 

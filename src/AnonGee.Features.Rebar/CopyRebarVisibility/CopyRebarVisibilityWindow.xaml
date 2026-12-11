@@ -10,7 +10,7 @@
                 d:DataContext="{d:DesignInstance Type=local:CopyRebarVisibilityViewModel}"
                 Title="{Binding Title}">
     <!-- Layout and colours come from the shared ToolFrame and theme styles. -->
-    <ctl:ToolFrame Header="{Binding Title}" Subtitle="{Binding RebarCountText}" Accent="Primary"
+    <ctl:ToolFrame Header="{Binding Title}" Subtitle="{Binding RebarCountText}"
                    Status="{Binding Status}" IsBusy="{Binding IsBusy}">
         <ctl:ToolFrame.Footer>
             <StackPanel Orientation="Horizontal">
@@ -22,11 +22,11 @@
             </StackPanel>
         </ctl:ToolFrame.Footer>
         <DockPanel>
-            <TextBlock DockPanel.Dock="Top" Text="Source View — Copy From" Style="{StaticResource TextH3}" Margin="0,0,0,6"/>
+            <TextBlock DockPanel.Dock="Top" Text="Copy from" Style="{StaticResource TextH3}" Margin="0,0,0,6"/>
             <ComboBox DockPanel.Dock="Top" Style="{StaticResource InputComboBox}" Margin="0,0,0,14"
                       ItemsSource="{Binding Views}" SelectedItem="{Binding Source}" DisplayMemberPath="Label"
                       ToolTip="Hidden state and Unobscured setting are read from this view"/>
-            <TextBlock DockPanel.Dock="Top" Text="Target Views — Apply To" Style="{StaticResource TextH3}" Margin="0,0,0,6"/>
+            <TextBlock DockPanel.Dock="Top" Text="Apply to" Style="{StaticResource TextH3}" Margin="0,0,0,6"/>
             <ctl:CheckListBox DataContext="{Binding Targets}" SearchHint="Search views..."/>
         </DockPanel>
     </ctl:ToolFrame>

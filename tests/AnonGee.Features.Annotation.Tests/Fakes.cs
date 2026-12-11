@@ -1,5 +1,6 @@
 using AnonGee.Core.Results;
 using AnonGee.Core.Settings;
+using AnonGee.Core.Text;
 using AnonGee.Features.Annotation.TagAnnotate;
 using AnonGee.Revit.Documents;
 
@@ -20,7 +21,8 @@ internal sealed class FakeRepository : ITagAnnotateRepository
             new CategoryCoverage(-2000011, "Walls", 30, 0, [new TagTypeOption(910, "Wall Tag : Standard")]),
             new CategoryCoverage(-2000080, "Furniture", 8, 8, []),
         ],
-        TagsInView: 20, SelectedTags: 3, Grids: 9, Levels: 0, Walls: 30, SelectedWalls: 2);
+        TagsInView: 20, SelectedTags: 3, Grids: 9, Levels: 0, Walls: 30, SelectedElements: 2,
+        Views: [new NamedItem(42, "Level 1", "Floor Plan"), new NamedItem(43, "Level 2", "Floor Plan"), new NamedItem(50, "Section 1", "Section")]);
 
     public int Loads { get; private set; }
 
@@ -28,7 +30,7 @@ internal sealed class FakeRepository : ITagAnnotateRepository
 
     public List<ArrangeOptions> Arranged { get; } = [];
 
-    public List<DimensionOptions> Dimensioned { get; } = [];
+    public List<(IReadOnlyList<long> Views, DimensionOptions Options)> Dimensioned { get; } = [];
 
     public OperationSummary Result { get; set; } = new(5, 0);
 
@@ -55,10 +57,10 @@ internal sealed class FakeRepository : ITagAnnotateRepository
         return Task.FromResult(Result);
     }
 
-    public Task<OperationSummary> DimensionAsync(ViewSnapshot view, DimensionOptions options)
+    public Task<OperationSummary> DimensionAsync(ViewSnapshot view, IReadOnlyList<long> viewIds, DimensionOptions options)
     {
         ThrowIfFailing();
-        Dimensioned.Add(options);
+        Dimensioned.Add((viewIds, options));
         return Task.FromResult(Result);
     }
 

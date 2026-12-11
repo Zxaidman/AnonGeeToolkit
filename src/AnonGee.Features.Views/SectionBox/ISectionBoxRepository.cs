@@ -50,7 +50,13 @@ public sealed record BoxSelection(
 /// <param name="Boxes">The planned views, fitted and named.</param>
 /// <param name="ReuseActive3D">Put the box on the active 3D view instead of a new one (3D, one box only).</param>
 /// <param name="OpenFirst">Open the first new 3D view or section afterwards.</param>
-public sealed record BoxRequest(SectionBoxOptions Options, IReadOnlyList<PlannedBox> Boxes, bool ReuseActive3D, bool OpenFirst);
+/// <param name="Callouts">Callout only: every box in every view it is drawn in. <paramref name="Boxes"/> is then not drawn itself.</param>
+public sealed record BoxRequest(
+    SectionBoxOptions Options,
+    IReadOnlyList<PlannedBox> Boxes,
+    bool ReuseActive3D,
+    bool OpenFirst,
+    IReadOnlyList<PlannedCallout>? Callouts = null);
 
 /// <summary>What Create did.</summary>
 /// <param name="Created">Names of the views made or changed.</param>
@@ -74,6 +80,9 @@ public interface ISectionBoxRepository
     /// </summary>
     /// <returns>Null when nothing was selected or picked (or the pick was cancelled).</returns>
     Task<BoxSelection?> LoadAsync(BoxSourceKind kind, bool pick);
+
+    /// <summary>Every view a callout can be drawn in (plans, sections, elevations, details), by type then name.</summary>
+    Task<IReadOnlyList<CalloutHost>> HostsAsync();
 
     /// <summary>Makes the views, as one Undo entry, then opens the first one when asked.</summary>
     /// <exception cref="ModelChangedException">The active model is not <paramref name="document"/>.</exception>

@@ -28,8 +28,6 @@
             <bulk:BulkWorkspace.Rules>
                 <Expander Header="Rules" Style="{StaticResource CardExpander}" IsExpanded="True">
                     <StackPanel>
-                        <TextBlock Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,0,0,8"
-                                   Text="Top to bottom, the first rule that matches an element sets its workset. Test Name, Category, Level, Workset or any parameter; leave the value empty to match everything."/>
                         <bulk:BulkRuleListView DataContext="{Binding Rules}" TargetHeader="Workset"/>
                     </StackPanel>
                 </Expander>

@@ -147,8 +147,6 @@
                                     Command="{Binding UnloadForMeCommand}"
                                     ToolTip="Workshared models: unload the ticked Revit links for you only"/>
                         </UniformGrid>
-                        <TextBlock Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,8,0,0"
-                                   Text="Loading or unloading a Revit link clears Revit's Undo history, as Manage Links does; you are asked first. CAD reloads stay undoable."/>
                     </StackPanel>
                 </Expander>
 

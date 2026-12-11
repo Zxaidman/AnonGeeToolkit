@@ -15,7 +15,7 @@
                 d:DataContext="{d:DesignInstance Type=local:BulkDeleteViewModel}"
                 Title="{Binding Title}">
     <!-- Danger accent: this tool deletes. Layout and colours come from the shared ToolFrame. -->
-    <ctl:ToolFrame Header="{Binding Title}" Accent="Danger" Status="{Binding Status}" IsBusy="{Binding IsBusy}">
+    <ctl:ToolFrame Header="{Binding Title}" Status="{Binding Status}" IsBusy="{Binding IsBusy}">
         <ctl:ToolFrame.Footer>
             <StackPanel Orientation="Horizontal">
                 <Button Content="Close" Style="{StaticResource ButtonGhost}" MinWidth="80" Click="OnCloseClick" IsCancel="True"/>
