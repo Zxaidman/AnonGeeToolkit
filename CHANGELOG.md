@@ -61,7 +61,13 @@ of view of someone using the thing rather than someone reading the diff:
   the line over the table now only shows what blocks Apply, in red. Tabs read Detect,
   Generate, Rename, Views.
 
+- Ribbon: Bulk Rename and Bulk Delete moved into the one **Bulk** drop-down (Document panel),
+  with Parameter Edit, Purge, Renumber, Duplicate, View Template Apply and Workset Assign.
+  Link Manager moved from Labs to the Views panel.
+
 ### Removed
+- **Toggle Links**: Link Manager's Visibility card does the same (show or hide the Revit
+  Links category, same view-template question).
 - Embedded Space Grotesk and JetBrains Mono fonts (the add-in and the installer use
   Windows' own Segoe UI and Consolas). Unused theme keys: the window, dialog and
   dockable-panel templates in Panels.xaml, `CardElevated`, `DialogShadow`,
