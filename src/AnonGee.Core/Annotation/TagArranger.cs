@@ -1,4 +1,5 @@
 using AnonGee.Core.Geometry2D;
+using AnonGee.Core.Geometry3D;
 
 namespace AnonGee.Core.Annotation;
 
@@ -39,7 +40,7 @@ public enum ArrangeMode
 /// <summary>A tag as the arranger sees it.</summary>
 /// <param name="Id">The tag's element id.</param>
 /// <param name="Bounds">Its rectangle in view coordinates.</param>
-public sealed record TagFootprint(long Id, ViewRect Bounds);
+public sealed record TagFootprint(long Id, ViewRectangle Bounds);
 
 /// <summary>A move the arranger wants: shift the tag head by <paramref name="Delta"/> (view coordinates).</summary>
 /// <param name="Id">The tag's element id.</param>
@@ -76,10 +77,10 @@ public static class TagArranger
         {
             ArrangeMode.AlignLeft => AlignU(tags, tags.Min(t => t.Bounds.MinU), t => t.Bounds.MinU),
             ArrangeMode.AlignRight => AlignU(tags, tags.Max(t => t.Bounds.MaxU), t => t.Bounds.MaxU),
-            ArrangeMode.AlignCenter => AlignU(tags, tags.Average(t => t.Bounds.Center.X), t => t.Bounds.Center.X),
+            ArrangeMode.AlignCenter => AlignU(tags, tags.Average(t => t.Bounds.Center.U), t => t.Bounds.Center.U),
             ArrangeMode.AlignTop => AlignV(tags, tags.Max(t => t.Bounds.MaxV), t => t.Bounds.MaxV),
             ArrangeMode.AlignBottom => AlignV(tags, tags.Min(t => t.Bounds.MinV), t => t.Bounds.MinV),
-            ArrangeMode.AlignMiddle => AlignV(tags, tags.Average(t => t.Bounds.Center.Y), t => t.Bounds.Center.Y),
+            ArrangeMode.AlignMiddle => AlignV(tags, tags.Average(t => t.Bounds.Center.V), t => t.Bounds.Center.V),
             ArrangeMode.DistributeHorizontally => DistributeU(tags),
             ArrangeMode.DistributeVertically => DistributeV(tags),
             ArrangeMode.StackColumn => StackColumn(tags, gap),
@@ -99,7 +100,7 @@ public static class TagArranger
     /// <summary>Equal gaps between neighbours; when the tags overlap in total, equal centre spacing instead.</summary>
     private static IEnumerable<TagMove> DistributeU(IReadOnlyList<TagFootprint> tags)
     {
-        var ordered = tags.OrderBy(t => t.Bounds.Center.X).ThenBy(t => t.Id).ToList();
+        var ordered = tags.OrderBy(t => t.Bounds.Center.U).ThenBy(t => t.Id).ToList();
         var first = ordered[0].Bounds;
         var last = ordered[^1].Bounds;
         var span = last.MaxU - first.MinU;
@@ -107,8 +108,8 @@ public static class TagArranger
         var gap = (span - widths) / (ordered.Count - 1);
         if (gap < 0)
         {
-            var step = (last.Center.X - first.Center.X) / (ordered.Count - 1);
-            return ordered.Select((t, i) => new TagMove(t.Id, new Point2(first.Center.X + (step * i) - t.Bounds.Center.X, 0)));
+            var step = (last.Center.U - first.Center.U) / (ordered.Count - 1);
+            return ordered.Select((t, i) => new TagMove(t.Id, new Point2(first.Center.U + (step * i) - t.Bounds.Center.U, 0)));
         }
 
         var moves = new List<TagMove>(ordered.Count);
@@ -125,7 +126,7 @@ public static class TagArranger
     private static IEnumerable<TagMove> DistributeV(IReadOnlyList<TagFootprint> tags)
     {
         // Top to bottom: the top tag stays, the bottom tag stays.
-        var ordered = tags.OrderByDescending(t => t.Bounds.Center.Y).ThenBy(t => t.Id).ToList();
+        var ordered = tags.OrderByDescending(t => t.Bounds.Center.V).ThenBy(t => t.Id).ToList();
         var top = ordered[0].Bounds;
         var bottom = ordered[^1].Bounds;
         var span = top.MaxV - bottom.MinV;
@@ -133,8 +134,8 @@ public static class TagArranger
         var gap = (span - heights) / (ordered.Count - 1);
         if (gap < 0)
         {
-            var step = (top.Center.Y - bottom.Center.Y) / (ordered.Count - 1);
-            return ordered.Select((t, i) => new TagMove(t.Id, new Point2(0, top.Center.Y - (step * i) - t.Bounds.Center.Y)));
+            var step = (top.Center.V - bottom.Center.V) / (ordered.Count - 1);
+            return ordered.Select((t, i) => new TagMove(t.Id, new Point2(0, top.Center.V - (step * i) - t.Bounds.Center.V)));
         }
 
         var moves = new List<TagMove>(ordered.Count);

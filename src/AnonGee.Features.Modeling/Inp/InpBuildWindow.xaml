@@ -19,7 +19,6 @@
             <DockPanel LastChildFill="True">
                 <Button DockPanel.Dock="Right" Content="Close" Style="{StaticResource ButtonGhost}" MinWidth="80" Margin="12,0,0,0"
                         Click="OnCloseClick" IsCancel="True" ToolTip="Close the window. Revit is left exactly as it is."/>
-                <TextBlock Text="Nothing is built until Generate, and the whole run is one undo step." Style="{StaticResource TextCaption}" VerticalAlignment="Center"/>
             </DockPanel>
         </ctl:ToolFrame.Footer>
         <Grid>

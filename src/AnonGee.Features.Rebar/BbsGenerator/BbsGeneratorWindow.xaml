@@ -18,8 +18,6 @@
                    Status="{Binding Status}" IsBusy="{Binding IsBusy}">
         <ctl:ToolFrame.Footer>
             <StackPanel Orientation="Horizontal">
-                <TextBlock Text="Select scope → Load Bars → Preview → Export" Style="{StaticResource TextCaption}"
-                           VerticalAlignment="Center" Margin="0,0,16,0"/>
                 <Button Content="Close" Style="{StaticResource ButtonGhost}" MinWidth="80" Click="OnCloseClick" IsCancel="True"/>
             </StackPanel>
         </ctl:ToolFrame.Footer>
@@ -46,9 +44,8 @@
                             <ComboBox Style="{StaticResource InputComboBox}" Margin="0,0,0,14"
                                       ItemsSource="{Binding Standards}" SelectedItem="{Binding Standard}" DisplayMemberPath="Name"/>
 
-                            <TextBlock Text="Parameter Mapping" Style="{StaticResource TextH3}"/>
-                            <TextBlock Text="Candidates in priority order; the first one most bars have a value for is used for the whole run."
-                                       Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,2,0,6"/>
+                            <TextBlock Text="Parameter mapping" Style="{StaticResource TextH3}" Margin="0,0,0,6"
+                                       ToolTip="Candidates in priority order; the first one most bars have a value for is used for the whole run"/>
                             <Grid Margin="0,0,0,14">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="110"/>
@@ -199,10 +196,8 @@
                         <ctl:CheckListBox Grid.Row="2" Grid.Column="4" DataContext="{Binding Diameters}" SearchHint="Search diameters..."/>
 
                         <DockPanel Grid.Row="3" Grid.ColumnSpan="5" Margin="0,12,0,0" LastChildFill="True">
-                            <Button DockPanel.Dock="Left" Content="Refresh Filters" Style="{StaticResource ButtonSecondary}" MinWidth="130"
-                                    Command="{Binding RefreshFiltersCommand}" ToolTip="Re-read levels, member types and diameters from the model"/>
-                            <TextBlock Text="Filters apply when you click Load Bars. All or none ticked keeps every bar."
-                                       Style="{StaticResource TextCaption}" VerticalAlignment="Center" Margin="12,0,0,0" TextWrapping="Wrap"/>
+                            <Button DockPanel.Dock="Left" Content="Refresh filters" Style="{StaticResource ButtonSecondary}" MinWidth="130"
+                                    Command="{Binding RefreshFiltersCommand}" ToolTip="Re-read levels, member types and diameters. Filters apply on Load Bars; all or none ticked keeps every bar."/>
                         </DockPanel>
                     </Grid>
                 </TabItem>

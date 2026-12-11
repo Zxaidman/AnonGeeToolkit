@@ -151,7 +151,7 @@ public sealed class LevelStackView : FrameworkElement
         {
             DrawText(drawingContext, "No levels yet.", font, 9.0, muted, dpi, new Point(12.0, (height / 2.0) - 8.0));
             SetValue(BadgeTextKey, "—");
-            SetValue(HintTextKey, "Nothing to draw. Add levels on the Generate tab, or detect them from a drawing.");
+            SetValue(HintTextKey, string.Empty);
             return;
         }
 
@@ -239,11 +239,9 @@ public sealed class LevelStackView : FrameworkElement
             SetValue(BadgeTextKey, string.Create(CultureInfo.InvariantCulture, $"{bounds.Span / 1000.0:F3} m"));
         }
 
-        var hint = "Drag a level to move it · double-click to rename · wheel to zoom.";
-        if (hidden > 0)
-        {
-            hint += string.Create(CultureInfo.InvariantCulture, $"  {hidden} name{(hidden == 1 ? string.Empty : "s")} hidden — zoom in to separate them.");
-        }
+        var hint = hidden > 0
+            ? string.Create(CultureInfo.InvariantCulture, $"{hidden} name{(hidden == 1 ? string.Empty : "s")} hidden")
+            : string.Empty;
 
         SetValue(HintTextKey, hint);
     }

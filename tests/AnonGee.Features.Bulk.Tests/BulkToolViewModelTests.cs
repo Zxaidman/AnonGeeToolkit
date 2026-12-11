@@ -57,6 +57,81 @@ public class ParameterEditViewModelTests
         Assert.Equal("Pick the parameter to edit.", vm.PreviewText);
         Assert.False(vm.ApplyCommand.CanExecute(null));
     }
+
+    private static ElementFacts Facts(long id, string level, string comments) =>
+        new(id, "Door", "Doors", level, new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase) { ["Comments"] = comments });
+
+    private static async Task<(FakeParameterEdit Repo, ParameterEditViewModel Vm)> TwoDoorsAsync()
+    {
+        var repo = new FakeParameterEdit();
+        repo.Items.AddRange([new NamedItem(1, "Door A"), new NamedItem(2, "Door B")]);
+        repo.Targets.AddRange([
+            new ParameterTarget(1, "Door A", ParameterStorage.Text, "", "", false, Facts(1, "L1", "fire")),
+            new ParameterTarget(2, "Door B", ParameterStorage.Text, "", "", false, Facts(2, "L2", "plain")),
+        ]);
+        var vm = new ParameterEditViewModel(repo, Fake.Picker(BulkCapabilities.EditParameters, BulkKinds.Doors));
+        await vm.LoadCommand.ExecuteAsync(null);
+        vm.Parameter = "Mark";
+        return (repo, vm);
+    }
+
+    [Fact]
+    public async Task A_formula_token_reads_its_parameter_and_fills_the_preview()
+    {
+        var (repo, vm) = await TwoDoorsAsync();
+
+        vm.Operation = ParameterOperation.Formula;
+        vm.Value = "{Comments}-{Level}";
+
+        Assert.Contains(repo.Reads, fields => fields.Contains("Comments"));
+        Assert.DoesNotContain(repo.Reads, fields => fields.Contains("Level")); // built in, read with every element
+        Assert.Equal(["fire-L1", "plain-L2"], vm.Preview.Select(r => r.After));
+    }
+
+    [Fact]
+    public async Task Where_conditions_narrow_the_preview_apply_and_select()
+    {
+        var (repo, vm) = await TwoDoorsAsync();
+        vm.Value = "X";
+
+        var row = vm.Where.Rows.Single();
+        row.Field = "Comments";
+        row.Value = "fire";
+
+        Assert.Equal([1L], vm.Preview.Select(r => r.Id));
+        Assert.Equal("1 condition", vm.WhereSummary);
+
+        await vm.SelectCommand.ExecuteAsync(null);
+        await vm.ApplyCommand.ExecuteAsync(null);
+
+        Assert.Equal([1L], repo.Selected);
+        Assert.Equal([1L], repo.Applied.Select(s => s.Id));
+    }
+
+    [Fact]
+    public async Task No_element_passing_the_conditions_is_said_plainly()
+    {
+        var (_, vm) = await TwoDoorsAsync();
+        vm.Value = "X";
+
+        var row = vm.Where.Rows.Single();
+        row.Field = "Level";
+        row.Value = "L9";
+
+        Assert.Empty(vm.Preview);
+        Assert.Equal("No ticked door passes the conditions.", vm.PreviewText);
+    }
+
+    [Fact]
+    public async Task A_sequence_numbers_the_ticked_elements_in_list_order()
+    {
+        var (_, vm) = await TwoDoorsAsync();
+
+        vm.Operation = ParameterOperation.Sequence;
+        vm.Value = "D-01";
+
+        Assert.Equal(["D-01", "D-02"], vm.Preview.Select(r => r.After));
+    }
 }
 
 public class RenumberViewModelTests

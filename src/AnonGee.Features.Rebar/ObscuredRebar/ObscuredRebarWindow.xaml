@@ -22,9 +22,8 @@
             </StackPanel>
         </ctl:ToolFrame.Footer>
         <DockPanel>
-            <TextBlock DockPanel.Dock="Top" Text="Views — Set Unobscured" Style="{StaticResource TextH3}" Margin="0,0,0,2"/>
-            <TextBlock DockPanel.Dock="Top" Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,0,0,8"
-                       Text="Detail level becomes Fine in 3D views and Medium in plans, sections and elevations, unless a view template controls it."/>
+            <TextBlock DockPanel.Dock="Top" Text="Views" Style="{StaticResource TextH3}" Margin="0,0,0,6"
+                       ToolTip="Rebar becomes unobscured. Detail level becomes Fine in 3D and Medium in plans, sections and elevations, unless a view template controls it."/>
             <ctl:CheckListBox DataContext="{Binding Views}" SearchHint="Search views..."/>
         </DockPanel>
     </ctl:ToolFrame>

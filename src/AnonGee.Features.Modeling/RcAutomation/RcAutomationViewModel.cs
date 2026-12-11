@@ -103,7 +103,7 @@ public sealed partial class RcAutomationViewModel : ObservableObject
 
     /// <summary>Footer badge.</summary>
     [ObservableProperty]
-    private StatusMessage _status = StatusMessage.Info("Pick a schedule, then Load and validate.");
+    private StatusMessage? _status;
 
     /// <summary>True while a call is running.</summary>
     [ObservableProperty]

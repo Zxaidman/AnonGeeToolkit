@@ -88,9 +88,7 @@
                     </Grid>
                 </Border>
 
-                <TextBlock DockPanel.Dock="Top" Text="Checks" Style="{StaticResource TextH3}" Margin="0,0,0,2"/>
-                <TextBlock DockPanel.Dock="Top" Style="{StaticResource TextCaption}" Margin="0,0,0,8" TextTrimming="CharacterEllipsis"
-                           Text="Hover a check for why it matters; double-click to select its elements"/>
+                <TextBlock DockPanel.Dock="Top" Text="Checks" Style="{StaticResource TextH3}" Margin="0,0,0,6"/>
                 <DataGrid x:Name="ChecksGrid" ItemsSource="{Binding Metrics}" AutoGenerateColumns="False" IsReadOnly="True"
                           HeadersVisibility="Column" GridLinesVisibility="Horizontal" SelectionMode="Extended"
                           MouseDoubleClick="OnRowDoubleClick" GotFocus="OnGridFocused" AutomationProperties.Name="Checks">

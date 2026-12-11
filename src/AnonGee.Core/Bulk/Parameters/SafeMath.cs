@@ -1,6 +1,7 @@
 using System.Globalization;
+using AnonGee.Core.Filters;
 
-namespace AnonGee.Core.Filters.Combine;
+namespace AnonGee.Core.Bulk.Parameters;
 
 /// <summary>
 /// A small, safe arithmetic evaluator: the C# stand-in for the Python tool's

@@ -9,7 +9,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace AnonGee.Features.Bulk.ParameterEdit;
 
-/// <summary>Labs › Bulk › Parameter Edit.</summary>
+/// <summary>Document › Bulk › Parameter Edit.</summary>
 [Transaction(TransactionMode.Manual)] // Every change opens its own named transaction.
 public sealed class ParameterEditCommand : BulkToolCommand
 {

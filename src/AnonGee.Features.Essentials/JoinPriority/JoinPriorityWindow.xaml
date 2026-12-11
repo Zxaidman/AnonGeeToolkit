@@ -27,17 +27,15 @@
             </StackPanel>
         </ctl:ToolFrame.Footer>
         <DockPanel IsEnabled="{Binding IsBusy, Converter={StaticResource Inverse}}">
-            <TextBlock DockPanel.Dock="Top" Text="Top cuts everything below it" Style="{StaticResource TextH3}" Margin="0,0,0,6"/>
+            <TextBlock DockPanel.Dock="Top" Text="Join order" ToolTip="Top cuts everything below it" Style="{StaticResource TextH3}" Margin="0,0,0,6"/>
 
             <StackPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
                 <CheckBox Style="{StaticResource InputCheckBox}" IsChecked="{Binding AutoJoin}"
-                          Content="Auto-join elements overlapping the selection"
+                          Content="Auto-join overlapping elements"
                           ToolTip="Joins model elements that overlap the selection but are not joined yet. Their categories join the list while this is ticked."/>
                 <CheckBox Style="{StaticResource InputCheckBox}" IsChecked="{Binding RefreshEdges}" Margin="0,8,0,0"
-                          Content="Refresh edge-to-edge joins (unjoin + rejoin)"
+                          Content="Refresh edge-to-edge joins"
                           ToolTip="Unjoins and rejoins joins whose elements only meet at an edge, so the joined-edge linework displays again."/>
-                <TextBlock Text="Same-category joins are left untouched. The order and options are remembered."
-                           Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,10,0,0"/>
             </StackPanel>
 
             <Grid>

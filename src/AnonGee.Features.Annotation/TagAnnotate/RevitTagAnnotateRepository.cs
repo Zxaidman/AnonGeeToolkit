@@ -1,11 +1,14 @@
 using AnonGee.Core.Annotation;
 using AnonGee.Core.Diagnostics;
+using AnonGee.Core.Geometry2D;
+using AnonGee.Core.Geometry3D;
 using AnonGee.Core.Results;
 using AnonGee.Core.Text;
 using AnonGee.Core.Units;
 using AnonGee.Revit.Annotation;
 using AnonGee.Revit.Documents;
 using AnonGee.Revit.Sheets;
+using AnonGee.Revit.Geometry;
 using AnonGee.Revit.Threading;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
@@ -93,7 +96,7 @@ public sealed class RevitTagAnnotateRepository : ITagAnnotateRepository
                 return new OperationSummary(0, 0);
             }
 
-            var projection = new ViewProjection(active);
+            var plane = ViewGeometry.PlaneOf(active);
             var offset = Length.MmToFeet(TagPlacement.PaperToModelMm(options.OffsetPaperMm, active.Scale));
             var orientation = options.Orientation switch
             {
@@ -109,7 +112,7 @@ public sealed class RevitTagAnnotateRepository : ITagAnnotateRepository
                 {
                     var category = element.Category.BuiltInCategory;
                     var kind = TagCategories.For(category)!.Value.Kind;
-                    var head = HeadFor(element, kind, active, projection, options.Position, offset);
+                    var head = HeadFor(element, kind, active, plane, options.Position, offset);
                     var tag = head is null
                         ? null
                         : ViewTags.Place(document, active, element, kind, byCategory[category], head, options.Leader, orientation);
@@ -140,14 +143,14 @@ public sealed class RevitTagAnnotateRepository : ITagAnnotateRepository
                 ? Selected(app, document).Where(e => ViewTags.IsTag(e) && e.OwnerViewId == active.Id).ToList()
                 : ViewTags.InView(document, active);
 
-            var projection = new ViewProjection(active);
+            var plane = ViewGeometry.PlaneOf(active);
             var footprints = new List<TagFootprint>();
             var byId = new Dictionary<long, Element>();
             foreach (var tag in tags)
             {
                 if (tag.get_BoundingBox(active) is { } box)
                 {
-                    footprints.Add(new TagFootprint(tag.Id.Value, projection.Rect(box)));
+                    footprints.Add(new TagFootprint(tag.Id.Value, Rect(plane, box)));
                     byId[tag.Id.Value] = tag;
                 }
             }
@@ -161,7 +164,7 @@ public sealed class RevitTagAnnotateRepository : ITagAnnotateRepository
 
             return document.ChangeQuietly($"{Undo} · Arrange", () =>
             {
-                var done = moves.Count(m => ViewTags.MoveHead(byId[m.Id], projection.ToModelVector(m.Delta)));
+                var done = moves.Count(m => ViewTags.MoveHead(byId[m.Id], Vector(plane, m.Delta)));
                 return new OperationSummary(done, moves.Count - done + (tags.Count - footprints.Count));
             }, out _);
         });
@@ -338,7 +341,7 @@ public sealed class RevitTagAnnotateRepository : ITagAnnotateRepository
     /// Where the new tag's head goes. Room, space and area tags always go on the element's
     /// location point: Revit warns when they sit outside their element.
     /// </summary>
-    private static XYZ? HeadFor(Element element, TagKind kind, View view, ViewProjection projection, TagPosition position, double offset)
+    private static XYZ? HeadFor(Element element, TagKind kind, View view, ViewPlane plane, TagPosition position, double offset)
     {
         if (kind != TagKind.Independent)
         {
@@ -350,7 +353,16 @@ public sealed class RevitTagAnnotateRepository : ITagAnnotateRepository
             return null;
         }
 
-        var center = box.Transform.OfPoint(box.Min.Add(box.Max).Multiply(0.5));
-        return projection.ToModel(TagPlacement.HeadPoint(projection.Rect(box), position, offset), center);
+        var depth = plane.Depth(box.Transform.OfPoint(box.Min.Add(box.Max).Multiply(0.5)).ToPoint3());
+        var head = TagPlacement.HeadPoint(Rect(plane, box), position, offset);
+        return plane.ToModel(head.X, head.Y, depth).ToXyz();
     }
+
+    /// <summary>The rectangle a bounding box covers in the view.</summary>
+    private static ViewRectangle Rect(ViewPlane plane, BoundingBoxXYZ box) =>
+        plane.Project(box.Corners().Select(c => c.ToPoint3()));
+
+    /// <summary>A shift in view coordinates as a model vector.</summary>
+    private static XYZ Vector(ViewPlane plane, Point2 delta) =>
+        (plane.ToModel(delta.X, delta.Y) - plane.Origin).ToXyz();
 }
