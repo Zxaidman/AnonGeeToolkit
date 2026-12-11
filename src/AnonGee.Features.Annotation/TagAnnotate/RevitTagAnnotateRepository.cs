@@ -1,9 +1,11 @@
 using AnonGee.Core.Annotation;
 using AnonGee.Core.Diagnostics;
 using AnonGee.Core.Results;
+using AnonGee.Core.Text;
 using AnonGee.Core.Units;
 using AnonGee.Revit.Annotation;
 using AnonGee.Revit.Documents;
+using AnonGee.Revit.Sheets;
 using AnonGee.Revit.Threading;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
@@ -34,9 +36,10 @@ public sealed class RevitTagAnnotateRepository : ITagAnnotateRepository
             var document = app.RequireActiveDocument();
             var view = document.ActiveView;
             var key = DocumentKey.Of(document);
+            var views = AnnotatableViews(document);
             if (!ViewCapabilities.CanAnnotate(view))
             {
-                return ViewSnapshot.NotAnnotatable(key, view?.Id.Value ?? -1, view?.Name ?? "(no view)");
+                return ViewSnapshot.NotAnnotatable(key, view?.Id.Value ?? -1, view?.Name ?? "(no view)", views);
             }
 
             var tagged = ViewTags.TaggedElementIds(document, view);
@@ -67,7 +70,8 @@ public sealed class RevitTagAnnotateRepository : ITagAnnotateRepository
                 Grids: InView<Grid>(document, view).Count,
                 Levels: InView<Level>(document, view).Count,
                 Walls: InView<Wall>(document, view).Count,
-                SelectedWalls: selected.Count(e => e is Wall));
+                SelectedElements: selected.Count(IsDimensionable),
+                Views: views);
         });
 
     /// <inheritdoc />
@@ -164,68 +168,128 @@ public sealed class RevitTagAnnotateRepository : ITagAnnotateRepository
     }
 
     /// <inheritdoc />
-    public Task<OperationSummary> DimensionAsync(ViewSnapshot view, DimensionOptions options)
+    public Task<OperationSummary> DimensionAsync(ViewSnapshot view, IReadOnlyList<long> viewIds, DimensionOptions options)
     {
         ArgumentNullException.ThrowIfNull(view);
+        ArgumentNullException.ThrowIfNull(viewIds);
         ArgumentNullException.ThrowIfNull(options);
         return _revit.RunAsync(app =>
         {
-            var (document, active) = Require(app, view);
-            var strings = new DatumStringOptions(
-                Length.MmToFeet(TagPlacement.PaperToModelMm(options.InsetPaperMm, active.Scale)),
-                options.BothEnds,
-                options.Overall,
-                Length.MmToFeet(TagPlacement.PaperToModelMm(options.StringGapPaperMm, active.Scale)));
-            var walls = !options.WallThickness
-                ? []
-                : options.SelectedWallsOnly
-                    ? Selected(app, document).OfType<Wall>().ToList()
-                    : InView<Wall>(document, active);
-
-            return document.ChangeQuietly($"{Undo} · Dimension", () =>
+            var document = app.RequireDocument(view.Document);
+            var selected = options.SelectedElements ? Selected(app, document).Where(IsDimensionable).ToList() : [];
+            int done = 0, skipped = 0;
+            document.ChangeQuietly($"{Undo} · Dimension", () =>
             {
-                var dimensioner = new SelfDimensioner(document, active);
-                int done = 0, skipped = 0;
-                void Datums(IEnumerable<DatumPlane> datums)
+                foreach (var id in viewIds)
                 {
-                    foreach (var group in dimensioner.GroupParallel(datums))
+                    if (document.GetElement(new ElementId(id)) is not View target || !ViewCapabilities.CanAnnotate(target))
                     {
-                        if (group.Count < 2)
-                        {
-                            continue; // A lone grid direction has nothing to measure to.
-                        }
-
-                        var (count, note) = dimensioner.DimensionDatums(group, strings);
-                        done += count;
-                        if (note is not null)
-                        {
-                            skipped++;
-                            FileLog.Info($"{TagAnnotateCommand.Title}: {note}");
-                        }
+                        skipped++;
+                        FileLog.Info($"{TagAnnotateCommand.Title}: view {id} is gone or can't hold dimensions");
+                        continue;
                     }
+
+                    var (d, s) = DimensionView(document, target, selected, options);
+                    done += d;
+                    skipped += s;
                 }
 
-                if (options.Grids)
-                {
-                    Datums(InView<Grid>(document, active));
-                }
-
-                if (options.Levels)
-                {
-                    Datums(InView<Level>(document, active));
-                }
-
-                foreach (var wall in walls)
-                {
-                    var (count, _) = dimensioner.DimensionElement(wall);
-                    done += count;
-                    skipped += count == 0 ? 1 : 0;
-                }
-
-                return new OperationSummary(done, skipped);
+                return true;
             }, out _);
+            return new OperationSummary(done, skipped);
         });
     }
+
+    /// <summary>Everything <paramref name="options"/> asks for in one view; returns placed and skipped counts.</summary>
+    private static (int Done, int Skipped) DimensionView(Document document, View view, List<Element> selected, DimensionOptions options)
+    {
+        var scale = Math.Max(1, view.Scale);
+        var strings = new DatumStringOptions(
+            Length.MmToFeet(TagPlacement.PaperToModelMm(options.InsetPaperMm, scale)),
+            options.BothEnds,
+            options.Overall,
+            Length.MmToFeet(TagPlacement.PaperToModelMm(options.StringGapPaperMm, scale)));
+        var dimensioner = new SelfDimensioner(document, view);
+        int done = 0, skipped = 0;
+
+        void Datums(IEnumerable<DatumPlane> datums)
+        {
+            foreach (var group in dimensioner.GroupParallel(datums))
+            {
+                if (group.Count < 2)
+                {
+                    continue; // A lone grid direction has nothing to measure to.
+                }
+
+                var (count, note) = dimensioner.DimensionDatums(group, strings);
+                done += count;
+                if (note is not null)
+                {
+                    skipped++;
+                    FileLog.Info($"{TagAnnotateCommand.Title}: {view.Name}: {note}");
+                }
+            }
+        }
+
+        void Elements(IEnumerable<Element> elements)
+        {
+            foreach (var element in elements)
+            {
+                var (count, note) = dimensioner.DimensionElement(element);
+                done += count;
+                if (count == 0)
+                {
+                    skipped++;
+                    FileLog.Info($"{TagAnnotateCommand.Title}: {view.Name}: element {element.Id.Value}: {note}");
+                }
+            }
+        }
+
+        if (options.Grids)
+        {
+            Datums(InView<Grid>(document, view));
+        }
+
+        if (options.Levels)
+        {
+            Datums(InView<Level>(document, view));
+        }
+
+        var walls = options.WallThickness ? InView<Wall>(document, view) : [];
+        Elements(walls);
+
+        if (selected.Count > 0)
+        {
+            // AutoDIM's rule, limited to what this view shows. Walls already done above are not repeated.
+            var shown = Visible(document, view, selected);
+            var wallIds = walls.Select(w => w.Id).ToHashSet();
+            Datums(shown.OfType<DatumPlane>());
+            Elements(shown.Where(e => e is not DatumPlane && !wallIds.Contains(e.Id)));
+        }
+
+        return (done, skipped);
+    }
+
+    /// <summary>The elements of <paramref name="elements"/> that <paramref name="view"/> shows.</summary>
+    private static List<Element> Visible(Document document, View view, List<Element> elements) =>
+        new FilteredElementCollector(document, elements.Select(e => e.Id).ToList())
+            .WherePasses(new VisibleInViewFilter(document, view.Id))
+            .ToElements()
+            .ToList();
+
+    /// <summary>Model elements, grids and levels: what AutoDIM's selection rule can dimension.</summary>
+    private static bool IsDimensionable(Element element) =>
+        element is DatumPlane
+        || (element.Category is { CategoryType: CategoryType.Model } && element is not ElementType && !element.ViewSpecific);
+
+    /// <summary>Every non-template view that can hold dimensions, by type then name.</summary>
+    private static List<NamedItem> AnnotatableViews(Document document) =>
+        new FilteredElementCollector(document).OfClass(typeof(View)).Cast<View>()
+            .Where(v => !v.IsTemplate && ViewCapabilities.CanAnnotate(v))
+            .Select(v => new NamedItem(v.Id.Value, v.Name, v.TypeLabel()))
+            .OrderBy(v => v.Detail, NaturalComparer.Instance)
+            .ThenBy(v => v.Name, NaturalComparer.Instance)
+            .ToList();
 
     /// <summary>The snapshot's model and view, or <see cref="ModelChangedException"/> when the user moved on.</summary>
     private static (Document Document, View View) Require(UIApplication app, ViewSnapshot snapshot)

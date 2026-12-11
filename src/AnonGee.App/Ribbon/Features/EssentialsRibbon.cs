@@ -1,4 +1,3 @@
-using AnonGee.Features.Essentials.AutoDim;
 using AnonGee.Features.Essentials.BulkTools;
 using AnonGee.Features.Essentials.ExportSchedule;
 using AnonGee.Features.Essentials.JoinPriority;
@@ -77,19 +76,6 @@ internal static class EssentialsRibbon
         + "  • Slanted columns turn about the vertical through their midpoint.\n"
         + "  • Columns Revit refuses to rotate (pinned, grouped) are skipped and counted.\n"
         + "  • One Ctrl+Z undoes the whole run.",
-        Icons);
-
-    public static ButtonEntry AutoDim { get; } = new("AutoDim", "AutoDIM", typeof(AutoDimCommand),
-        "Dimensions each selected element's own extents in the active view.",
-        "How to use\n"
-        + "  • Select one or several elements: each is dimensioned along its own orientation.\n"
-        + "  • Select 2+ parallel grids or levels: one chained dimension between them.\n\n"
-        + "Placement\n"
-        + "  • Columns and family instances: both extents, outside the element.\n"
-        + "  • Walls and beams: width only, on the body.\n"
-        + "  • Floors and foundations: both extents, inset onto the body.\n"
-        + "  • Grids and levels: near their ends.\n\n"
-        + "Works in plans, elevations and sections. One Ctrl+Z undoes the whole run.",
         Icons);
 
     public static ButtonEntry ExportSchedule { get; } = new("ExportSchedule", "Export\nSchedule", typeof(ExportScheduleCommand),

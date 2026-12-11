@@ -16,7 +16,6 @@
                 Title="{Binding Title}">
     <win:ToolWindow.Resources>
         <conv:EnumToBoolConverter x:Key="EnumToBool"/>
-        <conv:InverseBoolConverter x:Key="InverseBool"/>
     </win:ToolWindow.Resources>
     <ctl:ToolFrame Header="{Binding Title}" Subtitle="{Binding ViewLabel}" Status="{Binding Status}" IsBusy="{Binding IsBusy}">
         <ctl:ToolFrame.Footer>
@@ -194,7 +193,7 @@
                 </Grid>
             </TabItem>
 
-            <!-- 3. Dimension grids, levels and walls -->
+            <!-- 3. Dimension grids, levels, walls and the selection, in the ticked views -->
             <TabItem Header="Dimension">
                 <Grid Margin="0,10,0,0">
                     <Grid.ColumnDefinitions>
@@ -234,31 +233,20 @@
                                          Text="{Binding StringGapPaperMm}" IsEnabled="{Binding Overall}"/>
                             </Grid>
                         </Expander>
-                        <Expander Header="Walls" Style="{StaticResource CardExpander}" IsExpanded="True" Tag="Same rule as AutoDIM">
-                            <StackPanel>
-                                <CheckBox Content="Dimension wall thickness" Style="{StaticResource InputCheckBox}" IsChecked="{Binding WallThickness}"/>
-                                <WrapPanel Margin="0,8,0,0" IsEnabled="{Binding WallThickness}">
-                                    <RadioButton Content="Selected walls" Style="{StaticResource TagRadio}" GroupName="WallScope"
-                                                 IsChecked="{Binding SelectedWallsOnly}"/>
-                                    <RadioButton Content="Every wall in the view" Style="{StaticResource TagRadio}" GroupName="WallScope"
-                                                 IsChecked="{Binding SelectedWallsOnly, Converter={StaticResource InverseBool}}"/>
-                                </WrapPanel>
-                            </StackPanel>
+                        <Expander Header="Elements" Style="{StaticResource CardExpander}" IsExpanded="True" Margin="0,8,0,0">
+                            <WrapPanel>
+                                <CheckBox Content="Selected elements" Style="{StaticResource InputCheckBox}" IsChecked="{Binding SelectedElements}" Margin="0,0,16,0"
+                                          ToolTip="Each selected element's own size; selected grids or levels get one string"/>
+                                <CheckBox Content="Wall thickness" Style="{StaticResource InputCheckBox}" IsChecked="{Binding WallThickness}"
+                                          ToolTip="Every wall each view shows"/>
+                            </WrapPanel>
                         </Expander>
                     </StackPanel>
 
                     <DockPanel Grid.Column="2">
-                        <TextBlock DockPanel.Dock="Top" Text="In this view" Style="{StaticResource TextH3}" Margin="0,0,0,2"/>
                         <TextBlock DockPanel.Dock="Top" Text="{Binding Summary}" Style="{StaticResource TextCaption}" Margin="0,0,0,8"
                                    TextTrimming="CharacterEllipsis" ToolTip="{Binding Summary}"/>
-                        <DataGrid ItemsSource="{Binding DimensionRows}" AutoGenerateColumns="False" IsReadOnly="True"
-                                  HeadersVisibility="Column" GridLinesVisibility="Horizontal">
-                            <DataGrid.Columns>
-                                <DataGridTextColumn Header="What" Binding="{Binding Name}" Width="2*"/>
-                                <DataGridTextColumn Header="In view" Binding="{Binding Count}" Width="Auto"/>
-                                <DataGridTextColumn Header="Result" Binding="{Binding Note}" Width="4*"/>
-                            </DataGrid.Columns>
-                        </DataGrid>
+                        <ctl:CheckListBox DataContext="{Binding Views}" SearchHint="Search views..."/>
                     </DockPanel>
                 </Grid>
             </TabItem>

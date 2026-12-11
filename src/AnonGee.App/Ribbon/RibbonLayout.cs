@@ -44,7 +44,7 @@ internal static class RibbonLayout
         ]),
         new PanelEntry("Document",
         [
-            new StackEntry([EssentialsRibbon.AutoDim, EssentialsRibbon.ExportSchedule]),
+            new StackEntry([AnnotationRibbon.TagAnnotate, EssentialsRibbon.ExportSchedule]),
             new StackEntry([EssentialsRibbon.BulkRename, EssentialsRibbon.BulkDelete]),
         ]),
         new PanelEntry("Labs",
@@ -56,7 +56,6 @@ internal static class RibbonLayout
             DocumentationRibbon.SheetManager,
             DataRibbon.ParameterSync,
             ViewsRibbon.SectionBox,
-            AnnotationRibbon.TagAnnotate,
             EssentialsRibbon.LinkManager,
             ModelHealthRibbon.ModelHealth,
         ]),

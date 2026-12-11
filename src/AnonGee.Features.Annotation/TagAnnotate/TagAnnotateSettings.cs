@@ -55,6 +55,6 @@ public sealed class TagAnnotateSettings
     /// <summary>Wall thickness dimensions.</summary>
     public bool WallThickness { get; set; }
 
-    /// <summary>Only selected walls.</summary>
-    public bool SelectedWallsOnly { get; set; } = true;
+    /// <summary>Dimension the selected elements (AutoDIM's rule). On by default, as AutoDIM was selection-first.</summary>
+    public bool SelectedElements { get; set; } = true;
 }
