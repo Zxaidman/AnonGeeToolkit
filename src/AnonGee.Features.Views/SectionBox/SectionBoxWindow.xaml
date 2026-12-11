@@ -62,8 +62,12 @@
                                          IsChecked="{Binding Output, Converter={StaticResource EnumToBool}, ConverterParameter=Section}"/>
                             <RadioButton Content="Callout" Style="{StaticResource TagRadio}" GroupName="BoxOutput"
                                          IsChecked="{Binding Output, Converter={StaticResource EnumToBool}, ConverterParameter=Callout}"
-                                         ToolTip="Drawn in the active plan, section, elevation or detail view"/>
+                                         ToolTip="Drawn in every ticked plan, section, elevation or detail view that shows the box"/>
                         </WrapPanel>
+
+                        <!-- Callout only: the views to draw in -->
+                        <ctl:CheckListBox DataContext="{Binding Hosts}" SearchHint="Search views..." Height="150" Margin="0,4,0,0"
+                                          Visibility="{Binding DataContext.IsCallout, RelativeSource={RelativeSource AncestorType=Expander}, Converter={StaticResource BoolToVisibility}}"/>
 
                         <!-- 3D only -->
                         <CheckBox Content="Use the active 3D view (otherwise a new 3D view)" Style="{StaticResource InputCheckBox}"

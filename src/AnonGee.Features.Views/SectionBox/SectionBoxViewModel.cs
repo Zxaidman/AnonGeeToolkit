@@ -7,6 +7,7 @@ using AnonGee.Core.Settings;
 using AnonGee.Core.Text;
 using AnonGee.Core.Units;
 using AnonGee.Revit.Documents;
+using AnonGee.UI.Lists;
 using AnonGee.UI.Status;
 using AnonGee.UI.Windows;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -25,8 +26,9 @@ public sealed record BoxPreviewRow(string Name, string Size, string Turn);
 /// or around rooms, with an offset, and preview every view before it is made.
 /// </summary>
 /// <remarks>
-/// All fitting and naming is <see cref="SectionBoxPlan"/> in Core, so the preview is exactly what
-/// Create does. The window reads the selection when it opens without starting a pick; Use
+/// All fitting and naming is <see cref="SectionBoxPlan"/> (and <see cref="CalloutPlan"/> for
+/// callouts in many views) in Core, so the preview is exactly what Create does. Callouts go into
+/// every ticked view that shows the box; the active view starts ticked. The window reads the selection when it opens without starting a pick; Use
 /// Selection picks when nothing is selected. Choices are remembered when Create runs.
 /// </remarks>
 public sealed partial class SectionBoxViewModel : ObservableObject
@@ -46,6 +48,8 @@ public sealed partial class SectionBoxViewModel : ObservableObject
     private readonly List<string> _madeNames = [];
     private BoxSelection? _selection;
     private IReadOnlyList<PlannedBox> _plan = [];
+    private IReadOnlyList<PlannedCallout> _callouts = [];
+    private Dictionary<long, CalloutHost> _hosts = [];
 
     /// <summary>Creates the view model with the remembered choices. Call <see cref="LoadCommand"/> to read the selection.</summary>
     public SectionBoxViewModel(ISectionBoxRepository repository, IDialogService dialogs, ISettingsStore settings)
@@ -65,7 +69,11 @@ public sealed partial class SectionBoxViewModel : ObservableObject
         _cut = saved.Cut;
         _reuseActive3D = saved.ReuseActive3D;
         _openFirst = saved.OpenFirst;
+        Hosts.CheckedChanged += (_, _) => Rebuild();
     }
+
+    /// <summary>Callout only: the views to draw in. The active view starts ticked.</summary>
+    public CheckList<long> Hosts { get; } = new();
 
     /// <summary>The views Create will make, refreshed on every change.</summary>
     public ObservableCollection<BoxPreviewRow> Preview { get; } = [];
@@ -174,7 +182,7 @@ public sealed partial class SectionBoxViewModel : ObservableObject
 
     private bool IsIdle() => !IsBusy;
 
-    private bool CanCreate() => !IsBusy && _plan.Count > 0;
+    private bool CanCreate() => !IsBusy && (IsCallout ? _callouts.Count > 0 : _plan.Count > 0);
 
     /// <summary>Makes the previewed views in one Undo step.</summary>
     [RelayCommand(CanExecute = nameof(CanCreate))]
@@ -190,14 +198,9 @@ public sealed partial class SectionBoxViewModel : ObservableObject
 
         // The user may have switched views since the selection was read.
         ActiveView = await _repository.ActiveViewAsync().ConfigureAwait(true);
-        if (IsCallout && ActiveView.Kind != ActiveViewKind.CalloutHost)
-        {
-            Status = StatusMessage.Error("Open a plan, section, elevation or detail view to draw a callout in.");
-            return;
-        }
-
         Rebuild();
-        if (_plan.Count > ConfirmAbove && !_dialogs.Confirm(Title, $"Make {Plural.Of(_plan.Count, "view")}?", "Make them"))
+        var count = IsCallout ? _callouts.Count : _plan.Count;
+        if (count > ConfirmAbove && !_dialogs.Confirm(Title, $"Make {Plural.Of(count, "view")}?", "Make them"))
         {
             Status = StatusMessage.Info("Cancelled. Nothing was changed.");
             return;
@@ -206,7 +209,7 @@ public sealed partial class SectionBoxViewModel : ObservableObject
         SaveSettings();
         Status = StatusMessage.Info("Making views...");
         var reuse = CanReuseActive3D && ReuseActive3D;
-        var outcome = await _repository.CreateAsync(selection.Document, new BoxRequest(options, _plan, reuse, OpenFirst)).ConfigureAwait(true);
+        var outcome = await _repository.CreateAsync(selection.Document, new BoxRequest(options, _plan, reuse, OpenFirst, IsCallout ? _callouts : null)).ConfigureAwait(true);
 
         _madeNames.AddRange(outcome.Created);
         var made = reuse && outcome.Created.Count > 0
@@ -256,6 +259,7 @@ public sealed partial class SectionBoxViewModel : ObservableObject
 
     private async Task ReadAsync(bool pick)
     {
+        await ReadHostsAsync().ConfigureAwait(true);
         var selection = await _repository.LoadAsync(Source, pick).ConfigureAwait(true);
         _selection = selection;
         _madeNames.Clear();
@@ -285,11 +289,28 @@ public sealed partial class SectionBoxViewModel : ObservableObject
         }
     }
 
+    /// <summary>Reads the views a callout can go in, keeping the ticks; the first read ticks the active view.</summary>
+    private async Task ReadHostsAsync()
+    {
+        var first = _hosts.Count == 0;
+        var ticked = Hosts.CheckedValues.ToHashSet();
+        if (first)
+        {
+            var active = await _repository.ActiveViewAsync().ConfigureAwait(true);
+            ticked.Add(active.Id);
+        }
+
+        var hosts = await _repository.HostsAsync().ConfigureAwait(true);
+        _hosts = hosts.ToDictionary(h => h.Id);
+        Hosts.Reset(hosts.Select(h => new SelectableItem<long>(h.Id, h.Name, h.Kind, ticked.Contains(h.Id))), keepOrder: true);
+    }
+
     /// <summary>Refits and renames the preview from the current choices. Pure: nothing reaches Revit.</summary>
     internal void Rebuild()
     {
         Preview.Clear();
         _plan = [];
+        _callouts = [];
         CreateCommand.NotifyCanExecuteChanged();
         if (_selection is null)
         {
@@ -305,10 +326,17 @@ public sealed partial class SectionBoxViewModel : ObservableObject
             return;
         }
 
-        _plan = SectionBoxPlan.Build(_selection.Sources, options, _selection.Kind, _selection.ViewNames.Concat(_madeNames));
+        var names = _selection.ViewNames.Concat(_madeNames).ToList();
+        _plan = SectionBoxPlan.Build(_selection.Sources, options, _selection.Kind, names);
+        if (IsCallout)
+        {
+            RebuildCallouts(names);
+            return;
+        }
+
         foreach (var planned in _plan)
         {
-            Preview.Add(Row(planned));
+            Preview.Add(Row(planned.Name, planned.Box));
         }
 
         var dropped = Grouping == BoxGrouping.Each ? Math.Max(0, _selection.Sources.Count(s => s.HasGeometry) - _plan.Count) : 0;
@@ -323,13 +351,37 @@ public sealed partial class SectionBoxViewModel : ObservableObject
         CreateCommand.NotifyCanExecuteChanged();
     }
 
-    private static BoxPreviewRow Row(PlannedBox planned)
+    /// <summary>The callout half of <see cref="Rebuild"/>: every box in every ticked view that shows it.</summary>
+    private void RebuildCallouts(IReadOnlyList<string> names)
     {
-        var b = planned.Box;
+        var hosts = Hosts.CheckedValues.Select(id => _hosts.GetValueOrDefault(id)).OfType<CalloutHost>().ToList();
+        _callouts = CalloutPlan.Spread(_plan, hosts, names);
+        foreach (var callout in _callouts)
+        {
+            Preview.Add(Row($"{callout.Host.Name} › {callout.Name}", callout.Box.Box));
+        }
+
+        PreviewText = _plan.Count == 0
+            ? "None of the selection has geometry to fit around."
+            : hosts.Count == 0
+            ? "Tick the views to draw in."
+            : _callouts.Count == 0
+                ? "None of the ticked views shows the boxes."
+                : $"{Plural.Of(_callouts.Count, "callout")} to make";
+        if (Status.Text == OffsetError)
+        {
+            Status = StatusMessage.Info("Ready.");
+        }
+
+        CreateCommand.NotifyCanExecuteChanged();
+    }
+
+    private static BoxPreviewRow Row(string name, OrientedBox b)
+    {
         string Mm(double feet) => Length.FeetToMm(feet).ToString("N0", CultureInfo.CurrentCulture);
         var turn = Angle.RadiansToDegrees(b.Angle);
         return new BoxPreviewRow(
-            planned.Name,
+            name,
             $"{Mm(b.Width)} × {Mm(b.Depth)} × {Mm(b.Height)} mm",
             turn < 0.05 ? "0°" : turn.ToString("0.#", CultureInfo.CurrentCulture) + "°");
     }

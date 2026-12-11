@@ -37,6 +37,16 @@ internal sealed class FakeSectionBoxRepository : ISectionBoxRepository
 
     public Task<ActiveViewInfo> ActiveViewAsync() => Task.FromResult(ActiveView);
 
+    /// <summary>Level 1 (the active view, cut at 4 ft), Level 2 (cut at 14 ft) and a section.</summary>
+    public List<CalloutHost> Hosts { get; } =
+    [
+        new(7, "Level 1", "Floor Plan", 4),
+        new(8, "Level 2", "Floor Plan", 14),
+        new(9, "Section A", "Section", null),
+    ];
+
+    public Task<IReadOnlyList<CalloutHost>> HostsAsync() => Task.FromResult<IReadOnlyList<CalloutHost>>(Hosts);
+
     public Task<BoxSelection?> LoadAsync(BoxSourceKind kind, bool pick)
     {
         Loads.Add((kind, pick));
@@ -57,7 +67,7 @@ internal sealed class FakeSectionBoxRepository : ISectionBoxRepository
         }
 
         Requests.Add(request);
-        var names = request.Boxes.Select(b => b.Name).ToList();
+        var names = request.Callouts is { } callouts ? callouts.Select(c => c.Name).ToList() : request.Boxes.Select(b => b.Name).ToList();
         ViewNames.AddRange(names);
         return Task.FromResult(new BoxOutcome(names, [], request.OpenFirst && names.Count > 0 ? names[0] : null));
     }

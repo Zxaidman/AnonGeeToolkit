@@ -55,7 +55,7 @@ public class SectionBoxViewModelTests
         vm.Source = BoxSourceKind.Rooms;
         await WaitIdle(vm);
 
-        Assert.Equal(["Callout - 101 Kitchen", "Callout - 102 Bath"], vm.Preview.Select(r => r.Name));
+        Assert.Equal(["Level 1 › Callout - 101 Kitchen", "Level 1 › Callout - 102 Bath"], vm.Preview.Select(r => r.Name));
         Assert.Contains("1 room without geometry", vm.Status.Text, StringComparison.Ordinal);
     }
 
@@ -115,18 +115,37 @@ public class SectionBoxViewModelTests
     }
 
     [Fact]
-    public async Task Callout_needs_a_plan_or_section_to_be_active()
+    public async Task Callouts_go_into_every_ticked_view_that_shows_the_box()
     {
         var repo = new FakeSectionBoxRepository();
         var vm = Create(repo);
         await vm.InitialiseAsync();
         vm.Output = BoxOutput.Callout;
-        repo.ActiveView = new ActiveViewInfo(9, "Sheet A101", ActiveViewKind.Other);
+
+        Assert.Equal([7L], vm.Hosts.CheckedValues); // The active view starts ticked.
+
+        vm.Hosts.SelectAllCommand.Execute(null);
+
+        // Level 2 cuts above the 0-9 ft box, so only Level 1 and the section take it.
+        Assert.Equal(["Level 1 › Callout - 2 elements", "Section A › Callout - 2 elements 2"], vm.Preview.Select(r => r.Name));
 
         await vm.CreateCommand.ExecuteAsync(null);
 
-        Assert.Empty(repo.Requests);
-        Assert.Equal(StatusKind.Error, vm.Status.Kind);
+        var request = Assert.Single(repo.Requests);
+        Assert.Equal([7L, 9L], request.Callouts!.Select(c => c.Host.Id));
+    }
+
+    [Fact]
+    public async Task Callouts_need_a_ticked_view()
+    {
+        var repo = new FakeSectionBoxRepository { ActiveView = new ActiveViewInfo(99, "Sheet A101", ActiveViewKind.Other) };
+        var vm = Create(repo);
+        await vm.InitialiseAsync();
+        vm.Output = BoxOutput.Callout;
+
+        Assert.Empty(vm.Hosts.CheckedValues);
+        Assert.Equal("Tick the views to draw in.", vm.PreviewText);
+        Assert.False(vm.CreateCommand.CanExecute(null));
     }
 
     [Fact]

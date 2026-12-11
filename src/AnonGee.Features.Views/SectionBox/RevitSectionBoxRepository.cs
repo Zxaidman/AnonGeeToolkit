@@ -8,6 +8,7 @@ using AnonGee.Revit.Elements;
 using ElementNames = AnonGee.Core.Text.ElementNames;
 using AnonGee.Revit.Geometry;
 using AnonGee.Revit.Selection;
+using AnonGee.Revit.Sheets;
 using AnonGee.Revit.Threading;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.DB.Architecture;
@@ -66,6 +67,19 @@ public sealed class RevitSectionBoxRepository : ISectionBoxRepository
         });
 
     /// <inheritdoc />
+    public Task<IReadOnlyList<CalloutHost>> HostsAsync() =>
+        _revit.RunAsync(app =>
+        {
+            var doc = app.RequireActiveDocument();
+            return (IReadOnlyList<CalloutHost>)new FilteredElementCollector(doc).OfClass(typeof(View)).Cast<View>()
+                .Where(ViewGeometry.CanHostCallout)
+                .Select(v => new CalloutHost(v.Id.Value, v.Name, v.TypeLabel(), CutHeight(doc, v)))
+                .OrderBy(h => h.Kind, NaturalComparer.Instance)
+                .ThenBy(h => h.Name, NaturalComparer.Instance)
+                .ToList();
+        });
+
+    /// <inheritdoc />
     public Task<BoxOutcome> CreateAsync(DocumentKey document, BoxRequest request)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -82,6 +96,33 @@ public sealed class RevitSectionBoxRepository : ISectionBoxRepository
 
         doc.Change(TransactionName, () =>
         {
+            if (request.Options.Output == BoxOutput.Callout)
+            {
+                foreach (var callout in request.Callouts ?? [])
+                {
+                    try
+                    {
+                        if (doc.GetElement(new ElementId(callout.Host.Id)) is not View parent)
+                        {
+                            failures.Add($"{callout.Name}: the view {callout.Host.Name} is gone");
+                            continue;
+                        }
+
+                        var view = MakeCallout(doc, parent, callout.Box.Box);
+                        view.Name = ElementNames.Unique(callout.Name, names);
+                        names.Add(view.Name);
+                        created.Add(view.Name);
+                    }
+                    catch (Exception ex) when (ex is Autodesk.Revit.Exceptions.ApplicationException or ArgumentException or InvalidOperationException)
+                    {
+                        FileLog.Error($"Section and Callout Box: {callout.Name} in {callout.Host.Name}", ex);
+                        failures.Add($"{callout.Name} in {callout.Host.Name}: {ex.Message}");
+                    }
+                }
+
+                return;
+            }
+
             foreach (var planned in request.Boxes)
             {
                 try
@@ -90,7 +131,7 @@ public sealed class RevitSectionBoxRepository : ISectionBoxRepository
                     {
                         BoxOutput.SectionBox3D => (View)Make3D(doc, active, planned, request.ReuseActive3D && request.Boxes.Count == 1),
                         BoxOutput.Section => ViewSection.CreateSection(doc, TypeOf(doc, ViewFamily.Section), SectionFraming.For(planned.Box, request.Options.Facing, request.Options.Cut).ToBoundingBox()),
-                        _ => MakeCallout(doc, active, planned.Box),
+                        _ => throw new InvalidOperationException("Callouts are drawn from the request's callout list."),
                     };
 
                     if (view.Id != active.Id)
@@ -110,7 +151,7 @@ public sealed class RevitSectionBoxRepository : ISectionBoxRepository
             }
         });
 
-        // Callouts are drawn in the active view, so there is nothing to open for them.
+        // Callouts are drawn in existing views, so there is nothing new to open for them.
         string? opened = null;
         if (request.OpenFirst && first is not null && first.Id != active.Id && request.Options.Output != BoxOutput.Callout)
         {
@@ -152,6 +193,19 @@ public sealed class RevitSectionBoxRepository : ISectionBoxRepository
             // Some parents (elevations, area plans) only take detail callouts.
             return ViewSection.CreateCallout(doc, parent.Id, TypeOf(doc, ViewFamily.Detail), p1, p2);
         }
+    }
+
+    /// <summary>A plan's cut height in model Z; null for views that are not plans.</summary>
+    private static double? CutHeight(Document doc, View view)
+    {
+        if (view is not ViewPlan plan)
+        {
+            return null;
+        }
+
+        var range = plan.GetViewRange();
+        var level = doc.GetElement(range.GetLevelId(PlanViewPlane.CutPlane)) as Level ?? plan.GenLevel;
+        return level is null ? null : level.ProjectElevation + range.GetOffset(PlanViewPlane.CutPlane);
     }
 
     private static ElementId TypeOf(Document doc, ViewFamily family) =>
