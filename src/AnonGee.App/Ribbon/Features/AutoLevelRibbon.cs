@@ -31,7 +31,6 @@ internal static class AutoLevelRibbon
         + "  • Optional floor / ceiling / structural plan views for every new level, with a view template.\n\n"
         + "Notes\n"
         + "  • Undo / Redo (Ctrl+Z / Ctrl+Y) step through the staged changes before anything reaches the model.\n"
-        + "  • Nothing touches the model until Apply changes, which lands as one undo step.\n"
-        + "  • The Guide tab has the whole tool on one page.",
+        + "  • Nothing touches the model until Apply changes, which lands as one undo step.",
         ToolIcons.AssemblyName);
 }

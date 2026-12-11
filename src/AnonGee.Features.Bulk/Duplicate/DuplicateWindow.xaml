@@ -37,8 +37,6 @@
                                 <RadioButton Content="As dependent" Style="{StaticResource TagRadio}" GroupName="DupMode"
                                              IsChecked="{Binding Mode, Converter={StaticResource EnumToBool}, ConverterParameter=AsDependent}"/>
                             </WrapPanel>
-                            <TextBlock Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,6,0,0"
-                                       Text="Sheets: Duplicate copies the sheet and title block; With detailing also copies its views with their annotation; As dependent places dependent copies of its views."/>
                         </StackPanel>
                     </Expander>
                     <Expander Header="Copies and names" Style="{StaticResource CardExpander}" IsExpanded="True" Margin="0,8,0,0" Tag="{Binding Copies}">

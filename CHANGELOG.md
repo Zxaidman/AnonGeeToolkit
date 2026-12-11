@@ -51,6 +51,15 @@ of view of someone using the thing rather than someone reading the diff:
   Floor, Round Element Distance, BIM Generation / FramewinToBIM and Auto Level.
 - Installer: Segoe UI throughout, text-free side panel with the brand mark, Revit versions
   that are not installed are marked "(not installed)".
+- Helper paragraphs removed from inside the windows (Bulk tools, Parameter Sync, Sheet
+  Manager, Join Priority, Link Manager, Model Health, Parameter Combine, BIM Generation, RC
+  Automation, BBS, Obscured / Copy Rebar Visibility, Convert Floor, Round Element Distance).
+  What still matters moved to the tooltip of the control it explains. Long labels shortened
+  ("Default title block", "Copy from", "Apply"). Start-up "do this, then that" status lines
+  removed. Parameter Combine has one red button (Apply); Load is now secondary.
+- Auto Level: the Guide tab, the per-tab hint line and the "Next —" coaching line are gone;
+  the line over the table now only shows what blocks Apply, in red. Tabs read Detect,
+  Generate, Rename, Views.
 
 ### Removed
 - Embedded Space Grotesk and JetBrains Mono fonts (the add-in and the installer use
