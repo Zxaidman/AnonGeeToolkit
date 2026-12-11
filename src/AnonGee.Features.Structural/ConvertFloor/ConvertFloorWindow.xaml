@@ -10,7 +10,6 @@
                 d:DataContext="{d:DesignInstance Type=local:ConvertFloorViewModel}"
                 Title="{Binding Title}">
     <ctl:ToolFrame Header="{Binding Title}"
-                   Subtitle="Structural Floor ↔ Foundation Slab. Every slab is recreated: check the losses before you convert."
                    Status="{Binding Status}" IsBusy="{Binding IsBusy}">
         <ctl:ToolFrame.Footer>
             <StackPanel Orientation="Horizontal">
@@ -66,14 +65,13 @@
                     <TextBlock Text="Pre-flight" Style="{StaticResource TextH3}"/>
                     <TextBlock Text="{Binding SelectionText}" Style="{StaticResource TextCaption}"/>
                 </StackPanel>
-                <Button Grid.Column="1" Content="Select Slabs" Style="{StaticResource ButtonSecondary}" MinWidth="130"
+                <Button Grid.Column="1" Content="Select slabs" Style="{StaticResource ButtonSecondary}" MinWidth="130"
                         Command="{Binding SelectCommand}"
                         ToolTip="Use the current selection, or pick floors and foundation slabs in plan, 3D, section or elevation"/>
             </Grid>
 
-            <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,8,0,0"
-                       Text="[ok] converts cleanly · [!] converts but loses dependents (tags, dimensions, hosted instances, parts, slab edges) · [BLOCKED] cannot convert, reason on the right. Preserved: sketch and openings, level and offset, slope arrow, shape edits, structural flag, phase, workset, pin, writable parameters, joins and join order, rebar (re-hosted), Opening elements (recreated)."/>
-            <ctl:CheckListBox DataContext="{Binding Slabs}" SearchHint="Search ids, types or reasons..."/>
+            <ctl:CheckListBox DataContext="{Binding Slabs}" SearchHint="Search ids, types or reasons..."
+                              ToolTip="[ok] converts cleanly · [!] converts but loses dependents (tags, dimensions, hosted instances, parts, slab edges) · [BLOCKED] cannot convert, reason on the right"/>
         </DockPanel>
     </ctl:ToolFrame>
 </win:ToolWindow>

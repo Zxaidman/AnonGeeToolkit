@@ -9,8 +9,9 @@ using AnonGee.Features.Bulk.WorksetAssign;
 namespace AnonGee.App.Ribbon.Features;
 
 /// <summary>
-/// Ribbon buttons of AnonGee.Features.Bulk: one "Bulk" drop-down in Labs until each tool is
-/// checked in Revit. <see cref="RibbonLayout"/> decides where it sits.
+/// Ribbon buttons of AnonGee.Features.Bulk, and the one "Bulk" drop-down that holds every
+/// edit-many-at-once tool (Rename and Delete included). <see cref="RibbonLayout"/> decides
+/// where it sits.
 /// </summary>
 internal static class BulkRibbon
 {
@@ -76,5 +77,6 @@ internal static class BulkRibbon
         Icons);
 
     public static PulldownEntry Bulk { get; } = new("BulkTools", "Bulk", "Bulk tools: edit many elements at once with a live preview and one Undo.",
-        Icons, [ParameterEdit, Purge, Renumber, Duplicate, ViewTemplateApply, WorksetAssign], IconKey: ParameterEditCommand.ToolKey);
+        Icons, [EssentialsRibbon.BulkRename, EssentialsRibbon.BulkDelete, ParameterEdit, Purge, Renumber, Duplicate, ViewTemplateApply, WorksetAssign],
+        IconKey: ParameterEditCommand.ToolKey);
 }

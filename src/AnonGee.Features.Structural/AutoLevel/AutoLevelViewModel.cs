@@ -28,9 +28,6 @@ public enum AutoLevelTab
 
     /// <summary>Plan views for new levels, summary, saved defaults.</summary>
     Views,
-
-    /// <summary>The whole tool on one page.</summary>
-    Guide,
 }
 
 /// <summary>Where a scan reads from.</summary>
@@ -82,14 +79,6 @@ public sealed partial class AutoLevelViewModel : ObservableObject
     private static readonly string?[] UnitKeys = [null, "mm", "cm", "m", "ft"];
     private static readonly double[] SnapSteps = [1, 5, 10, 25, 50, 100];
 
-    private static readonly Dictionary<AutoLevelTab, string> TabHints = new()
-    {
-        [AutoLevelTab.Detect] = "Pick where the levels are written, then press Scan for levels. Nothing reaches the model — everything lands in the table first.",
-        [AutoLevelTab.Generate] = "No drawing to read? Say how many levels and how tall they are; they get named to match what this model already calls its levels.",
-        [AutoLevelTab.Rename] = "Tick rows in the table, then set a rule. The preview shows what every name becomes before anything is staged.",
-        [AutoLevelTab.Views] = "Optionally give each new level its plan views, then read the summary of what Apply changes is about to do.",
-        [AutoLevelTab.Guide] = "The whole tool on one page. Come back here whenever something is unclear.",
-    };
 
     private readonly IAutoLevelRepository _repository;
     private readonly ICadTextReader _cadReader;
@@ -101,7 +90,6 @@ public sealed partial class AutoLevelViewModel : ObservableObject
     private AutoLevelSettings _settings;
     private LevelPlan _plan = new();
     private LevelSnapshot? _snapshot;
-    private bool _scannedOnce;
     private bool _viewTypesFilled;
     private LevelRow? _dragRow;
     private double _dragStartMm;
@@ -144,7 +132,7 @@ public sealed partial class AutoLevelViewModel : ObservableObject
 
     /// <summary>The visible tab.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsDetectTab), nameof(IsGenerateTab), nameof(IsRenameTab), nameof(IsViewsTab), nameof(IsGuideTab), nameof(TabHint))]
+    [NotifyPropertyChangedFor(nameof(IsDetectTab), nameof(IsGenerateTab), nameof(IsRenameTab), nameof(IsViewsTab))]
     private AutoLevelTab _selectedTab;
 
     /// <summary>What to do next, above the table.</summary>
@@ -346,12 +334,6 @@ public sealed partial class AutoLevelViewModel : ObservableObject
     /// <summary>Views tab visible.</summary>
     public bool IsViewsTab { get => SelectedTab == AutoLevelTab.Views; set => SetTab(AutoLevelTab.Views, value); }
 
-    /// <summary>Guide tab visible.</summary>
-    public bool IsGuideTab { get => SelectedTab == AutoLevelTab.Guide; set => SetTab(AutoLevelTab.Guide, value); }
-
-    /// <summary>What the visible tab is for.</summary>
-    public string TabHint => TabHints[SelectedTab];
-
     /// <summary>Drawing-unit choices.</summary>
     public IReadOnlyList<string> UnitChoices { get; } = ["Auto-detect", "Millimetres (mm)", "Centimetres (cm)", "Metres (m)", "Feet (ft)"];
 
@@ -423,7 +405,7 @@ public sealed partial class AutoLevelViewModel : ObservableObject
     private void OnSnapshot(LevelSnapshot snapshot)
     {
         _snapshot = snapshot;
-        Subtitle = $"Smart text detection · {snapshot.Title}";
+        Subtitle = snapshot.Title;
         _projectFormat.Clear();
         foreach (var level in snapshot.Levels)
         {
@@ -704,7 +686,6 @@ public sealed partial class AutoLevelViewModel : ObservableObject
 
         _plan.Checkpoint($"read {Plural(merged.Count, "level")} from {origin.Split(" · ")[0]}");
         var (created, matched, renamed) = _plan.AddCandidates(merged, ParseMm(ToleranceText, LevelPlan.DefaultMatchToleranceMm), AdoptNames);
-        _scannedOnce = true;
         Refresh();
 
         var lines = new List<string>
@@ -1282,7 +1263,7 @@ public sealed partial class AutoLevelViewModel : ObservableObject
     {
         var counts = _plan.Summary();
         LiveCount = string.Create(CultureInfo.InvariantCulture, $"{counts.Total} level(s) · {counts.Changes} change(s) · {_ticked.Count} ticked");
-        GridHint = NextStep(counts);
+        GridHint = BlockingIssue();
         UndoToolTip = _plan.UndoLabel is { } undo ? $"Undo: {undo}. Ctrl+Z. Nothing has reached the model yet." : "Nothing staged to undo yet.";
         RedoToolTip = _plan.RedoLabel is { } redo ? $"Redo: {redo}. Ctrl+Y." : "Nothing to redo.";
         UndoCommand.NotifyCanExecuteChanged();
@@ -1311,31 +1292,8 @@ public sealed partial class AutoLevelViewModel : ObservableObject
         OnPropertyChanged(nameof(RenamePreview));
     }
 
-    /// <summary>
-    /// One line above the table saying what to do next. The tool has four tabs and a dozen
-    /// options; without this the first question is always "so what do I press".
-    /// </summary>
-    private string NextStep(PlanSummary counts)
-    {
-        if (_plan.Rows.Count == 0)
-        {
-            return "Next — this model has no levels. Add some on 2 · Generate, or read the Guide tab.";
-        }
-
-        if (_plan.Issues.FirstOrDefault(i => i.IsError) is { } blocking)
-        {
-            return $"Next — fix this, then Apply: {blocking.Message}";
-        }
-
-        if (counts.Changes > 0)
-        {
-            return string.Create(CultureInfo.InvariantCulture, $"Next — press Apply changes to write {counts.Changes} staged change(s) to the model.");
-        }
-
-        return _scannedOnce
-            ? "Nothing staged. Detect, Generate or Rename to stage a change — or drag a level in the drawing."
-            : "Next — on 1 · Detect pick a source and press Scan for levels. Nothing reaches the model until you Apply.";
-    }
+    /// <summary>The one thing that blocks Apply, if any; otherwise nothing.</summary>
+    private string BlockingIssue() => _plan.Issues.FirstOrDefault(i => i.IsError) is { } blocking ? blocking.Message : string.Empty;
 
     // ── helpers ──────────────────────────────────────────────────────
 

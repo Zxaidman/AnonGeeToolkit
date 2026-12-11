@@ -1,5 +1,5 @@
 <!--
-  The AnonGee design system for every C# window: Blockwork Soft, tokens 1.2.1.
+  The AnonGee design system for every C# window: Plain, tokens 2.0.0.
   Windows derived from AnonGee.UI.Windows.ToolWindow get it automatically; anything
   else merges it:
 
@@ -8,17 +8,15 @@
   Every part merges the parts it uses itself (see ThemePart.cs): siblings here cannot see
   each other's keys, and Revit has no WPF Application to fall back on.
     Palette            Colors.Light.xaml or Colors.Dark.xaml (AnonGeeTheme.Variant)
-    Metrics            radii, border widths, control heights, spacing
-    Typography         embedded Space Grotesk + JetBrains Mono, text styles
-    Controls           buttons, inputs, lists, cards, scroll bars
-    Panels             window and dialog templates, group boxes
+    Metrics            radii, border width, control heights, spacing
+    Typography         Segoe UI text styles
+    Controls           buttons, inputs, lists, cards, tags, scroll bars
+    Panels             group boxes, dividers
     Icons              geometry
     Data               implicit DataGrid, TabControl, ProgressBar styles
     Frame              the shared ToolFrame (title bar, footer)
 
-  Swapping the design system means replacing these dictionaries, keeping their keys.
-  The C# theme no longer mirrors AnonGee.extension/Resources: the pyRevit windows keep
-  the old look until they are removed at 3.0.0. See Themes/README.md.
+  See Themes/README.md.
 -->
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"

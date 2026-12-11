@@ -1,16 +1,13 @@
 <!--
-  Blockwork Soft controls (tokens 1.2.1): buttons, inputs, lists, cards, scroll bars.
+  Plain controls (tokens 2.0.0): buttons, inputs, lists, cards, tags, scroll bars.
 
-  Rules the templates follow (from the design review):
-  - Inputs have ONE outer border in every state. No inner rectangle, no default
-    validation adorner. Focus is blue (AG.Brush.Focus.Ring) so it never reads as an
-    error; an error is red.
-  - Block buttons have a hard 2 px offset shadow drawn by a second Border (not an
-    Effect, so text keeps ClearType). They press down 1 px.
-  - Keyboard focus on a button is an even 2 px ring with a 2 px gap. The gap band is
-    painted in the surface colour, which also hides the offset shadow, so the ring
-    looks the same on all four sides. It is a FocusVisualStyle, so it shows for
-    keyboard navigation only, not after a mouse click.
+  - Flat. One 1 DIP border, small radius, no shadows, no press offset.
+  - Red fills the ONE main action of a window (ButtonPrimary). Everything selected or
+    checked is blue (AG.Brush.Select.*). Keyboard focus is blue, errors are red.
+  - Inputs have ONE outer border in every state: no inner rectangle, no WPF
+    validation adorner. Focus turns it blue, an error turns it red.
+  - Keyboard focus on a button is an even 2 DIP ring with a 2 DIP gap
+    (FocusVisualStyle, so it shows for keyboard navigation only).
 
   Key names are the theme contract and must not change (see Themes/README.md).
 -->
@@ -29,15 +26,15 @@
          FOCUS VISUALS
          ════════════════════════════════════════════════════════════════ -->
 
-    <!-- Ring + gap for block buttons (radius 6 + 2 gap + 2 ring). -->
+    <!-- Ring + gap for outlined and filled buttons (radius 3 + 2 gap + 2 ring). -->
     <Style x:Key="AG.FocusVisual">
         <Setter Property="Control.Template">
             <Setter.Value>
                 <ControlTemplate>
                     <Border Margin="{StaticResource AG.Focus.Offset}" SnapsToDevicePixels="True"
-                            BorderThickness="{StaticResource AG.Border.Focus}" CornerRadius="10"
+                            BorderThickness="{StaticResource AG.Border.Focus}" CornerRadius="7"
                             BorderBrush="{StaticResource AG.Brush.Focus.Ring}">
-                        <Border BorderThickness="{StaticResource AG.Border.Focus}" CornerRadius="8"
+                        <Border BorderThickness="{StaticResource AG.Border.Focus}" CornerRadius="{StaticResource AG.Radius.FocusSm}"
                                 BorderBrush="{StaticResource AG.Brush.Bg.Surface}"/>
                     </Border>
                 </ControlTemplate>
@@ -45,12 +42,12 @@
         </Setter>
     </Style>
 
-    <!-- Ring only, for controls without a shadow (ghost buttons, check boxes, tabs). -->
+    <!-- Ring only, for ghost buttons and check boxes. -->
     <Style x:Key="AG.FocusVisual.Flat">
         <Setter Property="Control.Template">
             <Setter.Value>
                 <ControlTemplate>
-                    <Border Margin="-3" SnapsToDevicePixels="True" CornerRadius="8"
+                    <Border Margin="-3" SnapsToDevicePixels="True" CornerRadius="5"
                             BorderThickness="{StaticResource AG.Border.Focus}"
                             BorderBrush="{StaticResource AG.Brush.Focus.Ring}"/>
                 </ControlTemplate>
@@ -68,48 +65,28 @@
          BUTTONS
          ════════════════════════════════════════════════════════════════ -->
 
-    <!-- Block template: shadow Border + face Border. Used by Primary, Secondary,
-         Neutral and Danger. -->
+    <!-- Button template: one flat border. Used by Primary, Secondary, Neutral and Danger. -->
     <ControlTemplate x:Key="AG.Template.ButtonBlock" TargetType="Button">
-        <Grid SnapsToDevicePixels="True">
-            <Border x:Name="Shadow"
-                    Margin="{StaticResource AG.Shadow.Control}"
-                    CornerRadius="{StaticResource AG.Radius.Sm}"
-                    Background="{StaticResource AG.Brush.Shadow}"/>
-            <Border x:Name="Face"
-                    Background="{TemplateBinding Background}"
-                    BorderBrush="{TemplateBinding BorderBrush}"
-                    BorderThickness="{TemplateBinding BorderThickness}"
-                    CornerRadius="{StaticResource AG.Radius.Sm}"
-                    Padding="{TemplateBinding Padding}">
-                <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                  VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
-                                  RecognizesAccessKey="True"/>
-            </Border>
-        </Grid>
-        <ControlTemplate.Triggers>
-            <Trigger Property="IsPressed" Value="True">
-                <Setter TargetName="Face" Property="RenderTransform">
-                    <Setter.Value>
-                        <TranslateTransform X="1" Y="1"/>
-                    </Setter.Value>
-                </Setter>
-            </Trigger>
-            <Trigger Property="IsEnabled" Value="False">
-                <Setter TargetName="Shadow" Property="Visibility" Value="Collapsed"/>
-            </Trigger>
-        </ControlTemplate.Triggers>
+        <Border x:Name="Face" SnapsToDevicePixels="True"
+                Background="{TemplateBinding Background}"
+                BorderBrush="{TemplateBinding BorderBrush}"
+                BorderThickness="{TemplateBinding BorderThickness}"
+                CornerRadius="{StaticResource AG.Radius.Sm}"
+                Padding="{TemplateBinding Padding}">
+            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                              RecognizesAccessKey="True"/>
+        </Border>
     </ControlTemplate>
 
-    <!-- Base geometry for every button. Flat template (no shadow): Ghost and the
-         dock-pane buttons use it as is. -->
+    <!-- Base geometry for every button. Ghost and the dock-pane buttons use it as is. -->
     <Style x:Key="ButtonBaseStyle" TargetType="Button">
         <Setter Property="BorderThickness"            Value="{StaticResource AG.Border}"/>
         <Setter Property="Padding"                    Value="12,0"/>
         <Setter Property="Height"                     Value="{StaticResource AG.Size.Control}"/>
         <Setter Property="FontFamily"                 Value="{StaticResource FontSans}"/>
         <Setter Property="FontSize"                   Value="{StaticResource FontSizeBody}"/>
-        <Setter Property="FontWeight"                 Value="SemiBold"/>
+        <Setter Property="FontWeight"                 Value="Normal"/>
         <Setter Property="Background"                 Value="Transparent"/>
         <Setter Property="Foreground"                 Value="{StaticResource AG.Brush.Text.Primary}"/>
         <Setter Property="BorderBrush"                Value="Transparent"/>
@@ -136,7 +113,7 @@
         </Setter>
     </Style>
 
-    <!-- ═══ PRIMARY ═══ Filled red block. One per window: the action that changes the model. -->
+    <!-- ═══ PRIMARY ═══ Filled red. One per window: the action that changes the model. -->
     <Style x:Key="ButtonPrimary" TargetType="Button" BasedOn="{StaticResource ButtonBaseStyle}">
         <Setter Property="Template"         Value="{StaticResource AG.Template.ButtonBlock}"/>
         <Setter Property="FocusVisualStyle" Value="{StaticResource AG.FocusVisual}"/>
@@ -158,7 +135,7 @@
         </Style.Triggers>
     </Style>
 
-    <!-- ═══ SECONDARY ═══ Outlined graphite block on the surface colour. Supporting actions. -->
+    <!-- ═══ SECONDARY ═══ Plain outline. Supporting actions. -->
     <Style x:Key="ButtonSecondary" TargetType="Button" BasedOn="{StaticResource ButtonBaseStyle}">
         <Setter Property="Template"         Value="{StaticResource AG.Template.ButtonBlock}"/>
         <Setter Property="FocusVisualStyle" Value="{StaticResource AG.FocusVisual}"/>
@@ -179,14 +156,13 @@
         </Style.Triggers>
     </Style>
 
-    <!-- ═══ NEUTRAL ═══ Like Secondary on the raised grey. Non-critical actions in a group. -->
+    <!-- ═══ NEUTRAL ═══ Same as Secondary (kept for existing XAML). -->
     <Style x:Key="ButtonNeutral" TargetType="Button" BasedOn="{StaticResource ButtonBaseStyle}">
         <Setter Property="Template"         Value="{StaticResource AG.Template.ButtonBlock}"/>
         <Setter Property="FocusVisualStyle" Value="{StaticResource AG.FocusVisual}"/>
         <Setter Property="Background"       Value="{StaticResource BrushNeutralBackground}"/>
         <Setter Property="Foreground"       Value="{StaticResource BrushNeutralForeground}"/>
         <Setter Property="BorderBrush"      Value="{StaticResource BrushNeutralBorder}"/>
-        <Setter Property="FontWeight"       Value="Medium"/>
         <Style.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
                 <Setter Property="Background" Value="{StaticResource AG.Brush.Bg.Sunken}"/>
@@ -201,7 +177,7 @@
         </Style.Triggers>
     </Style>
 
-    <!-- ═══ DANGER ═══ Outlined red block. Irreversible, destructive actions only. -->
+    <!-- ═══ DANGER ═══ Outlined red. Irreversible, destructive actions only. -->
     <Style x:Key="ButtonDanger" TargetType="Button" BasedOn="{StaticResource ButtonBaseStyle}">
         <Setter Property="Template"         Value="{StaticResource AG.Template.ButtonBlock}"/>
         <Setter Property="FocusVisualStyle" Value="{StaticResource AG.FocusVisual}"/>
@@ -222,12 +198,11 @@
         </Style.Triggers>
     </Style>
 
-    <!-- ═══ GHOST ═══ No border, no shadow. Tertiary actions, Cancel, Close, row actions. -->
+    <!-- ═══ GHOST ═══ No border. Tertiary actions, Cancel, Close, row actions. -->
     <Style x:Key="ButtonGhost" TargetType="Button" BasedOn="{StaticResource ButtonBaseStyle}">
         <Setter Property="Background"  Value="Transparent"/>
         <Setter Property="Foreground"  Value="{StaticResource BrushGhostForeground}"/>
         <Setter Property="BorderBrush" Value="Transparent"/>
-        <Setter Property="FontWeight"  Value="Medium"/>
         <Style.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
                 <Setter Property="Background" Value="{StaticResource BrushGhostHover}"/>
@@ -267,7 +242,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="TextBox">
                     <Grid>
-                        <Border x:Name="Halo" Margin="-1" BorderThickness="1" CornerRadius="7"
+                        <Border x:Name="Halo" Margin="-1" BorderThickness="1" CornerRadius="4"
                                 BorderBrush="Transparent" IsHitTestVisible="False"/>
                         <Border x:Name="Root"
                                 Background="{TemplateBinding Background}"
@@ -356,7 +331,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ComboBoxItem">
-                    <Border x:Name="Bd" Background="Transparent" CornerRadius="4"
+                    <Border x:Name="Bd" Background="Transparent" CornerRadius="2"
                             Padding="{TemplateBinding Padding}">
                         <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"/>
                     </Border>
@@ -366,7 +341,6 @@
                         </Trigger>
                         <Trigger Property="IsSelected" Value="True">
                             <Setter TargetName="Bd" Property="Background" Value="{StaticResource BrushTableRowSelected}"/>
-                            <Setter Property="FontWeight" Value="Medium"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter Property="Foreground" Value="{StaticResource AG.Brush.Text.Disabled}"/>
@@ -397,7 +371,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="ComboBox">
                     <Grid>
-                        <Border x:Name="Halo" Margin="-1" BorderThickness="1" CornerRadius="7"
+                        <Border x:Name="Halo" Margin="-1" BorderThickness="1" CornerRadius="4"
                                 BorderBrush="Transparent" IsHitTestVisible="False"/>
                         <Border x:Name="RootBorder"
                                 Background="{TemplateBinding Background}"
@@ -427,20 +401,15 @@
                                AllowsTransparency="True" Focusable="False" PopupAnimation="None"
                                IsOpen="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
                                MinWidth="{Binding ActualWidth, ElementName=RootBorder}">
-                            <Grid Margin="0,0,3,3">
-                                <Border Margin="{StaticResource AG.Shadow.Card}"
-                                        CornerRadius="{StaticResource AG.Radius.Sm}"
-                                        Background="{StaticResource AG.Brush.Shadow}"/>
-                                <Border Background="{StaticResource AG.Brush.Bg.Surface}"
-                                        BorderBrush="{StaticResource AG.Brush.Line.Strong}"
-                                        BorderThickness="{StaticResource AG.Border}"
-                                        CornerRadius="{StaticResource AG.Radius.Sm}">
-                                    <ScrollViewer MaxHeight="{TemplateBinding MaxDropDownHeight}" Margin="4"
-                                                  SnapsToDevicePixels="True">
-                                        <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/>
-                                    </ScrollViewer>
-                                </Border>
-                            </Grid>
+                            <Border Background="{StaticResource AG.Brush.Bg.Surface}"
+                                    BorderBrush="{StaticResource AG.Brush.Line.Strong}"
+                                    BorderThickness="{StaticResource AG.Border}"
+                                    CornerRadius="{StaticResource AG.Radius.Sm}">
+                                <ScrollViewer MaxHeight="{TemplateBinding MaxDropDownHeight}" Margin="2"
+                                              SnapsToDevicePixels="True">
+                                    <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/>
+                                </ScrollViewer>
+                            </Border>
                         </Popup>
                     </Grid>
                     <ControlTemplate.Triggers>
@@ -477,7 +446,7 @@
         </Setter>
     </Style>
 
-    <!-- ═══ CHECKBOX ═══ Graphite box; checked fills red with a white tick. -->
+    <!-- ═══ CHECKBOX ═══ Grey box; checked fills blue with a tick. -->
     <Style x:Key="InputCheckBox" TargetType="CheckBox">
         <Setter Property="FontFamily"       Value="{StaticResource FontSans}"/>
         <Setter Property="FontSize"         Value="{StaticResource FontSizeBody}"/>
@@ -524,13 +493,13 @@
                         </Trigger>
                         <Trigger Property="IsChecked" Value="True">
                             <Setter TargetName="Tick" Property="Visibility" Value="Visible"/>
-                            <Setter TargetName="Box" Property="Background"  Value="{StaticResource AG.Brush.Accent.Default}"/>
-                            <Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource AG.Brush.Accent.Pressed}"/>
+                            <Setter TargetName="Box" Property="Background"  Value="{StaticResource AG.Brush.Select.Mark}"/>
+                            <Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource AG.Brush.Select.Mark}"/>
                         </Trigger>
                         <Trigger Property="IsChecked" Value="{x:Null}">
                             <Setter TargetName="Dash" Property="Visibility" Value="Visible"/>
-                            <Setter TargetName="Box" Property="Background"  Value="{StaticResource AG.Brush.Accent.Default}"/>
-                            <Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource AG.Brush.Accent.Pressed}"/>
+                            <Setter TargetName="Box" Property="Background"  Value="{StaticResource AG.Brush.Select.Mark}"/>
+                            <Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource AG.Brush.Select.Mark}"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter TargetName="Box" Property="Background"  Value="{StaticResource AG.Brush.Bg.Sunken}"/>
@@ -550,7 +519,7 @@
         </Setter>
     </Style>
 
-    <!-- ═══ RADIOBUTTON ═══ Graphite ring; checked: red ring and centred red dot. -->
+    <!-- ═══ RADIOBUTTON ═══ Grey ring; checked: blue ring and centred blue dot. -->
     <Style x:Key="InputRadioButton" TargetType="RadioButton">
         <Setter Property="FontFamily"       Value="{StaticResource FontSans}"/>
         <Setter Property="FontSize"         Value="{StaticResource FontSizeBody}"/>
@@ -568,9 +537,9 @@
                         </Grid.ColumnDefinitions>
                         <Grid Grid.Column="0" Width="{StaticResource AG.Size.Check}" Height="{StaticResource AG.Size.Check}"
                               VerticalAlignment="Center">
-                            <Ellipse x:Name="Ring" Stroke="{StaticResource AG.Brush.Line.Strong}" StrokeThickness="1.5"
+                            <Ellipse x:Name="Ring" Stroke="{StaticResource AG.Brush.Line.Strong}" StrokeThickness="1"
                                      Fill="{StaticResource AG.Brush.Bg.Surface}"/>
-                            <Ellipse x:Name="Dot" Width="8" Height="8" Fill="{StaticResource AG.Brush.Accent.Default}"
+                            <Ellipse x:Name="Dot" Width="8" Height="8" Fill="{StaticResource AG.Brush.Select.Mark}"
                                      Visibility="Collapsed"/>
                         </Grid>
                         <ContentPresenter Grid.Column="1" Margin="8,0,0,0"
@@ -582,7 +551,7 @@
                         </Trigger>
                         <Trigger Property="IsChecked" Value="True">
                             <Setter TargetName="Dot"  Property="Visibility" Value="Visible"/>
-                            <Setter TargetName="Ring" Property="Stroke"     Value="{StaticResource AG.Brush.Accent.Default}"/>
+                            <Setter TargetName="Ring" Property="Stroke"     Value="{StaticResource AG.Brush.Select.Mark}"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter TargetName="Ring" Property="Stroke" Value="{StaticResource AG.Brush.Line.Default}"/>
@@ -596,7 +565,7 @@
         </Setter>
     </Style>
 
-    <!-- ═══ LIST ITEMS ═══ Hover tint; selected = select colour + 3 px red bar on the left. -->
+    <!-- ═══ LIST ITEMS ═══ Hover tint; selected = light blue + 3 px blue bar on the left. -->
     <Style x:Key="ListBoxItemBase" TargetType="ListBoxItem">
         <Setter Property="Padding"                    Value="6,2"/>
         <Setter Property="Margin"                     Value="0,0,0,1"/>
@@ -608,7 +577,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="ListBoxItem">
                     <Grid>
-                        <Border x:Name="Bd" Background="Transparent" CornerRadius="4"
+                        <Border x:Name="Bd" Background="Transparent" CornerRadius="2"
                                 BorderThickness="1" BorderBrush="Transparent"
                                 Padding="{TemplateBinding Padding}">
                             <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
@@ -641,9 +610,9 @@
     <!-- ═══ LISTBOX ═══ -->
     <Style x:Key="InputListBox" TargetType="ListBox">
         <Setter Property="Background"         Value="{StaticResource AG.Brush.Bg.Surface}"/>
-        <Setter Property="BorderBrush"        Value="{StaticResource AG.Brush.Line.Strong}"/>
+        <Setter Property="BorderBrush"        Value="{StaticResource AG.Brush.Line.Default}"/>
         <Setter Property="BorderThickness"    Value="{StaticResource AG.Border}"/>
-        <Setter Property="Padding"            Value="4"/>
+        <Setter Property="Padding"            Value="2"/>
         <Setter Property="FontFamily"         Value="{StaticResource FontSans}"/>
         <Setter Property="FontSize"           Value="{StaticResource FontSizeBody}"/>
         <Setter Property="Foreground"         Value="{StaticResource AG.Brush.Text.Primary}"/>
@@ -676,46 +645,18 @@
     </Style>
 
     <!-- ════════════════════════════════════════════════════════════════
-         CARDS AND ELEVATION
+         CARDS
          ════════════════════════════════════════════════════════════════ -->
 
-    <!-- Card: graphite outline on the surface colour. A Border style cannot add the
-         offset-shadow sibling, so the plain card is flat; that keeps ClearType text. -->
+    <!-- Card: a quiet outline on the surface colour. -->
     <Style x:Key="CardBorder" TargetType="Border">
         <Setter Property="Background"          Value="{StaticResource AG.Brush.Bg.Surface}"/>
-        <Setter Property="BorderBrush"         Value="{StaticResource AG.Brush.Line.Strong}"/>
+        <Setter Property="BorderBrush"         Value="{StaticResource AG.Brush.Line.Default}"/>
         <Setter Property="BorderThickness"     Value="{StaticResource AG.Border}"/>
         <Setter Property="CornerRadius"        Value="{StaticResource AG.Radius.Md}"/>
         <Setter Property="Padding"             Value="10"/>
         <Setter Property="SnapsToDevicePixels" Value="True"/>
     </Style>
-
-    <!-- Elevated card: adds the 3 px hard shadow as a zero-blur DropShadowEffect.
-         Effects turn text inside to greyscale anti-aliasing, so use it for cards that
-         hold few words (a selected option, a summary number), not for forms. -->
-    <Style x:Key="CardElevated" TargetType="Border" BasedOn="{StaticResource CardBorder}">
-        <Setter Property="Effect">
-            <Setter.Value>
-                <DropShadowEffect Color="{StaticResource AG.Color.Line.Strong}" Opacity="0.45"
-                                  BlurRadius="0" ShadowDepth="4.2" Direction="315"/>
-            </Setter.Value>
-        </Setter>
-    </Style>
-
-    <!-- Dialog elevation: soft lift under the hard window outline. -->
-    <Style x:Key="DialogShadow" TargetType="Border">
-        <Setter Property="Effect">
-            <Setter.Value>
-                <DropShadowEffect Color="#000000" Opacity="0.14" BlurRadius="24" ShadowDepth="8" Direction="270"/>
-            </Setter.Value>
-        </Setter>
-    </Style>
-
-    <!-- Elevation resources (for direct reference). -->
-    <DropShadowEffect x:Key="ElevationLevel0" Opacity="0" BlurRadius="0" ShadowDepth="0"/>
-    <DropShadowEffect x:Key="ElevationLevel1" Color="#000000" Opacity="0.08" BlurRadius="3"  ShadowDepth="1" Direction="270"/>
-    <DropShadowEffect x:Key="ElevationLevel2" Color="#000000" Opacity="0.10" BlurRadius="12" ShadowDepth="4" Direction="270"/>
-    <DropShadowEffect x:Key="ElevationLevel3" Color="#000000" Opacity="0.14" BlurRadius="24" ShadowDepth="8" Direction="270"/>
 
     <!-- ════════════════════════════════════════════════════════════════
          SCROLLBAR (implicit): 10 DIP, no arrows, quiet grey thumb.
@@ -803,10 +744,10 @@
          DOCKABLE-PANE VARIANTS (*OnDark)
          For UI embedded in Revit's own chrome. The colours are matched to Revit's
          dark panel grey, not to our palette, and are the same in both theme
-         variants. Shapes follow Blockwork Soft (radius 6, 1.5 borders, blue focus).
+         variants. Shapes follow Plain (radius 3, 1 DIP borders, blue focus).
          ════════════════════════════════════════════════════════════════ -->
 
-    <!-- Secondary on dark: transparent, lifted-red 1.5 border, light text. -->
+    <!-- Secondary on dark: transparent, red outline, light text. -->
     <Style x:Key="ButtonSecondaryOnDark" TargetType="Button" BasedOn="{StaticResource ButtonBaseStyle}">
         <Setter Property="Height"      Value="{StaticResource AG.Size.ControlCompact}"/>
         <Setter Property="Background"  Value="Transparent"/>
@@ -1014,15 +955,6 @@
         </Setter>
     </Style>
 
-    <!-- Card on dark -->
-    <Style x:Key="CardBorderOnDark" TargetType="Border">
-        <Setter Property="Background"      Value="{StaticResource BrushDarkSurface}"/>
-        <Setter Property="BorderBrush"     Value="{StaticResource BrushDarkBorder}"/>
-        <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="CornerRadius"    Value="{StaticResource AG.Radius.Md}"/>
-        <Setter Property="Padding"         Value="8"/>
-    </Style>
-
     <!-- ════════════════════════════════════════════════════════════════
          DEFAULTS (implicit styles)
          A control that names no style still gets the theme. Without these, WPF's own
@@ -1075,7 +1007,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ToggleButton">
-                    <Border x:Name="Bd" Background="Transparent" Padding="10,6" CornerRadius="{StaticResource AG.Radius.Md}"
+                    <Border x:Name="Bd" Background="Transparent" Padding="10,5" CornerRadius="{StaticResource AG.Radius.Md}"
                             BorderThickness="1" BorderBrush="Transparent">
                         <Grid>
                             <Grid.ColumnDefinitions>
@@ -1083,7 +1015,7 @@
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
                             <Path x:Name="Chevron" Grid.Column="0" Width="10" Height="10" Margin="0,0,10,0"
-                                  VerticalAlignment="Center" Stretch="Uniform" StrokeThickness="1.8"
+                                  VerticalAlignment="Center" Stretch="Uniform" StrokeThickness="1.5"
                                   Stroke="{StaticResource AG.Brush.Text.Secondary}" Data="M0,2 L5,7 L10,2"
                                   RenderTransformOrigin="0.5,0.5">
                                 <Path.RenderTransform>
@@ -1138,7 +1070,7 @@
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
                                     <ContentPresenter Grid.Column="0" ContentSource="Header" RecognizesAccessKey="True"
-                                                      TextElement.FontFamily="{StaticResource FontDisplay}"
+                                                      TextElement.FontFamily="{StaticResource FontSans}"
                                                       TextElement.FontSize="{StaticResource FontSizeH3}"
                                                       TextElement.FontWeight="SemiBold"
                                                       TextElement.Foreground="{StaticResource AG.Brush.Text.Primary}"/>
@@ -1166,8 +1098,8 @@
 
     <!-- ════════════════════════════════════════════════════════════════
          TAGS (chips)
-         Small rounded labels for states, categories and counts, and toggle chips for
-         choosing among a few options without a drop-down.
+         Small labels for states, categories and counts, and toggle chips for choosing
+         among a few options without a drop-down. Selected chips are blue.
 
            <ContentControl Style="{StaticResource Tag}" Content="Structural Plan"/>
            <ToggleButton Style="{StaticResource TagToggle}" Content="Floors" IsChecked="{Binding ...}"/>
@@ -1179,7 +1111,6 @@
         <Setter Property="Foreground"  Value="{StaticResource AG.Brush.Text.Secondary}"/>
         <Setter Property="FontFamily"  Value="{StaticResource FontSans}"/>
         <Setter Property="FontSize"    Value="{StaticResource FontSizeSmall}"/>
-        <Setter Property="FontWeight"  Value="SemiBold"/>
         <Setter Property="Padding"     Value="6,1"/>
         <Setter Property="Margin"      Value="0,0,4,4"/>
         <Setter Property="VerticalAlignment" Value="Center"/>
@@ -1187,7 +1118,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="ContentControl">
                     <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-                            BorderThickness="1" CornerRadius="10" Padding="{TemplateBinding Padding}">
+                            BorderThickness="{StaticResource AG.Border}" CornerRadius="{StaticResource AG.Radius.Sm}" Padding="{TemplateBinding Padding}">
                         <ContentPresenter VerticalAlignment="Center"/>
                     </Border>
                 </ControlTemplate>
@@ -1196,8 +1127,8 @@
     </Style>
 
     <Style x:Key="TagAccent" TargetType="ContentControl" BasedOn="{StaticResource Tag}">
-        <Setter Property="Background"  Value="{StaticResource AG.Brush.Accent.Subtle}"/>
-        <Setter Property="BorderBrush" Value="{StaticResource AG.Brush.Accent.Default}"/>
+        <Setter Property="Background"  Value="{StaticResource AG.Brush.Select.Bg}"/>
+        <Setter Property="BorderBrush" Value="{StaticResource AG.Brush.Select.Mark}"/>
         <Setter Property="Foreground"  Value="{StaticResource AG.Brush.Text.Primary}"/>
     </Style>
 
@@ -1207,7 +1138,6 @@
         <Setter Property="Foreground"  Value="{StaticResource AG.Brush.Text.Primary}"/>
         <Setter Property="FontFamily"  Value="{StaticResource FontSans}"/>
         <Setter Property="FontSize"    Value="{StaticResource FontSizeSmall}"/>
-        <Setter Property="FontWeight"  Value="SemiBold"/>
         <Setter Property="Padding"     Value="8,2"/>
         <Setter Property="Margin"      Value="0,0,4,4"/>
         <Setter Property="Cursor"      Value="Hand"/>
@@ -1216,7 +1146,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="ToggleButton">
                     <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-                            BorderThickness="{StaticResource AG.Border}" CornerRadius="12" Padding="{TemplateBinding Padding}">
+                            BorderThickness="{StaticResource AG.Border}" CornerRadius="{StaticResource AG.Radius.Sm}" Padding="{TemplateBinding Padding}">
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                     <ControlTemplate.Triggers>
@@ -1224,8 +1154,8 @@
                             <Setter TargetName="Bd" Property="Background" Value="{StaticResource BrushTableRowHover}"/>
                         </Trigger>
                         <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="Bd" Property="Background"  Value="{StaticResource AG.Brush.Accent.Subtle}"/>
-                            <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource AG.Brush.Accent.Default}"/>
+                            <Setter TargetName="Bd" Property="Background"  Value="{StaticResource AG.Brush.Select.Bg}"/>
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource AG.Brush.Select.Mark}"/>
                         </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">
                             <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource AG.Brush.Focus.Ring}"/>
@@ -1247,7 +1177,6 @@
         <Setter Property="Foreground"  Value="{StaticResource AG.Brush.Text.Primary}"/>
         <Setter Property="FontFamily"  Value="{StaticResource FontSans}"/>
         <Setter Property="FontSize"    Value="{StaticResource FontSizeSmall}"/>
-        <Setter Property="FontWeight"  Value="SemiBold"/>
         <Setter Property="Padding"     Value="8,2"/>
         <Setter Property="Margin"      Value="0,0,4,4"/>
         <Setter Property="Cursor"      Value="Hand"/>
@@ -1256,7 +1185,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="RadioButton">
                     <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-                            BorderThickness="{StaticResource AG.Border}" CornerRadius="12" Padding="{TemplateBinding Padding}">
+                            BorderThickness="{StaticResource AG.Border}" CornerRadius="{StaticResource AG.Radius.Sm}" Padding="{TemplateBinding Padding}">
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                     <ControlTemplate.Triggers>
@@ -1264,8 +1193,8 @@
                             <Setter TargetName="Bd" Property="Background" Value="{StaticResource BrushTableRowHover}"/>
                         </Trigger>
                         <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="Bd" Property="Background"  Value="{StaticResource AG.Brush.Accent.Subtle}"/>
-                            <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource AG.Brush.Accent.Default}"/>
+                            <Setter TargetName="Bd" Property="Background"  Value="{StaticResource AG.Brush.Select.Bg}"/>
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource AG.Brush.Select.Mark}"/>
                         </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">
                             <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource AG.Brush.Focus.Ring}"/>
@@ -1284,8 +1213,8 @@
          Drawn by the ToolFrame title bar, which replaces the white Windows title bar.
          ════════════════════════════════════════════════════════════════ -->
     <Style x:Key="AG.CaptionButton" TargetType="Button">
-        <Setter Property="Width"      Value="40"/>
-        <Setter Property="Height"     Value="28"/>
+        <Setter Property="Width"      Value="44"/>
+        <Setter Property="Height"     Value="32"/>
         <Setter Property="Foreground" Value="{StaticResource AG.Brush.TitleBar.Text}"/>
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="Focusable"  Value="False"/>
@@ -1293,15 +1222,15 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="4">
+                    <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="0">
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="#26FFFFFF"/>
+                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource AG.Brush.Bg.Sunken}"/>
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="#40FFFFFF"/>
+                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource AG.Brush.Select.Bg}"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -1312,15 +1241,17 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="4">
+                    <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="0">
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="Bd" Property="Background" Value="#E81123"/>
+                            <Setter Property="Foreground" Value="#FFFFFF"/>
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
                             <Setter TargetName="Bd" Property="Background" Value="#B50E1C"/>
+                            <Setter Property="Foreground" Value="#FFFFFF"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>

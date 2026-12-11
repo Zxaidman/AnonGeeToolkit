@@ -4,20 +4,13 @@ The version of the extension as a whole, as declared in `extension.json`.
 
 ## How this repository is versioned
 
-There are two levels, on purpose.
+**The C# add-in (3.x)** has one version for the whole add-in. The rule is in
+[`docs/dev/csharp-addin.md`](docs/dev/csharp-addin.md#versioning). In short:
+**major** when something you made or set up stops working, **minor** when the add-in
+can do something new or a tool changes, **patch** for fixes.
 
-**The extension** has one version covering the ribbon as a whole — which tools
-exist, what the shared library and design system provide, how the thing is
-installed. That is what this file records.
-
-**A tool** may carry its own version and its own `CHANGELOG.md`, beside its
-`bundle.yaml`, when it changes often enough that "which build am I running"
-becomes a real question. A tool's version moves independently of the
-extension's, and the version shown in a tool's own window is the build
-actually running — quote it when reporting anything.
-
-So `AnonGee BIM Tools 1.1.0` ships `Auto Level Manager 2.0.0`, and neither
-number is wrong.
+**The pyRevit extension (2.x)** is frozen: fixes only, until its last tool is ported.
+Some of its tools carry their own version and changelog:
 
 | Tool | Version | Changelog |
 | ---- | ------- | --------- |
@@ -26,16 +19,48 @@ number is wrong.
 | RC Automation | 0.7.0 | [`RC Automation.pushbutton/CHANGELOG.md`](AnonGee.extension/AnonGee.tab/Dev.panel/col2.stack/RC%20Automation.pushbutton/CHANGELOG.md) |
 | CAD2BIM Audit | 0.3.0 | [`CAD2BIM Audit.pushbutton/CHANGELOG.md`](AnonGee.extension/AnonGee.tab/Core.panel/CAD2BIM%20Audit.pushbutton/CHANGELOG.md) |
 
-Both levels use [semantic versioning](https://semver.org), read from the point
-of view of someone using the thing rather than someone reading the diff:
-
-| Part      | For the extension                                                                                 | For a tool                                                                       |
-| --------- | ------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| **MAJOR** | A tool was removed or renamed, the tab was reorganised, or an installation step changed.          | The tool behaves differently on purpose — a workflow moved, or what it writes to the model changed shape. |
-| **MINOR** | A tool was added, or an existing one gained a capability.                                          | A new capability. Everything you already did still works.                        |
-| **PATCH** | Fixes only.                                                                                        | A fix. Nothing new to learn.                                                     |
-
 ---
+
+## Unreleased — C# add-in 3.1.0
+
+### Changed (minor)
+- **Versioning rule for the add-in** (docs/dev/csharp-addin.md): major only when something
+  users made or set up stops working; merging, moving or retiring a tool whose job lives on
+  is minor. A code standard (minimal, simple, modular, API-ready) sits beside it.
+- **Plain theme replaces Blockwork Soft** in every C# window and the installer (theme
+  tokens 2.0.0). One font (Segoe UI 12, Revit's own size), one 1 DIP border, small radius,
+  no shadows, a plain title bar in the window's own colour. Red now fills only the main
+  action; what is selected or checked (rows, tabs, check boxes, chips, progress) is blue.
+  Tabs are text tabs with a blue underline. Dark stays on Revit's blue-grey.
+- Window headers carry the tool name only, plus live context where there is some (a count,
+  the active model). Taglines are gone from Bridge Listener, RC Automation, Parameter Sync,
+  Filter View Manager, Parameter Combine, Export Schedule, BBS parameter list, Convert
+  Floor, Round Element Distance, BIM Generation / FramewinToBIM and Auto Level.
+- Installer: Segoe UI throughout, text-free side panel with the brand mark, Revit versions
+  that are not installed are marked "(not installed)".
+- Helper paragraphs removed from inside the windows (Bulk tools, Parameter Sync, Sheet
+  Manager, Join Priority, Link Manager, Model Health, Parameter Combine, BIM Generation, RC
+  Automation, BBS, Obscured / Copy Rebar Visibility, Convert Floor, Round Element Distance).
+  What still matters moved to the tooltip of the control it explains. Long labels shortened
+  ("Default title block", "Copy from", "Apply"). Start-up "do this, then that" status lines
+  removed. Parameter Combine has one red button (Apply); Load is now secondary.
+- Auto Level: the Guide tab, the per-tab hint line and the "Next —" coaching line are gone;
+  the line over the table now only shows what blocks Apply, in red. Tabs read Detect,
+  Generate, Rename, Views.
+
+- Ribbon: Bulk Rename and Bulk Delete moved into the one **Bulk** drop-down (Document panel),
+  with Parameter Edit, Purge, Renumber, Duplicate, View Template Apply and Workset Assign.
+  Link Manager moved from Labs to the Views panel.
+
+### Removed
+- **Toggle Links**: Link Manager's Visibility card does the same (show or hide the Revit
+  Links category, same view-template question).
+- Embedded Space Grotesk and JetBrains Mono fonts (the add-in and the installer use
+  Windows' own Segoe UI and Consolas). Unused theme keys: the window, dialog and
+  dockable-panel templates in Panels.xaml, `CardElevated`, `DialogShadow`,
+  `ElevationLevel*`, `CardBorderOnDark`, `TextBodyOnDark`, `TextH2/H3/CaptionOnDark`,
+  `AG.Shadow.*`, `AG.Brush.Shadow`, `AG.Font.Display`. `ToolFrame.Accent` (the coloured
+  block left of the title) and `ToolAccent`.
 
 ## Unreleased — C# add-in 3.0.0-alpha.1
 

@@ -295,7 +295,7 @@ public sealed partial class BbsGeneratorViewModel : ObservableObject
 
     /// <summary>Footer badge.</summary>
     [ObservableProperty]
-    private StatusMessage _status = StatusMessage.Info("Ready — configure settings, then load bars.");
+    private StatusMessage? _status;
 
     /// <summary>True while reading or exporting.</summary>
     [ObservableProperty]

@@ -98,17 +98,15 @@
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
                     <StackPanel Orientation="Horizontal">
-                        <RadioButton Content="1 · Detect" Style="{StaticResource TagRadio}" GroupName="AutoLevelTabs"
+                        <RadioButton Content="Detect" Style="{StaticResource TagRadio}" GroupName="AutoLevelTabs"
                                      IsChecked="{Binding IsDetectTab}" ToolTip="Read levels out of drawing text, a DXF, or pasted lines."/>
-                        <RadioButton Content="2 · Generate" Style="{StaticResource TagRadio}" GroupName="AutoLevelTabs"
+                        <RadioButton Content="Generate" Style="{StaticResource TagRadio}" GroupName="AutoLevelTabs"
                                      IsChecked="{Binding IsGenerateTab}" ToolTip="Add levels by count and storey height, named to match the model."/>
-                        <RadioButton Content="3 · Rename" Style="{StaticResource TagRadio}" GroupName="AutoLevelTabs"
+                        <RadioButton Content="Rename" Style="{StaticResource TagRadio}" GroupName="AutoLevelTabs"
                                      IsChecked="{Binding IsRenameTab}" ToolTip="Batch rename or renumber the levels you have ticked."/>
-                        <RadioButton Content="4 · Views" Style="{StaticResource TagRadio}" GroupName="AutoLevelTabs"
+                        <RadioButton Content="Views" Style="{StaticResource TagRadio}" GroupName="AutoLevelTabs"
                                      IsChecked="{Binding IsViewsTab}" ToolTip="Plan views for new levels, and the summary of what Apply will do."/>
                     </StackPanel>
-                    <RadioButton Grid.Column="1" Content="Guide" Style="{StaticResource TagRadio}" GroupName="AutoLevelTabs"
-                                 IsChecked="{Binding IsGuideTab}" ToolTip="What this tool does and how to drive it. Start here."/>
                 </Grid>
 
                 <Border Grid.Row="1" Style="{StaticResource CardBorder}" Margin="0,0,0,8">
@@ -117,7 +115,6 @@
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="*"/>
                         </Grid.RowDefinitions>
-                        <TextBlock Text="{Binding TabHint}" Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,0,0,8"/>
 
                         <!-- 1 · Detect -->
                         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto"
@@ -407,61 +404,6 @@
                             </ScrollViewer>
                         </Grid>
 
-                        <!-- Guide -->
-                        <ScrollViewer Tag="AllowScroll" Grid.Row="1" VerticalScrollBarVisibility="Auto"
-                                      Visibility="{Binding IsGuideTab, Converter={StaticResource BoolToVisibility}}">
-                            <StackPanel Margin="0,0,8,0">
-                                <TextBlock Text="The short version" Style="{StaticResource TextH4}" Margin="0,0,0,4"/>
-                                <TextBlock Style="{StaticResource TextBody}" TextWrapping="Wrap" Margin="0,0,0,10"
-                                           Text="Everything you do here is staged in the table first. The model is not touched until you press Apply changes, and that lands as a single undo step. Revit stays usable the whole time — go and look at a view, come back, the window is still here."/>
-                                <TextBlock Text="THE FOUR TABS, IN ORDER" Style="{StaticResource TextCaption}" Margin="0,0,0,4"/>
-                                <TextBlock Style="{StaticResource TextBody}" TextWrapping="Wrap" Margin="0,0,0,4"
-                                           Text="1 · Detect — open a section or elevation, pick &quot;Active view&quot;, press Scan for levels. Every &quot;FFL +3.500&quot; on the sheet becomes a row. A DXF or DWG on disk, or a CAD link's file, works too."/>
-                                <TextBlock Style="{StaticResource TextBody}" TextWrapping="Wrap" Margin="0,0,0,4"
-                                           Text="2 · Generate — no drawing to read? Say how many levels and how tall, and they are named to match what the model already calls its levels."/>
-                                <TextBlock Style="{StaticResource TextBody}" TextWrapping="Wrap" Margin="0,0,0,4"
-                                           Text="3 · Rename — tick rows in the table, then add a prefix, find-and-replace, or renumber from a template."/>
-                                <TextBlock Style="{StaticResource TextBody}" TextWrapping="Wrap" Margin="0,0,0,4"
-                                           Text="Re-space, on the Generate tab, works on the TICKED levels only. The lowest ticked one stays put and the rest are spaced evenly above it; anything you have not ticked does not move."/>
-                                <TextBlock Style="{StaticResource TextBody}" TextWrapping="Wrap" Margin="0,0,0,10"
-                                           Text="4 · Views — optionally give every new level its floor / ceiling / structural plan, then read the summary of what Apply will do."/>
-                                <TextBlock Text="NAMING TEMPLATES" Style="{StaticResource TextCaption}" Margin="0,0,0,4"/>
-                                <TextBlock Style="{StaticResource TextBody}" TextWrapping="Wrap" Margin="0,0,0,4"
-                                           Text="{}{n} 1 · {nn} 01 · {nnn} 001 · {ordinal} 1st · {ORDINAL} 1ST · {Word} First · {roman} I · {elev_m} 3.500 · {elev_mm} 3500"/>
-                                <TextBlock Style="{StaticResource TextBody}" TextWrapping="Wrap" Margin="0,0,0,10"
-                                           Text="{}Any index token takes an offset, for numbering that runs out of step: {n+1}, {nn-1}, {ORDINAL+2}. So &quot;{nn} {ORDINAL+1} FLOOR&quot; starting at 0 gives 00 1ST FLOOR, 01 2ND FLOOR, 02 3RD FLOOR."/>
-                                <TextBlock Text="WHAT THE DETECTOR READS" Style="{StaticResource TextCaption}" Margin="0,0,0,4"/>
-                                <TextBlock Style="{StaticResource TextCode}" Margin="0,0,0,10"
-                                           Text="FFL +3.500    LVL. +3500    TOS -1.200&#x0a;± 0.00        EL. 3.50 M    RL 100.500&#x0a;2ND FLOOR (+7.000)          TERRACE +14'-6&quot;"/>
-                                <TextBlock Text="THE TABLE" Style="{StaticResource TextCaption}" Margin="0,0,0,4"/>
-                                <TextBlock Style="{StaticResource TextBody}" TextWrapping="Wrap" Margin="0,0,0,4"
-                                           Text="Double-click Level name, Elevation or Δ below to edit it. An elevation takes any of 3500, 3.5 m, +3.500 or 11'-6&quot;."/>
-                                <TextBlock Style="{StaticResource TextBody}" TextWrapping="Wrap" Margin="0,0,0,4"
-                                           Text="Δ below is the storey height under that row, and editing it is not the same as editing an elevation: you are saying how tall that storey is, so the row moves and everything above moves with it, leaving every other storey exactly as tall as it was. A level at 7000 with 3000 above it, given a Δ of 4000, goes to 8000 and takes the 10000 up to 11000."/>
-                                <TextBlock Style="{StaticResource TextBody}" TextWrapping="Wrap" Margin="0,0,0,4"
-                                           Text="Tick rows with the checkbox column; Ctrl+click and Shift+click work as usual. The buttons above the table act on what is ticked."/>
-                                <TextBlock Style="{StaticResource TextBody}" TextWrapping="Wrap" Margin="0,0,0,4"
-                                           Text="State says what will happen: In model, New, Rename, Move, Delete. Confidence is how sure the detector was — green is safe, red wants a look."/>
-                                <TextBlock Style="{StaticResource TextBody}" TextWrapping="Wrap" Margin="0,0,0,10"
-                                           Text="Elements counts what is hosted on a level, so you know what a delete would take with it."/>
-                                <TextBlock Text="THE STACK DRAWING" Style="{StaticResource TextCaption}" Margin="0,0,0,4"/>
-                                <TextBlock Style="{StaticResource TextBody}" TextWrapping="Wrap" Margin="0,0,0,4"
-                                           Text="Click a level to select it. Drag it up or down to change its elevation, rounded to the Snap value — hold Shift for no rounding."/>
-                                <TextBlock Style="{StaticResource TextBody}" TextWrapping="Wrap" Margin="0,0,0,4"
-                                           Text="Double-click a level to rename it. Wheel zooms, Shift+wheel pans, dragging empty space pans, Fit shows everything."/>
-                                <TextBlock Style="{StaticResource TextBody}" TextWrapping="Wrap" Margin="0,0,0,10"
-                                           Text="Zoom in when levels sit on top of each other — names are hidden rather than overprinted, and the line under the drawing says how many."/>
-                                <TextBlock Text="UNDOING, AND KEEPING YOUR SETUP" Style="{StaticResource TextCaption}" Margin="0,0,0,4"/>
-                                <TextBlock Style="{StaticResource TextBody}" TextWrapping="Wrap" Margin="0,0,0,4"
-                                           Text="Undo and Redo above the table step through the changes staged here — Ctrl+Z and Ctrl+Y. This is the tool's own history; nothing has reached the model, and each button says what it is about to undo."/>
-                                <TextBlock Style="{StaticResource TextBody}" TextWrapping="Wrap" Margin="0,0,0,4"
-                                           Text="Revit's own undo still covers what Apply writes — one step for the whole batch."/>
-                                <TextBlock Style="{StaticResource TextBody}" TextWrapping="Wrap" Margin="0,0,0,10"
-                                           Text="Save as my defaults on the Views tab remembers every option on all four tabs for next time. Preferences only — view types are remembered by name, never by id, so they still make sense in the next project."/>
-                                <TextBlock Style="{StaticResource TextCaption}" TextWrapping="Wrap"
-                                           Text="Stuck? The line under the tabs always says what this tab is for, and the line above the table always says what to do next."/>
-                            </StackPanel>
-                        </ScrollViewer>
                     </Grid>
                 </Border>
 
@@ -485,7 +427,7 @@
                         <Button Content="Mark for delete" Style="{StaticResource ButtonDanger}" Command="{Binding MarkDeleteCommand}"
                                 ToolTip="Stage the ticked levels for deletion. It tells you first how many elements are hosted on them. Nothing is deleted until Apply."/>
                     </WrapPanel>
-                    <TextBlock Grid.Column="1" Text="{Binding GridHint}" Style="{StaticResource TextCaption}" TextWrapping="Wrap"
+                    <TextBlock Grid.Column="1" Text="{Binding GridHint}" Style="{StaticResource TextError}" TextWrapping="Wrap"
                                TextAlignment="Right" VerticalAlignment="Center" Margin="12,0,0,0"/>
                 </Grid>
 

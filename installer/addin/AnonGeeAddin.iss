@@ -74,7 +74,7 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0
 
-; Blockwork Soft look (AnonGee.UI tokens 1.1.1). Follows the Windows light/dark
+; Plain look (AnonGee.UI tokens 2.0.0). Follows the Windows light/dark
 ; setting like the add-in follows Revit's. Images come from make_wizard_images.py.
 ; includetitlebar: the style draws the title bar and border too, so there is no
 ; white Windows title bar or frame around the dark wizard.
@@ -88,7 +88,7 @@ WizardSmallImageFileDynamicDark=assets\small-dark.png
 ; The mark is transparent; fill its box with the header colour so no grey square shows.
 WizardSmallImageBackColor={#ThemeBackLight}
 WizardSmallImageBackColorDynamicDark={#ThemeBackDark}
-; Show the Welcome page: it carries the Blockwork Soft side panel.
+; Show the Welcome page: it carries the brand mark.
 DisableWelcomePage=no
 SetupIconFile=..\assets\anongee-setup.ico
 LicenseFile=..\legal\EULA.txt
@@ -113,15 +113,11 @@ CloseApplications=no
 RestartApplications=no
 
 [LangOptions]
-; Same type as the add-in (AnonGee.UI Typography.xaml): Segoe UI for body text
-; (13 DIP, about 10 pt), Space Grotesk for display headings. Space Grotesk is
-; not installed on Windows, so [Code] loads the copy shipped with Setup
-; privately (this process only) before the wizard is created; if that fails
-; Windows substitutes a system font.
+; Same type as the add-in (AnonGee.UI Typography.xaml): Segoe UI only.
 DialogFontName=Segoe UI
-DialogFontSize=10
-WelcomeFontName=Space Grotesk
-WelcomeFontSize=15
+DialogFontSize=9
+WelcomeFontName=Segoe UI Semibold
+WelcomeFontSize=14
 
 [Types]
 Name: "custom"; Description: "Choose Revit versions"; Flags: iscustom
@@ -132,6 +128,8 @@ Name: "r2026"; Description: "Revit 2026"; Types: custom
 Name: "r2027"; Description: "Revit 2027"; Types: custom
 
 [InstallDelete]
+; Fonts that setups before 3.1.0 shipped next to the uninstaller.
+Type: filesandordirs; Name: "{app}\fonts"
 ; Replace the add-in completely on every install so DLLs removed from a newer
 ; build never linger, and remove years the user deselected on an upgrade.
 Type: filesandordirs; Name: "{#AddinsRoot}\2025\AnonGee"
@@ -148,11 +146,6 @@ Source: "{#PayloadDir}\R2027\*"; DestDir: "{#AddinsRoot}\2027"; Components: r202
 Source: "..\assets\anongee-setup.ico"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\legal\EULA.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "THIRD_PARTY_NOTICES.txt"; DestDir: "{app}"; Flags: ignoreversion
-; Wizard font (SIL OFL 1.1), kept in {app} so the uninstaller can use it too.
-Source: "..\..\src\AnonGee.UI\Themes\Fonts\SpaceGrotesk-Regular.ttf"; DestDir: "{app}\fonts"; Flags: ignoreversion
-Source: "..\..\src\AnonGee.UI\Themes\Fonts\SpaceGrotesk-SemiBold.ttf"; DestDir: "{app}\fonts"; Flags: ignoreversion
-Source: "..\..\src\AnonGee.UI\Themes\Fonts\SpaceGrotesk-Bold.ttf"; DestDir: "{app}\fonts"; Flags: ignoreversion
-Source: "..\..\src\AnonGee.UI\Themes\Fonts\OFL.txt"; DestDir: "{app}\fonts"; Flags: ignoreversion
 
 [UninstallDelete]
 ; Files the add-in may create next to itself at run time. User settings and
@@ -287,47 +280,6 @@ begin
 end;
 
 { ---------------------------------------------------------------------------
-  Brand font: loaded privately (FR_PRIVATE), never installed into Windows
-  --------------------------------------------------------------------------- }
-
-const
-  FR_PRIVATE = $10;
-  FontFiles  = 'SpaceGrotesk-Regular.ttf,SpaceGrotesk-SemiBold.ttf,SpaceGrotesk-Bold.ttf';
-
-function AddFontResourceEx(FileName: String; Flags: Cardinal; Reserved: Cardinal): Integer;
-  external 'AddFontResourceExW@gdi32.dll stdcall';
-function RemoveFontResourceEx(FileName: String; Flags: Cardinal; Reserved: Cardinal): Integer;
-  external 'RemoveFontResourceExW@gdi32.dll stdcall';
-
-// Loads (or with Load = False unloads) every font file found in Dir. When
-// Extract is True the files are first unpacked from Setup into Dir (the temp folder).
-procedure UseBrandFonts(const Dir: String; const Load, Extract: Boolean);
-var
-  Names, Name: String;
-begin
-  Names := FontFiles;
-  while Names <> '' do
-  begin
-    Name := TakeToken(Names, ',');
-    try
-      if Extract then
-        ExtractTemporaryFile(Name);
-      if not FileExists(Dir + '\' + Name) then
-        Log('Font file missing: ' + Dir + '\' + Name)
-      else if Load then
-      begin
-        if AddFontResourceEx(Dir + '\' + Name, FR_PRIVATE, 0) = 0 then
-          Log('Could not load font ' + Name);
-      end
-      else
-        RemoveFontResourceEx(Dir + '\' + Name, FR_PRIVATE, 0);
-    except
-      Log('Font ' + Name + ': ' + GetExceptionMessage);
-    end;
-  end;
-end;
-
-{ ---------------------------------------------------------------------------
   Environment checks
   --------------------------------------------------------------------------- }
 
@@ -389,7 +341,6 @@ var
   Installed: String;
 begin
   Result := True;
-  UseBrandFonts(ExpandConstant('{tmp}'), True, True);
   Installed := InstalledVersion;
   Log('Installing ' + ThisVersion + '; installed version: ' + Installed);
 
@@ -414,12 +365,9 @@ end;
 procedure MarkYear(const Index: Integer; const Year: String; var Deselect: String);
 begin
   if IsRevitInstalled(Year) then
-    WizardForm.ComponentsList.ItemCaption[Index] := 'Revit ' + Year + '  (installed)'
-  else
-  begin
-    WizardForm.ComponentsList.ItemCaption[Index] := 'Revit ' + Year + '  (not found on this PC)';
-    Deselect := Deselect + ',!r' + Year;
-  end;
+    Exit;
+  WizardForm.ComponentsList.ItemCaption[Index] := 'Revit ' + Year + '  (not installed)';
+  Deselect := Deselect + ',!r' + Year;
 end;
 
 // The built-in style paints list and memo boxes near-black in dark mode; give
@@ -470,13 +418,5 @@ end;
 
 function InitializeUninstall: Boolean;
 begin
-  UseBrandFonts(ExpandConstant('{app}\fonts'), True, False);
   Result := WaitForRevitToClose('uninstall');
-end;
-
-procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
-begin
-  // Release the font files before Uninstall deletes the fonts folder.
-  if CurUninstallStep = usUninstall then
-    UseBrandFonts(ExpandConstant('{app}\fonts'), False, False);
 end;

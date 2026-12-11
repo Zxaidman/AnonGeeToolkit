@@ -32,7 +32,6 @@
                     <Expander Header="Parameter" Style="{StaticResource CardExpander}" IsExpanded="True"
                               Tag="{Binding Parameter}">
                         <StackPanel>
-                            <TextBlock Text="Parameter to edit (instance or type)" Style="{StaticResource TextCaption}" Margin="0,0,0,3"/>
                             <ComboBox Style="{StaticResource InputComboBox}" IsEditable="True" AutomationProperties.Name="Parameter"
                                       ItemsSource="{Binding Parameters}" Text="{Binding Parameter, UpdateSourceTrigger=LostFocus}"/>
                         </StackPanel>
@@ -70,7 +69,7 @@
                                     <RowDefinition Height="Auto"/>
                                     <RowDefinition Height="Auto"/>
                                 </Grid.RowDefinitions>
-                                <TextBlock Text="Value / text / find" Style="{StaticResource TextCaption}" Margin="0,0,0,3"/>
+                                <TextBlock Text="Value" Style="{StaticResource TextCaption}" Margin="0,0,0,3"/>
                                 <TextBlock Grid.Column="2" Text="Replace with" Style="{StaticResource TextCaption}" Margin="0,0,0,3"/>
                                 <TextBlock Grid.Column="4" Text="Copy from" Style="{StaticResource TextCaption}" Margin="0,0,0,3"/>
                                 <TextBox Grid.Row="1" Style="{StaticResource InputTextBox}" AutomationProperties.Name="Value"
@@ -84,14 +83,13 @@
                                 <TextBlock Grid.Row="2" Grid.Column="2" Text="+ Offset" Style="{StaticResource TextCaption}" Margin="0,8,0,3"/>
                                 <TextBlock Grid.Row="2" Grid.Column="4" Text="Decimals" Style="{StaticResource TextCaption}" Margin="0,8,0,3"/>
                                 <TextBox Grid.Row="3" Style="{StaticResource InputTextBox}" AutomationProperties.Name="Factor"
+                                         ToolTip="Works on the value as shown, in its own units: 3000 mm × 1.1 = 3300 mm"
                                          Text="{Binding Factor, UpdateSourceTrigger=PropertyChanged}"/>
                                 <TextBox Grid.Row="3" Grid.Column="2" Style="{StaticResource InputTextBox}" AutomationProperties.Name="Offset"
                                          Text="{Binding Offset, UpdateSourceTrigger=PropertyChanged}"/>
                                 <TextBox Grid.Row="3" Grid.Column="4" Style="{StaticResource InputTextBox}" AutomationProperties.Name="Decimals"
                                          Text="{Binding Decimals, UpdateSourceTrigger=PropertyChanged}"/>
                             </Grid>
-                            <TextBlock Text="Calculate works on the value as shown, in its own units: 3000 mm × 1.1 = 3300 mm."
-                                       Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,8,0,0"/>
                         </StackPanel>
                     </Expander>
                 </StackPanel>

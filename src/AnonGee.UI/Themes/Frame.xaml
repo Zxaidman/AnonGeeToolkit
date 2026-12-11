@@ -1,22 +1,21 @@
 <!--
-  The look of the shared window frame (AnonGee.UI.Controls.ToolFrame), Blockwork Soft 1.2.1.
+  The shared window frame (AnonGee.UI.Controls.ToolFrame), Plain 2.0.0.
 
     ┌───────────────────────────────────────────┐
-    │▌ Header              _ □ ✕   (slate bar)  │  the window's title bar, dark in both themes
-    │  Subtitle                                 │
-    ├───────────────────────────────────────────┤  busy bar (2 DIP, only while IsBusy)
-    │  content                       (surface)  │
-    ├───────────────────────────────────────────┤  1 DIP line
-    │  status badge              footer buttons │  raised grey
+    │ Header  context                   _ □ ✕   │  title bar = the window's own surface
+    ├───────────────────────────────────────────┤  1 DIP rule; busy bar (2 DIP) while IsBusy
+    │  content                                  │
+    ├───────────────────────────────────────────┤  1 DIP rule
+    │  status                     footer buttons│
     └───────────────────────────────────────────┘
 
-  The small block left of the header shows ToolFrame.Accent: red for tools that create
-  or change (Primary), danger red for tools that delete, silver for read-only tools.
+  Header is the tool's name. Subtitle is optional live context on the same line (a count,
+  the active model), never a tagline: a window that needs a sentence to explain itself
+  needs a better layout.
 
   THEME CONTRACT: tool windows reference only the frame and the named styles in
-  Controls.xaml / Typography.xaml (ButtonPrimary, InputTextBox, TextH3, ...). A new
-  design system ships its own dictionaries with the same keys and every tool follows.
-  See docs/dev/csharp-addin.md "Theme contract" and Themes/README.md.
+  Controls.xaml / Typography.xaml (ButtonPrimary, InputTextBox, TextH3, ...).
+  See Themes/README.md.
 -->
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -44,41 +43,42 @@
                     <DockPanel LastChildFill="True" Background="{TemplateBinding Background}">
                         <!-- Title bar. Inside a ToolWindow it is also the window caption: drag area,
                              double-click to maximise, and the window buttons on the right. -->
-                        <Border x:Name="PART_TitleBar" DockPanel.Dock="Top" Background="{StaticResource AG.Brush.TitleBar.Bg}" Padding="12,4,4,4">
+                        <Border x:Name="PART_TitleBar" DockPanel.Dock="Top" Background="{StaticResource AG.Brush.TitleBar.Bg}"
+                                BorderBrush="{StaticResource AG.Brush.Line.Default}" BorderThickness="{StaticResource AG.Border.Bottom}"
+                                MinHeight="32" Padding="12,0,0,0">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto"/>
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
-                                <Border x:Name="AccentBlock" Grid.Column="0" Width="4" CornerRadius="1.5"
-                                        Margin="0,2,10,2" VerticalAlignment="Stretch"
-                                        Background="{StaticResource AG.Brush.Accent.Default}"/>
-                                <StackPanel Grid.Column="1">
-                                    <TextBlock Text="{TemplateBinding Header}" Style="{StaticResource TextH2OnDark}" Margin="0"
-                                               TextTrimming="CharacterEllipsis"/>
-                                    <TextBlock x:Name="SubtitleText" Text="{TemplateBinding Subtitle}"
-                                               Style="{StaticResource TextCaptionOnDark}" Margin="0,2,0,0"
-                                               TextTrimming="CharacterEllipsis"/>
-                                </StackPanel>
-                                <StackPanel x:Name="CaptionButtons" Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Top"
-                                            Margin="12,-4,0,0" Visibility="Collapsed" WindowChrome.IsHitTestVisibleInChrome="True">
+                                <TextBlock Grid.Column="0" Text="{TemplateBinding Header}" Style="{StaticResource TextH2}" Margin="0"
+                                           Foreground="{StaticResource AG.Brush.TitleBar.Text}"
+                                           VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock x:Name="SubtitleText" Grid.Column="1" Text="{TemplateBinding Subtitle}"
+                                           Style="{StaticResource TextSmall}" Foreground="{StaticResource AG.Brush.TitleBar.Muted}"
+                                           Margin="10,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                <StackPanel x:Name="CaptionButtons" Grid.Column="2" Orientation="Horizontal"
+                                            Visibility="Collapsed" WindowChrome.IsHitTestVisibleInChrome="True">
                                     <Button x:Name="MinButton" Style="{StaticResource AG.CaptionButton}" ToolTip="Minimise"
                                             Command="{x:Static SystemCommands.MinimizeWindowCommand}" Visibility="Collapsed">
-                                        <Rectangle Width="10" Height="1.2" Fill="{StaticResource AG.Brush.TitleBar.Text}"/>
+                                        <Rectangle Width="10" Height="1" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
                                     </Button>
                                     <Button x:Name="MaxButton" Style="{StaticResource AG.CaptionButton}" ToolTip="Maximise"
                                             Command="{x:Static SystemCommands.MaximizeWindowCommand}" Visibility="Collapsed">
-                                        <Rectangle Width="10" Height="10" Stroke="{StaticResource AG.Brush.TitleBar.Text}" StrokeThickness="1.2"/>
+                                        <Rectangle Width="10" Height="10" StrokeThickness="1"
+                                                   Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
                                     </Button>
                                     <Button x:Name="RestoreButton" Style="{StaticResource AG.CaptionButton}" ToolTip="Restore"
                                             Command="{x:Static SystemCommands.RestoreWindowCommand}" Visibility="Collapsed">
-                                        <Path Width="11" Height="11" Stretch="None" Stroke="{StaticResource AG.Brush.TitleBar.Text}" StrokeThickness="1.2"
+                                        <Path Width="11" Height="11" Stretch="None" StrokeThickness="1"
+                                              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
                                               Data="M0.5,2.5 H8.5 V10.5 H0.5 Z M2.5,2.5 V0.5 H10.5 V8.5 H8.5"/>
                                     </Button>
                                     <Button Style="{StaticResource AG.CaptionCloseButton}" ToolTip="Close"
                                             Command="{x:Static SystemCommands.CloseWindowCommand}">
-                                        <Path Width="10" Height="10" Stretch="None" Stroke="{StaticResource AG.Brush.TitleBar.Text}" StrokeThickness="1.3"
+                                        <Path Width="10" Height="10" Stretch="None" StrokeThickness="1"
+                                              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
                                               Data="M0.5,0.5 L9.5,9.5 M9.5,0.5 L0.5,9.5"/>
                                     </Button>
                                 </StackPanel>
@@ -89,9 +89,9 @@
                                      BorderThickness="0" Background="Transparent"
                                      Foreground="{StaticResource AG.Brush.Focus.Ring}" Visibility="Collapsed"/>
                         <!-- Footer -->
-                        <Border DockPanel.Dock="Bottom" Background="{StaticResource AG.Brush.Bg.Raised}"
-                                BorderBrush="{StaticResource AG.Brush.Line.Default}" BorderThickness="0,1,0,0"
-                                Padding="16,10">
+                        <Border DockPanel.Dock="Bottom" Background="{TemplateBinding Background}"
+                                BorderBrush="{StaticResource AG.Brush.Line.Default}" BorderThickness="{StaticResource AG.Border.Top}"
+                                Padding="12,8">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
@@ -106,12 +106,6 @@
                         <ContentPresenter Margin="{TemplateBinding Padding}"/>
                     </DockPanel>
                     <ControlTemplate.Triggers>
-                        <Trigger Property="Accent" Value="Danger">
-                            <Setter TargetName="AccentBlock" Property="Background" Value="{StaticResource AG.Brush.Status.Danger}"/>
-                        </Trigger>
-                        <Trigger Property="Accent" Value="Neutral">
-                            <Setter TargetName="AccentBlock" Property="Background" Value="{StaticResource AG.Brush.Brand.Silver}"/>
-                        </Trigger>
                         <Trigger Property="Subtitle" Value="">
                             <Setter TargetName="SubtitleText" Property="Visibility" Value="Collapsed"/>
                         </Trigger>

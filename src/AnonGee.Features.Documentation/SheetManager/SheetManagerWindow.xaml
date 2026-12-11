@@ -60,24 +60,22 @@
 
                         <Expander Header="Options" Style="{StaticResource CardExpander}" IsExpanded="True">
                             <StackPanel>
-                                <TextBlock Text="Title block for rows without one" Style="{StaticResource TextCaption}" Margin="0,0,0,3"/>
+                                <TextBlock Text="Default title block" Style="{StaticResource TextCaption}" Margin="0,0,0,3"/>
                                 <ComboBox Style="{StaticResource InputComboBox}" ItemsSource="{Binding TitleBlocks}"
                                           SelectedItem="{Binding DefaultTitleBlock}" DisplayMemberPath="Name"
                                           AutomationProperties.Name="Default title block"/>
-                                <CheckBox Content="Update sheets that already exist" Style="{StaticResource InputCheckBox}" Margin="0,8,0,0"
+                                <CheckBox Content="Update existing sheets" Style="{StaticResource InputCheckBox}" Margin="0,8,0,0"
                                           IsChecked="{Binding UpdateExisting}"
                                           ToolTip="Off: only new sheet numbers are created; existing sheets are left alone"/>
-                                <CheckBox Content="Place the views in the Views column" Style="{StaticResource InputCheckBox}" Margin="0,6,0,0"
+                                <CheckBox Content="Place views" Style="{StaticResource InputCheckBox}" Margin="0,6,0,0"
                                           IsChecked="{Binding PlaceViews}"
                                           ToolTip="New views are laid out in rows inside the title block, in the order listed"/>
                             </StackPanel>
                         </Expander>
 
-                        <Expander Header="Start a sheet list" Style="{StaticResource CardExpander}" IsExpanded="True">
+                        <Expander Header="Sheet list" Style="{StaticResource CardExpander}" IsExpanded="True">
                             <StackPanel>
-                                <TextBlock Style="{StaticResource TextSmall}" TextWrapping="Wrap"
-                                           Text="Export this model's sheets with their title blocks, views and values. Edit or add rows in Excel, then open the file here."/>
-                                <Button Content="Export sheets..." Style="{StaticResource ButtonSecondary}" MinWidth="110" Margin="0,8,0,0"
+                                <Button Content="Export sheets..." Style="{StaticResource ButtonSecondary}" MinWidth="110"
                                         HorizontalAlignment="Left" Command="{Binding ExportCommand}"/>
                             </StackPanel>
                         </Expander>
@@ -194,8 +192,6 @@
                     <DockPanel Grid.Column="2">
                         <StackPanel DockPanel.Dock="Top" Margin="0,0,0,8">
                             <TextBlock Text="Sheets to align" Style="{StaticResource TextH3}" Margin="0,0,0,2"/>
-                            <TextBlock Style="{StaticResource TextCaption}" TextTrimming="CharacterEllipsis"
-                                       Text="Each sheet's viewport of the same view type (same scale and largest first) moves; nothing else changes."/>
                         </StackPanel>
                         <ctl:CheckListBox DataContext="{Binding Targets}" SearchHint="Search sheets..."/>
                     </DockPanel>

@@ -6,21 +6,8 @@ using AnonGee.UI.Windows;
 
 namespace AnonGee.UI.Controls;
 
-/// <summary>Which accent colour a tool window's header rule uses.</summary>
-public enum ToolAccent
-{
-    /// <summary>Brand accent: tools that create or change.</summary>
-    Primary,
-
-    /// <summary>Danger accent: tools that delete.</summary>
-    Danger,
-
-    /// <summary>Neutral accent: read-only tools (reports, checks).</summary>
-    Neutral,
-}
-
 /// <summary>
-/// The frame every AnonGee window shares: header, accent rule, content, and a footer with
+/// The frame every AnonGee window shares: header, content, and a footer with
 /// the status badge and the window's action buttons. Inside a <see cref="ToolWindow"/> the
 /// header is also the window's title bar: it is the drag area and carries the minimise,
 /// maximise and close buttons, in place of the white Windows title bar.
@@ -86,13 +73,12 @@ public class ToolFrame : ContentControl
     public static readonly DependencyProperty HeaderProperty =
         DependencyProperty.Register(nameof(Header), typeof(string), typeof(ToolFrame), new PropertyMetadata(string.Empty));
 
-    /// <summary>Optional second header line (what the tool does, or the active model).</summary>
+    /// <summary>
+    /// Optional live context shown after the header on the same line: a count or the
+    /// active model. Never a tagline or an explanation of the tool.
+    /// </summary>
     public static readonly DependencyProperty SubtitleProperty =
         DependencyProperty.Register(nameof(Subtitle), typeof(string), typeof(ToolFrame), new PropertyMetadata(string.Empty));
-
-    /// <summary>Accent colour of the header rule.</summary>
-    public static readonly DependencyProperty AccentProperty =
-        DependencyProperty.Register(nameof(Accent), typeof(ToolAccent), typeof(ToolFrame), new PropertyMetadata(ToolAccent.Primary));
 
     /// <summary>Message in the footer badge; null hides it.</summary>
     public static readonly DependencyProperty StatusProperty =
@@ -118,13 +104,6 @@ public class ToolFrame : ContentControl
     {
         get => (string)GetValue(SubtitleProperty);
         set => SetValue(SubtitleProperty, value);
-    }
-
-    /// <inheritdoc cref="AccentProperty"/>
-    public ToolAccent Accent
-    {
-        get => (ToolAccent)GetValue(AccentProperty);
-        set => SetValue(AccentProperty, value);
     }
 
     /// <inheritdoc cref="StatusProperty"/>

@@ -29,25 +29,22 @@
                 <StackPanel>
                     <Expander Header="Rules" Style="{StaticResource CardExpander}" IsExpanded="True">
                         <StackPanel>
-                            <TextBlock Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,0,0,8"
-                                       Text="Top to bottom, the first rule that matches a view wins. Category is the view type (Floor Plan, Section); leave the value empty to match every view."/>
                             <bulk:BulkRuleListView DataContext="{Binding Rules}"
                                                    TargetHeader="{Binding DataContext.TargetHeader, RelativeSource={RelativeSource AncestorType=win:ToolWindow}}"/>
                         </StackPanel>
                     </Expander>
-                    <Expander Header="When the view's template controls filters" Style="{StaticResource CardExpander}" IsExpanded="True"
+                    <Expander Header="Template controls filters" Style="{StaticResource CardExpander}" IsExpanded="True"
                               Margin="0,8,0,0" Visibility="{Binding IsFilters, Converter={StaticResource BoolToVisibility}}">
                         <StackPanel>
                             <WrapPanel>
-                                <RadioButton Content="Skip the view" Style="{StaticResource TagRadio}" GroupName="TemplateFix"
+                                <RadioButton Content="Skip" Style="{StaticResource TagRadio}" GroupName="TemplateFix"
                                              IsChecked="{Binding TemplateFix, Converter={StaticResource EnumToBool}, ConverterParameter=None}"/>
-                                <RadioButton Content="Let the template stop controlling filters" Style="{StaticResource TagRadio}" GroupName="TemplateFix"
+                                <RadioButton Content="Release in template" Style="{StaticResource TagRadio}" GroupName="TemplateFix"
+                                             ToolTip="Affects every view that uses the template"
                                              IsChecked="{Binding TemplateFix, Converter={StaticResource EnumToBool}, ConverterParameter=ReleaseSetting}"/>
-                                <RadioButton Content="Remove the template from the view" Style="{StaticResource TagRadio}" GroupName="TemplateFix"
+                                <RadioButton Content="Remove template" Style="{StaticResource TagRadio}" GroupName="TemplateFix"
                                              IsChecked="{Binding TemplateFix, Converter={StaticResource EnumToBool}, ConverterParameter=RemoveTemplate}"/>
                             </WrapPanel>
-                            <TextBlock Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,6,0,0"
-                                       Text="A filter added to such a view would not show. Releasing the setting affects every view that uses the template."/>
                         </StackPanel>
                     </Expander>
                 </StackPanel>

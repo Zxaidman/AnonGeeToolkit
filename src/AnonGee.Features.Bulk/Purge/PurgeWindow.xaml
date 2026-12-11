@@ -29,16 +29,11 @@
                 <StackPanel>
                     <Expander Header="Scan" Style="{StaticResource CardExpander}" IsExpanded="True">
                         <StackPanel>
-                            <CheckBox Content="Deep scan: also list what becomes unused once these are purged" IsChecked="{Binding DeepScan}"/>
-                            <TextBlock Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,6,0,0"
-                                       Text="The scan purges in a test step that is always undone, so it is slower but never changes the model. Nested items are deleted after the ones that free them."/>
+                            <CheckBox Content="Deep scan" IsChecked="{Binding DeepScan}"
+                                      ToolTip="Also list what becomes unused once these are purged. Runs in a test step that is always undone."/>
                             <Button Content="Scan again" Style="{StaticResource ButtonGhost}" HorizontalAlignment="Left" MinWidth="100"
                                     Margin="0,8,0,0" Command="{Binding LoadCommand}"/>
                         </StackPanel>
-                    </Expander>
-                    <Expander Header="Before you purge" Style="{StaticResource CardExpander}" IsExpanded="True" Margin="0,8,0,0">
-                        <TextBlock Style="{StaticResource TextCaption}" TextWrapping="Wrap"
-                                   Text="Nothing starts ticked. Each item is checked again just before it is deleted and skipped if something uses it by then. Views: lists views placed on no sheet (not the active view, not views with dependents); check them before purging. One Undo restores everything."/>
                     </Expander>
                 </StackPanel>
             </bulk:BulkWorkspace.Rules>

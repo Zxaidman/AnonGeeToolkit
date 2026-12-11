@@ -142,7 +142,7 @@ public sealed partial class ParameterCombineViewModel : ObservableObject
 
     /// <summary>The status line.</summary>
     [ObservableProperty]
-    private StatusMessage _status = StatusMessage.Info("Tick categories to load, then Load Elements.");
+    private StatusMessage? _status;
 
     /// <summary>A call to Revit is running.</summary>
     [ObservableProperty]
@@ -200,9 +200,7 @@ public sealed partial class ParameterCombineViewModel : ObservableObject
     {
         var names = await _repository.CategoriesAsync(Scope).ConfigureAwait(true);
         Categories.Reset(names.Select(n => new SelectableItem<string>(n, n)), keepOrder: true);
-        Status = names.Count == 0
-            ? StatusMessage.Error("No model categories found in this scope.")
-            : StatusMessage.Info("Tick categories to load, then Load Elements.");
+        Status = names.Count == 0 ? StatusMessage.Error("No model categories found in this scope.") : null;
     });
 
     /// <summary>Loads the ticked categories' elements.</summary>

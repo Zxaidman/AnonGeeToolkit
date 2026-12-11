@@ -10,7 +10,7 @@ files under Resources/Icons/<ToolKey>/:
 Usage (from the repo root):
 
     python tools/icons/make_ribbon_icons.py src/AnonGee.Features.Essentials \\
-        ToggleRevitLinks BulkDelete BulkRename ...
+        LinkManager BulkDelete BulkRename ...
 
 A tool key also matches its children: "Tool" includes "Tool.Child".
 Requires Pillow (pip install pillow). Re-run after changing a master; commit the output.

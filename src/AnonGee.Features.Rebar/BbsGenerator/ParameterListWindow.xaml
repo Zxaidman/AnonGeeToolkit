@@ -9,7 +9,7 @@
                 mc:Ignorable="d"
                 d:DataContext="{d:DesignInstance Type=local:ParameterListViewModel}"
                 Title="{Binding Title}">
-    <ctl:ToolFrame Header="{Binding Title}" Subtitle="The first name a bar has a value for is used" Accent="Neutral">
+    <ctl:ToolFrame Header="{Binding Title}">
         <ctl:ToolFrame.Footer>
             <StackPanel Orientation="Horizontal">
                 <Button Content="Cancel" Style="{StaticResource ButtonGhost}" MinWidth="80" IsCancel="True"/>
@@ -29,7 +29,7 @@
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
 
-            <TextBlock Grid.Row="0" Grid.ColumnSpan="2" Text="Add a parameter from the model, or type its name" Style="{StaticResource TextH3}" Margin="0,0,0,6"/>
+            <TextBlock Grid.Row="0" Grid.ColumnSpan="2" Text="Add parameter" Style="{StaticResource TextH3}" Margin="0,0,0,6"/>
             <ComboBox Grid.Row="1" Grid.Column="0" Style="{StaticResource InputComboBox}" Margin="0,0,8,6"
                       ItemsSource="{Binding Available}" SelectedItem="{Binding SelectedAvailable}"/>
             <Button Grid.Row="1" Grid.Column="1" Content="Add" Style="{StaticResource ButtonSecondary}" MinWidth="70" Margin="0,0,0,6"
@@ -39,14 +39,13 @@
             <Button Grid.Row="2" Grid.Column="1" Content="Add" Style="{StaticResource ButtonSecondary}" MinWidth="70" Margin="0,0,0,10"
                     Command="{Binding AddTypedCommand}"/>
 
-            <ListBox Grid.Row="3" Grid.Column="0" Style="{StaticResource InputListBox}" Margin="0,0,8,0"
+            <ListBox Grid.Row="3" Grid.Column="0" Style="{StaticResource InputListBox}" Margin="0,0,8,0" ToolTip="Priority: top to bottom"
                      ItemsSource="{Binding Items}" SelectedItem="{Binding SelectedItem}"/>
             <StackPanel Grid.Row="3" Grid.Column="1">
                 <Button Content="Up" Style="{StaticResource ButtonSecondary}" MinWidth="70" Command="{Binding MoveUpCommand}" ToolTip="Higher priority"/>
                 <Button Content="Down" Style="{StaticResource ButtonSecondary}" MinWidth="70" Margin="0,6,0,0" Command="{Binding MoveDownCommand}" ToolTip="Lower priority"/>
                 <Button Content="Remove" Style="{StaticResource ButtonDanger}" MinWidth="70" Margin="0,6,0,0" Command="{Binding RemoveCommand}"/>
             </StackPanel>
-            <TextBlock Grid.Row="4" Grid.ColumnSpan="2" Text="Priority: top to bottom" Style="{StaticResource TextCaption}" Margin="0,6,0,0"/>
-        </Grid>
+                    </Grid>
     </ctl:ToolFrame>
 </win:ToolWindow>

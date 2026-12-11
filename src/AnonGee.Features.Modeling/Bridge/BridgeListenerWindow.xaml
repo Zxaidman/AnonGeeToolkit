@@ -10,8 +10,8 @@
                 d:DataContext="{d:DesignInstance Type=local:BridgeListenerViewModel}"
                 Title="Bridge Listener">
     <!-- Layout and colours come from the shared ToolFrame and named styles only. -->
-    <ctl:ToolFrame Header="Bridge Listener" Subtitle="Excel jobs, run on Revit's thread"
-                   Accent="Primary" Status="{Binding Status}">
+    <ctl:ToolFrame Header="Bridge Listener"
+                   Status="{Binding Status}">
         <ctl:ToolFrame.Footer>
             <DockPanel LastChildFill="True">
                 <Button DockPanel.Dock="Right" Content="Close" Style="{StaticResource ButtonGhost}" MinWidth="80" Margin="12,0,0,0"

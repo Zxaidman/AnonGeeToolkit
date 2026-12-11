@@ -13,7 +13,7 @@
     <win:ToolWindow.Resources>
         <conv:InverseBoolConverter x:Key="Inverse"/>
     </win:ToolWindow.Resources>
-    <ctl:ToolFrame Header="Export Schedule" Subtitle="Schedules to one Excel workbook (.xlsx)"
+    <ctl:ToolFrame Header="Export Schedule"
                    Status="{Binding Status}" IsBusy="{Binding IsBusy}">
         <ctl:ToolFrame.Footer>
             <StackPanel Orientation="Horizontal">

@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
 """Generate the AnonGee WPF colour palettes from one token table.
 
-The design system is **Blockwork Soft** (tokens 1.2.1). Every colour in the C#
+The design system is **Plain** (tokens 2.0.0): flat, one weight of border, one
+font, one size of control, in the spirit of Revit's own dialogs. Every colour in the C#
 add-in comes from :data:`TOKENS` below. This script writes two dictionaries
 with exactly the same keys, one per theme variant:
 
@@ -32,45 +33,52 @@ import os
 import sys
 from typing import Callable, Dict, List, Tuple, Union
 
-TOKENS_VERSION = "1.2.1"
-SYSTEM_NAME = "Blockwork Soft"
+TOKENS_VERSION = "2.0.0"
+SYSTEM_NAME = "Plain"
 
 _ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 THEMES_DIR = os.path.join(_ROOT, "src", "AnonGee.UI", "Themes")
 VARIANTS = ("Light", "Dark")
 
 # ─────────────────────────────────────────────────────────────────────────────
-# 1. Semantic tokens: (light, dark). Same values as the published Blockwork Soft
-#    page. Names map to XAML keys as  bg.surface -> AG.Color.Bg.Surface.
+# 1. Semantic tokens: (light, dark). Names map to XAML keys as
+#    bg.surface -> AG.Color.Bg.Surface.
+#
+#    Light is neutral white and grey. Dark is Revit's blue-grey (approved by
+#    Akshad 2026-12-10). Colour has three jobs only:
+#      accent  red, the ONE main action of a window (ButtonPrimary)
+#      select  blue, what is selected or checked (rows, tabs, check boxes, chips)
+#      focus   blue, keyboard focus; never the same as the error red
 # ─────────────────────────────────────────────────────────────────────────────
 TOKENS: Dict[str, Tuple[str, str]] = {
-    "bg.canvas":      ("#ECEEF1", "#323A46"),
+    "bg.canvas":      ("#F3F3F3", "#323A46"),
     "bg.surface":     ("#FFFFFF", "#3B4453"),
-    "bg.raised":      ("#F6F7F9", "#434D5D"),
-    "bg.sunken":      ("#F1F3F5", "#353D4B"),
-    "line.default":   ("#C4C9D1", "#58637A"),
-    "line.strong":    ("#383E46", "#97A2B4"),
-    "text.primary":   ("#1F2329", "#F1F3F6"),
-    "text.secondary": ("#555D68", "#CBD2DC"),
-    "text.disabled":  ("#9AA1AB", "#8790A0"),
+    "bg.raised":      ("#F7F7F7", "#424B5A"),
+    "bg.sunken":      ("#F0F0F0", "#363E4B"),
+    "line.default":   ("#DCDCDC", "#4F596B"),
+    "line.strong":    ("#878787", "#949FB1"),
+    "text.primary":   ("#1F1F1F", "#F1F3F6"),
+    "text.secondary": ("#5C5C5C", "#C5CCD6"),
+    "text.disabled":  ("#A3A3A3", "#828B9B"),
     "accent.default": ("#C8372D", "#F27A70"),
     "accent.hover":   ("#AE2F26", "#F58E85"),
     "accent.pressed": ("#93271F", "#EE6D62"),
     "accent.on":      ("#FFFFFF", "#1E232B"),
     "accent.subtle":  ("#FBEAE8", "#55414A"),
-    "select.bg":      ("#E3E8EF", "#485369"),
-    "focus.ring":     ("#2F6FDE", "#8DB3F7"),
-    "status.success": ("#1F7A4A", "#8CE8B4"),
+    "select.bg":      ("#E5EFFA", "#44536B"),
+    "select.mark":    ("#1A66C2", "#8DB3F7"),
+    "focus.ring":     ("#2F6FDE", "#9DBEF8"),
+    "status.success": ("#1E7A3C", "#8CE8B4"),
     "status.warning": ("#8A5A00", "#F6D28A"),
     "status.danger":  ("#B3261E", "#FFC2BC"),
-    "status.info":    ("#2F5FB8", "#B7CEF8"),
+    "status.info":    ("#1A66C2", "#B7CEF8"),
     "brand.red":      ("#E02020", "#E02020"),
     "brand.charcoal": ("#141414", "#141414"),
     "brand.silver":   ("#C0C8D8", "#C0C8D8"),
-    # Blockwork Soft extras: the slate title bar is dark in both themes.
-    "titleBar.bg":    ("#2F343C", "#2B323D"),
-    "titleBar.text":  ("#F2F3F5", "#F2F3F5"),
-    "titleBar.muted": ("#C9CED6", "#C9CED6"),
+    # The title bar is the window's own surface: no coloured band.
+    "titleBar.bg":    ("#FFFFFF", "#3B4453"),
+    "titleBar.text":  ("#1F1F1F", "#F1F3F6"),
+    "titleBar.muted": ("#5C5C5C", "#C5CCD6"),
 }
 
 
@@ -127,8 +135,6 @@ def _subtle(status: str) -> Callable[[Dict[str, str]], str]:
 # 2. Extra AG.* tokens derived from the semantic ones.
 # ─────────────────────────────────────────────────────────────────────────────
 DERIVED: Dict[str, Value] = {
-    # Hard offset shadow: line.strong at 45%, as on the design page.
-    "shadow":                lambda t: alpha(t["line.strong"], 0.45),
     "row.hover":             lambda t: mix(t["select.bg"], t["bg.surface"], 0.5),
     "status.success.subtle": _subtle("status.success"),
     "status.warning.subtle": _subtle("status.warning"),
@@ -195,18 +201,18 @@ LEGACY_BRUSHES: List[Tuple[str, Value]] = [
     ("BrushVividRedHover",     "accent.hover"),
     ("BrushVividRedPressed",   "accent.pressed"),
     ("BrushErrorRedHover",     "status.danger.hover"),
-    ("BrushSecondaryHover",    "bg.raised"),
+    ("BrushSecondaryHover",    "bg.sunken"),
     ("BrushGhostHover",        "bg.sunken"),
     # Disabled
     ("BrushDisabledBackground", "bg.sunken"),
     ("BrushDisabledForeground", "text.disabled"),
-    # Buttons. Blockwork Soft: secondary and neutral are outlined graphite
-    # blocks, danger is outlined red; only the primary action is filled.
+    # Buttons: only the primary action is filled. Secondary and neutral are the
+    # same plain outline; danger is outlined red.
     ("BrushPrimaryForeground",   "accent.on"),
     ("BrushSecondaryBackground", "bg.surface"),
     ("BrushSecondaryBorder",     "line.strong"),
     ("BrushSecondaryForeground", "text.primary"),
-    ("BrushNeutralBackground",   "bg.raised"),
+    ("BrushNeutralBackground",   "bg.surface"),
     ("BrushNeutralForeground",   "text.primary"),
     ("BrushNeutralBorder",       "line.strong"),
     ("BrushDangerForeground",    "status.danger"),
@@ -225,8 +231,8 @@ LEGACY_BRUSHES: List[Tuple[str, Value]] = [
     ("BrushErrorBadgeText",         "status.danger"),
     ("BrushInfoBadgeBackground",    "status.info.subtle"),
     ("BrushInfoBadgeText",          "status.info"),
-    ("BrushBetaBadgeBackground",    "titleBar.bg"),
-    ("BrushBetaBadgeText",          "titleBar.text"),
+    ("BrushBetaBadgeBackground",    "bg.sunken"),
+    ("BrushBetaBadgeText",          "text.primary"),
     ("BrushActiveBadgeBackground",  "accent.default"),
     ("BrushActiveBadgeText",        "accent.on"),
     # Tables
@@ -234,7 +240,7 @@ LEGACY_BRUSHES: List[Tuple[str, Value]] = [
     ("BrushTableHeaderText",        "text.primary"),
     ("BrushTableRowHover",          "row.hover"),
     ("BrushTableRowSelected",       "select.bg"),
-    ("BrushTableRowSelectedBorder", "accent.default"),
+    ("BrushTableRowSelectedBorder", "select.mark"),
     # Dockable pane
     ("BrushDarkCanvas",          "ColorDarkCanvas"),
     ("BrushDarkSurface",         "ColorDarkSurface"),

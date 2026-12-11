@@ -15,12 +15,6 @@
     <PackageReference Include="CommunityToolkit.Mvvm" />
   </ItemGroup>
   <ItemGroup>
-    <!-- Blockwork Soft fonts (SIL OFL 1.1, see Themes/Fonts/OFL.txt), embedded so
-         nothing has to be installed. Referenced from Themes/Typography.xaml. -->
-    <Resource Include="Themes\Fonts\*.ttf" />
-    <None Include="Themes\Fonts\OFL.txt" Pack="false" />
-  </ItemGroup>
-  <ItemGroup>
     <ProjectReference Include="..\AnonGee.Core\AnonGee.Core.csproj" />
   </ItemGroup>
 </Project>

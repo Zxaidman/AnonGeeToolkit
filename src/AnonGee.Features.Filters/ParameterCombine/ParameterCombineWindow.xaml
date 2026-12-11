@@ -13,11 +13,11 @@
     <win:ToolWindow.Resources>
         <conv:BoolToVisibilityConverter x:Key="BoolToVisibility"/>
     </win:ToolWindow.Resources>
-    <ctl:ToolFrame Header="{Binding Title}" Subtitle="Batch Processor" Status="{Binding Status}" IsBusy="{Binding IsBusy}">
+    <ctl:ToolFrame Header="{Binding Title}" Status="{Binding Status}" IsBusy="{Binding IsBusy}">
         <ctl:ToolFrame.Footer>
             <StackPanel Orientation="Horizontal">
                 <Button Content="Close" Style="{StaticResource ButtonGhost}" MinWidth="80" Click="OnCloseClick" IsCancel="True"/>
-                <Button Content="Apply Changes to Checked Elements" Style="{StaticResource ButtonPrimary}" Margin="8,0,0,0" Padding="16,0"
+                <Button Content="Apply" Style="{StaticResource ButtonPrimary}" Margin="8,0,0,0" Padding="16,0"
                         Command="{Binding ApplyCommand}" ToolTip="Write the preview into the target parameter of every ticked row, in one transaction"/>
             </StackPanel>
         </ctl:ToolFrame.Footer>
@@ -29,17 +29,16 @@
             </Grid.ColumnDefinitions>
 
             <!-- Choose Elements: what the Python picker dialog asked before the main window. -->
-            <GroupBox Grid.Column="0" Header="Choose Elements" Style="{StaticResource SectionGroup}">
+            <GroupBox Grid.Column="0" Header="Elements" Style="{StaticResource SectionGroup}">
                 <DockPanel>
                     <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
-                        <RadioButton Content="Active View" Style="{StaticResource TagRadio}" GroupName="CombineScope" IsChecked="{Binding IsActiveView}"/>
-                        <RadioButton Content="Whole Model" Style="{StaticResource TagRadio}" GroupName="CombineScope" IsChecked="{Binding IsWholeModel}"/>
+                        <RadioButton Content="Active view" Style="{StaticResource TagRadio}" GroupName="CombineScope" IsChecked="{Binding IsActiveView}"/>
+                        <RadioButton Content="Whole model" Style="{StaticResource TagRadio}" GroupName="CombineScope" IsChecked="{Binding IsWholeModel}"/>
                     </StackPanel>
                     <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
-                        <Button Content="Load Elements" Style="{StaticResource ButtonPrimary}" Command="{Binding LoadElementsCommand}"
+                        <Button Content="Load" Style="{StaticResource ButtonSecondary}" Command="{Binding LoadElementsCommand}"
                                 ToolTip="Load every element of the ticked categories in the scope"/>
-                        <TextBlock Text="Or pick elements directly in the active view." Style="{StaticResource TextCaption}" Margin="0,10,0,4" TextWrapping="Wrap"/>
-                        <Button Content="Select in View" Style="{StaticResource ButtonSecondary}" Command="{Binding PickInViewCommand}"
+                        <Button Content="Pick in view" Style="{StaticResource ButtonSecondary}" Margin="0,6,0,0" Command="{Binding PickInViewCommand}"
                                 ToolTip="Pick elements in the Revit view, then click Finish"/>
                     </StackPanel>
                     <ctl:CheckListBox DataContext="{Binding Categories}" SearchHint="Search categories..."/>
@@ -47,7 +46,7 @@
             </GroupBox>
 
             <DockPanel Grid.Column="2">
-                <Expander DockPanel.Dock="Top" Header="1. Target Parameter" Style="{StaticResource CardExpander}">
+                <Expander DockPanel.Dock="Top" Header="Target parameter" Style="{StaticResource CardExpander}">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
@@ -61,11 +60,11 @@
                     </Grid>
                 </Expander>
 
-                <Expander DockPanel.Dock="Top" Header="2. Operation" Style="{StaticResource CardExpander}" Margin="0,8,0,0">
+                <Expander DockPanel.Dock="Top" Header="Operation" Style="{StaticResource CardExpander}" Margin="0,8,0,0">
                     <StackPanel>
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                             <RadioButton Content="Formula" Style="{StaticResource TagRadio}" GroupName="CombineMode" IsChecked="{Binding IsFormula}"/>
-                            <RadioButton Content="Find &amp; Replace" Style="{StaticResource TagRadio}" GroupName="CombineMode" IsChecked="{Binding IsFindReplace}"/>
+                            <RadioButton Content="Find and replace" Style="{StaticResource TagRadio}" GroupName="CombineMode" IsChecked="{Binding IsFindReplace}"/>
                             <RadioButton Content="Prefix / Suffix" Style="{StaticResource TagRadio}" GroupName="CombineMode" IsChecked="{Binding IsAffix}"/>
                             <RadioButton Content="Sequence" Style="{StaticResource TagRadio}" GroupName="CombineMode" IsChecked="{Binding IsSequence}"/>
                         </StackPanel>
@@ -78,7 +77,7 @@
                                     <RowDefinition Height="Auto"/>
                                     <RowDefinition Height="Auto"/>
                                 </Grid.RowDefinitions>
-                                <CheckBox Grid.Row="0" Content="Evaluate Math Formulas" Style="{StaticResource InputCheckBox}" IsChecked="{Binding EvaluateMath}" Margin="0,0,0,6"
+                                <CheckBox Grid.Row="0" Content="Evaluate maths" Style="{StaticResource InputCheckBox}" IsChecked="{Binding EvaluateMath}" Margin="0,0,0,6"
                                           ToolTip="Work out the maths between quoted text: {Width} * 2 &quot; mm&quot;"/>
                                 <TextBox x:Name="FormulaBox" Grid.Row="1" Style="{StaticResource InputTextBox}" Height="48" AcceptsReturn="False" TextWrapping="Wrap"
                                          VerticalContentAlignment="Top" Text="{Binding Formula, UpdateSourceTrigger=PropertyChanged}"
@@ -136,11 +135,11 @@
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
                                 <StackPanel Grid.Column="0">
-                                    <TextBlock Text="Start Value (e.g., Door-01):" Style="{StaticResource TextCaption}"/>
+                                    <TextBlock Text="Start value" Style="{StaticResource TextCaption}"/>
                                     <TextBox Style="{StaticResource InputTextBox}" Text="{Binding SequenceStart, UpdateSourceTrigger=PropertyChanged}"/>
                                 </StackPanel>
                                 <StackPanel Grid.Column="2">
-                                    <TextBlock Text="Numeric Step Increment:" Style="{StaticResource TextCaption}"/>
+                                    <TextBlock Text="Step" Style="{StaticResource TextCaption}"/>
                                     <TextBox Style="{StaticResource InputTextBox}" Text="{Binding SequenceStep, UpdateSourceTrigger=PropertyChanged}"/>
                                 </StackPanel>
                             </Grid>
@@ -148,12 +147,12 @@
                     </StackPanel>
                 </Expander>
 
-                <GroupBox Header="3. Real-Time Result Preview" Style="{StaticResource SectionGroup}" Margin="0,8,0,0">
+                <GroupBox Header="Preview" Style="{StaticResource SectionGroup}" Margin="0,8,0,0">
                     <DockPanel>
                         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
                             <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
-                                <Button Content="Select All" Style="{StaticResource ButtonSecondary}" MinWidth="90" Command="{Binding SelectAllCommand}"/>
-                                <Button Content="Select None" Style="{StaticResource ButtonSecondary}" MinWidth="100" Margin="8,0,0,0" Command="{Binding SelectNoneCommand}"/>
+                                <Button Content="All" Style="{StaticResource ButtonSecondary}" MinWidth="90" Command="{Binding SelectAllCommand}"/>
+                                <Button Content="None" Style="{StaticResource ButtonSecondary}" MinWidth="100" Margin="8,0,0,0" Command="{Binding SelectNoneCommand}"/>
                             </StackPanel>
                             <TextBox Style="{StaticResource InputTextBox}" Width="240" HorizontalAlignment="Right"
                                      Text="{Binding GridFilter, UpdateSourceTrigger=PropertyChanged}" ToolTip="Filter results by ID, family or type"/>
@@ -173,7 +172,7 @@
                                 <DataGridTextColumn Header="ID" Binding="{Binding Id}" IsReadOnly="True" Width="90"/>
                                 <DataGridTextColumn Header="Family" Binding="{Binding Family}" IsReadOnly="True" Width="*"/>
                                 <DataGridTextColumn Header="Type" Binding="{Binding Type}" IsReadOnly="True" Width="*"/>
-                                <DataGridTemplateColumn Header="Preview Result (To Be Applied)" Width="2*">
+                                <DataGridTemplateColumn Header="Result" Width="2*">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
                                             <Grid>

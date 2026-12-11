@@ -19,7 +19,7 @@
         <conv:InverseBoolConverter x:Key="Inverse"/>
         <conv:EmptyToVisibleConverter x:Key="EmptyToCollapsed" Invert="True"/>
     </win:ToolWindow.Resources>
-    <ctl:ToolFrame Header="Parameter Sync" Subtitle="Parameters to Excel and back, with a preview before anything is written"
+    <ctl:ToolFrame Header="Parameter Sync"
                    Status="{Binding Status}" IsBusy="{Binding IsBusy}">
         <ctl:ToolFrame.Footer>
             <StackPanel Orientation="Horizontal">
@@ -53,7 +53,7 @@
                 <Button DockPanel.Dock="Bottom" Content="Export to Excel..." Style="{StaticResource ButtonSecondary}" MinWidth="140"
                         HorizontalAlignment="Left" Margin="0,10,0,0" Command="{Binding ExportCommand}"
                         ToolTip="Choose where to save; the workbook opens when it is written"/>
-                <TextBlock DockPanel.Dock="Top" Text="Parameters (Type = shared by every element of a type)" Style="{StaticResource TextCaption}"
+                <TextBlock DockPanel.Dock="Top" Text="Parameters" Style="{StaticResource TextCaption}"
                            Margin="0,0,0,4" TextTrimming="CharacterEllipsis"/>
                 <ctl:CheckListBox DataContext="{Binding Parameters}" SearchHint="Search parameters..."/>
             </DockPanel>
