@@ -26,7 +26,7 @@ src/
   AnonGee.Features.Essentials/   Essential panel: bulk tools, links, joins, columns, dims, schedules
   AnonGee.Features.Rebar/        Copy Rebar Visibility, Obscured Rebar, BBS Generator
   AnonGee.Features.Structural/   Round Element Distance, Draw Floor, Convert Floor, AutoLevel
-  AnonGee.Features.Filters/      One/Multi Filter Parameter, Parameter Combine, Filter View Manager
+  AnonGee.Features.Filters/      Filter View Manager
   AnonGee.Features.Modeling/     BIM Generation, FramewinToBIM, RC Automation, Excel bridge,
                                  Extract Template (one project: they share element builders)
   AnonGee.Features.Bulk/         Bulk Parameter Edit, Purge, Renumber, Duplicate, View Template
@@ -195,7 +195,7 @@ statically on any OS; `tests/AnonGee.UI.Tests` loads every style and window on W
    from `bundle.yaml`), and place it in `RibbonLayout.cs`. The tab's panels run in work
    order: **Model** (Auto Level, BIM Generation split), **Structure** (Floors and Rebar
    Visibility splits; Rotate Column, Round Element Distance, Joins pulldown), **Views**
-   (Filter Parameter split; Parameter Combine, Link Manager), **Document** (AutoDIM, Export
+   (Link Manager), **Document** (AutoDIM, Export
    Schedule, the Bulk pulldown with Rename, Delete and the other Bulk tools) and **Labs** (tools
    still in development: Filter View Manager, RC Automation, BBS Generator, Extract Template,
    Excel Bridge pulldown, Section and Callout Box, and the rest). One task, one tool: before
@@ -221,7 +221,7 @@ statically on any OS; `tests/AnonGee.UI.Tests` loads every style and window on W
 | Essential › Rebar › Copy Rebar Visibility, Obscured Rebar | `CopyRebarVisibilityCommand`, `ObscuredRebarCommand` | 3.0.0-alpha.2 |
 | Essential › StrucBIM › Convert Floor, Draw Floor, Round Element Distance | `ConvertFloorCommand`, `DrawFloorCommand`, `RoundElementDistCommand` | 3.0.0-alpha.2 |
 | Essential › AutoLevel (now also DWG) | `AutoLevelCommand` | 3.0.0-alpha.2 |
-| Advance › One / Multi Filter Parameter, Parameter Combine | `OneFilterParameterCommand`, `MultiFilterParameterCommand`, `ParameterCombineCommand` | 3.0.0-alpha.2 |
+| Advance › One / Multi Filter Parameter, Parameter Combine | `ParameterEditCommand` (Document › Bulk › Parameter Edit; the three merged into it in 3.1.0) | 3.0.0-alpha.2 |
 | Dev › Filter View Manager (+ dockable rule pane) | `FilterViewManagerCommand` | 3.0.0-alpha.2 |
 | Dev › BBS Generator, Extract Template, RC Automation | `BbsGeneratorCommand`, `ExtractTemplateCommand`, `RcAutomationCommand` | 3.0.0-alpha.2 |
 | Core › BIM Generation, FramewinToBIM (one shared INP parser and builder) | `BimGenerationCommand`, `FramewinToBimCommand` | 3.0.0-alpha.2 |

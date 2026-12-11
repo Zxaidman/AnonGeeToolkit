@@ -8,31 +8,14 @@ using CommunityToolkit.Mvvm.Input;
 namespace AnonGee.UI.Bulk;
 
 /// <summary>One editable rule row: "when Field Operator Value, assign Target".</summary>
-public sealed partial class BulkRuleRow : ObservableObject
+public sealed partial class BulkRuleRow : BulkConditionRow
 {
-    /// <summary>Name, Category, Level, or a parameter name.</summary>
-    [ObservableProperty]
-    private string _field = ElementFacts.CategoryField;
-
-    /// <summary>How to compare.</summary>
-    [ObservableProperty]
-    private ConditionOperator _operator = ConditionOperator.Equals;
-
-    /// <summary>What to compare with.</summary>
-    [ObservableProperty]
-    private string _value = string.Empty;
-
     /// <summary>What matching elements get, by name.</summary>
     [ObservableProperty]
     private string _target = string.Empty;
 
     /// <summary>True when the row has no condition: it matches every element (a catch-all, put it last).</summary>
-    public bool IsCatchAll => string.IsNullOrWhiteSpace(Field)
-        || (Operator is not (ConditionOperator.HasValue or ConditionOperator.IsEmpty) && string.IsNullOrWhiteSpace(Value));
-
-    /// <summary>The condition, or none for a catch-all row.</summary>
-    public IReadOnlyList<ElementCondition> Conditions =>
-        IsCatchAll ? [] : [new ElementCondition(Field.Trim(), Operator, Value)];
+    public bool IsCatchAll => IsBlank;
 }
 
 /// <summary>
@@ -69,11 +52,7 @@ public sealed partial class BulkRuleList : ObservableObject
     public IReadOnlyCollection<string> ParameterFields(IReadOnlySet<string> builtIn)
     {
         ArgumentNullException.ThrowIfNull(builtIn);
-        return Rows.Where(r => !r.IsCatchAll)
-            .Select(r => r.Field.Trim())
-            .Where(f => f.Length > 0 && !builtIn.Contains(f))
-            .Distinct(StringComparer.OrdinalIgnoreCase)
-            .ToList();
+        return BulkConditionRow.ParameterFields(Rows, builtIn);
     }
 
     /// <summary>
@@ -122,9 +101,7 @@ public sealed partial class BulkRuleList : ObservableObject
 
         if (Rows.Count == 1)
         {
-            row.Field = ElementFacts.CategoryField;
-            row.Operator = ConditionOperator.Equals;
-            row.Value = string.Empty;
+            row.Clear();
             row.Target = string.Empty;
             return;
         }

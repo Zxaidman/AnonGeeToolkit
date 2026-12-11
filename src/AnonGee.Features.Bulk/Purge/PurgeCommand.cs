@@ -9,7 +9,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace AnonGee.Features.Bulk.Purge;
 
-/// <summary>Labs › Bulk › Purge.</summary>
+/// <summary>Document › Bulk › Purge.</summary>
 [Transaction(TransactionMode.Manual)] // Every change opens its own named transaction.
 public sealed class PurgeCommand : BulkToolCommand
 {

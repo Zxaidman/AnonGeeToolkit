@@ -9,7 +9,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace AnonGee.Features.Bulk.Duplicate;
 
-/// <summary>Labs › Bulk › Duplicate.</summary>
+/// <summary>Document › Bulk › Duplicate.</summary>
 [Transaction(TransactionMode.Manual)] // Every change opens its own named transaction.
 public sealed class DuplicateCommand : BulkToolCommand
 {

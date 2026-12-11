@@ -1,14 +1,25 @@
-using System.Collections.ObjectModel;
 using System.Globalization;
 
 namespace AnonGee.Core.Filters.Parameters;
 
-/// <summary>One edit row of One/Multi Filter Parameter: parameter, operation, value(s).</summary>
-/// <param name="Parameter">Parameter to change; an empty name makes the row inactive.</param>
-/// <param name="Operation">"Prefix", "Suffix", "Replace", "Set" or "Delete".</param>
-/// <param name="Value">The value (the text to find, for Replace).</param>
-/// <param name="Replacement">The replacement text (Replace only).</param>
-public sealed record ParameterEditRow(string Parameter, string Operation, string Value, string Replacement);
+/// <summary>How a parameter stores its value, as far as filtering and editing care.</summary>
+public enum ParameterStorage
+{
+    /// <summary>No value (or an unknown storage).</summary>
+    None,
+
+    /// <summary>Text (<c>StorageType.String</c>).</summary>
+    Text,
+
+    /// <summary>Whole number, also yes/no (<c>StorageType.Integer</c>).</summary>
+    Whole,
+
+    /// <summary>Real number in Revit's internal units (<c>StorageType.Double</c>).</summary>
+    Real,
+
+    /// <summary>A reference to another element (<c>StorageType.ElementId</c>).</summary>
+    Reference,
+}
 
 /// <summary>What the Revit side should call to apply one edit to one parameter.</summary>
 public enum ParameterWriteKind
@@ -48,7 +59,7 @@ public sealed record ParameterWrite(ParameterWriteKind Kind, string Text = "", l
 }
 
 /// <summary>
-/// The edit operations of One/Multi Filter Parameter: the live preview text and the write plan.
+/// The basic parameter edits Bulk Parameter Edit plans with: the preview text and the write.
 /// </summary>
 /// <remarks>
 /// Ported from <c>_edit_values_map</c> / <c>_execute_edit</c> (One) and
@@ -72,9 +83,6 @@ public static class ParameterEdit
 
     /// <summary>Clear the value.</summary>
     public const string Delete = "Delete";
-
-    /// <summary>Every operation, in the order the combo shows them (Set is the default).</summary>
-    public static ReadOnlyCollection<string> Operations { get; } = new([Prefix, Suffix, Replace, Set, Delete]);
 
     /// <summary>What the value would read after the edit, for the preview column.</summary>
     public static string Preview(string current, string operation, string? value, string? replacement)

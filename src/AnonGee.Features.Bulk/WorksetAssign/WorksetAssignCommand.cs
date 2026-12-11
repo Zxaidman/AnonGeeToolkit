@@ -9,7 +9,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace AnonGee.Features.Bulk.WorksetAssign;
 
-/// <summary>Labs › Bulk › Workset Assign.</summary>
+/// <summary>Document › Bulk › Workset Assign.</summary>
 [Transaction(TransactionMode.Manual)] // Every change opens its own named transaction.
 public sealed class WorksetAssignCommand : BulkToolCommand
 {

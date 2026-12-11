@@ -9,7 +9,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace AnonGee.Features.Bulk.Renumber;
 
-/// <summary>Labs › Bulk › Renumber.</summary>
+/// <summary>Document › Bulk › Renumber.</summary>
 [Transaction(TransactionMode.Manual)] // Every change opens its own named transaction.
 public sealed class RenumberCommand : BulkToolCommand
 {
