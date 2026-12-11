@@ -10,8 +10,8 @@
                 d:DataContext="{d:DesignInstance Type=local:InpBuildViewModel}"
                 Title="{Binding Title}">
     <!-- Layout and colours come from the shared ToolFrame and named styles only. -->
-    <ctl:ToolFrame Header="{Binding Title}" Subtitle="{Binding Subtitle}"
-                   Accent="Primary" Status="{Binding Status}" IsBusy="{Binding IsBusy}">
+    <ctl:ToolFrame Header="{Binding Title}"
+                   Status="{Binding Status}" IsBusy="{Binding IsBusy}">
         <ctl:ToolFrame.Resources>
             <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
         </ctl:ToolFrame.Resources>

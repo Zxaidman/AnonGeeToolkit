@@ -37,6 +37,29 @@ of view of someone using the thing rather than someone reading the diff:
 
 ---
 
+## Unreleased — C# add-in 3.1.0
+
+### Changed (minor)
+- **Plain theme replaces Blockwork Soft** in every C# window and the installer (theme
+  tokens 2.0.0). One font (Segoe UI 12, Revit's own size), one 1 DIP border, small radius,
+  no shadows, a plain title bar in the window's own colour. Red now fills only the main
+  action; what is selected or checked (rows, tabs, check boxes, chips, progress) is blue.
+  Tabs are text tabs with a blue underline. Dark stays on Revit's blue-grey.
+- Window headers carry the tool name only, plus live context where there is some (a count,
+  the active model). Taglines are gone from Bridge Listener, RC Automation, Parameter Sync,
+  Filter View Manager, Parameter Combine, Export Schedule, BBS parameter list, Convert
+  Floor, Round Element Distance, BIM Generation / FramewinToBIM and Auto Level.
+- Installer: Segoe UI throughout, text-free side panel with the brand mark, Revit versions
+  that are not installed are marked "(not installed)".
+
+### Removed
+- Embedded Space Grotesk and JetBrains Mono fonts (the add-in and the installer use
+  Windows' own Segoe UI and Consolas). Unused theme keys: the window, dialog and
+  dockable-panel templates in Panels.xaml, `CardElevated`, `DialogShadow`,
+  `ElevationLevel*`, `CardBorderOnDark`, `TextBodyOnDark`, `TextH2/H3/CaptionOnDark`,
+  `AG.Shadow.*`, `AG.Brush.Shadow`, `AG.Font.Display`. `ToolFrame.Accent` (the coloured
+  block left of the title) and `ToolAccent`.
+
 ## Unreleased — C# add-in 3.0.0-alpha.1
 
 ### Added

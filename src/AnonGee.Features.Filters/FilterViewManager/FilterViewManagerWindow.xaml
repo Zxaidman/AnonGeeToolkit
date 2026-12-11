@@ -15,7 +15,7 @@
         <conv:InverseBoolConverter x:Key="InverseBool"/>
     </win:ToolWindow.Resources>
     <!-- Three columns in the order of Revit's own Filters dialog: Saved rules | Categories | Filter rules. -->
-    <ctl:ToolFrame Header="{Binding Title}" Subtitle="Pressing a rule isolates its matches in the active view only. Nothing is written to the project."
+    <ctl:ToolFrame Header="{Binding Title}"
                    Status="{Binding Status}" IsBusy="{Binding IsBusy}">
         <ctl:ToolFrame.Footer>
             <DockPanel>

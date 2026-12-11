@@ -10,7 +10,6 @@
                 d:DataContext="{d:DesignInstance Type=local:ConvertFloorViewModel}"
                 Title="{Binding Title}">
     <ctl:ToolFrame Header="{Binding Title}"
-                   Subtitle="Structural Floor ↔ Foundation Slab. Every slab is recreated: check the losses before you convert."
                    Status="{Binding Status}" IsBusy="{Binding IsBusy}">
         <ctl:ToolFrame.Footer>
             <StackPanel Orientation="Horizontal">

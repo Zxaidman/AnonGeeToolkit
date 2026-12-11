@@ -1,6 +1,5 @@
 using System.Windows;
 using System.Windows.Controls;
-using AnonGee.UI.Controls;
 
 namespace AnonGee.UI.Dialogs;
 
@@ -11,7 +10,7 @@ public partial class MessageWindow
     /// <summary>Creates the dialog.</summary>
     /// <param name="title">Header text.</param>
     /// <param name="message">Body text.</param>
-    /// <param name="kind">Accent colour.</param>
+    /// <param name="kind">A warning with a choice makes the last button red (ButtonDanger).</param>
     /// <param name="buttons">Button captions, left to right. The last one is the default.</param>
     /// <param name="cancelIndex">Which button Esc presses, or -1 for none.</param>
     public MessageWindow(string title, string message, MessageKind kind, IReadOnlyList<string> buttons, int cancelIndex)
@@ -20,12 +19,6 @@ public partial class MessageWindow
         InitializeComponent();
         Title = title;
         Frame.Header = title;
-        Frame.Accent = kind switch
-        {
-            MessageKind.Error => ToolAccent.Danger,
-            MessageKind.Warning => ToolAccent.Danger,
-            _ => ToolAccent.Primary,
-        };
         MessageText.Text = message;
 
         for (var i = 0; i < buttons.Count; i++)

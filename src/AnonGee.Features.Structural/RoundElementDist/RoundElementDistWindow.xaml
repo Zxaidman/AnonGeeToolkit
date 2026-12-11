@@ -11,7 +11,6 @@
                 Title="{Binding Title}">
     <!-- Three steps, top-left to bottom-right: settings + Select, groups + Check, report + fixes + Apply. -->
     <ctl:ToolFrame Header="{Binding Title}"
-                   Subtitle="Round element distances from a correct datum per direction group. Reports first; you approve every move."
                    Status="{Binding Status}" IsBusy="{Binding IsBusy}">
         <ctl:ToolFrame.Footer>
             <StackPanel Orientation="Horizontal">

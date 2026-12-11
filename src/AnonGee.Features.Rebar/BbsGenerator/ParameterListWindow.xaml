@@ -9,7 +9,7 @@
                 mc:Ignorable="d"
                 d:DataContext="{d:DesignInstance Type=local:ParameterListViewModel}"
                 Title="{Binding Title}">
-    <ctl:ToolFrame Header="{Binding Title}" Subtitle="The first name a bar has a value for is used" Accent="Neutral">
+    <ctl:ToolFrame Header="{Binding Title}">
         <ctl:ToolFrame.Footer>
             <StackPanel Orientation="Horizontal">
                 <Button Content="Cancel" Style="{StaticResource ButtonGhost}" MinWidth="80" IsCancel="True"/>

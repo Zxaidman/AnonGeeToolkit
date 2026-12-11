@@ -13,7 +13,7 @@
     <win:ToolWindow.Resources>
         <conv:BoolToVisibilityConverter x:Key="BoolToVisibility"/>
     </win:ToolWindow.Resources>
-    <ctl:ToolFrame Header="{Binding Title}" Subtitle="Batch Processor" Status="{Binding Status}" IsBusy="{Binding IsBusy}">
+    <ctl:ToolFrame Header="{Binding Title}" Status="{Binding Status}" IsBusy="{Binding IsBusy}">
         <ctl:ToolFrame.Footer>
             <StackPanel Orientation="Horizontal">
                 <Button Content="Close" Style="{StaticResource ButtonGhost}" MinWidth="80" Click="OnCloseClick" IsCancel="True"/>

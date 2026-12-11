@@ -1,7 +1,11 @@
-# AnonGee theme: Blockwork Soft
+# AnonGee theme: Plain
 
-The look of every C# AnonGee window. Design page (light and dark, every control):
-Blockwork Soft, tokens **1.2.1**.
+The look of every C# AnonGee window, tokens **2.0.0**. Plain replaced Blockwork Soft in
+3.1.0 (Akshad, 2026-12-11: "keep simple like DiRoots.One", one size and one colour scheme
+across every window).
+
+> Simple purpose, simple architecture, simple design, simple implementation. Cut taglines,
+> helper text and secondary labels. If a screen needs them to make sense, fix the layout.
 
 ## Files
 
@@ -11,43 +15,49 @@ Blockwork Soft, tokens **1.2.1**.
 | `ThemePart.cs` | Merges one theme file, cached per variant. Every file merges the parts it uses (siblings can't see each other in Revit). | yes |
 | `AnonGeeTheme.cs` | `AnonGeeTheme.Variant` (Light / Dark). | yes |
 | `Colors.Light.xaml`, `Colors.Dark.xaml` | Every colour and brush, same keys in both. | **no**, generated |
-| `Metrics.xaml` | Radii, border widths, control and row heights, spacing. | yes |
-| `Typography.xaml` | Fonts (Segoe UI body, Space Grotesk headings, JetBrains Mono code) and the `Text*` styles. | yes |
-| `Controls.xaml` | Buttons, inputs, check boxes, lists, cards, scroll bars, implicit defaults, `CardExpander`, `Tag` / `TagAccent` / `TagToggle`, caption buttons, `*OnDark` pane controls. | yes |
-| `Panels.xaml` | Window and dialog templates, `SectionGroup`, `SectionDivider`. | yes |
+| `Metrics.xaml` | Radii, border width, control and row heights, spacing. | yes |
+| `Typography.xaml` | Segoe UI (and Consolas for code), the `Text*` styles. | yes |
+| `Controls.xaml` | Buttons, inputs, check boxes, lists, cards, scroll bars, implicit defaults, `CardExpander`, `Tag` / `TagAccent` / `TagToggle` / `TagRadio`, caption buttons, `*OnDark` pane controls. | yes |
+| `Panels.xaml` | `SectionGroup`, `SectionDivider`. | yes |
 | `Data.xaml` | Implicit `DataGrid`, `TabControl`, `ProgressBar` styles. | yes |
-| `Frame.xaml` | The `ToolFrame` every tool window uses: header that is also the window title bar (min / max / close), footer. | yes |
+| `Frame.xaml` | The `ToolFrame` every tool window uses: title bar (min / max / close), footer. | yes |
 | `Icons.xaml` | Icon geometry. | yes |
-| `Fonts/` | Space Grotesk and JetBrains Mono (SIL OFL 1.1, see `OFL.txt`). | no |
 
-## Standing UI rules (Akshad, 2026-12-10)
+## The look in one screen
+
+* **One font, one size.** Segoe UI 12 DIP (9 pt, Revit's Properties palette) for
+  everything; window title 14, section title 13, card titles 12 SemiBold. Hierarchy is
+  weight and colour, never another typeface. Consolas for code only.
+* **One border.** 1 DIP, radius 3 on controls and 4 on containers. No shadows.
+* **Three colours with a job.** Red fills the one main action of a window
+  (`ButtonPrimary`). Blue marks what is selected or checked (`AG.Brush.Select.*`: rows,
+  tabs, check boxes, chips) and keyboard focus (`AG.Brush.Focus.Ring`). Red text and
+  borders mean an error. Everything else is neutral grey.
+* **Plain title bar.** The window's own surface with the tool name and the window
+  buttons; no coloured band, no Windows chrome.
+* **Dark** is Revit's blue-grey, softer contrast; **light** is white and grey.
+
+## Standing UI rules (Akshad)
 
 These apply to every window, now and later. The shared layer enforces what it can.
 
-1. **Readable text at Revit's density.** Body, labels, inputs and tables are Segoe UI 12 DIP
-   (9 pt, the size of Revit's Properties palette); small and caption 11. Controls are 26
-   DIP tall, compact controls 22, table rows 22, card padding 10. A window should read as
-   part of Revit, not as a larger app beside it. Space Grotesk is for headings only; JetBrains Mono only for code and fixed-width
-   numbers, never for prose or badges. Nothing thinner than Normal weight.
-2. **No system colours.** Every control is themed, so no black text on the dark palette.
-   `Controls.xaml` gives CheckBox, RadioButton, TextBox, ComboBox, ListBox, Label, ToolTip
-   and Expander implicit styles, so a control that names no style is still themed. Never
-   set colours in tool XAML.
-3. **Dark matches Revit.** The dark palette is Revit's blue-grey, not near-black, with
-   softer contrast. Light stays as it is.
-4. **No Windows chrome.** No white title bar or border. `ToolWindow` removes it
-   (`WindowChrome`) and the `ToolFrame` header is the title bar, with our own minimise,
-   maximise and close buttons. Every window derives from `ToolWindow` and wraps its content
+1. **No taglines, helper text or secondary labels.** A window shows its name, its inputs
+   and its actions. `ToolFrame.Subtitle` is for live context only (a count, the active
+   model), never a description of the tool. If a control needs a sentence to be
+   understood, change the control or the layout; a `ToolTip` is the last resort.
+2. **One tool per task.** Before adding a window, check no other tool already does it.
+3. **No system colours.** Every control is themed; never set colours in tool XAML.
+4. **No Windows chrome.** Every window derives from `ToolWindow` and wraps its content
    in `ToolFrame`.
-5. **Cards and tags.** Group a form into collapsible cards (`CardExpander`, put a short
-   summary in `Tag`). Show states, types and counts as tags (`Tag`, `TagAccent`); choose
-   among a few options with `TagToggle` chips rather than a drop-down. Keep `SectionGroup`
-   for a group that holds the window's main list or table.
+5. **Cards and tags.** Group a form into collapsible cards (`CardExpander`, a short
+   summary in `Tag`). Show states, types and counts as tags; choose among a few options
+   with `TagRadio` / `TagToggle` chips rather than a drop-down.
 6. **No scrolling at default size.** Every button and input is visible when the window
-   opens; only long lists, tables and reading text (a guide, a log: `Tag="AllowScroll"`
-   on its ScrollViewer) scroll. Split a crowded window with tabs or step chips and fold
-   options into cards. Buttons use `MinWidth`, never a fixed `Width`.
+   opens; only long lists, tables and reading text (`Tag="AllowScroll"` on its
+   ScrollViewer) scroll. Buttons use `MinWidth`, never a fixed `Width`.
 7. **One of five window types.** See below. No window sets its own size.
+8. **Inputs have one outer border** in every state; focus is blue, an error red, and a
+   button's keyboard focus is an even 2 DIP ring with a 2 DIP gap.
 
 ## Window types
 
@@ -95,8 +105,8 @@ key that does not exist, or if a text or control colour drops below WCAG 2.1 AA.
   are the theme contract that tool XAML is written against. They are kept and now carry
   the colour of their role: `BrushPureWhite` is the surface colour, so it is dark in the
   dark variant. Do not rename them.
-* `*OnDark` keys are for Revit dockable panes. They match Revit's own panel grey and are
-  the same in both variants.
+* `*OnDark` keys are for the Revit dockable pane (Filter View Manager). They match Revit's
+  own panel grey and are the same in both variants.
 
 Token versions follow semver: renaming or removing a key is **major**, adding a key is
 **minor**, changing a value is **patch**. Bump `TOKENS_VERSION` in the generator and
@@ -116,16 +126,3 @@ The theme dictionary is parsed once and tools bind colours with `StaticResource`
 switching Revit's theme while it runs takes effect after a restart.
 `AnonGeeTheme.RestartRequired` tells a `ThemeChanged` handler when to say so.
 
-## Design rules the templates enforce
-
-* Inputs have one outer border in every state. No inner rectangle and no WPF validation
-  adorner: an error turns the same border red.
-* Focus is blue (`AG.Brush.Focus.Ring`) so it never looks like an error.
-* Block buttons have a hard 2 DIP offset shadow drawn by a second `Border` (not an
-  `Effect`, which would turn text greyscale). They press down 1 DIP.
-* Keyboard focus on a button is an even 2 DIP ring with a 2 DIP gap that also hides the
-  shadow. It is a `FocusVisualStyle`, so it shows for keyboard navigation only.
-* Red is for the one main action (`ButtonPrimary`), the selected tab marker and the
-  selected-row bar. Secondary actions are graphite outlines.
-* Borders are 1.5 DIP. With layout rounding this draws 2 device pixels at 100-150 %
-  display scaling.

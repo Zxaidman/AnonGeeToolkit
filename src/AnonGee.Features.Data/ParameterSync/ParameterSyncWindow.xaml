@@ -19,7 +19,7 @@
         <conv:InverseBoolConverter x:Key="Inverse"/>
         <conv:EmptyToVisibleConverter x:Key="EmptyToCollapsed" Invert="True"/>
     </win:ToolWindow.Resources>
-    <ctl:ToolFrame Header="Parameter Sync" Subtitle="Parameters to Excel and back, with a preview before anything is written"
+    <ctl:ToolFrame Header="Parameter Sync"
                    Status="{Binding Status}" IsBusy="{Binding IsBusy}">
         <ctl:ToolFrame.Footer>
             <StackPanel Orientation="Horizontal">

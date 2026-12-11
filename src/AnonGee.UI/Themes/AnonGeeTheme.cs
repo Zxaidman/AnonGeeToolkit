@@ -6,7 +6,7 @@ public enum ThemeVariant
     /// <summary>Light grey canvas, white surfaces. The default.</summary>
     Light,
 
-    /// <summary>Dark graphite canvas, for Revit's dark UI theme.</summary>
+    /// <summary>Revit's blue-grey, for Revit's dark UI theme.</summary>
     Dark,
 }
 
@@ -28,10 +28,10 @@ public enum ThemeVariant
 public static class AnonGeeTheme
 {
     /// <summary>Design system name, shown in About boxes and logs.</summary>
-    public const string SystemName = "Blockwork Soft";
+    public const string SystemName = "Plain";
 
     /// <summary>Token version (semver). Keep in step with tools/theme/build_palette.py.</summary>
-    public const string TokensVersion = "1.2.1";
+    public const string TokensVersion = "2.0.0";
 
     private static ThemeVariant _requested = ThemeVariant.Light;
 

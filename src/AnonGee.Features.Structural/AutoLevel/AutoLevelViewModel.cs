@@ -423,7 +423,7 @@ public sealed partial class AutoLevelViewModel : ObservableObject
     private void OnSnapshot(LevelSnapshot snapshot)
     {
         _snapshot = snapshot;
-        Subtitle = $"Smart text detection · {snapshot.Title}";
+        Subtitle = snapshot.Title;
         _projectFormat.Clear();
         foreach (var level in snapshot.Levels)
         {

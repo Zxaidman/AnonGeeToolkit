@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Static checks on the C# theme (src/AnonGee.UI/Themes), Blockwork Soft.
+"""Static checks on the C# theme (src/AnonGee.UI/Themes), Plain.
 
 WPF resolves ``StaticResource`` at run time, inside Revit. A key that is
 misspelled, missing from one theme variant, or used before the dictionary that
@@ -13,8 +13,7 @@ this suite, so it is checked here, from the XAML text:
   (StaticResource cannot look forward);
 * every key a tool window or C# lookup names exists in the theme or its own file;
 * the colour pairs the design relies on meet WCAG 2.1 AA, in both variants;
-* the embedded fonts exist, are listed in the project, and carry the family
-  names Typography.xaml asks for.
+* no fonts are embedded: the theme uses Segoe UI and Consolas from Windows.
 
 Standard library only. Run with the rest of the suite:
 ``python -m unittest discover -s tests -t .``
@@ -25,7 +24,6 @@ import glob
 import importlib.util
 import os
 import re
-import struct
 import unittest
 import xml.etree.ElementTree as ET
 
@@ -86,27 +84,6 @@ def _hex_colors(path):
         if el.tag.endswith("}Color") and el.get(_X + "Key"):
             out[el.get(_X + "Key")] = (el.text or "").strip()
     return out
-
-
-def _ttf_names(path):
-    """``{nameID: str}`` for Windows-platform records of a TrueType name table."""
-    with open(path, "rb") as fh:
-        data = fh.read()
-    num_tables = struct.unpack(">H", data[4:6])[0]
-    for i in range(num_tables):
-        tag, _, offset, _ = struct.unpack(">4sIII", data[12 + 16 * i: 28 + 16 * i])
-        if tag != b"name":
-            continue
-        _, count, string_offset = struct.unpack(">HHH", data[offset: offset + 6])
-        names = {}
-        for j in range(count):
-            rec = data[offset + 6 + 12 * j: offset + 18 + 12 * j]
-            platform, _, _, name_id, length, str_off = struct.unpack(">HHHHHH", rec)
-            if platform == 3:
-                start = offset + string_offset + str_off
-                names[name_id] = data[start: start + length].decode("utf-16-be")
-        return names
-    return {}
 
 
 class GeneratedPaletteTests(unittest.TestCase):
@@ -254,22 +231,12 @@ class ContrastTests(unittest.TestCase):
 
 
 class FontTests(unittest.TestCase):
+    """Plain uses Windows' own fonts only: nothing is embedded or installed."""
 
-    def test_fonts_are_embedded_with_the_names_typography_uses(self):
-        fonts_dir = os.path.join(_THEMES, "Fonts")
-        families = set()
-        for path in glob.glob(os.path.join(fonts_dir, "*.ttf")):
-            names = _ttf_names(path)
-            families.add(names.get(16) or names.get(1))
+    def test_no_embedded_fonts(self):
+        self.assertFalse(os.path.isdir(os.path.join(_THEMES, "Fonts")))
         with open(os.path.join(_THEMES, "Typography.xaml"), encoding="utf-8") as fh:
-            wanted = set(re.findall(r"Themes/Fonts/#([^,<]+)", fh.read()))
-        self.assertTrue(wanted)
-        self.assertLessEqual({w.strip() for w in wanted}, families)
-        self.assertTrue(os.path.isfile(os.path.join(fonts_dir, "OFL.txt")))
-
-    def test_project_embeds_the_fonts_as_wpf_resources(self):
-        with open(os.path.join(_SRC, "AnonGee.UI", "AnonGee.UI.csproj"), encoding="utf-8") as fh:
-            self.assertIn('<Resource Include="Themes\\Fonts\\*.ttf" />', fh.read())
+            self.assertNotIn("Themes/Fonts/#", fh.read())
 
 
 if __name__ == "__main__":

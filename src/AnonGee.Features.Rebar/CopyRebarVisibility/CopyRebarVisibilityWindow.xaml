@@ -10,7 +10,7 @@
                 d:DataContext="{d:DesignInstance Type=local:CopyRebarVisibilityViewModel}"
                 Title="{Binding Title}">
     <!-- Layout and colours come from the shared ToolFrame and theme styles. -->
-    <ctl:ToolFrame Header="{Binding Title}" Subtitle="{Binding RebarCountText}" Accent="Primary"
+    <ctl:ToolFrame Header="{Binding Title}" Subtitle="{Binding RebarCountText}"
                    Status="{Binding Status}" IsBusy="{Binding IsBusy}">
         <ctl:ToolFrame.Footer>
             <StackPanel Orientation="Horizontal">

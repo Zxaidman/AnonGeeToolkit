@@ -10,142 +10,13 @@
     </ResourceDictionary.MergedDictionaries>
 
 
-    <!-- ════════════════════════════════════════════════════════════════
-         AnonGee — Panels, Blockwork Soft 1.2.1
-         Window templates, dockable panels, dialogs, group boxes
-         ════════════════════════════════════════════════════════════════ -->
-
-    <!-- ════════════════════════════════════════════════════════════════
-         STANDARD TOOL WINDOW TEMPLATE
-         Slate title bar, surface content, raised footer. Same layout as ToolFrame.
-         ════════════════════════════════════════════════════════════════ -->
-    <ControlTemplate x:Key="AnonGeeWindowTemplate" TargetType="Window">
-        <DockPanel LastChildFill="True">
-
-            <!-- ── Header ── -->
-            <Border DockPanel.Dock="Top"
-                    Background="{StaticResource AG.Brush.TitleBar.Bg}"
-                    Padding="16,14">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="Auto"/>
-                    </Grid.ColumnDefinitions>
-                    <TextBlock Grid.Column="0"
-                               x:Name="WindowTitle"
-                               Text="{TemplateBinding Title}"
-                               Style="{StaticResource TextH2OnDark}"/>
-                    <TextBlock Grid.Column="1"
-                               x:Name="WindowVersion"
-                               Text=""
-                               Style="{StaticResource TextCaptionOnDark}"
-                               Foreground="{StaticResource AG.Brush.TitleBar.Muted}"
-                               VerticalAlignment="Center"/>
-                </Grid>
-            </Border>
-
-            <!-- ── Footer / action bar ── -->
-            <Border DockPanel.Dock="Bottom"
-                    x:Name="FooterBar"
-                    Background="{StaticResource AG.Brush.Bg.Raised}"
-                    BorderBrush="{StaticResource AG.Brush.Line.Default}"
-                    BorderThickness="0,1,0,0"
-                    Padding="16,10"
-                    Height="52">
-                <ContentPresenter x:Name="FooterContent" VerticalAlignment="Center"/>
-            </Border>
-
-            <!-- ── Scrollable content area ── -->
-            <ScrollViewer Padding="20"
-                          VerticalScrollBarVisibility="Auto"
-                          HorizontalScrollBarVisibility="Disabled">
-                <ContentPresenter/>
-            </ScrollViewer>
-
-        </DockPanel>
-    </ControlTemplate>
-
-    <!-- ════════════════════════════════════════════════════════════════
-         DIALOG / MODAL WINDOW TEMPLATE
-         Fixed-width, CenterOwner, with Cancel (Ghost) + Confirm (Primary) buttons.
-         ════════════════════════════════════════════════════════════════ -->
-    <ControlTemplate x:Key="AnonGeeDialogTemplate" TargetType="Window">
-        <Grid>
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>   <!-- Header -->
-                <RowDefinition Height="0"/>      <!-- (was the accent rule; kept so row numbers stay) -->
-                <RowDefinition Height="*"/>      <!-- Content -->
-                <RowDefinition Height="Auto"/>   <!-- Action bar -->
-            </Grid.RowDefinitions>
-
-            <!-- ── Header ── -->
-            <Border Grid.Row="0"
-                    Background="{StaticResource AG.Brush.TitleBar.Bg}"
-                    Padding="20,14">
-                <TextBlock Text="{TemplateBinding Title}"
-                           Style="{StaticResource TextH2OnDark}"/>
-            </Border>
-
-            <!-- ── Scrollable Content ── -->
-            <ScrollViewer Grid.Row="2"
-                          VerticalScrollBarVisibility="Auto"
-                          Padding="20,18,20,20">
-                <ContentPresenter/>
-            </ScrollViewer>
-
-            <!-- ── Bottom action bar with Cancel (Ghost) + Confirm (Primary) ── -->
-            <Border Grid.Row="3"
-                    Background="{StaticResource AG.Brush.Bg.Raised}"
-                    BorderBrush="{StaticResource AG.Brush.Line.Default}"
-                    BorderThickness="0,1,0,0"
-                    Padding="20,12">
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                    <Button x:Name="CancelButton"
-                            Style="{StaticResource ButtonGhost}"
-                            Content="Cancel"
-                            Margin="0,0,8,0"
-                            IsCancel="True"/>
-                    <Button x:Name="ConfirmButton"
-                            Style="{StaticResource ButtonPrimary}"
-                            Content="Confirm"
-                            IsDefault="True"/>
-                </StackPanel>
-            </Border>
-        </Grid>
-    </ControlTemplate>
-
-    <!-- ════════════════════════════════════════════════════════════════
-         DOCKABLE PANEL TEMPLATE (Revit IDockablePaneProvider)
-         Compact, single-column, MinWidth=240, MaxWidth=360.
-         ════════════════════════════════════════════════════════════════ -->
-    <ControlTemplate x:Key="DockablePanelTemplate" TargetType="HeaderedContentControl">
-        <Border MinWidth="240" MaxWidth="360" Padding="0"
-                Background="{StaticResource AG.Brush.Bg.Surface}">
-            <DockPanel LastChildFill="True">
-
-                <!-- Compact header -->
-                <Border DockPanel.Dock="Top"
-                        Background="{StaticResource AG.Brush.TitleBar.Bg}"
-                        Padding="12,10">
-                    <TextBlock Text="{TemplateBinding Header}"
-                               Style="{StaticResource TextH3OnDark}"/>
-                </Border>
-
-                <!-- Content area — single column -->
-                <ScrollViewer Padding="12,14"
-                              VerticalScrollBarVisibility="Auto"
-                              HorizontalScrollBarVisibility="Disabled">
-                    <ContentPresenter/>
-                </ScrollViewer>
-
-            </DockPanel>
-        </Border>
-    </ControlTemplate>
+    <!-- Plain 2.0.0: group boxes and dividers. Windows get their frame from ToolFrame
+         (Frame.xaml); there is no second window template. -->
 
     <!-- ════════════════════════════════════════════════════════════════
          SECTION GROUP BOX (GroupBox style)
          ════════════════════════════════════════════════════════════════ -->
-    <!-- A titled group: quiet 1.5 outline (Line.Default), H3 header, content fills
+    <!-- A titled group: quiet outline (Line.Default), H3 header, content fills
          the rest. DockPanel, not StackPanel, so a DataGrid or ListBox inside gets a
          finite height and keeps UI virtualisation. -->
     <Style x:Key="SectionGroup" TargetType="GroupBox">
@@ -169,7 +40,7 @@
                             <TextBlock DockPanel.Dock="Top"
                                        Text="{TemplateBinding Header}"
                                        Style="{StaticResource TextH3}"
-                                       Margin="0,0,0,10"/>
+                                       Margin="0,0,0,8"/>
                             <ContentPresenter/>
                         </DockPanel>
                     </Border>

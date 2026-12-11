@@ -5,7 +5,7 @@
                 xmlns:ctl="clr-namespace:AnonGee.UI.Controls;assembly=AnonGee.UI"
                 Title="Create a view filter">
     <!-- The only write Filter View Manager makes: the user sees exactly what will be created, and may rename it. -->
-    <ctl:ToolFrame Header="Create a view filter" Accent="Danger">
+    <ctl:ToolFrame Header="Create a view filter">
         <ctl:ToolFrame.Footer>
             <StackPanel Orientation="Horizontal">
                 <Button Content="Cancel" Style="{StaticResource ButtonGhost}" MinWidth="80" IsCancel="True"/>

@@ -55,11 +55,6 @@ public sealed partial class InpBuildViewModel : ObservableObject
     /// <summary>The window title.</summary>
     public string Title => Tool == InpTool.Framewin ? "FramewinToBIM" : "BIM Generation";
 
-    /// <summary>The header subtitle.</summary>
-    public string Subtitle => Tool == InpTool.Framewin
-        ? "FRAMEWIN .inp to a concrete frame, with a bill of quantities"
-        : "PLANWIN / FRAMEWIN .inp to columns, beams and slabs";
-
     /// <summary>True for FramewinToBIM (shows the BOQ button).</summary>
     public bool IsFramewin => Tool == InpTool.Framewin;
 

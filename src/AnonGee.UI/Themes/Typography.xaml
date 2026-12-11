@@ -1,18 +1,13 @@
 <!--
-  Blockwork Soft typography (tokens 1.2.1).
+  Plain typography (tokens 2.0.0).
 
-  Body text, labels, inputs, buttons and tables use Segoe UI: it ships with every
-  Windows install, is the face Revit's own dialogs use, and is drawn for small sizes on
-  screen. Space Grotesk (embedded, SIL OFL 1.1) is kept for headings only; at 12 DIP it
-  read as too thin inside Revit (Akshad, 2026-12-10). JetBrains Mono is for code and
-  fixed-width numbers, never for prose or badges.
-
-  Sizes are WPF DIPs and match Revit's own UI density (tokens 1.2.1, Akshad 2026-12-10):
-  body 12 DIP = Segoe UI 9 pt, the size of Revit's Properties palette; small, caption and
-  code 11; headings 12 / 13 / 14 / 16. Controls are 26 tall, table rows 22 (Metrics.xaml).
+  One font: Segoe UI, the face of Revit's own dialogs, at Revit's density. Everything is
+  12 DIP (Segoe UI 9 pt, the size of Revit's Properties palette) except window and
+  section titles. Hierarchy comes from weight and colour, not from size or typeface.
+  Consolas only for code and fixed-width numbers. Nothing thinner than Normal.
 
   Key names are the theme contract: tool XAML uses TextH1..H4, TextBody, TextSmall,
-  TextCaption, TextCode, TextError and the *OnDark variants.
+  TextCaption, TextCode, TextError and TextSmallOnDark (dockable pane).
 -->
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -23,129 +18,77 @@
         <themes:ThemePart Part="Palette"/>
     </ResourceDictionary.MergedDictionaries>
 
-
     <!-- ═══ Font families ═══ -->
     <FontFamily x:Key="FontSans">Segoe UI</FontFamily>
-    <FontFamily x:Key="FontDisplay">pack://application:,,,/AnonGee.UI;component/Themes/Fonts/#Space Grotesk, Segoe UI</FontFamily>
-    <FontFamily x:Key="FontMono">pack://application:,,,/AnonGee.UI;component/Themes/Fonts/#JetBrains Mono, Consolas</FontFamily>
+    <FontFamily x:Key="FontMono">Consolas</FontFamily>
     <FontFamily x:Key="AG.Font.Sans">Segoe UI</FontFamily>
-    <FontFamily x:Key="AG.Font.Display">pack://application:,,,/AnonGee.UI;component/Themes/Fonts/#Space Grotesk, Segoe UI</FontFamily>
-    <FontFamily x:Key="AG.Font.Mono">pack://application:,,,/AnonGee.UI;component/Themes/Fonts/#JetBrains Mono, Consolas</FontFamily>
+    <FontFamily x:Key="AG.Font.Mono">Consolas</FontFamily>
 
     <!-- ═══ Font sizes ═══ -->
-    <sys:Double x:Key="FontSizeH1">16</sys:Double>       <!-- window titles, display -->
-    <sys:Double x:Key="FontSizeH2">14</sys:Double>       <!-- section headings, title bar -->
-    <sys:Double x:Key="FontSizeH3">13</sys:Double>       <!-- card and group headings -->
-    <sys:Double x:Key="FontSizeH4">12</sys:Double>       <!-- sub-section labels -->
+    <sys:Double x:Key="FontSizeH1">14</sys:Double>       <!-- window title -->
+    <sys:Double x:Key="FontSizeH2">13</sys:Double>       <!-- section title -->
+    <sys:Double x:Key="FontSizeH3">12</sys:Double>       <!-- card and group title -->
+    <sys:Double x:Key="FontSizeH4">12</sys:Double>
     <sys:Double x:Key="FontSizeBody">12</sys:Double>
-    <sys:Double x:Key="FontSizeSmall">11</sys:Double>
-    <sys:Double x:Key="FontSizeCaption">11</sys:Double>
-    <sys:Double x:Key="FontSizeCode">11</sys:Double>
+    <sys:Double x:Key="FontSizeSmall">12</sys:Double>
+    <sys:Double x:Key="FontSizeCaption">12</sys:Double>
+    <sys:Double x:Key="FontSizeCode">12</sys:Double>
 
     <!-- ═══ Text styles ═══ -->
 
-    <!-- H1: window titles, primary page headings -->
-    <Style x:Key="TextH1" TargetType="TextBlock">
-        <Setter Property="FontFamily"   Value="{StaticResource FontDisplay}"/>
+    <Style x:Key="TextBody" TargetType="TextBlock">
+        <Setter Property="FontFamily"   Value="{StaticResource FontSans}"/>
+        <Setter Property="FontSize"     Value="{StaticResource FontSizeBody}"/>
+        <Setter Property="FontWeight"   Value="Normal"/>
+        <Setter Property="Foreground"   Value="{StaticResource AG.Brush.Text.Primary}"/>
+        <Setter Property="TextWrapping" Value="Wrap"/>
+    </Style>
+
+    <Style x:Key="TextH1" TargetType="TextBlock" BasedOn="{StaticResource TextBody}">
         <Setter Property="FontSize"     Value="{StaticResource FontSizeH1}"/>
         <Setter Property="FontWeight"   Value="SemiBold"/>
-        <Setter Property="Foreground"   Value="{StaticResource AG.Brush.Text.Primary}"/>
-        <Setter Property="LineHeight"   Value="26"/>
+        <Setter Property="TextWrapping" Value="NoWrap"/>
         <Setter Property="Margin"       Value="0,0,0,8"/>
     </Style>
 
-    <!-- H2: section headings -->
-    <Style x:Key="TextH2" TargetType="TextBlock">
-        <Setter Property="FontFamily"   Value="{StaticResource FontDisplay}"/>
+    <Style x:Key="TextH2" TargetType="TextBlock" BasedOn="{StaticResource TextBody}">
         <Setter Property="FontSize"     Value="{StaticResource FontSizeH2}"/>
         <Setter Property="FontWeight"   Value="SemiBold"/>
-        <Setter Property="Foreground"   Value="{StaticResource AG.Brush.Text.Primary}"/>
+        <Setter Property="TextWrapping" Value="NoWrap"/>
         <Setter Property="Margin"       Value="0,0,0,4"/>
     </Style>
 
-    <!-- H3: panel and group headings, card titles -->
-    <Style x:Key="TextH3" TargetType="TextBlock">
-        <Setter Property="FontFamily"   Value="{StaticResource FontDisplay}"/>
-        <Setter Property="FontSize"     Value="{StaticResource FontSizeH3}"/>
+    <Style x:Key="TextH3" TargetType="TextBlock" BasedOn="{StaticResource TextBody}">
         <Setter Property="FontWeight"   Value="SemiBold"/>
-        <Setter Property="Foreground"   Value="{StaticResource AG.Brush.Text.Primary}"/>
+        <Setter Property="TextWrapping" Value="NoWrap"/>
     </Style>
 
-    <!-- H4: sub-section labels -->
-    <Style x:Key="TextH4" TargetType="TextBlock">
-        <Setter Property="FontFamily"   Value="{StaticResource FontSans}"/>
-        <Setter Property="FontSize"     Value="{StaticResource FontSizeH4}"/>
-        <Setter Property="FontWeight"   Value="Medium"/>
-        <Setter Property="Foreground"   Value="{StaticResource AG.Brush.Text.Primary}"/>
-    </Style>
+    <Style x:Key="TextH4" TargetType="TextBlock" BasedOn="{StaticResource TextH3}"/>
 
-    <!-- Body: prose, form labels -->
-    <Style x:Key="TextBody" TargetType="TextBlock">
-        <Setter Property="FontFamily"    Value="{StaticResource FontSans}"/>
-        <Setter Property="FontSize"      Value="{StaticResource FontSizeBody}"/>
-        <Setter Property="FontWeight"    Value="Normal"/>
-        <Setter Property="Foreground"    Value="{StaticResource AG.Brush.Text.Primary}"/>
-        <Setter Property="TextWrapping"  Value="Wrap"/>
-        <Setter Property="LineHeight"    Value="19"/>
-    </Style>
-
-    <!-- Small: compact list items, secondary content -->
-    <Style x:Key="TextSmall" TargetType="TextBlock">
-        <Setter Property="FontFamily"   Value="{StaticResource FontSans}"/>
-        <Setter Property="FontSize"     Value="{StaticResource FontSizeSmall}"/>
-        <Setter Property="FontWeight"   Value="Normal"/>
+    <!-- Secondary text: field labels, counts, list metadata. -->
+    <Style x:Key="TextSmall" TargetType="TextBlock" BasedOn="{StaticResource TextBody}">
         <Setter Property="Foreground"   Value="{StaticResource AG.Brush.Text.Secondary}"/>
+        <Setter Property="TextWrapping" Value="NoWrap"/>
     </Style>
 
-    <!-- Caption: metadata, hints, field labels -->
-    <Style x:Key="TextCaption" TargetType="TextBlock">
-        <Setter Property="FontFamily"   Value="{StaticResource FontSans}"/>
-        <Setter Property="FontSize"     Value="{StaticResource FontSizeCaption}"/>
-        <Setter Property="FontWeight"   Value="Medium"/>
-        <Setter Property="Foreground"   Value="{StaticResource AG.Brush.Text.Secondary}"/>
-    </Style>
+    <Style x:Key="TextCaption" TargetType="TextBlock" BasedOn="{StaticResource TextSmall}"/>
 
-    <!-- Code: technical output. A sunken block, not a black one. -->
     <Style x:Key="TextCode" TargetType="TextBlock">
         <Setter Property="FontFamily"   Value="{StaticResource FontMono}"/>
         <Setter Property="FontSize"     Value="{StaticResource FontSizeCode}"/>
         <Setter Property="Foreground"   Value="{StaticResource AG.Brush.Text.Primary}"/>
         <Setter Property="Background"   Value="{StaticResource AG.Brush.Bg.Sunken}"/>
-        <Setter Property="Padding"      Value="12,10"/>
-        <Setter Property="LineHeight"   Value="18"/>
+        <Setter Property="Padding"      Value="8,6"/>
     </Style>
 
-    <!-- Inline error text -->
-    <Style x:Key="TextError" TargetType="TextBlock">
-        <Setter Property="FontFamily"   Value="{StaticResource FontSans}"/>
-        <Setter Property="FontSize"     Value="{StaticResource FontSizeCaption}"/>
-        <Setter Property="FontWeight"   Value="Medium"/>
+    <Style x:Key="TextError" TargetType="TextBlock" BasedOn="{StaticResource TextBody}">
         <Setter Property="Foreground"   Value="{StaticResource AG.Brush.Status.Danger}"/>
         <Setter Property="Margin"       Value="0,4,0,0"/>
     </Style>
 
-    <!-- ═══ On-dark variants ═══
-         For text on the slate title bar and in Revit's dark dockable panes. These
-         surfaces are dark in BOTH theme variants, so the colours are fixed. -->
-
-    <Style x:Key="TextH2OnDark" BasedOn="{StaticResource TextH2}" TargetType="TextBlock">
-        <Setter Property="Foreground" Value="{StaticResource AG.Brush.TitleBar.Text}"/>
-    </Style>
-
-    <Style x:Key="TextH3OnDark" BasedOn="{StaticResource TextH3}" TargetType="TextBlock">
-        <Setter Property="Foreground" Value="{StaticResource AG.Brush.TitleBar.Text}"/>
-    </Style>
-
-    <Style x:Key="TextBodyOnDark" BasedOn="{StaticResource TextBody}" TargetType="TextBlock">
-        <Setter Property="Foreground" Value="{StaticResource BrushDarkTextPrimary}"/>
-    </Style>
-
-    <Style x:Key="TextSmallOnDark" BasedOn="{StaticResource TextSmall}" TargetType="TextBlock">
-        <Setter Property="Foreground" Value="{StaticResource BrushDarkTextSecondary}"/>
-    </Style>
-
-    <Style x:Key="TextCaptionOnDark" BasedOn="{StaticResource TextCaption}" TargetType="TextBlock">
-        <Setter Property="Foreground" Value="{StaticResource AG.Brush.TitleBar.Muted}"/>
+    <!-- Revit dockable pane: Revit's own grey, the same in both variants. -->
+    <Style x:Key="TextSmallOnDark" TargetType="TextBlock" BasedOn="{StaticResource TextSmall}">
+        <Setter Property="Foreground"   Value="{StaticResource BrushDarkTextSecondary}"/>
     </Style>
 
 </ResourceDictionary>

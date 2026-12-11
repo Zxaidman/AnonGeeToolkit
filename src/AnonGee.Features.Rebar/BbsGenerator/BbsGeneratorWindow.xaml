@@ -14,7 +14,7 @@
       and the live preview panel on the right. Colours and fonts come from the shared theme; the
       TabControl and DataGrids use WPF defaults until the design system adds styles for them.
     -->
-    <ctl:ToolFrame Header="{Binding Title}" Subtitle="{Binding Subtitle}" Accent="Primary"
+    <ctl:ToolFrame Header="{Binding Title}" Subtitle="{Binding Subtitle}"
                    Status="{Binding Status}" IsBusy="{Binding IsBusy}">
         <ctl:ToolFrame.Footer>
             <StackPanel Orientation="Horizontal">

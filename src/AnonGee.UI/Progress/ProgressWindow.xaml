@@ -3,7 +3,7 @@
                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                 xmlns:win="clr-namespace:AnonGee.UI.Windows"
                 xmlns:ctl="clr-namespace:AnonGee.UI.Controls" Topmost="False">
-    <ctl:ToolFrame x:Name="Frame" Accent="Neutral">
+    <ctl:ToolFrame x:Name="Frame">
         <ctl:ToolFrame.Footer>
             <Button x:Name="CancelButton" Content="Cancel" Style="{StaticResource ButtonGhost}" MinWidth="84"
                     IsCancel="True" Click="OnCancelClick"/>

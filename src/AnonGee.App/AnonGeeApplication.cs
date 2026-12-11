@@ -136,7 +136,7 @@ public sealed class AnonGeeApplication : IExternalApplication
         _ribbon?.ApplyIcons();
     }
 
-    /// <summary>Windows follow Revit's light or dark UI theme (Blockwork Soft has both palettes).</summary>
+    /// <summary>Windows follow Revit's light or dark UI theme (the Plain theme has both palettes).</summary>
     private static void SyncThemeVariant() =>
         AnonGeeTheme.Variant = UIThemeManager.CurrentTheme == UITheme.Dark ? ThemeVariant.Dark : ThemeVariant.Light;
 }

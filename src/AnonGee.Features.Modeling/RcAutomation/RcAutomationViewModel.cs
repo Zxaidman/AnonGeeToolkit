@@ -62,9 +62,6 @@ public sealed partial class RcAutomationViewModel : ObservableObject
     /// <summary>The identity parameter choices, as the Parameters box lists them.</summary>
     public IReadOnlyList<string> ParameterModes { get; } = IdentityParameters.ModeLabels;
 
-    /// <summary>The tool version shown in the header.</summary>
-    public string Version { get; } = RcRunText.Version;
-
     /// <summary>The grid: workbook findings after Load, planned hosts after Plan.</summary>
     public ObservableCollection<FindingRow> Findings { get; } = [];
 
