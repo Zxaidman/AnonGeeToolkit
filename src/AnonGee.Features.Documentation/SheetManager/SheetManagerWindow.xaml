@@ -35,13 +35,13 @@
             <TabItem Header="Sheets from Excel" DataContext="{Binding Import}">
                 <Grid Margin="0,10,0,0">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="2*" MinWidth="280"/>
-                        <ColumnDefinition Width="12"/>
-                        <ColumnDefinition Width="5*" MinWidth="420"/>
+                        <ColumnDefinition Width="2*" MinWidth="240"/>
+                        <ColumnDefinition Width="16"/>
+                        <ColumnDefinition Width="4*" MinWidth="380"/>
                     </Grid.ColumnDefinitions>
 
                     <StackPanel Grid.Column="0">
-                        <Expander Header="Workbook" Tag="{Binding WorkbookName}" Style="{StaticResource CardExpander}" IsExpanded="True">
+                        <ctl:ToolStep Number="1" Header="Open a sheet list" IsDone="{Binding HasWorkbook}" Margin="0,0,0,12">
                             <StackPanel>
                                 <TextBlock Text="{Binding WorkbookName}" Style="{StaticResource TextBody}" TextTrimming="CharacterEllipsis"
                                            ToolTip="{Binding WorkbookPath}"/>
@@ -55,10 +55,13 @@
                                     <Button Content="Read again" Style="{StaticResource ButtonGhost}" MinWidth="80" Margin="8,0,0,0"
                                             Command="{Binding ReloadCommand}" ToolTip="Read the workbook again after editing it in Excel"/>
                                 </StackPanel>
+                                <Button Content="Start from this model..." Style="{StaticResource ButtonGhost}" HorizontalAlignment="Left"
+                                        Margin="0,4,0,0" Command="{Binding ExportCommand}"
+                                        ToolTip="No list yet? Save this model's sheets to Excel, edit them there, then open the file here"/>
                             </StackPanel>
-                        </Expander>
+                        </ctl:ToolStep>
 
-                        <Expander Header="Options" Style="{StaticResource CardExpander}" IsExpanded="True">
+                        <ctl:ToolStep Number="2" Header="Options" IsEnabled="{Binding HasWorkbook}">
                             <StackPanel>
                                 <TextBlock Text="Default title block" Style="{StaticResource TextCaption}" Margin="0,0,0,3"/>
                                 <ComboBox Style="{StaticResource InputComboBox}" ItemsSource="{Binding TitleBlocks}"
@@ -71,27 +74,18 @@
                                           IsChecked="{Binding PlaceViews}"
                                           ToolTip="New views are laid out in rows inside the title block, in the order listed"/>
                             </StackPanel>
-                        </Expander>
-
-                        <Expander Header="Sheet list" Style="{StaticResource CardExpander}" IsExpanded="True">
-                            <StackPanel>
-                                <Button Content="Export sheets..." Style="{StaticResource ButtonSecondary}" MinWidth="110"
-                                        HorizontalAlignment="Left" Command="{Binding ExportCommand}"/>
-                            </StackPanel>
-                        </Expander>
+                        </ctl:ToolStep>
                     </StackPanel>
 
-                    <DockPanel Grid.Column="2">
+                    <ctl:ToolStep Grid.Column="2" Number="3" Header="Check" IsEnabled="{Binding HasWorkbook}">
+                    <DockPanel>
                         <Grid DockPanel.Dock="Top" Margin="0,0,0,8">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
-                            <StackPanel>
-                                <TextBlock Text="Preview" Style="{StaticResource TextH3}" Margin="0,0,0,2"/>
-                                <TextBlock Text="{Binding PreviewText}" Style="{StaticResource TextCaption}" TextTrimming="CharacterEllipsis"
-                                           ToolTip="{Binding PreviewText}"/>
-                            </StackPanel>
+                            <TextBlock Text="{Binding PreviewText}" Style="{StaticResource TextCaption}" TextTrimming="CharacterEllipsis"
+                                       VerticalAlignment="Center" ToolTip="{Binding PreviewText}"/>
                             <WrapPanel Grid.Column="1" VerticalAlignment="Center">
                                 <ContentControl Style="{StaticResource TagAccent}" Content="{Binding CreateCount}" ContentStringFormat="{}{0} create"/>
                                 <ContentControl Style="{StaticResource Tag}" Content="{Binding UpdateCount}" ContentStringFormat="{}{0} update"/>
@@ -146,6 +140,7 @@
                             </DataGrid.Columns>
                         </DataGrid>
                     </DockPanel>
+                    </ctl:ToolStep>
                 </Grid>
             </TabItem>
 
@@ -153,13 +148,13 @@
             <TabItem Header="Align viewports" DataContext="{Binding Align}">
                 <Grid Margin="0,10,0,0">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="2*" MinWidth="280"/>
-                        <ColumnDefinition Width="12"/>
-                        <ColumnDefinition Width="5*" MinWidth="420"/>
+                        <ColumnDefinition Width="2*" MinWidth="240"/>
+                        <ColumnDefinition Width="16"/>
+                        <ColumnDefinition Width="4*" MinWidth="380"/>
                     </Grid.ColumnDefinitions>
 
                     <StackPanel Grid.Column="0">
-                        <Expander Header="Reference" Style="{StaticResource CardExpander}" IsExpanded="True">
+                        <ctl:ToolStep Number="1" Header="Pick the reference" Margin="0,0,0,12">
                             <StackPanel>
                                 <TextBlock Text="Sheet" Style="{StaticResource TextCaption}" Margin="0,0,0,3"/>
                                 <ComboBox Style="{StaticResource InputComboBox}" ItemsSource="{Binding Sheets}"
@@ -170,9 +165,9 @@
                                           SelectedItem="{Binding ReferenceViewport}" DisplayMemberPath="Label"
                                           AutomationProperties.Name="Reference viewport"/>
                             </StackPanel>
-                        </Expander>
+                        </ctl:ToolStep>
 
-                        <Expander Header="Line up by" Style="{StaticResource CardExpander}" IsExpanded="True">
+                        <ctl:ToolStep Number="2" Header="Line up by">
                             <StackPanel>
                                 <WrapPanel>
                                     <RadioButton Content="Model origin" Style="{StaticResource TagRadio}" GroupName="SheetAlignAnchor"
@@ -186,15 +181,12 @@
                                 </WrapPanel>
                                 <TextBlock Text="{Binding AnchorHint}" Style="{StaticResource TextSmall}" TextWrapping="Wrap" Margin="0,6,0,0"/>
                             </StackPanel>
-                        </Expander>
+                        </ctl:ToolStep>
                     </StackPanel>
 
-                    <DockPanel Grid.Column="2">
-                        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,8">
-                            <TextBlock Text="Sheets to align" Style="{StaticResource TextH3}" Margin="0,0,0,2"/>
-                        </StackPanel>
+                    <ctl:ToolStep Grid.Column="2" Number="3" Header="Pick sheets to align">
                         <ctl:CheckListBox DataContext="{Binding Targets}" SearchHint="Search sheets..."/>
-                    </DockPanel>
+                    </ctl:ToolStep>
                 </Grid>
             </TabItem>
         </TabControl>

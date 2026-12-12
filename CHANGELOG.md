@@ -21,6 +21,28 @@ Some of its tools carry their own version and changelog:
 
 ---
 
+## Unreleased — C# add-in 3.2.0
+
+### Changed (minor): every tool shows where to start
+- **Numbered steps.** Tool windows read as 1 Pick, 2 Set, 3 Check. A step that can't be used
+  yet is greyed; a finished one turns green. No help text was added: the layout shows the
+  order. Shared control `ToolStep`; the Bulk workspace and every multi-part tool use it.
+- **One red button that names the result**, for example "Renumber 12 sheets" in the Bulk
+  tools, "Write to model" in Parameter Sync, "Isolate in view" in Filter View Manager,
+  "Build model" in INP Build. In-between actions (Load bars, Scan for levels, Check
+  distances) are now ordinary buttons.
+- **Use selection** in every Bulk tool ticks what is selected in Revit.
+- **Smaller windows that remember their place.** Default sizes at 1920×1080: Workspace
+  768×512 (was 1190×744), Studio 1056×660 (was 1414×884), Panel 614×410, Picker 384×512.
+  Each tool reopens at the size and place it was closed, if that is still on a screen.
+- Bulk windows: two columns instead of three (the preview sits under the rules).
+  Bulk Rename's rules are tabs. Section and Callout Box, Round Distances and INP Build
+  moved up one window size to fit their steps.
+- Link Manager: "Hide/Show all Revit links" moved to the footer (it works on the view, not
+  on ticked links). Sheet Manager: "Start from this model" saves the model's sheets as a
+  starting list. Tag and Annotate: "How it works" card removed; each tab starts with what to
+  pick. BBS Generator tabs run in order: 1 Scope, 2 Settings, 3 Preview, 4 Export.
+
 ## Unreleased — C# add-in 3.1.0
 
 ### Added (minor): many items per run

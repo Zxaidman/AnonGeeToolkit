@@ -87,7 +87,7 @@
             <Grid Grid.Column="2">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="1.15*" MinHeight="300"/>
+                    <RowDefinition Height="1.4*" MinHeight="270"/>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="*" MinHeight="160"/>
                 </Grid.RowDefinitions>
@@ -189,7 +189,7 @@
                                              AutomationProperties.Name="Pasted level text"
                                              ToolTip="Paste level text here, one per line, then press Read pasted text. Anything the detector understands works."/>
                                     <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,8,0,8">
-                                        <Button Content="Scan for levels" Style="{StaticResource ButtonPrimary}" Margin="0,0,8,0" Command="{Binding ScanCommand}"
+                                        <Button Content="Scan for levels" Style="{StaticResource ButtonSecondary}" Margin="0,0,8,0" Command="{Binding ScanCommand}"
                                                 ToolTip="Read the source and stage what it finds in the table. Nothing is written to the model."/>
                                         <Button Content="Read pasted text" Style="{StaticResource ButtonSecondary}" Command="{Binding ParsePasteCommand}"
                                                 ToolTip="Read the paste box instead of the source."/>
@@ -270,7 +270,7 @@
                                     <TextBlock Text="Preview" Style="{StaticResource TextCaption}" Margin="0,0,0,4"/>
                                     <TextBlock Grid.Row="1" Text="{Binding NamePreview}" Style="{StaticResource TextCode}" TextWrapping="Wrap"/>
                                     <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,8,0,0">
-                                        <Button Content="Add levels" Style="{StaticResource ButtonPrimary}" Margin="0,0,8,0" Command="{Binding GenerateCommand}"
+                                        <Button Content="Add levels" Style="{StaticResource ButtonSecondary}" Margin="0,0,8,0" Command="{Binding GenerateCommand}"
                                                 ToolTip="Stage the new levels in the table. Nothing is written to the model."/>
                                         <Button Content="Re-space ticked" Style="{StaticResource ButtonSecondary}" Command="{Binding RespaceCommand}"
                                                 ToolTip="Space the TICKED levels evenly at the storey height above. The lowest ticked level stays where it is; levels you have not ticked do not move. Tick at least two."/>
@@ -359,7 +359,7 @@
                                     </Grid.RowDefinitions>
                                     <TextBlock Text="Preview" Style="{StaticResource TextCaption}" Margin="0,0,0,4"/>
                                     <TextBlock Grid.Row="1" Text="{Binding RenamePreview}" Style="{StaticResource TextCode}" TextWrapping="Wrap"/>
-                                    <Button Grid.Row="2" Content="Rename" Style="{StaticResource ButtonPrimary}" HorizontalAlignment="Left" MinWidth="120" Margin="0,8,0,0"
+                                    <Button Grid.Row="2" Content="Rename" Style="{StaticResource ButtonSecondary}" HorizontalAlignment="Left" MinWidth="120" Margin="0,8,0,0"
                                             Command="{Binding ApplyRenameCommand}"
                                             ToolTip="Stage the renames in the table. A name that would clash is skipped and reported, not forced."/>
                                 </Grid>

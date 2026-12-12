@@ -16,7 +16,6 @@
         </ResourceDictionary>
     </UserControl.Resources>
     <DockPanel>
-        <TextBlock DockPanel.Dock="Top" Text="Preview" Style="{StaticResource TextH3}" Margin="0,0,0,2"/>
         <TextBlock DockPanel.Dock="Top" Text="{Binding PreviewText}" Style="{StaticResource TextCaption}" Margin="0,0,0,8"
                    TextTrimming="CharacterEllipsis"/>
         <DataGrid ItemsSource="{Binding Preview}" AutoGenerateColumns="False" IsReadOnly="True"

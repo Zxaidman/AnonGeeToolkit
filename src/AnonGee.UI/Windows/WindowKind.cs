@@ -9,7 +9,11 @@ namespace AnonGee.UI.Windows;
 /// desktop and on a laptop. Content must fit without page scrolling (cards fold, tabs split);
 /// only long lists and tables scroll inside themselves.
 /// </summary>
-/// <remarks>Agreed with Akshad, 2026-12-10. The numbers live in <see cref="WindowKinds"/>.</remarks>
+/// <remarks>
+/// Agreed with Akshad, 2026-12-10; made smaller on 2026-12-12 so the model stays visible
+/// beside a tool (Workspace about a fifth of a 1920×1080 screen). The numbers live in
+/// <see cref="WindowKinds"/>.
+/// </remarks>
 public enum WindowKind
 {
     /// <summary>Not chosen. A <see cref="ToolWindow"/> with this kind fails the UI tests.</summary>
@@ -24,7 +28,7 @@ public enum WindowKind
     /// <summary>Small landscape: one task with one list. 3:2.</summary>
     Panel,
 
-    /// <summary>Standard landscape: options next to a table. 16:10.</summary>
+    /// <summary>Standard landscape: a list next to the steps. 3:2.</summary>
     Workspace,
 
     /// <summary>Large landscape: several areas at once. 16:10.</summary>
@@ -52,10 +56,10 @@ public static class WindowKinds
     public static WindowKindSpec Spec(WindowKind kind) => kind switch
     {
         WindowKind.Confirm => new(16.0 / 10, 0.24, 400, 520, Resizable: false),
-        WindowKind.Picker => new(3.0 / 4, 0.26, 400, 520, Resizable: true),
-        WindowKind.Panel => new(3.0 / 2, 0.40, 640, 900, Resizable: true),
-        WindowKind.Workspace => new(16.0 / 10, 0.62, 900, 1280, Resizable: true),
-        WindowKind.Studio => new(16.0 / 10, 0.75, 1100, 1600, Resizable: true),
+        WindowKind.Picker => new(3.0 / 4, 0.20, 360, 440, Resizable: true),
+        WindowKind.Panel => new(3.0 / 2, 0.32, 560, 760, Resizable: true),
+        WindowKind.Workspace => new(3.0 / 2, 0.40, 720, 900, Resizable: true),
+        WindowKind.Studio => new(16.0 / 10, 0.55, 960, 1280, Resizable: true),
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "Pick a WindowKind for every ToolWindow."),
     };
 

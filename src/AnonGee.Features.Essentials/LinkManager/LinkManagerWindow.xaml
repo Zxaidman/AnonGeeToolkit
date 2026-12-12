@@ -21,7 +21,10 @@
     <ctl:ToolFrame Header="{Binding Title}" Subtitle="{Binding Summary}" Status="{Binding Status}" IsBusy="{Binding IsBusy}">
         <ctl:ToolFrame.Footer>
             <StackPanel Orientation="Horizontal">
-                <Button Content="Refresh" Style="{StaticResource ButtonSecondary}" MinWidth="80"
+                <!-- Works on the whole view, not on ticked links, so it sits outside the steps. -->
+                <Button Content="{Binding CategoryButtonText}" Style="{StaticResource ButtonSecondary}" MinWidth="120"
+                        Command="{Binding ToggleCategoryCommand}" ToolTip="{Binding CategoryText}"/>
+                <Button Content="Refresh" Style="{StaticResource ButtonSecondary}" MinWidth="80" Margin="8,0,0,0"
                         Command="{Binding LoadCommand}" ToolTip="Read the links and the active view again"/>
                 <Button Content="Close" Style="{StaticResource ButtonGhost}" MinWidth="80" Margin="8,0,0,0"
                         Click="OnCloseClick" IsCancel="True"/>
@@ -29,13 +32,14 @@
         </ctl:ToolFrame.Footer>
         <Grid>
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="5*" MinWidth="420"/>
-                <ColumnDefinition Width="12"/>
-                <ColumnDefinition Width="2*" MinWidth="250"/>
+                <ColumnDefinition Width="5*" MinWidth="400"/>
+                <ColumnDefinition Width="16"/>
+                <ColumnDefinition Width="2*" MinWidth="240"/>
             </Grid.ColumnDefinitions>
 
             <!-- 1. Every link -->
-            <DockPanel Grid.Column="0" DataContext="{Binding List}">
+            <ctl:ToolStep Grid.Column="0" Number="1" Header="Pick links" IsDone="{Binding List.HasChecked}">
+            <DockPanel DataContext="{Binding List}">
                 <Grid DockPanel.Dock="Top" Margin="0,0,0,8">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
@@ -127,9 +131,11 @@
                     </DataGrid.Columns>
                 </DataGrid>
             </DockPanel>
+            </ctl:ToolStep>
 
             <!-- 2. What to do with the ticked links -->
-            <StackPanel Grid.Column="2">
+            <ctl:ToolStep Grid.Column="2" Number="2" Header="Choose an action" IsEnabled="{Binding List.HasChecked}">
+            <StackPanel>
                 <Expander Header="Load" Style="{StaticResource CardExpander}" IsExpanded="True"
                           Tag="Revit links: clears Undo">
                     <StackPanel>
@@ -167,14 +173,10 @@
                             <Button Content="Show in view" Style="{StaticResource ButtonSecondary}" Margin="4,0,0,0"
                                     Command="{Binding ShowCommand}" ToolTip="Unhide the ticked links in the active view (one Undo)"/>
                         </UniformGrid>
-                        <Rectangle Style="{StaticResource SectionDivider}"/>
-                        <TextBlock Text="{Binding CategoryText}" Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,0,0,6"/>
-                        <Button Content="{Binding CategoryButtonText}" Style="{StaticResource ButtonSecondary}"
-                                HorizontalAlignment="Stretch" Command="{Binding ToggleCategoryCommand}"
-                                ToolTip="Show or hide the whole Revit Links category in the active view (the old Toggle Links)"/>
                     </StackPanel>
                 </Expander>
             </StackPanel>
+            </ctl:ToolStep>
         </Grid>
     </ctl:ToolFrame>
 </win:ToolWindow>

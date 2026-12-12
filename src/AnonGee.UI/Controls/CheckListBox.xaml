@@ -60,8 +60,9 @@
                         Command="{Binding SelectAllCommand}" ToolTip="Tick every listed row"/>
                 <Button Content="None" Style="{DynamicResource ButtonSecondary}" MinWidth="64" Margin="8,0,0,0"
                         Command="{Binding SelectNoneCommand}" ToolTip="Untick every row"/>
+                <ContentPresenter Content="{Binding ExtraButtons, ElementName=Root}" Margin="8,0,0,0"/>
             </StackPanel>
-            <TextBlock Grid.Column="1" Text="{Binding CountText}" Style="{DynamicResource TextCaption}"
+            <TextBlock Grid.Column="1" Text="{Binding CountText}" Style="{DynamicResource TextCaption}" TextTrimming="CharacterEllipsis" Margin="8,0,0,0"
                        HorizontalAlignment="Right" VerticalAlignment="Center"/>
         </Grid>
     </Grid>

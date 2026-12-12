@@ -2,6 +2,7 @@ using System.Reflection;
 using AnonGee.App.Hosting;
 using AnonGee.App.Ribbon;
 using AnonGee.Core.Diagnostics;
+using AnonGee.Core.Elements;
 using AnonGee.Core.Settings;
 using AnonGee.Features.Bulk;
 using AnonGee.Features.Documentation;
@@ -15,6 +16,7 @@ using AnonGee.Features.Views;
 using AnonGee.Features.Annotation;
 using AnonGee.Features.ModelHealth;
 using AnonGee.Revit.Hosting;
+using AnonGee.Revit.Selection;
 using AnonGee.Revit.Threading;
 using AnonGee.UI.Progress;
 using AnonGee.UI.Themes;
@@ -113,6 +115,7 @@ public sealed class AnonGeeApplication : IExternalApplication
         services.AddSingleton<IDialogService, DialogService>();
         services.AddSingleton<IProgressService, ProgressService>();
         services.AddSingleton<ISettingsStore>(new JsonSettingsStore());
+        services.AddSingleton<ISelectionSource, RevitSelectionSource>();
 
         // Features, one line per feature project.
         services.AddEssentials();

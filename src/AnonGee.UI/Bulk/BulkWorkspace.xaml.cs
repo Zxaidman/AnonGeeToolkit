@@ -8,9 +8,13 @@ namespace AnonGee.UI.Bulk;
 /// </summary>
 public partial class BulkWorkspace
 {
-    /// <summary>The middle column: the tool's rule cards.</summary>
+    /// <summary>Step 2: the tool's rule cards.</summary>
     public static readonly DependencyProperty RulesProperty =
         DependencyProperty.Register(nameof(Rules), typeof(object), typeof(BulkWorkspace), new PropertyMetadata(null));
+
+    /// <summary>Header of step 2, in the tool's words: "Set numbers".</summary>
+    public static readonly DependencyProperty RulesHeaderProperty =
+        DependencyProperty.Register(nameof(RulesHeader), typeof(string), typeof(BulkWorkspace), new PropertyMetadata("Choose how"));
 
     /// <summary>Hint in the list's search box.</summary>
     public static readonly DependencyProperty SearchHintProperty =
@@ -19,11 +23,18 @@ public partial class BulkWorkspace
     /// <summary>Creates the control.</summary>
     public BulkWorkspace() => InitializeComponent();
 
-    /// <summary>The middle column: the tool's rule cards.</summary>
+    /// <summary>Step 2: the tool's rule cards.</summary>
     public object? Rules
     {
         get => GetValue(RulesProperty);
         set => SetValue(RulesProperty, value);
+    }
+
+    /// <inheritdoc cref="RulesHeaderProperty"/>
+    public string RulesHeader
+    {
+        get => (string)GetValue(RulesHeaderProperty);
+        set => SetValue(RulesHeaderProperty, value);
     }
 
     /// <summary>Hint in the list's search box.</summary>

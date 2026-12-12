@@ -45,6 +45,9 @@ public sealed partial class CheckList<T> : ObservableObject
     /// <summary>How many rows are ticked.</summary>
     public int CheckedCount => _items.Count(r => r.IsChecked);
 
+    /// <summary>True when at least one row is ticked (a window's next step can open).</summary>
+    public bool HasChecked => _items.Any(r => r.IsChecked);
+
     /// <summary>"3 of 12 selected".</summary>
     public string CountText => string.Format(CultureInfo.CurrentCulture, "{0} of {1} selected", CheckedCount, _items.Count);
 
@@ -94,6 +97,31 @@ public sealed partial class CheckList<T> : ObservableObject
             row.IsChecked = false;
         }
     }
+
+    /// <summary>
+    /// Ticks exactly the rows <paramref name="isChecked"/> accepts, shown or not, and raises
+    /// <see cref="CheckedChanged"/> once (not once per row).
+    /// </summary>
+    public void SetChecked(Func<T, bool> isChecked)
+    {
+        ArgumentNullException.ThrowIfNull(isChecked);
+        _batching = true;
+        try
+        {
+            foreach (var row in _items)
+            {
+                row.IsChecked = isChecked(row.Value);
+            }
+        }
+        finally
+        {
+            _batching = false;
+        }
+
+        OnCheckedChanged();
+    }
+
+    private bool _batching;
 
     /// <summary>Flips every row the search shows.</summary>
     [RelayCommand]
@@ -148,7 +176,7 @@ public sealed partial class CheckList<T> : ObservableObject
 
     private void OnRowChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(SelectableItem<T>.IsChecked))
+        if (e.PropertyName == nameof(SelectableItem<T>.IsChecked) && !_batching)
         {
             OnCheckedChanged();
         }
@@ -157,6 +185,7 @@ public sealed partial class CheckList<T> : ObservableObject
     private void OnCheckedChanged()
     {
         OnPropertyChanged(nameof(CheckedCount));
+        OnPropertyChanged(nameof(HasChecked));
         OnPropertyChanged(nameof(CountText));
         CheckedChanged?.Invoke(this, EventArgs.Empty);
     }
