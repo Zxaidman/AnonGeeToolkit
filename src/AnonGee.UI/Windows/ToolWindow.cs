@@ -64,6 +64,7 @@ public class ToolWindow : Window
             (_, e) => e.CanExecute = CanResize));
 
         StateChanged += (_, _) => KeepInsideScreenWhenMaximized();
+        Closing += (_, _) => SavePlacement();
     }
 
     /// <summary>
@@ -106,8 +107,48 @@ public class ToolWindow : Window
         ApplyKind();
     }
 
-    /// <summary>Sizes the window for <see cref="Kind"/> on the primary screen's work area.</summary>
-    public void ApplyKind() => ApplyKind(new Size(SystemParameters.WorkArea.Width, SystemParameters.WorkArea.Height));
+    /// <summary>
+    /// Sizes the window for <see cref="Kind"/> on the primary screen's work area, then moves it
+    /// to where the user last left this tool, if that place is still on screen.
+    /// </summary>
+    public void ApplyKind()
+    {
+        ApplyKind(new Size(SystemParameters.WorkArea.Width, SystemParameters.WorkArea.Height));
+        RestorePlacement();
+    }
+
+    /// <summary>The key this window's size and position are remembered under: its class.</summary>
+    protected virtual string PlacementKey => GetType().FullName ?? GetType().Name;
+
+    // Fixed-size windows (Confirm) always open centred; the rest reopen where they were closed.
+    private bool RemembersPlacement => Kind != WindowKind.Unset && WindowKinds.Spec(Kind).Resizable;
+
+    private void RestorePlacement()
+    {
+        if (!RemembersPlacement)
+        {
+            return;
+        }
+
+        var screen = new Rect(SystemParameters.VirtualScreenLeft, SystemParameters.VirtualScreenTop,
+            SystemParameters.VirtualScreenWidth, SystemParameters.VirtualScreenHeight);
+        if (WindowPlacement.Restore(PlacementKey, screen, new Size(MinWidth, MinHeight)) is { } saved)
+        {
+            WindowStartupLocation = WindowStartupLocation.Manual;
+            Left = saved.X;
+            Top = saved.Y;
+            Width = saved.Width;
+            Height = saved.Height;
+        }
+    }
+
+    private void SavePlacement()
+    {
+        if (RemembersPlacement)
+        {
+            WindowPlacement.Save(PlacementKey, WindowState == WindowState.Normal ? new Rect(Left, Top, ActualWidth, ActualHeight) : RestoreBounds);
+        }
+    }
 
     /// <summary>Sizes the window for <see cref="Kind"/> on a work area of <paramref name="workArea"/> (tests pass a fixed screen).</summary>
     public void ApplyKind(Size workArea)

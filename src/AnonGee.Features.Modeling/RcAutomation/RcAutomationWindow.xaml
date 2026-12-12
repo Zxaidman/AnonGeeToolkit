@@ -14,8 +14,15 @@
                    Status="{Binding Status}" IsBusy="{Binding IsBusy}">
         <ctl:ToolFrame.Footer>
             <DockPanel LastChildFill="True">
-                <Button DockPanel.Dock="Right" Content="Close" Style="{StaticResource ButtonGhost}" MinWidth="80" Margin="12,0,0,0"
-                        Click="OnCloseClick" IsCancel="True" ToolTip="Close the window. Revit is left exactly as it is."/>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <CheckBox Content="Replace mine" Style="{StaticResource InputCheckBox}" Margin="0,0,12,0" VerticalAlignment="Center" IsChecked="{Binding Replace}"
+                              ToolTip="When a footing already carries reinforcement, remove the bars this tool placed earlier and rebuild them. Bars added by hand are never touched."/>
+                    <Button Content="Close" Style="{StaticResource ButtonGhost}" MinWidth="80"
+                            Click="OnCloseClick" IsCancel="True" ToolTip="Close the window. Revit is left exactly as it is."/>
+                    <Button Content="Create rebar" Style="{StaticResource ButtonPrimary}" MinWidth="120" Margin="8,0,0,0" Command="{Binding CreateCommand}"
+                            ToolTip="Build what the plan showed. Enabled once a plan has been worked out and there is something to place. Lands as one undo step, and only touches footings the plan says it will."
+                            ToolTipService.ShowOnDisabled="True"/>
+                </StackPanel>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <TextBlock Text="{Binding ErrorCount}" Style="{StaticResource TextCaption}" Margin="0,0,12,0"/>
                     <TextBlock Text="{Binding WarningCount}" Style="{StaticResource TextCaption}" Margin="0,0,12,0"/>
@@ -24,7 +31,7 @@
             </DockPanel>
         </ctl:ToolFrame.Footer>
         <DockPanel>
-            <Border DockPanel.Dock="Top" Style="{StaticResource CardBorder}" Margin="0,0,0,8">
+            <ctl:ToolStep DockPanel.Dock="Top" Number="1" Header="Pick the workbook" Margin="0,0,0,12">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="96"/>
@@ -51,20 +58,17 @@
                               ItemsSource="{Binding ParameterModes}" SelectedIndex="{Binding SelectedParameterModeIndex}"
                               ToolTip="What to do about the project's own identity parameters — ID, ID_LIC, ID_V, ITEM, LEVEL_V on the footing, and those plus Host Category and Host Mark on every bar. Fill where present writes the ones this project already has. Create missing adds them as shared parameters bound to Structural Foundations and Structural Rebar, which changes the project's parameter bindings. Skip touches none of them. Probe the model to see which are there."/>
                 </Grid>
-            </Border>
+            </ctl:ToolStep>
 
+            <ctl:ToolStep Number="2" Header="Check it against the model">
+            <DockPanel>
             <WrapPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
-                <Button Content="Load and validate" Style="{StaticResource ButtonPrimary}" Margin="0,0,8,4" Command="{Binding LoadCommand}"
+                <Button Content="Load and validate" Style="{StaticResource ButtonSecondary}" Margin="0,0,8,4" Command="{Binding LoadCommand}"
                         ToolTip="Read the workbook and check it. Nothing in the model is touched."/>
                 <Button Content="Probe model" Style="{StaticResource ButtonSecondary}" Margin="0,0,8,4" Command="{Binding ProbeCommand}"
                         ToolTip="Read the open model and report what the workbook needs from it: levels, rebar bar types, matched hosts, and whether those hosts can take reinforcement at all. Read-only."/>
                 <Button Content="Plan reinforcement" Style="{StaticResource ButtonSecondary}" Margin="0,0,8,4" Command="{Binding PlanCommand}"
                         ToolTip="Work out what each footing would get, and say why anything is being skipped. Still writes nothing."/>
-                <Button Content="Create rebar" Style="{StaticResource ButtonPrimary}" Margin="0,0,8,4" Command="{Binding CreateCommand}"
-                        ToolTip="Build what the plan showed. Enabled once a plan has been worked out and there is something to place. Lands as one undo step, and only touches footings the plan says it will."
-                        ToolTipService.ShowOnDisabled="True"/>
-                <CheckBox Content="Replace mine" Style="{StaticResource InputCheckBox}" Margin="4,0,16,4" VerticalAlignment="Center" IsChecked="{Binding Replace}"
-                          ToolTip="When a footing already carries reinforcement, remove the bars this tool placed earlier and rebuild them. Bars added by hand are never touched."/>
                 <Button Content="Export report" Style="{StaticResource ButtonGhost}" Margin="0,0,8,4" Command="{Binding ExportCommand}"
                         ToolTip="Write the findings and the probe to a text file beside the workbook."/>
                 <Button Content="Clear" Style="{StaticResource ButtonGhost}" Margin="0,0,8,4" Command="{Binding ClearCommand}"
@@ -96,6 +100,8 @@
                     </DockPanel>
                 </Border>
             </Grid>
+            </DockPanel>
+            </ctl:ToolStep>
         </DockPanel>
     </ctl:ToolFrame>
 </win:ToolWindow>

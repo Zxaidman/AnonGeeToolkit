@@ -25,11 +25,11 @@
                 <Button Content="Close" Style="{StaticResource ButtonGhost}" MinWidth="80" Click="OnCloseClick" IsCancel="True"/>
                 <Button Content="Select" Style="{StaticResource ButtonSecondary}" MinWidth="80" Margin="8,0,0,0"
                         Command="{Binding SelectCommand}" ToolTip="Select the ticked elements that pass Where in Revit"/>
-                <Button Content="Apply" Style="{StaticResource ButtonPrimary}" MinWidth="120" Margin="8,0,0,0"
+                <Button Content="{Binding ApplyText, FallbackValue=Change}" Style="{StaticResource ButtonPrimary}" MinWidth="120" Margin="8,0,0,0"
                         Command="{Binding ApplyCommand}" ToolTip="Change every row of the preview in one step (one Undo)"/>
             </StackPanel>
         </ctl:ToolFrame.Footer>
-        <bulk:BulkWorkspace SearchHint="Search elements..." BeforeHeader="Now" AfterHeader="New value">
+        <bulk:BulkWorkspace RulesHeader="Set values" SearchHint="Search elements..." BeforeHeader="Now" AfterHeader="New value">
             <bulk:BulkWorkspace.Rules>
                 <StackPanel>
                     <Expander Header="Parameter" Style="{StaticResource CardExpander}" IsExpanded="True"

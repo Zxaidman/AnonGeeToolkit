@@ -24,6 +24,9 @@ public sealed partial class ViewTemplateApplyViewModel : RuleAssignViewModel
     protected override string Verb => "apply";
 
     /// <inheritdoc />
+    protected override string ApplyVerb => "Apply template to";
+
+    /// <inheritdoc />
     protected override async Task<string> ApplyPlanAsync()
     {
         var summary = await _repository.ApplyAsync(Document, Steps).ConfigureAwait(true);

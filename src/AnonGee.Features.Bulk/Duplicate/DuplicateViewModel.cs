@@ -53,6 +53,9 @@ public sealed partial class DuplicateViewModel : BulkToolViewModel
     protected override string Verb => "create";
 
     /// <inheritdoc />
+    protected override string ApplyVerb => "Duplicate";
+
+    /// <inheritdoc />
     protected override async Task<IReadOnlyList<NamedItem>> LoadItemsAsync(BulkKindInfo kind)
     {
         ArgumentNullException.ThrowIfNull(kind);

@@ -1,4 +1,5 @@
 using AnonGee.Core.Bulk;
+using AnonGee.Core.Elements;
 using AnonGee.Core.Settings;
 using AnonGee.Revit.Hosting;
 using AnonGee.UI.Bulk;
@@ -38,7 +39,10 @@ public sealed class RotateColumnCommand : AnonGeeCommand
                 new RotateColumnViewModel(
                     services.GetRequiredService<IRotateColumnRepository>(),
                     new BulkKindPicker(services.GetRequiredService<ISettingsStore>(), "RotateColumn",
-                        [BulkKinds.Get(BulkKinds.Columns)], [BulkKinds.Columns])),
+                        [BulkKinds.Get(BulkKinds.Columns)], [BulkKinds.Columns]))
+                {
+                    Selection = services.GetService<ISelectionSource>(),
+                },
                 Key));
         return Result.Succeeded;
     }

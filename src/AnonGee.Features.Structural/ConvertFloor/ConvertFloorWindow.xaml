@@ -14,64 +14,58 @@
         <ctl:ToolFrame.Footer>
             <StackPanel Orientation="Horizontal">
                 <Button Content="Close" Style="{StaticResource ButtonGhost}" MinWidth="80" Click="OnCloseClick" IsCancel="True"/>
-                <Button Content="Report Only" Style="{StaticResource ButtonSecondary}" MinWidth="120" Margin="8,0,0,0"
+                <Button Content="Report only" Style="{StaticResource ButtonSecondary}" MinWidth="120" Margin="8,0,0,0"
                         Command="{Binding ReportOnlyCommand}" ToolTip="List what would happen to each ticked slab; the model is not changed"/>
                 <Button Content="Convert" Style="{StaticResource ButtonPrimary}" MinWidth="120" Margin="8,0,0,0"
                         Command="{Binding ConvertCommand}" ToolTip="Convert every ticked slab (one Ctrl+Z undoes the whole run)"/>
             </StackPanel>
         </ctl:ToolFrame.Footer>
-        <DockPanel>
-            <Expander DockPanel.Dock="Top" Header="Options" Style="{StaticResource CardExpander}">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="24"/>
-                        <ColumnDefinition Width="Auto"/>
-                    </Grid.ColumnDefinitions>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                    </Grid.RowDefinitions>
+        <!-- 1 Pick slabs (list with what will happen to each), 2 Options. Convert is the last step. -->
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="3*" MinWidth="280"/>
+                <ColumnDefinition Width="16"/>
+                <ColumnDefinition Width="2*" MinWidth="220"/>
+            </Grid.ColumnDefinitions>
 
-                    <TextBlock Grid.Row="0" Text="Target type" Style="{StaticResource TextCaption}" VerticalAlignment="Center" Margin="0,0,10,6"/>
-                    <ComboBox Grid.Row="0" Grid.Column="1" Style="{StaticResource InputComboBox}" Margin="0,0,0,6"
+            <ctl:ToolStep Number="1" Header="Pick slabs" IsDone="{Binding Slabs.HasChecked}">
+                <DockPanel>
+                    <Grid DockPanel.Dock="Top" Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Button Content="Select slabs" Style="{StaticResource ButtonSecondary}" MinWidth="110"
+                                Command="{Binding SelectCommand}"
+                                ToolTip="Use the current selection, or pick floors and foundation slabs in plan, 3D, section or elevation"/>
+                        <TextBlock Grid.Column="1" Text="{Binding SelectionText}" Style="{StaticResource TextCaption}" Margin="10,0,0,0"
+                                   VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                    </Grid>
+                    <ctl:CheckListBox DataContext="{Binding Slabs}" SearchHint="Search ids, types or reasons..."
+                                      ToolTip="[ok] converts cleanly · [!] converts but loses dependents (tags, dimensions, hosted instances, parts, slab edges) · [BLOCKED] cannot convert, reason on the right"/>
+                </DockPanel>
+            </ctl:ToolStep>
+
+            <ctl:ToolStep Grid.Column="2" Number="2" Header="Options" IsEnabled="{Binding Slabs.HasChecked}">
+                <StackPanel>
+                    <TextBlock Text="Target type" Style="{StaticResource TextCaption}" Margin="0,0,0,3"/>
+                    <ComboBox Style="{StaticResource InputComboBox}" Margin="0,0,0,8"
                               ItemsSource="{Binding TypeNameModeOptions}" SelectedIndex="{Binding TypeNameModeIndex}"
                               ToolTip="Same: the new type carries the source type's name, reused if it exists in the target category, else created with the same layers. Convention: prefix/suffix rules from the settings file, then a type with identical layers, then one of the same thickness."/>
-
-                    <CheckBox Grid.Row="1" Grid.ColumnSpan="2" Style="{StaticResource InputCheckBox}" Margin="0,4,0,4"
-                              Content="Create missing target types" IsChecked="{Binding CreateMissingTypes}"
+                    <CheckBox Style="{StaticResource InputCheckBox}" Margin="0,4"
+                              Content="Create missing types" IsChecked="{Binding CreateMissingTypes}"
                               ToolTip="Duplicate a seed type of the target category and give it the source type's layers"/>
-                    <CheckBox Grid.Row="2" Grid.ColumnSpan="2" Style="{StaticResource InputCheckBox}" Margin="0,4,0,0"
-                              Content="Select the new slabs afterwards" IsChecked="{Binding SelectResultsAfterRun}"/>
-
-                    <CheckBox Grid.Row="0" Grid.Column="3" Style="{StaticResource InputCheckBox}" Margin="0,4,0,4" VerticalAlignment="Center"
-                              Content="Convert slabs inside model groups" IsChecked="{Binding GroupsEnabled}"
+                    <CheckBox Style="{StaticResource InputCheckBox}" Margin="0,4"
+                              Content="Select new slabs after" IsChecked="{Binding SelectResultsAfterRun}"/>
+                    <CheckBox Style="{StaticResource InputCheckBox}" Margin="0,4"
+                              Content="Include slabs in groups" IsChecked="{Binding GroupsEnabled}"
                               ToolTip="Ungroup, convert, regroup. A group placed once round-trips cleanly with its name. Nested groups are always blocked."/>
-                    <CheckBox Grid.Row="1" Grid.Column="3" Style="{StaticResource InputCheckBox}" Margin="0,4,0,4"
-                              Content="Allow splitting group types placed more than once" IsChecked="{Binding AllowSplittingGroups}"
+                    <CheckBox Style="{StaticResource InputCheckBox}" Margin="0,4"
+                              Content="Allow splitting groups" IsChecked="{Binding AllowSplittingGroups}"
                               IsEnabled="{Binding GroupsEnabled}"
-                              ToolTip="Regrouping makes a new group type; the other instances keep the old one, still full of the original slabs"/>
-                </Grid>
-            </Expander>
-
-            <Grid DockPanel.Dock="Top" Margin="0,0,0,10">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
-                <StackPanel VerticalAlignment="Center">
-                    <TextBlock Text="Pre-flight" Style="{StaticResource TextH3}"/>
-                    <TextBlock Text="{Binding SelectionText}" Style="{StaticResource TextCaption}"/>
+                              ToolTip="For group types placed more than once. Regrouping makes a new group type; the other instances keep the old one, still full of the original slabs"/>
                 </StackPanel>
-                <Button Grid.Column="1" Content="Select slabs" Style="{StaticResource ButtonSecondary}" MinWidth="130"
-                        Command="{Binding SelectCommand}"
-                        ToolTip="Use the current selection, or pick floors and foundation slabs in plan, 3D, section or elevation"/>
-            </Grid>
-
-            <ctl:CheckListBox DataContext="{Binding Slabs}" SearchHint="Search ids, types or reasons..."
-                              ToolTip="[ok] converts cleanly · [!] converts but loses dependents (tags, dimensions, hosted instances, parts, slab edges) · [BLOCKED] cannot convert, reason on the right"/>
-        </DockPanel>
+            </ctl:ToolStep>
+        </Grid>
     </ctl:ToolFrame>
 </win:ToolWindow>

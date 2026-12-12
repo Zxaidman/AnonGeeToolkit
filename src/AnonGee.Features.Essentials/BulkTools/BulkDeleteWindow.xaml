@@ -19,32 +19,33 @@
         <ctl:ToolFrame.Footer>
             <StackPanel Orientation="Horizontal">
                 <Button Content="Close" Style="{StaticResource ButtonGhost}" MinWidth="80" Click="OnCloseClick" IsCancel="True"/>
-                <Button Content="Delete Ticked" Style="{StaticResource ButtonDanger}" MinWidth="130" Margin="8,0,0,0"
+                <Button Content="Delete" Style="{StaticResource ButtonDanger}" MinWidth="130" Margin="8,0,0,0"
                         Command="{Binding DeleteCommand}" ToolTip="Delete the ticked items in one step (one Undo)"/>
             </StackPanel>
         </ctl:ToolFrame.Footer>
         <Grid>
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="2*" MinWidth="280"/>
-                <ColumnDefinition Width="12"/>
-                <ColumnDefinition Width="3*" MinWidth="360"/>
+                <ColumnDefinition Width="2*" MinWidth="220"/>
+                <ColumnDefinition Width="16"/>
+                <ColumnDefinition Width="3*" MinWidth="320"/>
             </Grid.ColumnDefinitions>
 
-            <DockPanel Grid.Column="0">
-                <bulk:BulkKindSelector DockPanel.Dock="Top" DataContext="{Binding Picker}" Margin="0,0,0,10"/>
-                <ctl:CheckListBox DataContext="{Binding List}" SearchHint="Search names..."/>
-            </DockPanel>
+            <ctl:ToolStep Grid.Column="0" Number="1" Header="Pick what to delete" IsDone="{Binding List.HasChecked}">
+                <DockPanel>
+                    <bulk:BulkKindSelector DockPanel.Dock="Top" DataContext="{Binding Picker}" Margin="0,0,0,8"/>
+                    <ctl:CheckListBox DataContext="{Binding List}" SearchHint="Search names..."/>
+                </DockPanel>
+            </ctl:ToolStep>
 
-            <DockPanel Grid.Column="2">
+            <ctl:ToolStep Grid.Column="2" Number="2" Header="Check what goes with them" IsEnabled="{Binding List.HasChecked}">
+            <DockPanel>
                 <Grid DockPanel.Dock="Top" Margin="0,0,0,8">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <StackPanel>
-                        <TextBlock Text="What goes with them" Style="{StaticResource TextH3}" Margin="0,0,0,2"/>
-                        <TextBlock Text="{Binding PreviewText}" Style="{StaticResource TextCaption}" TextTrimming="CharacterEllipsis"/>
-                    </StackPanel>
+                    <TextBlock Text="{Binding PreviewText}" Style="{StaticResource TextCaption}" TextTrimming="CharacterEllipsis"
+                               VerticalAlignment="Center"/>
                     <Button Grid.Column="1" Content="Untick in use" Style="{StaticResource ButtonSecondary}" MinWidth="110"
                             VerticalAlignment="Center" Command="{Binding UntickInUseCommand}"
                             ToolTip="Keep only items nothing depends on: tick All, then this, to purge unused items"/>
@@ -76,6 +77,7 @@
                     </DataGrid.Columns>
                 </DataGrid>
             </DockPanel>
+            </ctl:ToolStep>
         </Grid>
     </ctl:ToolFrame>
 </win:ToolWindow>

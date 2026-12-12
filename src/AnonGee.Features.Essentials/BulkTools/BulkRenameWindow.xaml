@@ -1,6 +1,6 @@
 <!--
-  Bulk Rename (Workspace): element type and names on the left, rule cards in the middle,
-  live before/after preview on the right. Nothing scrolls but the two lists.
+  Bulk Rename (Workspace): 1 pick names on the left; 2 rules as tabs and 3 the live
+  before/after preview on the right. Nothing scrolls but the two lists.
 -->
 <win:ToolWindow Kind="Workspace" x:Class="AnonGee.Features.Essentials.BulkTools.BulkRenameWindow"
                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -28,22 +28,28 @@
         </ctl:ToolFrame.Footer>
         <Grid>
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="5*" MinWidth="240"/>
-                <ColumnDefinition Width="12"/>
-                <ColumnDefinition Width="6*" MinWidth="300"/>
-                <ColumnDefinition Width="12"/>
-                <ColumnDefinition Width="7*" MinWidth="280"/>
+                <ColumnDefinition Width="5*" MinWidth="220"/>
+                <ColumnDefinition Width="16"/>
+                <ColumnDefinition Width="7*" MinWidth="320"/>
             </Grid.ColumnDefinitions>
 
-            <!-- 1. What to rename -->
-            <DockPanel Grid.Column="0">
-                <bulk:BulkKindSelector DockPanel.Dock="Top" DataContext="{Binding Picker}" Margin="0,0,0,10"/>
-                <ctl:CheckListBox DataContext="{Binding List}" SearchHint="Search names..."/>
-            </DockPanel>
+            <ctl:ToolStep Grid.Column="0" Number="1" Header="Pick what to rename" IsDone="{Binding List.HasChecked}">
+                <DockPanel>
+                    <bulk:BulkKindSelector DockPanel.Dock="Top" DataContext="{Binding Picker}" Margin="0,0,0,8"/>
+                    <ctl:CheckListBox DataContext="{Binding List}" SearchHint="Search names..."/>
+                </DockPanel>
+            </ctl:ToolStep>
 
-            <!-- 2. Rules, applied top to bottom -->
-            <StackPanel Grid.Column="2">
-                <Expander Header="Find and replace" Style="{StaticResource CardExpander}" IsExpanded="True">
+            <Grid Grid.Column="2">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*" MinHeight="140"/>
+                </Grid.RowDefinitions>
+
+            <!-- 2. Rules, applied left to right -->
+            <ctl:ToolStep Number="2" Header="Set new names" IsEnabled="{Binding List.HasChecked}" Margin="0,0,0,12">
+            <TabControl>
+                <TabItem Header="Replace">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
@@ -65,9 +71,9 @@
                         <CheckBox Grid.Row="2" Content="Match case" Style="{StaticResource InputCheckBox}" Margin="0,6,0,0"
                                   IsChecked="{Binding MatchCase}"/>
                     </Grid>
-                </Expander>
+                </TabItem>
 
-                <Expander Header="Prefix and suffix" Style="{StaticResource CardExpander}" IsExpanded="True">
+                <TabItem Header="Add text">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
@@ -85,9 +91,9 @@
                         <TextBox Grid.Row="1" Grid.Column="2" Style="{StaticResource InputTextBox}" AutomationProperties.Name="Suffix"
                                  Text="{Binding Suffix, UpdateSourceTrigger=PropertyChanged}"/>
                     </Grid>
-                </Expander>
+                </TabItem>
 
-                <Expander Header="Case" Style="{StaticResource CardExpander}" IsExpanded="True">
+                <TabItem Header="Case">
                     <WrapPanel>
                         <RadioButton Content="Keep" Style="{StaticResource TagRadio}" GroupName="RenameCase"
                                      IsChecked="{Binding Case, Converter={StaticResource EnumToBool}, ConverterParameter=Keep}"/>
@@ -98,9 +104,9 @@
                         <RadioButton Content="Title Case" Style="{StaticResource TagRadio}" GroupName="RenameCase"
                                      IsChecked="{Binding Case, Converter={StaticResource EnumToBool}, ConverterParameter=Title}"/>
                     </WrapPanel>
-                </Expander>
+                </TabItem>
 
-                <Expander Header="Renumber" Style="{StaticResource CardExpander}" IsExpanded="True">
+                <TabItem Header="Number">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
@@ -138,12 +144,13 @@
                                          IsChecked="{Binding NumberAt, Converter={StaticResource EnumToBool}, ConverterParameter=Before}"/>
                         </WrapPanel>
                     </Grid>
-                </Expander>
-            </StackPanel>
+                </TabItem>
+            </TabControl>
+            </ctl:ToolStep>
 
             <!-- 3. Live preview: exactly what Rename will do -->
-            <DockPanel Grid.Column="4">
-                <TextBlock DockPanel.Dock="Top" Text="Preview" Style="{StaticResource TextH3}" Margin="0,0,0,2"/>
+            <ctl:ToolStep Grid.Row="1" Number="3" Header="Check" IsEnabled="{Binding List.HasChecked}">
+            <DockPanel>
                 <TextBlock DockPanel.Dock="Top" Text="{Binding PreviewText}" Style="{StaticResource TextCaption}" Margin="0,0,0,8"
                            TextTrimming="CharacterEllipsis"/>
                 <DataGrid ItemsSource="{Binding Preview}" AutoGenerateColumns="False" IsReadOnly="True"
@@ -171,6 +178,8 @@
                     </DataGrid.Columns>
                 </DataGrid>
             </DockPanel>
+            </ctl:ToolStep>
+            </Grid>
         </Grid>
     </ctl:ToolFrame>
 </win:ToolWindow>

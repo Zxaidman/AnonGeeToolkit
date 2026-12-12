@@ -54,6 +54,9 @@ public sealed partial class ViewFiltersViewModel : BulkToolViewModel
     protected override bool TickAllOnLoad => false;
 
     /// <inheritdoc />
+    protected override string ApplyVerb => "Update";
+
+    /// <inheritdoc />
     protected override async Task<IReadOnlyList<NamedItem>> LoadItemsAsync(BulkKindInfo kind)
     {
         ArgumentNullException.ThrowIfNull(kind);

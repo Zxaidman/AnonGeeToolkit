@@ -1,9 +1,9 @@
 <!--
-  Section and Callout Box (Panel): what to fit around, what to make and how big on the left
-  (collapsible cards, choices as tag chips), the views Create will make on the right.
+  Section and Callout Box (Workspace): 1 what to fit around and 2 what to make on the left
+  (choices as tag chips), 3 the views Create will make on the right.
   Only the preview list scrolls. Sizes come from the theme; no colours here.
 -->
-<win:ToolWindow Kind="Panel" x:Class="AnonGee.Features.Views.SectionBox.SectionBoxWindow"
+<win:ToolWindow Kind="Workspace" x:Class="AnonGee.Features.Views.SectionBox.SectionBoxWindow"
                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                 xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -23,10 +23,7 @@
     <ctl:ToolFrame Header="Section and Callout Box" Subtitle="{Binding Subtitle}" Status="{Binding Status}" IsBusy="{Binding IsBusy}">
         <ctl:ToolFrame.Footer>
             <StackPanel Orientation="Horizontal">
-                <Button Content="Use Selection" Style="{StaticResource ButtonSecondary}" MinWidth="110"
-                        Command="{Binding LoadCommand}"
-                        ToolTip="Read the current selection again, or pick when nothing usable is selected"/>
-                <Button Content="Close" Style="{StaticResource ButtonGhost}" MinWidth="80" Margin="8,0,0,0"
+                <Button Content="Close" Style="{StaticResource ButtonGhost}" MinWidth="80"
                         Click="OnCloseClick" IsCancel="True"/>
                 <Button Content="{Binding CreateText}" Style="{StaticResource ButtonPrimary}" MinWidth="120" Margin="8,0,0,0"
                         Command="{Binding CreateCommand}" IsDefault="True"
@@ -35,15 +32,18 @@
         </ctl:ToolFrame.Footer>
         <Grid IsEnabled="{Binding IsBusy, Converter={StaticResource Inverse}}">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="5*" MinWidth="300"/>
-                <ColumnDefinition Width="12"/>
+                <ColumnDefinition Width="5*" MinWidth="320"/>
+                <ColumnDefinition Width="16"/>
                 <ColumnDefinition Width="4*" MinWidth="240"/>
             </Grid.ColumnDefinitions>
 
-            <!-- 1. Choices, top to bottom in the order they are made -->
+            <!-- 1 and 2. Choices, top to bottom in the order they are made -->
             <StackPanel Grid.Column="0">
-                <Expander Header="Fit to" Tag="{Binding SourceCount}" Style="{StaticResource CardExpander}" IsExpanded="True">
+                <ctl:ToolStep Number="1" Header="Pick what to fit" Margin="0,0,0,12">
                     <WrapPanel>
+                        <Button Content="Use selection" Style="{StaticResource ButtonSecondary}" MinWidth="100" Margin="0,0,8,4"
+                                Command="{Binding LoadCommand}"
+                                ToolTip="Read the current selection again, or pick when nothing usable is selected"/>
                         <RadioButton Content="Selected elements" Style="{StaticResource TagRadio}" GroupName="BoxSource"
                                      IsChecked="{Binding Source, Converter={StaticResource EnumToBool}, ConverterParameter=Selection}"
                                      ToolTip="Fit around the selected model elements (their geometry, not just their bounding boxes)"/>
@@ -51,8 +51,10 @@
                                      IsChecked="{Binding Source, Converter={StaticResource EnumToBool}, ConverterParameter=Rooms}"
                                      ToolTip="Fit around selected rooms or spaces: their boundary in plan, their height up to the upper limit"/>
                     </WrapPanel>
-                </Expander>
+                </ctl:ToolStep>
 
+                <ctl:ToolStep Number="2" Header="Choose what to make">
+                <StackPanel>
                 <Expander Header="Make" Tag="{Binding ActiveViewText}" Style="{StaticResource CardExpander}" IsExpanded="True">
                     <StackPanel>
                         <WrapPanel>
@@ -66,7 +68,7 @@
                         </WrapPanel>
 
                         <!-- Callout only: the views to draw in -->
-                        <ctl:CheckListBox DataContext="{Binding Hosts}" SearchHint="Search views..." Height="150" Margin="0,4,0,0"
+                        <ctl:CheckListBox DataContext="{Binding Hosts}" SearchHint="Search views..." Height="120" Margin="0,4,0,0"
                                           Visibility="{Binding DataContext.IsCallout, RelativeSource={RelativeSource AncestorType=Expander}, Converter={StaticResource BoolToVisibility}}"/>
 
                         <!-- 3D only -->
@@ -100,7 +102,7 @@
                     </StackPanel>
                 </Expander>
 
-                <Expander Header="Box" Style="{StaticResource CardExpander}" IsExpanded="True">
+                <Expander Header="Box" Style="{StaticResource CardExpander}" IsExpanded="False">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
@@ -134,10 +136,13 @@
                                  ToolTip="Millimetres, or add a unit: 0.3 m, 1 ft. Negative shrinks the box."/>
                     </Grid>
                 </Expander>
+                </StackPanel>
+                </ctl:ToolStep>
             </StackPanel>
 
-            <!-- 2. Exactly what Create will make -->
-            <DockPanel Grid.Column="2">
+            <!-- 3. Exactly what Create will make -->
+            <ctl:ToolStep Grid.Column="2" Number="3" Header="Check">
+            <DockPanel>
                 <TextBlock DockPanel.Dock="Top" Text="Name" Style="{StaticResource TextCaption}" Margin="0,0,0,3"/>
                 <TextBox DockPanel.Dock="Top" Style="{StaticResource InputTextBox}" AutomationProperties.Name="Name"
                          Text="{Binding BaseName, UpdateSourceTrigger=PropertyChanged}"
@@ -145,8 +150,7 @@
                 <CheckBox DockPanel.Dock="Bottom" Content="Open the new view" Style="{StaticResource InputCheckBox}" Margin="0,8,0,0"
                           IsChecked="{Binding OpenFirst}" IsEnabled="{Binding IsCallout, Converter={StaticResource Inverse}}"
                           ToolTip="Opens the first new 3D view or section. Callouts stay in the active view."/>
-                <TextBlock DockPanel.Dock="Top" Text="Preview" Style="{StaticResource TextH3}" Margin="0,10,0,2"/>
-                <TextBlock DockPanel.Dock="Top" Text="{Binding PreviewText}" Style="{StaticResource TextCaption}" Margin="0,0,0,6"
+                <TextBlock DockPanel.Dock="Top" Text="{Binding PreviewText}" Style="{StaticResource TextCaption}" Margin="0,8,0,6"
                            TextTrimming="CharacterEllipsis"/>
                 <DataGrid ItemsSource="{Binding Preview}" AutoGenerateColumns="False" IsReadOnly="True"
                           HeadersVisibility="Column" GridLinesVisibility="Horizontal" EnableRowVirtualization="True"
@@ -165,6 +169,7 @@
                     </DataGrid.Columns>
                 </DataGrid>
             </DockPanel>
+            </ctl:ToolStep>
         </Grid>
     </ctl:ToolFrame>
 </win:ToolWindow>
