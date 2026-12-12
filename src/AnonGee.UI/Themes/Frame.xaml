@@ -156,7 +156,7 @@
                         <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
                             <Border x:Name="Dot" Width="18" Height="18" CornerRadius="9" VerticalAlignment="Center"
                                     Background="{StaticResource AG.Brush.Text.Primary}">
-                                <TextBlock x:Name="DotText" Text="{TemplateBinding Number}" FontSize="11" FontWeight="SemiBold"
+                                <TextBlock x:Name="DotText" Text="{Binding Number, RelativeSource={RelativeSource TemplatedParent}}" FontSize="11" FontWeight="SemiBold"
                                            FontFamily="{StaticResource FontSans}"
                                            Foreground="{StaticResource AG.Brush.Bg.Surface}"
                                            HorizontalAlignment="Center" VerticalAlignment="Center"/>

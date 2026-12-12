@@ -28,7 +28,7 @@
         </Grid.ColumnDefinitions>
 
         <!-- 1. What to work on -->
-        <ctl:ToolStep Grid.Column="0" Number="1" Header="{Binding Info.Plural}" HeaderStringFormat="Pick {0}" IsDone="{Binding HasTicked}">
+        <ctl:ToolStep Grid.Column="0" Number="1" Header="{Binding Info.Plural, FallbackValue=items}" HeaderStringFormat="Pick {0}" IsDone="{Binding HasTicked}">
             <DockPanel>
                 <!-- Hidden when the tool offers one kind only (Rotate Column). -->
                 <bulk:BulkKindSelector DockPanel.Dock="Top" DataContext="{Binding Picker}" Margin="0,0,0,8"
