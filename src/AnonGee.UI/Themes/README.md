@@ -58,6 +58,11 @@ These apply to every window, now and later. The shared layer enforces what it ca
 7. **One of five window types.** See below. No window sets its own size.
 8. **Inputs have one outer border** in every state; focus is blue, an error red, and a
    button's keyboard focus is an even 2 DIP ring with a 2 DIP gap.
+9. **Numbered steps show where to start** (2026-12-12). A window with more than one part
+   wraps each part in `ToolStep` (`Number`, a short verb-first `Header` such as "Pick
+   sheets"), in reading order: left to right, top to bottom. A step that can't be used yet
+   is `IsEnabled="False"` (greyed); `IsDone` turns its number green. The one red button
+   comes last and names its result ("Renumber 12 sheets"), never "Apply" or "OK".
 
 ## Window types
 
@@ -71,12 +76,14 @@ So a tool looks the same on a wide desktop and on a laptop. The table is
 | Kind | Use it for | Shape | Share of width | Min → max (DIP) | At 1920×1080 |
 |---|---|---|---|---|---|
 | `Confirm` | yes / no, messages, progress | 16:10 | 24 % | 400 → 520 wide | 461 × 288 |
-| `Picker` | a list and a few buttons | 3:4 portrait | 26 % | 400 → 520 wide | 499 × 666 |
-| `Panel` | one task with one list | 3:2 | 40 % | 640 → 900 wide | 768 × 512 |
-| `Workspace` | options next to a table | 16:10 | 62 % | 900 → 1280 wide | 1190 × 744 |
-| `Studio` | several areas at once | 16:10 | 75 % | 1100 → 1600 wide | 1414 × 884 |
+| `Picker` | a list and a few buttons | 3:4 portrait | 20 % | 360 → 440 wide | 384 × 512 |
+| `Panel` | one task with one list | 3:2 | 32 % | 560 → 760 wide | 614 × 410 |
+| `Workspace` | a list next to the steps | 3:2 | 40 % | 720 → 900 wide | 768 × 512 |
+| `Studio` | several areas at once | 16:10 | 55 % | 960 → 1280 wide | 1056 × 660 |
 
-`Confirm` is fixed; the others can be resized and maximised by the user.
+`Confirm` is fixed; the others can be resized and maximised by the user, and reopen at
+the size and place they were last closed (`WindowPlacement`, per window class, only if
+still on a screen). Sizes were cut on 2026-12-12 so the model stays visible beside a tool.
 
 `tests/AnonGee.UI.Tests` enforces this: every window names a kind and no size, and each is
 laid out at its size on a 1920×1080 screen, where any page scrolling fails the build. It

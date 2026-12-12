@@ -41,7 +41,7 @@
                             ToolTip="Isolate this rule in SEVERAL views at once. Views that cannot be isolated are listed with the reason, and one Undo puts every view back."/>
                     <Button Content="Clear" Style="{StaticResource ButtonSecondary}" Margin="6,0,0,0" Command="{Binding ClearCommand}"
                             ToolTip="Put the view back. The same as Revit's own Reset Temporary Hide/Isolate."/>
-                    <Button Content="Apply" Style="{StaticResource ButtonPrimary}" MinWidth="90" Margin="6,0,0,0" Command="{Binding ApplyCommand}"
+                    <Button Content="Isolate in view" Style="{StaticResource ButtonPrimary}" MinWidth="110" Margin="6,0,0,0" Command="{Binding ApplyCommand}"
                             ToolTip="Isolate the matches in the active view. Temporary, this view only, and nothing is written to the project."/>
                     <Button Content="Close" Style="{StaticResource ButtonGhost}" Margin="6,0,0,0" Click="OnCloseClick" IsCancel="True"
                             ToolTip="Close the window. Saved rules stay saved."/>
@@ -85,11 +85,11 @@
 
             <Grid>
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="300"/>
+                    <ColumnDefinition Width="2*" MinWidth="200"/>
                     <ColumnDefinition Width="12"/>
-                    <ColumnDefinition Width="300"/>
+                    <ColumnDefinition Width="2*" MinWidth="200"/>
                     <ColumnDefinition Width="12"/>
-                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="5*" MinWidth="460"/>
                 </Grid.ColumnDefinitions>
 
                 <!-- Saved rules -->
@@ -144,10 +144,8 @@
                 </GroupBox>
 
                 <!-- Categories -->
-                <GroupBox Grid.Column="2" Header="Categories" Style="{StaticResource SectionGroup}">
-                    <DockPanel>
-                        <TextBlock DockPanel.Dock="Top" Text="Tick every category the rule looks in. Parameters common to these become the filter rules on the right."
-                                   Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,0,0,6"/>
+                <ctl:ToolStep Grid.Column="2" Number="1" Header="Pick categories">
+                    <DockPanel ToolTip="Tick every category the rule looks in. Parameters common to these become the filter rules.">
                         <TextBox DockPanel.Dock="Top" Style="{StaticResource InputTextBox}" Text="{Binding CategorySearch, UpdateSourceTrigger=PropertyChanged}"
                                  ToolTip="Type to narrow the list below. The ticks you have already made are kept."/>
                         <CheckBox DockPanel.Dock="Top" Content="Hide un-ticked categories" Style="{StaticResource InputCheckBox}" Margin="0,6,0,6"
@@ -177,18 +175,18 @@
                             </ListBox.ItemTemplate>
                         </ListBox>
                     </DockPanel>
-                </GroupBox>
+                </ctl:ToolStep>
 
                 <!-- Filter rules -->
-                <GroupBox Grid.Column="4" Header="Filter rules" Style="{StaticResource SectionGroup}">
+                <ctl:ToolStep Grid.Column="4" Number="2" Header="Set rules">
                     <DockPanel>
                         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
                             <Button DockPanel.Dock="Right" Content="Add rule" Style="{StaticResource ButtonSecondary}" Command="{Binding AddConditionCommand}"
                                     ToolTip="Add an empty rule row. Choose its parameter, how to compare, and what to compare with."/>
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <RadioButton Content="AND (all rules must be true)" Style="{StaticResource InputRadioButton}" GroupName="Match" IsChecked="{Binding MatchAll}"
+                                <RadioButton Content="All rules" Style="{StaticResource InputRadioButton}" GroupName="Match" IsChecked="{Binding MatchAll}"
                                              ToolTip="An element must satisfy every rule below."/>
-                                <RadioButton Content="OR (any rule may be true)" Style="{StaticResource InputRadioButton}" GroupName="Match" Margin="12,0,0,0"
+                                <RadioButton Content="Any rule" Style="{StaticResource InputRadioButton}" GroupName="Match" Margin="12,0,0,0"
                                              IsChecked="{Binding MatchAny}" ToolTip="An element only has to satisfy one of the rules below."/>
                             </StackPanel>
                         </DockPanel>
@@ -196,12 +194,12 @@
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="6"/>
-                                <ColumnDefinition Width="140"/>
+                                <ColumnDefinition Width="120"/>
                                 <ColumnDefinition Width="6"/>
-                                <ColumnDefinition Width="200"/>
+                                <ColumnDefinition Width="160"/>
                                 <ColumnDefinition Width="6"/>
-                                <ColumnDefinition Width="90"/>
-                                <ColumnDefinition Width="40"/>
+                                <ColumnDefinition Width="70"/>
+                                <ColumnDefinition Width="32"/>
                             </Grid.ColumnDefinitions>
                             <TextBlock Grid.Column="0" Text="Parameter" Style="{StaticResource TextCaption}"/>
                             <TextBlock Grid.Column="2" Text="Compare" Style="{StaticResource TextCaption}"/>
@@ -217,12 +215,12 @@
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="*"/>
                                                 <ColumnDefinition Width="6"/>
-                                                <ColumnDefinition Width="140"/>
+                                                <ColumnDefinition Width="120"/>
                                                 <ColumnDefinition Width="6"/>
-                                                <ColumnDefinition Width="200"/>
+                                                <ColumnDefinition Width="160"/>
                                                 <ColumnDefinition Width="6"/>
-                                                <ColumnDefinition Width="90"/>
-                                                <ColumnDefinition Width="40"/>
+                                                <ColumnDefinition Width="70"/>
+                                                <ColumnDefinition Width="32"/>
                                             </Grid.ColumnDefinitions>
                                             <ComboBox Grid.Column="0" Style="{StaticResource InputComboBox}" IsEditable="True" IsTextSearchEnabled="True"
                                                       ItemsSource="{Binding DataContext.ParameterChoices, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
@@ -251,7 +249,7 @@
                             </ItemsControl>
                         </ScrollViewer>
                     </DockPanel>
-                </GroupBox>
+                </ctl:ToolStep>
             </Grid>
         </DockPanel>
     </ctl:ToolFrame>

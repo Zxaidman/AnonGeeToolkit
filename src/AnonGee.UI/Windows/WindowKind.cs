@@ -59,7 +59,7 @@ public static class WindowKinds
         WindowKind.Picker => new(3.0 / 4, 0.20, 360, 440, Resizable: true),
         WindowKind.Panel => new(3.0 / 2, 0.32, 560, 760, Resizable: true),
         WindowKind.Workspace => new(3.0 / 2, 0.40, 720, 900, Resizable: true),
-        WindowKind.Studio => new(16.0 / 10, 0.50, 900, 1200, Resizable: true),
+        WindowKind.Studio => new(16.0 / 10, 0.55, 960, 1280, Resizable: true),
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "Pick a WindowKind for every ToolWindow."),
     };
 

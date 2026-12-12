@@ -26,12 +26,52 @@
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="14"/>
-                <ColumnDefinition Width="300"/>
+                <ColumnDefinition Width="280"/>
             </Grid.ColumnDefinitions>
 
             <TabControl Grid.Column="0">
+                <!-- ── Scope ────────────────────────────────────────────── -->
+                <TabItem Header="1  Scope">
+                    <Grid Margin="12">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="12"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="12"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Grid.Row="0" Grid.ColumnSpan="5" Margin="0,0,0,14">
+                            <TextBlock Text="Scope" Style="{StaticResource TextH3}" Margin="0,0,0,6"/>
+                            <StackPanel Orientation="Horizontal">
+                                <RadioButton Content="Whole Model" GroupName="scope" Style="{StaticResource InputRadioButton}" Margin="0,0,16,0" IsChecked="{Binding ScopeWholeModel}"/>
+                                <RadioButton Content="Active View" GroupName="scope" Style="{StaticResource InputRadioButton}" Margin="0,0,16,0" IsChecked="{Binding ScopeActiveView}"/>
+                                <RadioButton Content="Selection" GroupName="scope" Style="{StaticResource InputRadioButton}" IsChecked="{Binding ScopeSelection}"/>
+                            </StackPanel>
+                        </StackPanel>
+
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Levels" Style="{StaticResource TextH3}" Margin="0,0,0,6"/>
+                        <TextBlock Grid.Row="1" Grid.Column="2" Text="Member Types" Style="{StaticResource TextH3}" Margin="0,0,0,6"/>
+                        <TextBlock Grid.Row="1" Grid.Column="4" Text="Diameters" Style="{StaticResource TextH3}" Margin="0,0,0,6"/>
+                        <ctl:CheckListBox Grid.Row="2" Grid.Column="0" DataContext="{Binding Levels}" SearchHint="Search levels..."/>
+                        <ctl:CheckListBox Grid.Row="2" Grid.Column="2" DataContext="{Binding MemberTypes}" SearchHint="Search member types..."/>
+                        <ctl:CheckListBox Grid.Row="2" Grid.Column="4" DataContext="{Binding Diameters}" SearchHint="Search diameters..."/>
+
+                        <DockPanel Grid.Row="3" Grid.ColumnSpan="5" Margin="0,12,0,0" LastChildFill="True">
+                            <Button DockPanel.Dock="Left" Content="Refresh filters" Style="{StaticResource ButtonSecondary}" MinWidth="130"
+                                    Command="{Binding RefreshFiltersCommand}" ToolTip="Re-read levels, member types and diameters. Filters apply on Load Bars; all or none ticked keeps every bar."/>
+                        </DockPanel>
+                    </Grid>
+                </TabItem>
+
                 <!-- ── Settings ─────────────────────────────────────────── -->
-                <TabItem Header="Settings">
+                <TabItem Header="2  Settings">
                     <!-- Two columns so the whole tab shows without scrolling. -->
                     <Grid Margin="12">
                         <Grid.ColumnDefinitions>
@@ -162,48 +202,8 @@
                     </Grid>
                 </TabItem>
 
-                <!-- ── Scope ────────────────────────────────────────────── -->
-                <TabItem Header="Scope">
-                    <Grid Margin="12">
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="*"/>
-                            <RowDefinition Height="Auto"/>
-                        </Grid.RowDefinitions>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="12"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="12"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-
-                        <StackPanel Grid.Row="0" Grid.ColumnSpan="5" Margin="0,0,0,14">
-                            <TextBlock Text="Scope" Style="{StaticResource TextH3}" Margin="0,0,0,6"/>
-                            <StackPanel Orientation="Horizontal">
-                                <RadioButton Content="Whole Model" GroupName="scope" Style="{StaticResource InputRadioButton}" Margin="0,0,16,0" IsChecked="{Binding ScopeWholeModel}"/>
-                                <RadioButton Content="Active View" GroupName="scope" Style="{StaticResource InputRadioButton}" Margin="0,0,16,0" IsChecked="{Binding ScopeActiveView}"/>
-                                <RadioButton Content="Selection" GroupName="scope" Style="{StaticResource InputRadioButton}" IsChecked="{Binding ScopeSelection}"/>
-                            </StackPanel>
-                        </StackPanel>
-
-                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Levels" Style="{StaticResource TextH3}" Margin="0,0,0,6"/>
-                        <TextBlock Grid.Row="1" Grid.Column="2" Text="Member Types" Style="{StaticResource TextH3}" Margin="0,0,0,6"/>
-                        <TextBlock Grid.Row="1" Grid.Column="4" Text="Diameters" Style="{StaticResource TextH3}" Margin="0,0,0,6"/>
-                        <ctl:CheckListBox Grid.Row="2" Grid.Column="0" DataContext="{Binding Levels}" SearchHint="Search levels..."/>
-                        <ctl:CheckListBox Grid.Row="2" Grid.Column="2" DataContext="{Binding MemberTypes}" SearchHint="Search member types..."/>
-                        <ctl:CheckListBox Grid.Row="2" Grid.Column="4" DataContext="{Binding Diameters}" SearchHint="Search diameters..."/>
-
-                        <DockPanel Grid.Row="3" Grid.ColumnSpan="5" Margin="0,12,0,0" LastChildFill="True">
-                            <Button DockPanel.Dock="Left" Content="Refresh filters" Style="{StaticResource ButtonSecondary}" MinWidth="130"
-                                    Command="{Binding RefreshFiltersCommand}" ToolTip="Re-read levels, member types and diameters. Filters apply on Load Bars; all or none ticked keeps every bar."/>
-                        </DockPanel>
-                    </Grid>
-                </TabItem>
-
                 <!-- ── Preview ──────────────────────────────────────────── -->
-                <TabItem Header="Preview">
+                <TabItem Header="3  Preview">
                     <DockPanel Margin="12">
                         <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
                             <TextBlock Text="{Binding TotalBarsText}" Style="{StaticResource TextH4}" Margin="0,0,20,0"/>
@@ -235,7 +235,7 @@
                 </TabItem>
 
                 <!-- ── Export ───────────────────────────────────────────── -->
-                <TabItem Header="Export">
+                <TabItem Header="4  Export">
                     <DockPanel Margin="12">
                         <StackPanel DockPanel.Dock="Top">
                             <TextBlock Text="Output Folder" Style="{StaticResource TextH3}" Margin="0,0,0,6"/>
@@ -282,7 +282,7 @@
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
                         <TextBlock Text="Live Preview" Style="{StaticResource TextH3}" VerticalAlignment="Center"/>
-                        <Button Grid.Column="1" Content="Load Bars" Style="{StaticResource ButtonPrimary}" MinWidth="100"
+                        <Button Grid.Column="1" Content="Load bars" Style="{StaticResource ButtonSecondary}" MinWidth="100"
                                 Command="{Binding LoadBarsCommand}" ToolTip="Read the rebar in scope and build the schedule"/>
                     </Grid>
                     <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,10">

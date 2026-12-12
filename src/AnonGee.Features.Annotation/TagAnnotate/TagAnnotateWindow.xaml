@@ -33,10 +33,11 @@
             <TabItem Header="Tag">
                 <Grid Margin="0,10,0,0">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="5*" MinWidth="280"/>
-                        <ColumnDefinition Width="12"/>
-                        <ColumnDefinition Width="7*" MinWidth="360"/>
+                        <ColumnDefinition Width="7*" MinWidth="340"/>
+                        <ColumnDefinition Width="16"/>
+                        <ColumnDefinition Width="5*" MinWidth="260"/>
                     </Grid.ColumnDefinitions>
+                    <ctl:ToolStep Grid.Column="2" Number="2" Header="Place tags">
                     <StackPanel>
                         <Expander Header="Placement" Style="{StaticResource CardExpander}" IsExpanded="True"
                                   Tag="Room, space and area tags go on their element">
@@ -73,9 +74,10 @@
                             </StackPanel>
                         </Expander>
                     </StackPanel>
+                    </ctl:ToolStep>
 
-                    <DockPanel Grid.Column="2">
-                        <TextBlock DockPanel.Dock="Top" Text="Untagged in this view" Style="{StaticResource TextH3}" Margin="0,0,0,2"/>
+                    <ctl:ToolStep Grid.Column="0" Number="1" Header="Pick what to tag">
+                    <DockPanel>
                         <TextBlock DockPanel.Dock="Top" Text="{Binding Summary}" Style="{StaticResource TextCaption}" Margin="0,0,0,8"
                                    TextTrimming="CharacterEllipsis" ToolTip="{Binding Summary}"/>
                         <DataGrid ItemsSource="{Binding Categories}" AutoGenerateColumns="False" HeadersVisibility="Column"
@@ -124,6 +126,7 @@
                             </DataGrid.Columns>
                         </DataGrid>
                     </DockPanel>
+                    </ctl:ToolStep>
                 </Grid>
             </TabItem>
 
@@ -131,10 +134,11 @@
             <TabItem Header="Arrange">
                 <Grid Margin="0,10,0,0">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="5*" MinWidth="280"/>
-                        <ColumnDefinition Width="12"/>
-                        <ColumnDefinition Width="7*" MinWidth="360"/>
+                        <ColumnDefinition Width="7*" MinWidth="340"/>
+                        <ColumnDefinition Width="16"/>
+                        <ColumnDefinition Width="5*" MinWidth="260"/>
                     </Grid.ColumnDefinitions>
+                    <ctl:ToolStep Grid.Column="2" Number="2" Header="Choose a layout">
                     <StackPanel>
                         <Expander Header="Align" Style="{StaticResource CardExpander}" IsExpanded="True">
                             <WrapPanel>
@@ -172,9 +176,9 @@
                             </StackPanel>
                         </Expander>
                     </StackPanel>
+                    </ctl:ToolStep>
 
-                    <StackPanel Grid.Column="2">
-                        <Expander Header="Which tags" Style="{StaticResource CardExpander}" IsExpanded="True">
+                    <ctl:ToolStep Grid.Column="0" Number="1" Header="Pick tags">
                             <StackPanel>
                                 <WrapPanel>
                                     <RadioButton Content="Selected tags" Style="{StaticResource TagRadio}" GroupName="ArrangeScope"
@@ -183,13 +187,11 @@
                                                  IsChecked="{Binding ArrangeScope, Converter={StaticResource EnumToBool}, ConverterParameter=AllInView}"/>
                                 </WrapPanel>
                                 <TextBlock Text="{Binding Summary}" Style="{StaticResource TextBody}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                                <Button Content="Use selection" Style="{StaticResource ButtonSecondary}" MinWidth="100" HorizontalAlignment="Left"
+                                        Margin="0,8,0,0" Command="{Binding LoadCommand}"
+                                        ToolTip="Read the tags selected in Revit again (the window can stay open). Pinned tags are skipped."/>
                             </StackPanel>
-                        </Expander>
-                        <Expander Header="How it works" Style="{StaticResource CardExpander}" IsExpanded="True">
-                            <TextBlock Style="{StaticResource TextCaption}" TextWrapping="Wrap"
-                                       Text="Select tags in Revit (the window can stay open), click Refresh, pick a layout and click Arrange Tags. Tags move by their head; leaders stay attached. Selection is read again when you run, and pinned tags are skipped."/>
-                        </Expander>
-                    </StackPanel>
+                    </ctl:ToolStep>
                 </Grid>
             </TabItem>
 
@@ -197,10 +199,11 @@
             <TabItem Header="Dimension">
                 <Grid Margin="0,10,0,0">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="5*" MinWidth="280"/>
-                        <ColumnDefinition Width="12"/>
-                        <ColumnDefinition Width="7*" MinWidth="360"/>
+                        <ColumnDefinition Width="7*" MinWidth="340"/>
+                        <ColumnDefinition Width="16"/>
+                        <ColumnDefinition Width="5*" MinWidth="260"/>
                     </Grid.ColumnDefinitions>
+                    <ctl:ToolStep Grid.Column="2" Number="2" Header="Choose what to dimension">
                     <StackPanel>
                         <Expander Header="Grids and levels" Style="{StaticResource CardExpander}" IsExpanded="True">
                             <Grid>
@@ -242,12 +245,15 @@
                             </WrapPanel>
                         </Expander>
                     </StackPanel>
+                    </ctl:ToolStep>
 
-                    <DockPanel Grid.Column="2">
+                    <ctl:ToolStep Grid.Column="0" Number="1" Header="Pick views" IsDone="{Binding Views.HasChecked}">
+                    <DockPanel>
                         <TextBlock DockPanel.Dock="Top" Text="{Binding Summary}" Style="{StaticResource TextCaption}" Margin="0,0,0,8"
                                    TextTrimming="CharacterEllipsis" ToolTip="{Binding Summary}"/>
                         <ctl:CheckListBox DataContext="{Binding Views}" SearchHint="Search views..."/>
                     </DockPanel>
+                    </ctl:ToolStep>
                 </Grid>
             </TabItem>
         </TabControl>
