@@ -6,7 +6,6 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <StackPanel>
-        <TextBlock Text="Element type" Style="{DynamicResource TextCaption}" Margin="0,0,0,4"/>
         <ComboBox Style="{DynamicResource InputComboBox}" ItemsSource="{Binding View}" SelectedItem="{Binding Selected}"
                   DisplayMemberPath="Title" AutomationProperties.Name="Element type"
                   ToolTip="What to work on. Your three most used types are listed first.">

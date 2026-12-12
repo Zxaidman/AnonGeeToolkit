@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using AnonGee.Core.Bulk;
 using AnonGee.Core.Diagnostics;
+using AnonGee.Core.Elements;
 using AnonGee.Core.Text;
 using AnonGee.UI.Lists;
 using AnonGee.UI.Status;
@@ -34,7 +35,7 @@ public abstract partial class BulkToolViewModel : ObservableObject
         Title = title;
         Picker = picker ?? throw new ArgumentNullException(nameof(picker));
         Picker.PropertyChanged += OnPickerChanged;
-        List.CheckedChanged += (_, _) => RefreshPreview();
+        List.CheckedChanged += (_, _) => OnTickedChanged();
     }
 
     /// <summary>Window title.</summary>
@@ -78,6 +79,51 @@ public abstract partial class BulkToolViewModel : ObservableObject
         }
     }
 
+    /// <summary>How many items are ticked.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasTicked))]
+    private int _tickedCount;
+
+    /// <summary>True once at least one item is ticked: step 1 is done and step 2 opens.</summary>
+    public bool HasTicked => TickedCount > 0;
+
+    /// <summary>
+    /// The main button's text, naming the result: "Renumber 12 sheets". Just the verb while
+    /// nothing would change.
+    /// </summary>
+    public string ApplyText
+    {
+        get
+        {
+            var changes = Preview.Count(r => r.WillChange);
+            return changes == 0 ? ApplyVerb : $"{ApplyVerb} {Plural.Of(changes, Info.Noun, Info.Plural)}";
+        }
+    }
+
+    /// <summary>The main button's verb: "Renumber". Defaults to <see cref="Verb"/> with a capital.</summary>
+    protected virtual string ApplyVerb => Verb.Length == 0 ? Verb : char.ToUpperInvariant(Verb[0]) + Verb[1..];
+
+    /// <summary>
+    /// Where "From Revit selection" reads the selection; set by the command that opens the
+    /// window. Null hides the button.
+    /// </summary>
+    public ISelectionSource? Selection
+    {
+        get => _selection;
+        set
+        {
+            if (SetProperty(ref _selection, value))
+            {
+                OnPropertyChanged(nameof(CanTickSelection));
+            }
+        }
+    }
+
+    private ISelectionSource? _selection;
+
+    /// <summary>True when the window can offer "From Revit selection".</summary>
+    public bool CanTickSelection => _selection is not null;
+
     /// <summary>Properties of the derived class whose change rebuilds the preview.</summary>
     protected virtual IReadOnlySet<string> PreviewProperties { get; } = new HashSet<string>();
 
@@ -112,6 +158,26 @@ public abstract partial class BulkToolViewModel : ObservableObject
     {
         await ReloadAsync().ConfigureAwait(true);
         return StatusMessage.Info($"{Plural.Of(_items.Count, Info.Noun, Info.Plural)} in model");
+    });
+
+    /// <summary>Ticks exactly the listed items that are selected in Revit.</summary>
+    [RelayCommand]
+    private Task TickSelectionAsync() => RunAsync(async () =>
+    {
+        if (_selection is null)
+        {
+            return Status;
+        }
+
+        var selected = await _selection.ReadAsync().ConfigureAwait(true);
+        var found = List.Items.Count(i => selected.Contains(i.Value));
+        if (found == 0)
+        {
+            return StatusMessage.Info($"None of the selected elements are {Info.Plural} in this list");
+        }
+
+        List.SetChecked(selected.Contains);
+        return StatusMessage.Info($"{Plural.Of(found, Info.Noun, Info.Plural)} from Revit selection");
     });
 
     private bool CanApply() => !IsBusy && Preview.Any(r => r.WillChange);
@@ -158,6 +224,13 @@ public abstract partial class BulkToolViewModel : ObservableObject
         }
 
         ApplyCommand.NotifyCanExecuteChanged();
+        OnPropertyChanged(nameof(ApplyText));
+    }
+
+    private void OnTickedChanged()
+    {
+        TickedCount = List.CheckedCount;
+        RefreshPreview();
     }
 
     /// <summary>
@@ -230,6 +303,7 @@ public abstract partial class BulkToolViewModel : ObservableObject
         }
 
         OnPropertyChanged(nameof(Info));
+        OnPropertyChanged(nameof(ApplyText));
         await LoadAsync().ConfigureAwait(true); // LoadAsync catches everything; async void is safe here.
     }
 }

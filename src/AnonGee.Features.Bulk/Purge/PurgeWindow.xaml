@@ -20,11 +20,11 @@
         <ctl:ToolFrame.Footer>
             <StackPanel Orientation="Horizontal">
                 <Button Content="Close" Style="{StaticResource ButtonGhost}" MinWidth="80" Click="OnCloseClick" IsCancel="True"/>
-                <Button Content="Purge" Style="{StaticResource ButtonPrimary}" MinWidth="120" Margin="8,0,0,0"
+                <Button Content="{Binding ApplyText}" Style="{StaticResource ButtonPrimary}" MinWidth="120" Margin="8,0,0,0"
                         Command="{Binding ApplyCommand}" ToolTip="Do every row of the preview in one step (one Undo)"/>
             </StackPanel>
         </ctl:ToolFrame.Footer>
-        <bulk:BulkWorkspace SearchHint="Search unused items..." BeforeHeader="Detail" AfterHeader="Result">
+        <bulk:BulkWorkspace RulesHeader="Scan options" SearchHint="Search unused items..." BeforeHeader="Detail" AfterHeader="Result">
             <bulk:BulkWorkspace.Rules>
                 <StackPanel>
                     <Expander Header="Scan" Style="{StaticResource CardExpander}" IsExpanded="True">

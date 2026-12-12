@@ -95,6 +95,31 @@ public sealed partial class CheckList<T> : ObservableObject
         }
     }
 
+    /// <summary>
+    /// Ticks exactly the rows <paramref name="isChecked"/> accepts, shown or not, and raises
+    /// <see cref="CheckedChanged"/> once (not once per row).
+    /// </summary>
+    public void SetChecked(Func<T, bool> isChecked)
+    {
+        ArgumentNullException.ThrowIfNull(isChecked);
+        _batching = true;
+        try
+        {
+            foreach (var row in _items)
+            {
+                row.IsChecked = isChecked(row.Value);
+            }
+        }
+        finally
+        {
+            _batching = false;
+        }
+
+        OnCheckedChanged();
+    }
+
+    private bool _batching;
+
     /// <summary>Flips every row the search shows.</summary>
     [RelayCommand]
     private void Invert()
@@ -148,7 +173,7 @@ public sealed partial class CheckList<T> : ObservableObject
 
     private void OnRowChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(SelectableItem<T>.IsChecked))
+        if (e.PropertyName == nameof(SelectableItem<T>.IsChecked) && !_batching)
         {
             OnCheckedChanged();
         }

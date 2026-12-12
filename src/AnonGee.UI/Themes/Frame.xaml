@@ -140,4 +140,46 @@
             </Setter.Value>
         </Setter>
     </Style>
+
+    <!-- ════════════════════════════════════════════════════════════════
+         STEP (AnonGee.UI.Controls.ToolStep)
+         ════════════════════════════════════════════════════════════════ -->
+    <!-- (1) Header, then the step's controls. Active: dark number. Done: green number.
+         Not yet usable (IsEnabled False): number, header and controls greyed. -->
+    <Style TargetType="ctl:ToolStep">
+        <Setter Property="Foreground" Value="{StaticResource AG.Brush.Text.Primary}"/>
+        <Setter Property="Margin"     Value="0"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ctl:ToolStep">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
+                            <Border x:Name="Dot" Width="18" Height="18" CornerRadius="9" VerticalAlignment="Center"
+                                    Background="{StaticResource AG.Brush.Text.Primary}">
+                                <TextBlock x:Name="DotText" Text="{TemplateBinding Number}" FontSize="11" FontWeight="SemiBold"
+                                           FontFamily="{StaticResource FontSans}"
+                                           Foreground="{StaticResource AG.Brush.Bg.Surface}"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <ContentPresenter x:Name="Head" ContentSource="Header" Margin="8,0,0,0" VerticalAlignment="Center"
+                                              TextElement.FontWeight="SemiBold" TextElement.FontFamily="{StaticResource FontSans}"
+                                              TextElement.FontSize="{StaticResource FontSizeBody}"/>
+                        </StackPanel>
+                        <ContentPresenter x:Name="Body"/>
+                    </DockPanel>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsDone" Value="True">
+                            <Setter TargetName="Dot" Property="Background" Value="{StaticResource AG.Brush.Status.Success}"/>
+                            <Setter TargetName="DotText" Property="Foreground" Value="{StaticResource AG.Brush.Accent.On}"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Dot" Property="Background" Value="{StaticResource AG.Brush.Text.Disabled}"/>
+                            <Setter TargetName="Head" Property="TextElement.Foreground" Value="{StaticResource AG.Brush.Text.Disabled}"/>
+                            <Setter TargetName="Body" Property="Opacity" Value="0.45"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
 </ResourceDictionary>

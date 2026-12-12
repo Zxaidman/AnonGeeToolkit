@@ -9,6 +9,10 @@ public partial class CheckListBox
     public static readonly DependencyProperty SearchHintProperty =
         DependencyProperty.Register(nameof(SearchHint), typeof(string), typeof(CheckListBox), new PropertyMetadata("Search..."));
 
+    /// <summary>Extra buttons after All / None, such as "From Revit selection".</summary>
+    public static readonly DependencyProperty ExtraButtonsProperty =
+        DependencyProperty.Register(nameof(ExtraButtons), typeof(object), typeof(CheckListBox), new PropertyMetadata(null));
+
     /// <summary>Creates the control.</summary>
     public CheckListBox() => InitializeComponent();
 
@@ -17,5 +21,12 @@ public partial class CheckListBox
     {
         get => (string)GetValue(SearchHintProperty);
         set => SetValue(SearchHintProperty, value);
+    }
+
+    /// <inheritdoc cref="ExtraButtonsProperty"/>
+    public object? ExtraButtons
+    {
+        get => GetValue(ExtraButtonsProperty);
+        set => SetValue(ExtraButtonsProperty, value);
     }
 }

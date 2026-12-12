@@ -1,6 +1,13 @@
 <!--
-  The three-column body of every Bulk window: element type and tickable list on the left,
-  the tool's rule cards in the middle (Rules), the live preview on the right.
+  The body of every Bulk window, as three numbered steps so a first-time user sees where to start:
+
+    ┌ 1 Pick sheets ──────┐ ┌ 2 <RulesHeader> ───────────┐
+    │ type ▾              │ │ the tool's rule cards       │   greyed until something is ticked
+    │ search              │ ├ 3 Check ────────────────────┤
+    │ ☑ tickable list     │ │ preview: exactly what the   │
+    │ All None Selection  │ │ main button will do         │
+    └─────────────────────┘ └─────────────────────────────┘
+
   DataContext: a BulkToolViewModel. Only the list and the preview scroll.
 -->
 <UserControl x:Class="AnonGee.UI.Bulk.BulkWorkspace"
@@ -15,25 +22,43 @@
     </UserControl.Resources>
     <Grid>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="5*" MinWidth="240"/>
-            <ColumnDefinition Width="12"/>
-            <ColumnDefinition Width="6*" MinWidth="300"/>
-            <ColumnDefinition Width="12"/>
-            <ColumnDefinition Width="7*" MinWidth="280"/>
+            <ColumnDefinition Width="5*" MinWidth="220"/>
+            <ColumnDefinition Width="16"/>
+            <ColumnDefinition Width="7*" MinWidth="320"/>
         </Grid.ColumnDefinitions>
 
         <!-- 1. What to work on -->
-        <DockPanel Grid.Column="0">
-            <!-- Hidden when the tool offers one kind only (Rotate Column). -->
-            <bulk:BulkKindSelector DockPanel.Dock="Top" DataContext="{Binding Picker}" Margin="0,0,0,10"
-                                   Visibility="{Binding HasChoice, Converter={StaticResource BoolToVisibility}}"/>
-            <ctl:CheckListBox DataContext="{Binding List}" SearchHint="{Binding SearchHint, ElementName=Root}"/>
-        </DockPanel>
+        <ctl:ToolStep Grid.Column="0" Number="1" Header="{Binding Info.Plural}" HeaderStringFormat="Pick {0}" IsDone="{Binding HasTicked}">
+            <DockPanel>
+                <!-- Hidden when the tool offers one kind only (Rotate Column). -->
+                <bulk:BulkKindSelector DockPanel.Dock="Top" DataContext="{Binding Picker}" Margin="0,0,0,8"
+                                       Visibility="{Binding HasChoice, Converter={StaticResource BoolToVisibility}}"/>
+                <ctl:CheckListBox DataContext="{Binding List}" SearchHint="{Binding SearchHint, ElementName=Root}">
+                    <ctl:CheckListBox.ExtraButtons>
+                        <Button Content="Use selection" Style="{DynamicResource ButtonSecondary}"
+                                DataContext="{Binding DataContext, ElementName=Root}" Command="{Binding TickSelectionCommand}"
+                                Visibility="{Binding CanTickSelection, Converter={StaticResource BoolToVisibility}}"
+                                ToolTip="Tick what is selected in Revit"/>
+                    </ctl:CheckListBox.ExtraButtons>
+                </ctl:CheckListBox>
+            </DockPanel>
+        </ctl:ToolStep>
 
-        <!-- 2. The tool's rules, top to bottom -->
-        <ContentPresenter Grid.Column="2" Content="{Binding Rules, ElementName=Root}"/>
+        <Grid Grid.Column="2">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*" MinHeight="140"/>
+            </Grid.RowDefinitions>
 
-        <!-- 3. Exactly what Apply will do -->
-        <bulk:PreviewTable x:Name="Table" Grid.Column="4"/>
+            <!-- 2. The tool's rules, top to bottom -->
+            <ctl:ToolStep Number="2" Header="{Binding RulesHeader, ElementName=Root}" IsEnabled="{Binding HasTicked}" Margin="0,0,0,12">
+                <ContentPresenter Content="{Binding Rules, ElementName=Root}"/>
+            </ctl:ToolStep>
+
+            <!-- 3. Exactly what the main button will do -->
+            <ctl:ToolStep Grid.Row="1" Number="3" Header="Check" IsEnabled="{Binding HasTicked}">
+                <bulk:PreviewTable x:Name="Table"/>
+            </ctl:ToolStep>
+        </Grid>
     </Grid>
 </UserControl>

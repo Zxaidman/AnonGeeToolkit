@@ -15,11 +15,11 @@
         <ctl:ToolFrame.Footer>
             <StackPanel Orientation="Horizontal">
                 <Button Content="Close" Style="{StaticResource ButtonGhost}" MinWidth="80" Click="OnCloseClick" IsCancel="True"/>
-                <Button Content="Apply" Style="{StaticResource ButtonPrimary}" MinWidth="120" Margin="8,0,0,0"
+                <Button Content="{Binding ApplyText}" Style="{StaticResource ButtonPrimary}" MinWidth="120" Margin="8,0,0,0"
                         Command="{Binding ApplyCommand}"/>
             </StackPanel>
         </ctl:ToolFrame.Footer>
-        <bulk:BulkWorkspace SearchHint="Search views..." BeforeHeader="Now" AfterHeader="After">
+        <bulk:BulkWorkspace RulesHeader="Choose templates" SearchHint="Search views..." BeforeHeader="Now" AfterHeader="After">
             <bulk:BulkWorkspace.Rules>
                 <Expander Header="Rules" Style="{StaticResource CardExpander}" IsExpanded="True">
                     <bulk:BulkRuleListView DataContext="{Binding Rules}" TargetHeader="Apply template"/>
