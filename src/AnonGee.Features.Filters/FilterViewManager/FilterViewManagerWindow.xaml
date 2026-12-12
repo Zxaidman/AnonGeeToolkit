@@ -85,11 +85,11 @@
 
             <Grid>
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="2*" MinWidth="200"/>
+                    <ColumnDefinition Width="3*" MinWidth="250"/>
                     <ColumnDefinition Width="12"/>
-                    <ColumnDefinition Width="2*" MinWidth="200"/>
+                    <ColumnDefinition Width="3*" MinWidth="210"/>
                     <ColumnDefinition Width="12"/>
-                    <ColumnDefinition Width="5*" MinWidth="460"/>
+                    <ColumnDefinition Width="6*" MinWidth="460"/>
                 </Grid.ColumnDefinitions>
 
                 <!-- Saved rules -->
