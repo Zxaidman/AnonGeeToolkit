@@ -1,4 +1,4 @@
-<win:ToolWindow Kind="Workspace" x:Class="AnonGee.Features.Structural.RoundElementDist.RoundElementDistWindow"
+<win:ToolWindow Kind="Studio" x:Class="AnonGee.Features.Structural.RoundElementDist.RoundElementDistWindow"
                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                 xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -15,19 +15,35 @@
         <ctl:ToolFrame.Footer>
             <StackPanel Orientation="Horizontal">
                 <Button Content="Close" Style="{StaticResource ButtonGhost}" MinWidth="80" Click="OnCloseClick" IsCancel="True"/>
-                <Button Content="Apply Fixes" Style="{StaticResource ButtonPrimary}" MinWidth="130" Margin="8,0,0,0"
+                <Button Content="Apply fixes" Style="{StaticResource ButtonPrimary}" MinWidth="130" Margin="8,0,0,0"
                         Command="{Binding ApplyCommand}" ToolTip="Move every ticked fix in one transaction (one Ctrl+Z undoes it)"/>
             </StackPanel>
         </ctl:ToolFrame.Footer>
         <Grid>
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="340"/>
+                <ColumnDefinition Width="320"/>
                 <ColumnDefinition Width="16"/>
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
 
-            <!-- Left: settings, selection, direction groups -->
+            <!-- Left: 1 pick elements, 2 check them -->
             <DockPanel Grid.Column="0">
+                <ctl:ToolStep DockPanel.Dock="Top" Number="1" Header="Pick elements" Margin="0,0,0,12">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Button Content="Select elements" Style="{StaticResource ButtonSecondary}" MinWidth="120"
+                            Command="{Binding SelectCommand}"
+                            ToolTip="Use the current selection, or pick the elements to check (walls, columns, grids, framing...)"/>
+                    <TextBlock Grid.Column="1" Text="{Binding SelectionText}" Style="{StaticResource TextCaption}" VerticalAlignment="Center"
+                               Margin="10,0,0,0" TextTrimming="CharacterEllipsis" ToolTip="{Binding SelectionText}"/>
+                </Grid>
+                </ctl:ToolStep>
+
+                <ctl:ToolStep Number="2" Header="Check distances">
+                <DockPanel>
                 <Expander DockPanel.Dock="Top" Header="Settings" Style="{StaticResource CardExpander}">
                     <Grid>
                         <Grid.ColumnDefinitions>
@@ -87,29 +103,20 @@
                     </Grid>
                 </Expander>
 
-                <Grid DockPanel.Dock="Top" Margin="0,0,0,12">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="Auto"/>
-                    </Grid.ColumnDefinitions>
-                    <TextBlock Text="{Binding SelectionText}" Style="{StaticResource TextBody}" VerticalAlignment="Center" TextWrapping="Wrap"/>
-                    <Button Grid.Column="1" Content="Select Elements" Style="{StaticResource ButtonSecondary}" MinWidth="130"
-                            Command="{Binding SelectCommand}"
-                            ToolTip="Use the current selection, or pick the elements to check (walls, columns, grids, framing...)"/>
-                </Grid>
-
                 <Grid DockPanel.Dock="Bottom" Margin="0,10,0,0">
-                    <Button Content="Check Distances" Style="{StaticResource ButtonPrimary}" MinWidth="150" HorizontalAlignment="Right"
+                    <Button Content="Check distances" Style="{StaticResource ButtonSecondary}" MinWidth="130" HorizontalAlignment="Right"
                             Command="{Binding CheckCommand}"
                             ToolTip="Pick a correct datum for each ticked group, then measure every member from it"/>
                 </Grid>
 
-                <TextBlock DockPanel.Dock="Top" Text="Direction groups" Style="{StaticResource TextH3}" Margin="0,0,0,6"/>
-                <ctl:CheckListBox DataContext="{Binding Groups}" SearchHint="Filter groups..."/>
+                <ctl:CheckListBox DataContext="{Binding Groups}" SearchHint="Filter direction groups..."/>
+                </DockPanel>
+                </ctl:ToolStep>
             </DockPanel>
 
-            <!-- Right: report and approval -->
-            <Grid Grid.Column="2">
+            <!-- Right: 3 review the report, tick the fixes -->
+            <ctl:ToolStep Grid.Column="2" Number="3" Header="Review and fix">
+            <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
@@ -120,7 +127,7 @@
                     <RowDefinition Height="2*"/>
                 </Grid.RowDefinitions>
 
-                <TextBlock Grid.Row="0" Text="Distances from datum" Style="{StaticResource TextH3}" Margin="0,0,0,6"/>
+                <TextBlock Grid.Row="0" Text="Distances from datum" Style="{StaticResource TextCaption}" Margin="0,0,0,4"/>
                 <ItemsControl Grid.Row="1" ItemsSource="{Binding Datums}" Margin="0,0,0,6">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
@@ -132,14 +139,14 @@
                 <!-- Column headings; widths match the row template below. -->
                 <Grid Grid.Row="2" Margin="8,0,8,4">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="90"/>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="80"/>
-                        <ColumnDefinition Width="60"/>
-                        <ColumnDefinition Width="80"/>
-                        <ColumnDefinition Width="80"/>
                         <ColumnDefinition Width="70"/>
-                        <ColumnDefinition Width="170"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="60"/>
+                        <ColumnDefinition Width="50"/>
+                        <ColumnDefinition Width="72"/>
+                        <ColumnDefinition Width="72"/>
+                        <ColumnDefinition Width="56"/>
+                        <ColumnDefinition Width="120"/>
                     </Grid.ColumnDefinitions>
                     <TextBlock Grid.Column="0" Text="Id" Style="{StaticResource TextCaption}"/>
                     <TextBlock Grid.Column="1" Text="Category" Style="{StaticResource TextCaption}"/>
@@ -156,14 +163,14 @@
                         <DataTemplate DataType="{x:Type local:DistanceLine}">
                             <Grid>
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="90"/>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="80"/>
-                                    <ColumnDefinition Width="60"/>
-                                    <ColumnDefinition Width="80"/>
-                                    <ColumnDefinition Width="80"/>
                                     <ColumnDefinition Width="70"/>
-                                    <ColumnDefinition Width="170"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="60"/>
+                                    <ColumnDefinition Width="50"/>
+                                    <ColumnDefinition Width="72"/>
+                                    <ColumnDefinition Width="72"/>
+                                    <ColumnDefinition Width="56"/>
+                                    <ColumnDefinition Width="120"/>
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Grid.Column="0" Text="{Binding Row.Id}" Style="{StaticResource TextCode}"/>
                                 <TextBlock Grid.Column="1" Text="{Binding Row.Category}" Style="{StaticResource TextBody}" TextTrimming="CharacterEllipsis"/>
@@ -178,10 +185,11 @@
                     </ListBox.ItemTemplate>
                 </ListBox>
 
-                <TextBlock Grid.Row="4" Text="Fixes" Style="{StaticResource TextH3}" Margin="0,14,0,6"
+                <TextBlock Grid.Row="4" Text="Fixes" Style="{StaticResource TextCaption}" Margin="0,12,0,4"
                            ToolTip="Ticked rows are moved. SET rows move every member together. A ! means the set is joined to elements outside your selection and will shear at that boundary."/>
                 <ctl:CheckListBox Grid.Row="6" DataContext="{Binding Fixes}" SearchHint="Filter fixes..."/>
             </Grid>
+            </ctl:ToolStep>
         </Grid>
     </ctl:ToolFrame>
 </win:ToolWindow>

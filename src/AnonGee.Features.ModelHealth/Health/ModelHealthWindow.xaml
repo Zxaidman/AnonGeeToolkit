@@ -59,9 +59,9 @@
 
         <Grid>
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="5*" MinWidth="320"/>
+                <ColumnDefinition Width="5*" MinWidth="280"/>
                 <ColumnDefinition Width="12"/>
-                <ColumnDefinition Width="7*" MinWidth="420"/>
+                <ColumnDefinition Width="7*" MinWidth="380"/>
             </Grid.ColumnDefinitions>
 
             <!-- 1. Score and the checks behind it -->
