@@ -1,5 +1,5 @@
 <!--
-  Tables, tabs and progress bars (tokens 3.0.0). Implicit styles: every DataGrid, TabControl
+  Tables, tabs and progress bars (tokens 3.1.0). Implicit styles: every DataGrid, TabControl
   and ProgressBar in an AnonGee window gets them without naming a style.
 
   Tables:   rounded light outline, quiet header, one hairline per row, light blue selection.
@@ -25,6 +25,9 @@
     <Style x:Key="AG.CellText" TargetType="TextBlock">
         <Setter Property="VerticalAlignment" Value="Center"/>
         <Setter Property="TextTrimming"      Value="CharacterEllipsis"/>
+    </Style>
+    <Style x:Key="AG.CellNumber" TargetType="TextBlock" BasedOn="{StaticResource AG.CellText}">
+        <Setter Property="HorizontalAlignment" Value="Right"/>
     </Style>
     <Style x:Key="AG.CellEditor" TargetType="TextBox" BasedOn="{StaticResource AG.BareTextBox}"/>
     <Style x:Key="AG.CellCheckBox" TargetType="CheckBox" BasedOn="{StaticResource InputCheckBox}">
@@ -156,6 +159,11 @@
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
+    </Style>
+
+    <!-- The header of a column of numbers (ThemedColumns.IsNumber): right-aligned over them. -->
+    <Style x:Key="AG.NumberHeader" TargetType="DataGridColumnHeader" BasedOn="{StaticResource {x:Type DataGridColumnHeader}}">
+        <Setter Property="HorizontalContentAlignment" Value="Right"/>
     </Style>
 
     <Style TargetType="DataGridRow">

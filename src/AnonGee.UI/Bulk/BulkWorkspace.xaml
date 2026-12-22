@@ -51,7 +51,7 @@
             </Grid.RowDefinitions>
 
             <!-- 2. The tool's rules, top to bottom -->
-            <ctl:ToolStep Number="2" Header="{Binding RulesHeader, ElementName=Root}" IsEnabled="{Binding HasTicked}" Margin="0,0,0,12">
+            <ctl:ToolStep Number="2" Header="{Binding RulesHeader, ElementName=Root}" IsEnabled="{Binding HasTicked}" Margin="0,0,0,4">
                 <ContentPresenter Content="{Binding Rules, ElementName=Root}"/>
             </ctl:ToolStep>
 

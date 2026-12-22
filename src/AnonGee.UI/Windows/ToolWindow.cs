@@ -54,7 +54,7 @@ public class ToolWindow : Window
         });
         BorderThickness = new Thickness(1);
         SetResourceReference(BorderBrushProperty, "AG.Brush.Line.Strong");
-        SetResourceReference(BackgroundProperty, "AG.Brush.Bg.Surface");
+        SetResourceReference(BackgroundProperty, "AG.Brush.Bg.Canvas");
         SetResourceReference(ForegroundProperty, "AG.Brush.Text.Primary");
 
         CommandBindings.Add(new CommandBinding(SystemCommands.CloseWindowCommand, (_, _) => SystemCommands.CloseWindow(this)));

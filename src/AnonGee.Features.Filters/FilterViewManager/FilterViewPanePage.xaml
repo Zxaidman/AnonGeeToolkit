@@ -11,7 +11,7 @@
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance Type=local:FilterViewPaneViewModel}"
              MinWidth="180" MinHeight="52" UseLayoutRounding="True"
-             Background="{DynamicResource AG.Brush.Bg.Surface}">
+             Background="{DynamicResource AG.Brush.Bg.Canvas}">
     <!-- Revit gives a pane no adorner layer, and the keyboard focus ring is drawn on one. -->
     <AdornerDecorator>
     <DockPanel Margin="6">

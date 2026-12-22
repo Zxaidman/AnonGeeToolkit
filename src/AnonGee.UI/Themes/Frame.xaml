@@ -1,12 +1,12 @@
 <!--
-  The shared window frame (AnonGee.UI.Controls.ToolFrame), tokens 3.0.0.
+  The shared window frame (AnonGee.UI.Controls.ToolFrame), tokens 3.1.0.
 
     ┌───────────────────────────────────────────┐
-    │ Header  context                   _ □ ✕   │  title bar on the grey canvas
+    │ Header  context                   _ □ ✕   │  charcoal title bar
     ├───────────────────────────────────────────┤  1 DIP rule; busy bar (2 DIP) while IsBusy
-    │  content                                  │
+    │  content, on the grey canvas              │
     ├───────────────────────────────────────────┤  1 DIP rule
-    │  status                     footer buttons│  footer on the grey canvas
+    │  status                     footer buttons│  white footer
     └───────────────────────────────────────────┘
 
   Header is the tool's name. Subtitle is optional live context on the same line (a count,
@@ -31,19 +31,18 @@
 
     <Style TargetType="ctl:ToolFrame">
         <Setter Property="Focusable"  Value="False"/>
-        <Setter Property="Background" Value="{DynamicResource AG.Brush.Bg.Surface}"/>
+        <Setter Property="Background" Value="{DynamicResource AG.Brush.Bg.Canvas}"/>
         <Setter Property="Foreground" Value="{DynamicResource AG.Brush.Text.Primary}"/>
         <Setter Property="FontFamily" Value="{StaticResource FontSans}"/>
         <Setter Property="FontSize"   Value="{StaticResource FontSizeBody}"/>
-        <Setter Property="Padding"    Value="16,12"/>
+        <Setter Property="Padding"    Value="16"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ctl:ToolFrame">
                     <DockPanel LastChildFill="True" Background="{TemplateBinding Background}">
                         <!-- Title bar. Inside a ToolWindow it is also the window caption: drag area,
                              double-click to maximise, and the window buttons on the right. -->
-                        <Border x:Name="PART_TitleBar" DockPanel.Dock="Top" Background="{DynamicResource AG.Brush.Bg.Canvas}"
-                                BorderBrush="{DynamicResource AG.Brush.Line.Default}" BorderThickness="{StaticResource AG.Border.Bottom}"
+                        <Border x:Name="PART_TitleBar" DockPanel.Dock="Top" Background="{DynamicResource AG.Brush.Bar.Bg}"
                                 MinHeight="36" Padding="16,0,0,0">
                             <Grid>
                                 <Grid.ColumnDefinitions>
@@ -52,10 +51,10 @@
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Grid.Column="0" Text="{TemplateBinding Header}" Style="{StaticResource TextH1}" Margin="0"
-                                           Foreground="{DynamicResource AG.Brush.Text.Primary}"
+                                           Foreground="{DynamicResource AG.Brush.Bar.Text}"
                                            VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                                 <TextBlock x:Name="SubtitleText" Grid.Column="1" Text="{TemplateBinding Subtitle}"
-                                           Style="{StaticResource TextSmall}" Foreground="{DynamicResource AG.Brush.Text.Secondary}"
+                                           Style="{StaticResource TextSmall}" Foreground="{DynamicResource AG.Brush.Bar.Secondary}"
                                            Margin="10,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                                 <StackPanel x:Name="CaptionButtons" Grid.Column="2" Orientation="Horizontal"
                                             Visibility="Collapsed" WindowChrome.IsHitTestVisibleInChrome="True">
@@ -88,7 +87,7 @@
                                      BorderThickness="0" Background="Transparent"
                                      Foreground="{DynamicResource AG.Brush.Select.Mark}" Visibility="Collapsed"/>
                         <!-- Footer -->
-                        <Border DockPanel.Dock="Bottom" Background="{DynamicResource AG.Brush.Bg.Canvas}"
+                        <Border DockPanel.Dock="Bottom" Background="{DynamicResource AG.Brush.Bg.Surface}"
                                 BorderBrush="{DynamicResource AG.Brush.Line.Default}" BorderThickness="{StaticResource AG.Border.Top}"
                                 Padding="16,10">
                             <Grid>
@@ -141,7 +140,7 @@
     </Style>
 
     <!-- ═══ STEP (AnonGee.UI.Controls.ToolStep) ═══
-         (1) Header, then the step's controls. Active: dark number. Done: green number.
+         (1) Header, then the step's controls. Active: blue number. Done: green number.
          Not yet usable (IsEnabled False): number, header and controls greyed. -->
     <Style TargetType="ctl:ToolStep">
         <Setter Property="Foreground" Value="{DynamicResource AG.Brush.Text.Primary}"/>
@@ -151,11 +150,11 @@
                 <ControlTemplate TargetType="ctl:ToolStep">
                     <DockPanel>
                         <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
-                            <Border x:Name="Dot" Width="18" Height="18" CornerRadius="9" VerticalAlignment="Center"
-                                    Background="{DynamicResource AG.Brush.Text.Primary}">
+                            <Border x:Name="Dot" Width="20" Height="20" CornerRadius="10" VerticalAlignment="Center"
+                                    Background="{DynamicResource AG.Brush.Chip.On}">
                                 <TextBlock x:Name="DotText" Text="{Binding Number, RelativeSource={RelativeSource TemplatedParent}}" FontSize="11" FontWeight="SemiBold"
                                            FontFamily="{StaticResource FontSans}"
-                                           Foreground="{DynamicResource AG.Brush.Bg.Surface}"
+                                           Foreground="{DynamicResource AG.Brush.Chip.Text}"
                                            HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Border>
                             <ContentPresenter x:Name="Head" ContentSource="Header" Margin="8,0,0,0" VerticalAlignment="Center"
@@ -171,6 +170,7 @@
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter TargetName="Dot" Property="Background" Value="{DynamicResource AG.Brush.Text.Disabled}"/>
+                            <Setter TargetName="DotText" Property="Foreground" Value="{DynamicResource AG.Brush.Bg.Surface}"/>
                             <Setter TargetName="Head" Property="TextElement.Foreground" Value="{DynamicResource AG.Brush.Text.Disabled}"/>
                             <Setter TargetName="Body" Property="Opacity" Value="0.45"/>
                         </Trigger>

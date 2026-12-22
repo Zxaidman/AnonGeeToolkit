@@ -1,5 +1,5 @@
 <!--
-  Metrics (tokens 3.0.0): radii, borders, sizes, spacing. WPF DIPs (1/96 inch).
+  Metrics (tokens 3.1.0): radii, borders, sizes, spacing. WPF DIPs (1/96 inch).
 
   One height for everything a user clicks or types in (28), one for rows (28). Both are
   MINIMUM heights in the styles, never fixed ones, so taller text grows its control instead
@@ -15,8 +15,10 @@
     <CornerRadius x:Key="AG.Radius.MdInner">5</CornerRadius> <!-- a fill inside a Md border -->
     <CornerRadius x:Key="AG.Radius.MdTop">5,5,0,0</CornerRadius>
     <CornerRadius x:Key="AG.Radius.Row">4</CornerRadius>     <!-- list rows, tags -->
+    <CornerRadius x:Key="AG.Radius.Pill">12</CornerRadius>   <!-- chips: half their height -->
     <CornerRadius x:Key="AG.Radius.Check">3</CornerRadius>
     <CornerRadius x:Key="AG.Radius.Focus">8</CornerRadius>   <!-- Radius.Sm + the ring offset -->
+    <CornerRadius x:Key="AG.Radius.FocusPill">15</CornerRadius>
 
     <!-- Borders -->
     <Thickness x:Key="AG.Border">1</Thickness>

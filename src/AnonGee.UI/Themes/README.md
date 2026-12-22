@@ -1,6 +1,6 @@
 # AnonGee theme
 
-One look for every C# AnonGee window, tokens **3.0.0** (Akshad, 2026-12-22: one design for
+One look for every C# AnonGee window, tokens **3.1.0** (Akshad, 2026-12-22: one design for
 all controls, in the style of the cad2bim dialog). Tools use these styles and set no colours,
 sizes or templates of their own.
 
@@ -21,7 +21,8 @@ sizes or templates of their own.
 | Body text, labels and counts, code, error | `TextBody`, `TextSmall`, `TextCode`, `TextError` |
 | A card; one that folds; one with a fixed title | `CardBorder`, `CardExpander`, `GroupBox` |
 | A line between two groups | `SectionDivider` |
-| A state, type or count | `Tag`, `TagAccent` |
+| A type or count; a state | `Tag`, `TagAccent`; `TagSuccess`, `TagWarning`, `TagDanger` |
+| A column of numbers | `themes:ThemedColumns.IsNumber="True"` on the column (right-aligned) |
 | Something to know before going on | `Note`, `NoteSuccess`, `NoteWarning`, `NoteDanger` |
 | What just happened | `ToolFrame.Status` (footer) |
 | The parts of a window, in order | `ToolStep` |
@@ -46,14 +47,19 @@ pictures as `_Controls.*.png` in the `ui-snapshots` artifact.
 
 ## The look in one screen
 
-* **One font.** Segoe UI 12 DIP (9 pt, as Revit); window title 15, section title 13.
+* **One font.** Segoe UI 12 DIP (9 pt, as Revit); window title 15, section title 14.
   Hierarchy is weight and colour. Consolas for code only.
 * **Two heights.** Controls and rows are at least 28 DIP. Radius 5 on controls, 6 on cards.
-* **Light lines, filled buttons.** Three line weights: `Line.Default` (cards, tables),
+* **Three shapes.** A button is a grey block, an input is white with an edge, a chip is
+  round. Nobody has to guess which is which. Three line weights: `Line.Default` (cards, tables),
   `Line.Input` (inputs), `Line.Strong` (check boxes, which are only an outline).
 * **Three colours with a job.** Red fills the one main action. Blue marks what is selected
   and where the keyboard is. Status colours are for tags, notes and errors.
-* **Grey frame, white work area.** Title bar, footer and table headers sit on the canvas grey.
+* **Two layers.** The window body is the grey canvas; what the user works in (cards, lists,
+  tables, inputs) is white on it. The title bar is the charcoal of the cad2bim rail.
+* **One rhythm.** 16 around the body and between columns, 8 between cards and controls. A
+  card brings its own 8 below, so never add a margin above it.
+* **One footer order.** Other actions, then Close, then the red main action, always last.
 
 ## Standing UI rules (Akshad)
 

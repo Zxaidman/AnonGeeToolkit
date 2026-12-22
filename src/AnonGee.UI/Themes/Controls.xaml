@@ -1,11 +1,12 @@
 <!--
-  Controls (tokens 3.0.0): buttons, chips, inputs, lists, scroll bars. Cards, tags and notes
+  Controls (tokens 3.1.0): buttons, chips, inputs, lists, scroll bars. Cards, tags and notes
   are in Panels.xaml; tables, tabs and progress bars in Data.xaml.
 
   The rules every style follows:
   - Rest, hover and pressed differ by FILL. No control grows, shifts or gains an outline
     because the pointer is over it.
-  - Selected is blue: a light fill for a row, a solid fill for a chip, tick or radio.
+  - Selected is blue: a light fill for a row or a chip, a solid one for a tick or radio.
+    Red stays the only strong fill of its size, so the main action is seen first.
   - Keyboard focus is an even blue ring drawn by FocusVisualStyle, so it shows for the
     keyboard only, never after a mouse click. Text inputs turn their own border blue instead.
   - Heights are minimums (AG.Size.Control): longer or larger text grows the control.
@@ -31,6 +32,18 @@
             <Setter.Value>
                 <ControlTemplate>
                     <Border Margin="-3" SnapsToDevicePixels="True" CornerRadius="{StaticResource AG.Radius.Focus}"
+                            BorderThickness="{StaticResource AG.Border.Focus}" BorderBrush="{DynamicResource AG.Brush.Focus.Ring}"/>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- The same ring around a chip's round ends. -->
+    <Style x:Key="AG.FocusVisual.Pill">
+        <Setter Property="Control.Template">
+            <Setter.Value>
+                <ControlTemplate>
+                    <Border Margin="-3" SnapsToDevicePixels="True" CornerRadius="{StaticResource AG.Radius.FocusPill}"
                             BorderThickness="{StaticResource AG.Border.Focus}" BorderBrush="{DynamicResource AG.Brush.Focus.Ring}"/>
                 </ControlTemplate>
             </Setter.Value>
@@ -113,11 +126,11 @@
         </Style.Triggers>
     </Style>
 
-    <!-- SECONDARY: filled grey with a light edge. Every supporting action. -->
+    <!-- SECONDARY: filled grey, no edge: inputs are white with an edge, buttons the reverse. -->
     <Style x:Key="ButtonSecondary" TargetType="Button" BasedOn="{StaticResource ButtonBaseStyle}">
         <Setter Property="Background"  Value="{DynamicResource AG.Brush.Control.Bg}"/>
         <Setter Property="Foreground"  Value="{DynamicResource AG.Brush.Text.Primary}"/>
-        <Setter Property="BorderBrush" Value="{DynamicResource AG.Brush.Line.Default}"/>
+        <Setter Property="BorderBrush" Value="Transparent"/>
         <Style.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
                 <Setter Property="Background" Value="{DynamicResource AG.Brush.Control.Hover}"/>
@@ -175,14 +188,14 @@
         </Style.Triggers>
     </Style>
 
-    <!-- ═══ CHIPS ═══ Choose among a few options without a drop-down. The chosen chip is solid
-         blue. TagToggle: any number may be on. TagRadio: exactly one.
+    <!-- ═══ CHIPS ═══ Choose among a few options without a drop-down. A chip is round, so
+         it never looks like a button; the chosen one is filled blue. TagToggle: any number may be on. TagRadio: exactly one.
 
            <RadioButton Style="{StaticResource TagRadio}" Content="Floors" IsChecked="{Binding ...}"/>
     -->
     <Style x:Key="TagToggle" TargetType="ToggleButton">
-        <Setter Property="Background"  Value="{DynamicResource AG.Brush.Control.Bg}"/>
-        <Setter Property="BorderBrush" Value="{DynamicResource AG.Brush.Line.Default}"/>
+        <Setter Property="Background"  Value="{DynamicResource AG.Brush.Bg.Surface}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource AG.Brush.Line.Input}"/>
         <Setter Property="Foreground"  Value="{DynamicResource AG.Brush.Text.Primary}"/>
         <Setter Property="FontFamily"  Value="{StaticResource FontSans}"/>
         <Setter Property="FontSize"    Value="{StaticResource FontSizeBody}"/>
@@ -192,22 +205,22 @@
         <Setter Property="VerticalAlignment" Value="Center"/>
         <Setter Property="Cursor"      Value="Hand"/>
         <Setter Property="SnapsToDevicePixels" Value="True"/>
-        <Setter Property="FocusVisualStyle" Value="{StaticResource AG.FocusVisual}"/>
+        <Setter Property="FocusVisualStyle" Value="{StaticResource AG.FocusVisual.Pill}"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ToggleButton">
                     <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-                            BorderThickness="{StaticResource AG.Border}" CornerRadius="{StaticResource AG.Radius.Sm}" Padding="{TemplateBinding Padding}">
+                            BorderThickness="{StaticResource AG.Border}" CornerRadius="{StaticResource AG.Radius.Pill}" Padding="{TemplateBinding Padding}">
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AG.Brush.Control.Hover}"/>
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AG.Brush.Bg.Canvas}"/>
                         </Trigger>
                         <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="Bd" Property="Background"  Value="{DynamicResource AG.Brush.Select.Mark}"/>
-                            <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AG.Brush.Select.Mark}"/>
-                            <Setter Property="Foreground" Value="{DynamicResource AG.Brush.Select.On}"/>
+                            <Setter TargetName="Bd" Property="Background"  Value="{DynamicResource AG.Brush.Chip.On}"/>
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AG.Brush.Chip.On}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource AG.Brush.Chip.Text}"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter TargetName="Bd" Property="Background"  Value="{DynamicResource AG.Brush.Bg.Sunken}"/>
@@ -706,7 +719,7 @@
     <Style x:Key="AG.CaptionButton" TargetType="Button">
         <Setter Property="Width"      Value="44"/>
         <Setter Property="Height"     Value="36"/>
-        <Setter Property="Foreground" Value="{DynamicResource AG.Brush.Text.Primary}"/>
+        <Setter Property="Foreground" Value="{DynamicResource AG.Brush.Bar.Text}"/>
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="Focusable"  Value="False"/>
         <Setter Property="Template">
@@ -720,10 +733,10 @@
         </Setter>
         <Style.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
-                <Setter Property="Background" Value="{DynamicResource AG.Brush.Control.Hover}"/>
+                <Setter Property="Background" Value="{DynamicResource AG.Brush.Bar.Hover}"/>
             </Trigger>
             <Trigger Property="IsPressed" Value="True">
-                <Setter Property="Background" Value="{DynamicResource AG.Brush.Control.Pressed}"/>
+                <Setter Property="Background" Value="{DynamicResource AG.Brush.Bar.Hover}"/>
             </Trigger>
         </Style.Triggers>
     </Style>

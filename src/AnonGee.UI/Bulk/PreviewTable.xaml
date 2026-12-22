@@ -33,10 +33,12 @@
                                     <Style TargetType="ContentControl" BasedOn="{StaticResource Tag}">
                                         <Style.Triggers>
                                             <DataTrigger Binding="{Binding State}" Value="Conflict">
+                                                <Setter Property="Background" Value="{DynamicResource AG.Brush.Status.Danger.Subtle}"/>
                                                 <Setter Property="Foreground" Value="{DynamicResource AG.Brush.Status.Danger}"/>
                                             </DataTrigger>
-                                            <DataTrigger Binding="{Binding State}" Value="Skip">
-                                                <Setter Property="Foreground" Value="{DynamicResource AG.Brush.Text.Secondary}"/>
+                                            <DataTrigger Binding="{Binding State}" Value="Change">
+                                                <Setter Property="Background" Value="{DynamicResource AG.Brush.Status.Info.Subtle}"/>
+                                                <Setter Property="Foreground" Value="{DynamicResource AG.Brush.Status.Info}"/>
                                             </DataTrigger>
                                         </Style.Triggers>
                                     </Style>

@@ -33,7 +33,7 @@ import os
 import sys
 from typing import Callable, Dict, List, Tuple
 
-TOKENS_VERSION = "3.0.0"
+TOKENS_VERSION = "3.1.0"
 SYSTEM_NAME = "AnonGee"
 
 _ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -49,22 +49,29 @@ VARIANTS = ("Light", "Dark")
 #      accent  red, the ONE main action of a window (ButtonPrimary)
 #      select  blue, what is selected or checked (rows, tabs, check boxes, chips)
 #      focus   blue, keyboard focus; never the same as the error red
+#    Depth comes from two flat layers, not from boxes in boxes: the window body is the grey
+#    canvas and everything the user works in (cards, lists, tables, inputs) is surface.
+#    The title bar is the charcoal of the cad2bim rail.
 #    Lines come in three weights: default (cards, tables, dividers), input (text and
 #    combo boxes) and strong (check boxes and radio buttons, which are only an outline).
 # ─────────────────────────────────────────────────────────────────────────────
 TOKENS: Dict[str, Tuple[str, str]] = {
-    "bg.canvas":       ("#F4F4F6", "#323A46"),   # title bar, footer, table header
-    "bg.surface":      ("#FFFFFF", "#3B4453"),   # window body, cards, inputs
+    "bar.bg":          ("#1F2329", "#222832"),   # title bar, the cad2bim rail
+    "bar.hover":       ("#3A404A", "#3A4352"),   # a window button under the pointer
+    "bar.text":        ("#FFFFFF", "#F1F3F6"),
+    "bar.secondary":   ("#B8BFCA", "#B4BCC9"),
+    "bg.canvas":       ("#F1F2F5", "#2E3541"),   # window body, table header
+    "bg.surface":      ("#FFFFFF", "#3B4453"),   # cards, lists, tables, inputs, footer
     "bg.raised":       ("#F9F9FB", "#424B5A"),   # tooltips, read-only inputs
-    "bg.sunken":       ("#EEEFF3", "#343C49"),   # code, disabled inputs, tags
-    "control.bg":      ("#EFF0F4", "#4B5567"),   # buttons and chips at rest
-    "control.hover":   ("#E3E5EB", "#566176"),
-    "control.pressed": ("#D5D8E0", "#616D84"),
-    "line.default":    ("#E2E4EA", "#4F596B"),
+    "bg.sunken":       ("#E9EBF0", "#343C49"),   # code, disabled inputs, tags
+    "control.bg":      ("#E1E4EB", "#505B6F"),   # buttons at rest
+    "control.hover":   ("#D5D9E2", "#5B677D"),
+    "control.pressed": ("#C7CCD8", "#606C83"),
+    "line.default":    ("#DDE0E7", "#4F596B"),
     "line.input":      ("#C6CAD4", "#697488"),
     "line.strong":     ("#858B98", "#949FB1"),
     "text.primary":    ("#1A1C20", "#F1F3F6"),
-    "text.secondary":  ("#59606D", "#C5CCD6"),
+    "text.secondary":  ("#545B68", "#C5CCD6"),
     "text.disabled":   ("#A0A6B2", "#828B9B"),
     "accent.default":  ("#D92020", "#D93636"),
     "accent.hover":    ("#C41A1A", "#CC2C2C"),
@@ -72,7 +79,9 @@ TOKENS: Dict[str, Tuple[str, str]] = {
     "accent.on":       ("#FFFFFF", "#FFFFFF"),
     "select.bg":       ("#E6EEFD", "#435476"),
     "select.mark":     ("#2563EB", "#8DB3F7"),
-    "select.on":       ("#FFFFFF", "#1E232B"),   # text on select.mark (chosen chips)
+    "select.on":       ("#FFFFFF", "#1E232B"),   # the tick on select.mark
+    "chip.on":         ("#D5E3FD", "#48649C"),   # the chosen chip, a step's number
+    "chip.text":       ("#1B4CC4", "#F1F5FE"),
     "focus.ring":      ("#2563EB", "#9DBEF8"),
     "status.success":  ("#13783A", "#8CE8B4"),
     "status.warning":  ("#8F4A0A", "#F6D28A"),

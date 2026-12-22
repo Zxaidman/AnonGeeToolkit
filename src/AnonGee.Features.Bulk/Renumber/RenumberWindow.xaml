@@ -62,7 +62,7 @@
                                      Text="{Binding Suffix, UpdateSourceTrigger=PropertyChanged}"/>
                         </Grid>
                     </Expander>
-                    <Expander Header="Order" Style="{StaticResource CardExpander}" IsExpanded="True" Margin="0,8,0,0" Tag="{Binding Order}">
+                    <Expander Header="Order" Style="{StaticResource CardExpander}" IsExpanded="True">
                         <WrapPanel>
                             <RadioButton Content="By number now" Style="{StaticResource TagRadio}" GroupName="NumberOrder"
                                          IsChecked="{Binding Order, Converter={StaticResource EnumToBool}, ConverterParameter=ByCurrent}"/>

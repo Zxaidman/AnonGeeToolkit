@@ -1,5 +1,6 @@
 <win:ToolWindow Kind="Studio" x:Class="AnonGee.Features.Rebar.BbsGenerator.BbsGeneratorWindow"
                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                xmlns:themes="clr-namespace:AnonGee.UI.Themes;assembly=AnonGee.UI"
                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                 xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
                 xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -219,14 +220,14 @@
                                 <DataGridTextColumn Header="Mark" Binding="{Binding Mark}" Width="80"/>
                                 <DataGridTextColumn Header="Level" Binding="{Binding Level}" Width="90"/>
                                 <DataGridTextColumn Header="Member" Binding="{Binding Member}" Width="80"/>
-                                <DataGridTextColumn Header="Dia" Binding="{Binding Diameter}" Width="42"/>
+                                <DataGridTextColumn themes:ThemedColumns.IsNumber="True" Header="Dia" Binding="{Binding Diameter}" Width="42"/>
                                 <DataGridTextColumn Header="Shape" Binding="{Binding Shape}" Width="50"/>
-                                <DataGridTextColumn Header="A" Binding="{Binding A}" Width="50"/>
-                                <DataGridTextColumn Header="B" Binding="{Binding B}" Width="50"/>
-                                <DataGridTextColumn Header="C" Binding="{Binding C}" Width="50"/>
-                                <DataGridTextColumn Header="No." Binding="{Binding Count}" Width="42"/>
-                                <DataGridTextColumn Header="Cut.L" Binding="{Binding CuttingLength}" Width="60"/>
-                                <DataGridTextColumn Header="Wt(kg)" Binding="{Binding WeightKg, StringFormat=N3}" Width="70"/>
+                                <DataGridTextColumn themes:ThemedColumns.IsNumber="True" Header="A" Binding="{Binding A}" Width="50"/>
+                                <DataGridTextColumn themes:ThemedColumns.IsNumber="True" Header="B" Binding="{Binding B}" Width="50"/>
+                                <DataGridTextColumn themes:ThemedColumns.IsNumber="True" Header="C" Binding="{Binding C}" Width="50"/>
+                                <DataGridTextColumn themes:ThemedColumns.IsNumber="True" Header="No." Binding="{Binding Count}" Width="42"/>
+                                <DataGridTextColumn themes:ThemedColumns.IsNumber="True" Header="Cut.L" Binding="{Binding CuttingLength}" Width="60"/>
+                                <DataGridTextColumn themes:ThemedColumns.IsNumber="True" Header="Wt(kg)" Binding="{Binding WeightKg, StringFormat=N3}" Width="70"/>
                                 <DataGridTextColumn Header="Bar Type" Binding="{Binding BarType}" Width="80"/>
                                 <DataGridTextColumn Header="Detail" Binding="{Binding Detail}" Width="*"/>
                             </DataGrid.Columns>
@@ -293,10 +294,10 @@
                     <DataGrid DockPanel.Dock="Top" ItemsSource="{Binding DiameterTotals}" AutoGenerateColumns="False" IsReadOnly="True"
                               HeadersVisibility="Column" GridLinesVisibility="Horizontal" CanUserAddRows="False" MaxHeight="220" Margin="0,0,0,10">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="Dia" Binding="{Binding Label}" Width="50"/>
-                            <DataGridTextColumn Header="No. Bars" Binding="{Binding NumberOfBars}" Width="70"/>
-                            <DataGridTextColumn Header="Length (m)" Binding="{Binding TotalLengthM, StringFormat=N2}" Width="*"/>
-                            <DataGridTextColumn Header="Wt (kg)" Binding="{Binding TotalWeightKg, StringFormat=N3}" Width="*"/>
+                            <DataGridTextColumn themes:ThemedColumns.IsNumber="True" Header="Dia" Binding="{Binding Label}" Width="50"/>
+                            <DataGridTextColumn themes:ThemedColumns.IsNumber="True" Header="No. Bars" Binding="{Binding NumberOfBars}" Width="70"/>
+                            <DataGridTextColumn themes:ThemedColumns.IsNumber="True" Header="Length (m)" Binding="{Binding TotalLengthM, StringFormat=N2}" Width="*"/>
+                            <DataGridTextColumn themes:ThemedColumns.IsNumber="True" Header="Wt (kg)" Binding="{Binding TotalWeightKg, StringFormat=N3}" Width="*"/>
                         </DataGrid.Columns>
                     </DataGrid>
                     <TextBlock DockPanel.Dock="Top" Text="{Binding WarningsText}" Style="{StaticResource TextH4}" Margin="0,0,0,6"/>

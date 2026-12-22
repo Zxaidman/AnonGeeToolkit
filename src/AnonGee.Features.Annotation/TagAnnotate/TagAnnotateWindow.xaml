@@ -4,6 +4,7 @@
 -->
 <win:ToolWindow Kind="Workspace" x:Class="AnonGee.Features.Annotation.TagAnnotate.TagAnnotateWindow"
                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                xmlns:themes="clr-namespace:AnonGee.UI.Themes;assembly=AnonGee.UI"
                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                 xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
                 xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -94,8 +95,8 @@
                                     </DataGridTemplateColumn.CellTemplate>
                                 </DataGridTemplateColumn>
                                 <DataGridTextColumn Header="Category" Binding="{Binding Name}" Width="3*" IsReadOnly="True"/>
-                                <DataGridTextColumn Header="Untagged" Binding="{Binding Untagged}" Width="Auto" IsReadOnly="True"/>
-                                <DataGridTextColumn Header="In view" Binding="{Binding Total}" Width="Auto" IsReadOnly="True"/>
+                                <DataGridTextColumn themes:ThemedColumns.IsNumber="True" Header="Untagged" Binding="{Binding Untagged}" Width="Auto" IsReadOnly="True"/>
+                                <DataGridTextColumn themes:ThemedColumns.IsNumber="True" Header="In view" Binding="{Binding Total}" Width="Auto" IsReadOnly="True"/>
                                 <DataGridTemplateColumn Header="Tag type" Width="4*">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
@@ -236,7 +237,7 @@
                                          Text="{Binding StringGapPaperMm}" IsEnabled="{Binding Overall}"/>
                             </Grid>
                         </Expander>
-                        <Expander Header="Elements" Style="{StaticResource CardExpander}" IsExpanded="True" Margin="0,8,0,0">
+                        <Expander Header="Elements" Style="{StaticResource CardExpander}" IsExpanded="True">
                             <WrapPanel>
                                 <CheckBox Content="Selected elements" Style="{StaticResource InputCheckBox}" IsChecked="{Binding SelectedElements}" Margin="0,0,16,0"
                                           ToolTip="Each selected element's own size; selected grids or levels get one string"/>

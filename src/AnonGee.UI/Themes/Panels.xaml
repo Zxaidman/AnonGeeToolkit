@@ -1,5 +1,5 @@
 <!--
-  Containers and notes (tokens 3.0.0): cards, collapsible cards, group boxes, dividers, tags
+  Containers and notes (tokens 3.1.0): cards, collapsible cards, group boxes, dividers, tags
   and notes. Windows get their own frame from ToolFrame (Frame.xaml).
 
     CardBorder      a plain card
@@ -7,6 +7,7 @@
     SectionGroup    a card with a fixed title (GroupBox)
     SectionDivider  a hairline between two groups
     Tag, TagAccent  a small label: state, category, count
+    TagSuccess, TagWarning, TagDanger   the same in a status colour
     Note, NoteSuccess, NoteWarning, NoteDanger   a message inside the window
 -->
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -199,6 +200,20 @@
     <Style x:Key="TagAccent" TargetType="ContentControl" BasedOn="{StaticResource Tag}">
         <Setter Property="Background"  Value="{DynamicResource AG.Brush.Status.Info.Subtle}"/>
         <Setter Property="Foreground"  Value="{DynamicResource AG.Brush.Status.Info}"/>
+    </Style>
+
+    <!-- The same label in a status colour, for a state the user should notice. -->
+    <Style x:Key="TagSuccess" TargetType="ContentControl" BasedOn="{StaticResource Tag}">
+        <Setter Property="Background"  Value="{DynamicResource AG.Brush.Status.Success.Subtle}"/>
+        <Setter Property="Foreground"  Value="{DynamicResource AG.Brush.Status.Success}"/>
+    </Style>
+    <Style x:Key="TagWarning" TargetType="ContentControl" BasedOn="{StaticResource Tag}">
+        <Setter Property="Background"  Value="{DynamicResource AG.Brush.Status.Warning.Subtle}"/>
+        <Setter Property="Foreground"  Value="{DynamicResource AG.Brush.Status.Warning}"/>
+    </Style>
+    <Style x:Key="TagDanger" TargetType="ContentControl" BasedOn="{StaticResource Tag}">
+        <Setter Property="Background"  Value="{DynamicResource AG.Brush.Status.Danger.Subtle}"/>
+        <Setter Property="Foreground"  Value="{DynamicResource AG.Brush.Status.Danger}"/>
     </Style>
 
     <!-- ═══ NOTE ═══ A message that belongs to a part of the window, for something the user

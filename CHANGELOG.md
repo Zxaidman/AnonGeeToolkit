@@ -29,7 +29,11 @@ Some of its tools carry their own version and changelog:
 
 ### Changed (minor): one design for every control
 - Buttons, chips, inputs, lists, tables, tabs, cards, tags, dividers, titles and notes share
-  one design, in the style of the cad2bim dialog (theme tokens 3.0.0).
+  one design, in the style of the cad2bim dialog (theme tokens 3.1.0): charcoal title bar,
+  grey window body, white cards, lists and tables on it.
+- Option chips are round, so they no longer look like buttons. States use their own colour
+  (good, watch, conflict), and columns of numbers align right.
+- Every footer has the same order: other actions, Close, then the red main action.
 - Hover and selection are shown by fill. A mouse click no longer leaves a blue outline.
 
 ### Fixed

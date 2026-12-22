@@ -226,6 +226,12 @@ class ContrastTests(unittest.TestCase):
         for bg in ("AG.Color.Status.Danger.Hover", "AG.Color.Status.Danger.Pressed"):
             self._check("AG.Color.Status.Danger", bg, self.NON_TEXT)  # transient, under the pointer
         self._check("AG.Color.Select.On", "AG.Color.Select.Mark", self.TEXT)
+        self._check("AG.Color.Chip.Text", "AG.Color.Chip.On", self.TEXT)
+
+    def test_title_bar(self):
+        for fg in ("AG.Color.Bar.Text", "AG.Color.Bar.Secondary"):
+            self._check(fg, "AG.Color.Bar.Bg", self.TEXT)
+        self._check("AG.Color.Bar.Text", "AG.Color.Bar.Hover", self.TEXT)
 
     def test_status_text_on_surface_and_badges(self):
         for status in ("Success", "Warning", "Danger", "Info"):

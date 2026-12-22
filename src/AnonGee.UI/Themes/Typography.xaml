@@ -1,8 +1,8 @@
 <!--
-  Typography (tokens 3.0.0).
+  Typography (tokens 3.1.0).
 
   One font: Segoe UI, the face of Revit's own dialogs. Body text is 12 DIP (9 pt); the
-  window title is 15, section titles 13. Consolas only for code and fixed-width numbers.
+  window title is 15, section titles 14. Consolas only for code and fixed-width numbers.
   One-line styles end in an ellipsis when space runs out: text is never cut mid-letter.
 
   Tool XAML uses TextH1..H4, TextBody, TextSmall, TextCaption, TextCode and TextError.
@@ -17,7 +17,7 @@
 
     <!-- ═══ Font sizes ═══ -->
     <sys:Double x:Key="FontSizeH1">15</sys:Double>       <!-- window title -->
-    <sys:Double x:Key="FontSizeH2">13</sys:Double>       <!-- section title -->
+    <sys:Double x:Key="FontSizeH2">14</sys:Double>       <!-- section title -->
     <sys:Double x:Key="FontSizeH3">12</sys:Double>       <!-- card and group title -->
     <sys:Double x:Key="FontSizeH4">12</sys:Double>
     <sys:Double x:Key="FontSizeBody">12</sys:Double>

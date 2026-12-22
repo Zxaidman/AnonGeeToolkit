@@ -1,5 +1,6 @@
 <win:ToolWindow Kind="Studio" x:Class="AnonGee.Features.Structural.AutoLevel.AutoLevelWindow"
                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                xmlns:themes="clr-namespace:AnonGee.UI.Themes;assembly=AnonGee.UI"
                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                 xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
                 xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -20,14 +21,14 @@
         <ctl:ToolFrame.Footer>
             <StackPanel Orientation="Horizontal">
                 <TextBlock Text="{Binding LiveCount}" Style="{StaticResource TextCaption}" VerticalAlignment="Center" Margin="12,0"/>
-                <Button Content="Refresh" Style="{StaticResource ButtonSecondary}" MinWidth="90" Margin="0,0,8,0"
+                <Button Content="Refresh" Style="{StaticResource ButtonSecondary}" MinWidth="90"
                         Command="{Binding RefreshCommand}"
                         ToolTip="Re-read the model's levels, throwing away anything staged."/>
-                <Button Content="Apply changes" Style="{StaticResource ButtonPrimary}" MinWidth="130" Margin="0,0,8,0"
+                <Button Content="Close" Style="{StaticResource ButtonGhost}" Margin="8,0,0,0" MinWidth="80" Click="OnCloseClick" IsCancel="True"
+                        ToolTip="Close the window. Anything staged and not applied is discarded."/>
+                <Button Content="Apply changes" Style="{StaticResource ButtonPrimary}" Margin="8,0,0,0" MinWidth="130"
                         Command="{Binding ApplyCommand}"
                         ToolTip="Write everything staged to the model, as one undo step."/>
-                <Button Content="Close" Style="{StaticResource ButtonGhost}" MinWidth="80" Click="OnCloseClick" IsCancel="True"
-                        ToolTip="Close the window. Anything staged and not applied is discarded."/>
             </StackPanel>
         </ctl:ToolFrame.Footer>
 
@@ -459,9 +460,9 @@
                             </DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
                         <DataGridTextColumn x:Name="NameColumn" Header="Level name" Width="2*" Binding="{Binding Name, Mode=OneWay}"/>
-                        <DataGridTextColumn x:Name="ElevationColumn" Header="Elevation (mm)" Width="*" Binding="{Binding ElevationText, Mode=OneWay}"/>
-                        <DataGridTextColumn Header="In project units" Width="*" IsReadOnly="True" Binding="{Binding ProjectText, Mode=OneWay}"/>
-                        <DataGridTextColumn x:Name="GapColumn" Header="Δ below" Width="0.8*" Binding="{Binding DeltaText, Mode=OneWay}"/>
+                        <DataGridTextColumn x:Name="ElevationColumn" themes:ThemedColumns.IsNumber="True" Header="Elevation (mm)" Width="*" Binding="{Binding ElevationText, Mode=OneWay}"/>
+                        <DataGridTextColumn themes:ThemedColumns.IsNumber="True" Header="In project units" Width="*" IsReadOnly="True" Binding="{Binding ProjectText, Mode=OneWay}"/>
+                        <DataGridTextColumn x:Name="GapColumn" themes:ThemedColumns.IsNumber="True" Header="Δ below" Width="0.8*" Binding="{Binding DeltaText, Mode=OneWay}"/>
                         <DataGridTextColumn Header="State" Width="0.8*" IsReadOnly="True" Binding="{Binding StateText, Mode=OneWay}"/>
                         <DataGridTextColumn Header="Source" Width="*" IsReadOnly="True" Binding="{Binding SourceText, Mode=OneWay}"/>
                         <DataGridTemplateColumn Header="Confidence" Width="0.9*" IsReadOnly="True">
@@ -471,8 +472,8 @@
                                 </DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
-                        <DataGridTextColumn Header="Plans" Width="0.6*" IsReadOnly="True" Binding="{Binding ViewsText, Mode=OneWay}"/>
-                        <DataGridTextColumn Header="Elements" Width="0.7*" IsReadOnly="True" Binding="{Binding CountText, Mode=OneWay}"/>
+                        <DataGridTextColumn themes:ThemedColumns.IsNumber="True" Header="Plans" Width="0.6*" IsReadOnly="True" Binding="{Binding ViewsText, Mode=OneWay}"/>
+                        <DataGridTextColumn themes:ThemedColumns.IsNumber="True" Header="Elements" Width="0.7*" IsReadOnly="True" Binding="{Binding CountText, Mode=OneWay}"/>
                         <DataGridTextColumn Header="Note" Width="1.6*" IsReadOnly="True" Binding="{Binding NoteText, Mode=OneWay}"/>
                     </DataGrid.Columns>
                 </DataGrid>

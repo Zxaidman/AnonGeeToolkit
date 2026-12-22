@@ -35,7 +35,7 @@ internal static class ControlGallery
         {
             Resources = theme, Width = 1240, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top,
         };
-        root.SetResourceReference(Panel.BackgroundProperty, "AG.Brush.Bg.Surface");
+        root.SetResourceReference(Panel.BackgroundProperty, "AG.Brush.Bg.Canvas");
         root.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(660) });
         root.ColumnDefinitions.Add(new ColumnDefinition());
         var left = new StackPanel { Margin = new Thickness(20) };
@@ -98,6 +98,9 @@ internal static class ControlGallery
         var tags = new WrapPanel();
         tags.Children.Add(Styled(new ContentControl { Content = "Structural Plan" }, "Tag"));
         tags.Children.Add(Styled(new ContentControl { Content = "12 selected" }, "TagAccent"));
+        tags.Children.Add(Styled(new ContentControl { Content = "Good" }, "TagSuccess"));
+        tags.Children.Add(Styled(new ContentControl { Content = "Watch" }, "TagWarning"));
+        tags.Children.Add(Styled(new ContentControl { Content = "Conflict" }, "TagDanger"));
         card.Children.Add(tags);
         panel.Children.Add(Styled(new Border { Child = card, Margin = new Thickness(0, 0, 0, 8) }, "CardBorder"));
         panel.Children.Add(new Expander { Header = "Source", Tag = "3 views", Content = Text("A card that folds away.", "TextBody") });
@@ -140,7 +143,9 @@ internal static class ControlGallery
         var grid = new DataGrid { AutoGenerateColumns = false, CanUserAddRows = false };
         grid.Columns.Add(new DataGridTextColumn { Header = "Number", Binding = new System.Windows.Data.Binding(nameof(Sheet.Number)) });
         grid.Columns.Add(new DataGridTextColumn { Header = "Name", Binding = new System.Windows.Data.Binding(nameof(Sheet.Name)), Width = new DataGridLength(1, DataGridLengthUnitType.Star) });
-        grid.Columns.Add(new DataGridTextColumn { Header = "Views", Binding = new System.Windows.Data.Binding(nameof(Sheet.Views)) });
+        var views = new DataGridTextColumn { Header = "Views", Binding = new System.Windows.Data.Binding(nameof(Sheet.Views)) };
+        ThemedColumns.SetIsNumber(views, true);
+        grid.Columns.Add(views);
         grid.Columns.Add(new DataGridCheckBoxColumn { Header = "Print", Binding = new System.Windows.Data.Binding(nameof(Sheet.Print)) { Mode = System.Windows.Data.BindingMode.OneWay } });
         grid.ItemsSource = new[]
         {

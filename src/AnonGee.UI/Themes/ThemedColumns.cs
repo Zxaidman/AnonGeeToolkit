@@ -29,6 +29,16 @@ public static class ThemedColumns
     public static readonly DependencyProperty HasBareEditorProperty = DependencyProperty.RegisterAttached(
         "HasBareEditor", typeof(bool), typeof(ThemedColumns), new PropertyMetadata(false));
 
+    /// <summary>Set to true on a text column that holds numbers: cells and header align right.</summary>
+    public static readonly DependencyProperty IsNumberProperty = DependencyProperty.RegisterAttached(
+        "IsNumber", typeof(bool), typeof(ThemedColumns), new PropertyMetadata(false));
+
+    /// <inheritdoc cref="IsNumberProperty"/>
+    public static bool GetIsNumber(DependencyObject element) => (bool)Required(element).GetValue(IsNumberProperty);
+
+    /// <inheritdoc cref="IsNumberProperty"/>
+    public static void SetIsNumber(DependencyObject element, bool value) => Required(element).SetValue(IsNumberProperty, value);
+
     /// <inheritdoc cref="IsEnabledProperty"/>
     public static bool GetIsEnabled(DependencyObject element) => (bool)Required(element).GetValue(IsEnabledProperty);
 
@@ -81,7 +91,12 @@ public static class ThemedColumns
                 Style(grid, check, DataGridBoundColumn.EditingElementStyleProperty, "AG.CellCheckBox");
                 break;
             case DataGridTextColumn text:
-                Style(grid, text, DataGridBoundColumn.ElementStyleProperty, "AG.CellText");
+                Style(grid, text, DataGridBoundColumn.ElementStyleProperty, GetIsNumber(text) ? "AG.CellNumber" : "AG.CellText");
+                if (GetIsNumber(text))
+                {
+                    Style(grid, text, DataGridColumn.HeaderStyleProperty, "AG.NumberHeader");
+                }
+
                 if (Style(grid, text, DataGridBoundColumn.EditingElementStyleProperty, "AG.CellEditor"))
                 {
                     SetHasBareEditor(text, true);
