@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
 using AnonGee.Core.Levels;
+using AnonGee.UI.Themes;
 
 namespace AnonGee.Features.Structural.AutoLevel;
 
@@ -44,6 +45,8 @@ public sealed class LevelStackView : FrameworkElement
     /// <summary>Overall height (and zoom) for the card header.</summary>
     public static readonly DependencyProperty BadgeTextProperty = BadgeTextKey.DependencyProperty;
 
+    private const double TextSize = 11.0;
+
     private readonly StackCamera _camera = new();
     private readonly List<(LevelRowItem Item, double Y)> _hits = [];
     private bool _dragging;
@@ -57,7 +60,13 @@ public sealed class LevelStackView : FrameworkElement
     {
         ClipToBounds = true;
         Focusable = false;
+
+        // The drawing holds brushes itself, so it must redraw when the palette changes.
+        Loaded += (_, _) => AnonGeeTheme.VariantChanged += OnVariantChanged;
+        Unloaded += (_, _) => AnonGeeTheme.VariantChanged -= OnVariantChanged;
     }
+
+    private void OnVariantChanged(object? sender, EventArgs e) => InvalidateVisual();
 
     /// <summary>Raised on a double-click on a level: the window edits its name in the table.</summary>
     public event EventHandler<LevelRowItem>? LevelDoubleClicked;
@@ -137,19 +146,20 @@ public sealed class LevelStackView : FrameworkElement
             return;
         }
 
-        var text = Brush("BrushCharcoalBlack");
-        var muted = Brush("BrushMidGrey");
-        var newBrush = Brush("BrushVividRed");
-        var edit = Brush("BrushInfoBlue");
-        var ghost = Brush("BrushSilverSteel");
-        var rule = Brush("BrushLightBorder");
-        var font = new Typeface(TryFindResource("FontMono") as FontFamily ?? new FontFamily("Consolas"), FontStyles.Normal, FontWeights.Normal, FontStretches.Normal);
+        var text = Brush("AG.Brush.Text.Primary");
+        var muted = Brush("AG.Brush.Text.Secondary");
+        var newBrush = Brush("AG.Brush.Status.Success");
+        var edit = Brush("AG.Brush.Status.Info");
+        var ghost = Brush("AG.Brush.Text.Disabled");
+        var mark = Brush("AG.Brush.Select.Mark");
+        var rule = Brush("AG.Brush.Line.Default");
+        var font = new Typeface(TryFindResource("FontSans") as FontFamily ?? new FontFamily("Segoe UI"), FontStyles.Normal, FontWeights.Normal, FontStretches.Normal);
         var dpi = VisualTreeHelper.GetDpi(this).PixelsPerDip;
 
         var items = Items ?? [];
         if (items.Count == 0)
         {
-            DrawText(drawingContext, "No levels yet.", font, 9.0, muted, dpi, new Point(12.0, (height / 2.0) - 8.0));
+            DrawText(drawingContext, "No levels yet.", font, TextSize, muted, dpi, new Point(12.0, (height / 2.0) - 8.0));
             SetValue(BadgeTextKey, "—");
             SetValue(HintTextKey, string.Empty);
             return;
@@ -203,7 +213,7 @@ public sealed class LevelStackView : FrameworkElement
 
             if (selected)
             {
-                drawingContext.DrawRectangle(newBrush, null, new Rect(0.0, y - 6.0, 3.0, 12.0));
+                drawingContext.DrawRectangle(mark, null, new Rect(0.0, y - 6.0, 3.0, 12.0));
             }
 
             // Names are dropped rather than overprinted when levels crowd together; the count
@@ -212,8 +222,8 @@ public sealed class LevelStackView : FrameworkElement
             if (room || selected)
             {
                 var name = row.Name.Length > 0 ? row.Name : "(unnamed)";
-                DrawText(drawingContext, name, font, 8.5, brush, dpi, new Point(10.0, y - 11.0), Math.Max(60.0, width - 78.0));
-                DrawText(drawingContext, ElevationText.FormatMetres(row.ElevationMm), font, 8.5, muted, dpi, new Point(Math.Max(10.0, width - 56.0), y - 11.0));
+                DrawText(drawingContext, name, font, TextSize, brush, dpi, new Point(10.0, y - 16.0), Math.Max(60.0, width - 78.0));
+                DrawText(drawingContext, ElevationText.FormatMetres(row.ElevationMm), font, TextSize, muted, dpi, new Point(Math.Max(10.0, width - 56.0), y - 16.0));
                 lastLabelY = y;
             }
             else
@@ -222,9 +232,9 @@ public sealed class LevelStackView : FrameworkElement
             }
 
             // The gap to the level below, written in the middle of it.
-            if (previousY is { } py && previousElevation is { } pe && py - y > 16.0)
+            if (previousY is { } py && previousElevation is { } pe && py - y > 44.0)
             {
-                DrawText(drawingContext, (row.ElevationMm - pe).ToString("F0", CultureInfo.InvariantCulture), font, 7.5, ghost, dpi, new Point(12.0, ((y + py) / 2.0) - 5.0));
+                DrawText(drawingContext, (row.ElevationMm - pe).ToString("F0", CultureInfo.InvariantCulture), font, TextSize, ghost, dpi, new Point(12.0, ((y + py) / 2.0) - 8.0));
             }
 
             (previousY, previousElevation) = (y, row.ElevationMm);

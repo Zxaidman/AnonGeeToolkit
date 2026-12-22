@@ -1,32 +1,45 @@
+<!--
+  Containers and notes (tokens 3.0.0): cards, collapsible cards, group boxes, dividers, tags
+  and notes. Windows get their own frame from ToolFrame (Frame.xaml).
+
+    CardBorder      a plain card
+    CardExpander    a card with a title that folds away; Tag shows a short summary
+    SectionGroup    a card with a fixed title (GroupBox)
+    SectionDivider  a hairline between two groups
+    Tag, TagAccent  a small label: state, category, count
+    Note, NoteSuccess, NoteWarning, NoteDanger   a message inside the window
+-->
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:themes="clr-namespace:AnonGee.UI.Themes">
     <!-- The parts this file uses (see ThemePart for why each file merges its own). -->
     <ResourceDictionary.MergedDictionaries>
-        <themes:ThemePart Part="Palette"/>
         <themes:ThemePart Part="Metrics"/>
         <themes:ThemePart Part="Typography"/>
         <themes:ThemePart Part="Controls"/>
     </ResourceDictionary.MergedDictionaries>
 
+    <!-- ═══ CARD ═══ -->
+    <Style x:Key="CardBorder" TargetType="Border">
+        <Setter Property="Background"          Value="{DynamicResource AG.Brush.Bg.Surface}"/>
+        <Setter Property="BorderBrush"         Value="{DynamicResource AG.Brush.Line.Default}"/>
+        <Setter Property="BorderThickness"     Value="{StaticResource AG.Border}"/>
+        <Setter Property="CornerRadius"        Value="{StaticResource AG.Radius.Md}"/>
+        <Setter Property="Padding"             Value="{StaticResource AG.Pad.Card}"/>
+        <Setter Property="SnapsToDevicePixels" Value="True"/>
+    </Style>
 
-    <!-- Plain 2.0.0: group boxes and dividers. Windows get their frame from ToolFrame
-         (Frame.xaml); there is no second window template. -->
-
-    <!-- ════════════════════════════════════════════════════════════════
-         SECTION GROUP BOX (GroupBox style)
-         ════════════════════════════════════════════════════════════════ -->
-    <!-- A titled group: quiet outline (Line.Default), H3 header, content fills
-         the rest. DockPanel, not StackPanel, so a DataGrid or ListBox inside gets a
-         finite height and keeps UI virtualisation. -->
+    <!-- ═══ GROUP BOX ═══ The header is any content: text, or text with a count beside it.
+         DockPanel, not StackPanel, so a table inside gets a finite height and stays virtual. -->
     <Style x:Key="SectionGroup" TargetType="GroupBox">
-        <Setter Property="BorderBrush"     Value="{StaticResource AG.Brush.Line.Default}"/>
+        <Setter Property="BorderBrush"     Value="{DynamicResource AG.Brush.Line.Default}"/>
         <Setter Property="BorderThickness" Value="{StaticResource AG.Border}"/>
-        <Setter Property="Background"      Value="{StaticResource AG.Brush.Bg.Surface}"/>
-        <Setter Property="Foreground"      Value="{StaticResource AG.Brush.Text.Primary}"/>
-        <Setter Property="Padding"         Value="10,8"/>
-        <Setter Property="Margin"          Value="0,0,0,10"/>
+        <Setter Property="Background"      Value="{DynamicResource AG.Brush.Bg.Surface}"/>
+        <Setter Property="Foreground"      Value="{DynamicResource AG.Brush.Text.Primary}"/>
+        <Setter Property="Padding"         Value="{StaticResource AG.Pad.Card}"/>
+        <Setter Property="Margin"          Value="0,0,0,8"/>
         <Setter Property="FontFamily"      Value="{StaticResource FontSans}"/>
+        <Setter Property="FontSize"        Value="{StaticResource FontSizeBody}"/>
         <Setter Property="SnapsToDevicePixels" Value="True"/>
         <Setter Property="Template">
             <Setter.Value>
@@ -37,10 +50,8 @@
                             CornerRadius="{StaticResource AG.Radius.Md}"
                             Padding="{TemplateBinding Padding}">
                         <DockPanel LastChildFill="True">
-                            <TextBlock DockPanel.Dock="Top"
-                                       Text="{TemplateBinding Header}"
-                                       Style="{StaticResource TextH3}"
-                                       Margin="0,0,0,8"/>
+                            <ContentPresenter DockPanel.Dock="Top" ContentSource="Header" Margin="0,0,0,8"
+                                              RecognizesAccessKey="True" TextElement.FontWeight="SemiBold"/>
                             <ContentPresenter/>
                         </DockPanel>
                     </Border>
@@ -48,14 +59,190 @@
             </Setter.Value>
         </Setter>
     </Style>
+    <Style TargetType="GroupBox" BasedOn="{StaticResource SectionGroup}"/>
 
-    <!-- ════════════════════════════════════════════════════════════════
-         SECTION DIVIDER
-         ════════════════════════════════════════════════════════════════ -->
+    <!-- ═══ DIVIDER ═══ -->
     <Style x:Key="SectionDivider" TargetType="Rectangle">
         <Setter Property="Height"  Value="1"/>
-        <Setter Property="Fill"    Value="{StaticResource AG.Brush.Line.Default}"/>
-        <Setter Property="Margin"  Value="0,10"/>
+        <Setter Property="Fill"    Value="{DynamicResource AG.Brush.Line.Default}"/>
+        <Setter Property="Margin"  Value="0,12"/>
+        <Setter Property="SnapsToDevicePixels" Value="True"/>
     </Style>
 
+    <!-- ═══ COLLAPSIBLE CARD ═══ The preferred way to group a form.
+
+           <Expander Header="Source" Tag="{Binding SourceSummary}" IsExpanded="True"
+                     Style="{StaticResource CardExpander}"> ... </Expander>
+    -->
+    <Style x:Key="AG.CardExpanderHeader" TargetType="ToggleButton">
+        <Setter Property="FocusVisualStyle" Value="{StaticResource AG.FocusVisual.Inside}"/>
+        <Setter Property="Cursor"           Value="Hand"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ToggleButton">
+                    <Border x:Name="Bd" Background="Transparent" Padding="12,8" CornerRadius="{StaticResource AG.Radius.MdInner}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Path x:Name="Chevron" Width="10" Height="10" Margin="0,0,8,0"
+                                  VerticalAlignment="Center" Stretch="Uniform" StrokeThickness="1.5"
+                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                  Stroke="{DynamicResource AG.Brush.Text.Secondary}" Data="M2,0 L7,5 L2,10"/>
+                            <ContentPresenter Grid.Column="1" VerticalAlignment="Center"/>
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Chevron" Property="Data" Value="M0,2 L5,7 L10,2"/>
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AG.Brush.Bg.Canvas}"/>
+                            <Setter TargetName="Chevron" Property="Stroke" Value="{DynamicResource AG.Brush.Text.Primary}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="CardExpander" TargetType="Expander">
+        <Setter Property="Background"      Value="{DynamicResource AG.Brush.Bg.Surface}"/>
+        <Setter Property="BorderBrush"     Value="{DynamicResource AG.Brush.Line.Default}"/>
+        <Setter Property="BorderThickness" Value="{StaticResource AG.Border}"/>
+        <Setter Property="Foreground"      Value="{DynamicResource AG.Brush.Text.Primary}"/>
+        <Setter Property="FontFamily"      Value="{StaticResource FontSans}"/>
+        <Setter Property="FontSize"        Value="{StaticResource FontSizeBody}"/>
+        <Setter Property="Padding"         Value="12,2,12,12"/>
+        <Setter Property="Margin"          Value="0,0,0,8"/>
+        <Setter Property="IsExpanded"      Value="True"/>
+        <Setter Property="SnapsToDevicePixels" Value="True"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Expander">
+                    <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{StaticResource AG.Radius.Md}">
+                        <DockPanel>
+                            <ToggleButton DockPanel.Dock="Top" Style="{StaticResource AG.CardExpanderHeader}"
+                                          IsChecked="{Binding IsExpanded, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+                                <!-- The title keeps its room; a long summary ends in an ellipsis. -->
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <ContentPresenter Grid.Column="0" ContentSource="Header" RecognizesAccessKey="True"
+                                                      TextElement.FontFamily="{StaticResource FontSans}"
+                                                      TextElement.FontSize="{StaticResource FontSizeH3}"
+                                                      TextElement.FontWeight="SemiBold"
+                                                      TextElement.Foreground="{DynamicResource AG.Brush.Text.Primary}"/>
+                                    <TextBlock x:Name="Summary" Grid.Column="1" Margin="12,0,0,0"
+                                               HorizontalAlignment="Right" VerticalAlignment="Center"
+                                               Text="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"
+                                               Style="{StaticResource TextCaption}"/>
+                                </Grid>
+                            </ToggleButton>
+                            <ContentPresenter x:Name="Body" Margin="{TemplateBinding Padding}" Visibility="Collapsed"/>
+                        </DockPanel>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsExpanded" Value="True">
+                            <Setter TargetName="Body" Property="Visibility" Value="Visible"/>
+                        </Trigger>
+                        <Trigger Property="Tag" Value="{x:Null}">
+                            <Setter TargetName="Summary" Property="Visibility" Value="Collapsed"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style TargetType="Expander" BasedOn="{StaticResource CardExpander}"/>
+
+    <!-- ═══ TAG ═══ A small label. Not clickable: use TagRadio / TagToggle for choices.
+
+           <ContentControl Style="{StaticResource Tag}" Content="Structural Plan"/>
+    -->
+    <Style x:Key="Tag" TargetType="ContentControl">
+        <Setter Property="Focusable"   Value="False"/>
+        <Setter Property="Background"  Value="{DynamicResource AG.Brush.Bg.Sunken}"/>
+        <Setter Property="BorderBrush" Value="Transparent"/>
+        <Setter Property="Foreground"  Value="{DynamicResource AG.Brush.Text.Secondary}"/>
+        <Setter Property="FontFamily"  Value="{StaticResource FontSans}"/>
+        <Setter Property="FontSize"    Value="{StaticResource FontSizeSmall}"/>
+        <Setter Property="Padding"     Value="7,1,7,2"/>
+        <Setter Property="Margin"      Value="0,0,4,4"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContentControl">
+                    <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{StaticResource AG.Border}" CornerRadius="{StaticResource AG.Radius.Row}"
+                            Padding="{TemplateBinding Padding}">
+                        <ContentPresenter VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <!-- An empty tag takes no room (a state that is not known yet). -->
+                        <Trigger Property="Content" Value="{x:Null}">
+                            <Setter TargetName="Bd" Property="Visibility" Value="Collapsed"/>
+                        </Trigger>
+                        <Trigger Property="Content" Value="">
+                            <Setter TargetName="Bd" Property="Visibility" Value="Collapsed"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="TagAccent" TargetType="ContentControl" BasedOn="{StaticResource Tag}">
+        <Setter Property="Background"  Value="{DynamicResource AG.Brush.Status.Info.Subtle}"/>
+        <Setter Property="Foreground"  Value="{DynamicResource AG.Brush.Status.Info}"/>
+    </Style>
+
+    <!-- ═══ NOTE ═══ A message that belongs to a part of the window, for something the user
+         must know before going on. The footer status is for what just happened.
+
+           <ContentControl Style="{StaticResource NoteWarning}" Content="3 views are locked"/>
+    -->
+    <Style x:Key="Note" TargetType="ContentControl">
+        <Setter Property="Focusable"   Value="False"/>
+        <Setter Property="Background"  Value="{DynamicResource AG.Brush.Status.Info.Subtle}"/>
+        <Setter Property="Foreground"  Value="{DynamicResource AG.Brush.Status.Info}"/>
+        <Setter Property="FontFamily"  Value="{StaticResource FontSans}"/>
+        <Setter Property="FontSize"    Value="{StaticResource FontSizeBody}"/>
+        <Setter Property="Padding"     Value="10,6"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContentControl">
+                    <Border Background="{TemplateBinding Background}" CornerRadius="{StaticResource AG.Radius.Sm}"
+                            Padding="{TemplateBinding Padding}">
+                        <DockPanel>
+                            <Rectangle Width="3" Margin="0,1,8,1" RadiusX="1.5" RadiusY="1.5" Fill="{TemplateBinding Foreground}"/>
+                            <ContentPresenter VerticalAlignment="Center">
+                                <ContentPresenter.Resources>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="TextWrapping" Value="Wrap"/>
+                                    </Style>
+                                </ContentPresenter.Resources>
+                            </ContentPresenter>
+                        </DockPanel>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="NoteSuccess" TargetType="ContentControl" BasedOn="{StaticResource Note}">
+        <Setter Property="Background"  Value="{DynamicResource AG.Brush.Status.Success.Subtle}"/>
+        <Setter Property="Foreground"  Value="{DynamicResource AG.Brush.Status.Success}"/>
+    </Style>
+    <Style x:Key="NoteWarning" TargetType="ContentControl" BasedOn="{StaticResource Note}">
+        <Setter Property="Background"  Value="{DynamicResource AG.Brush.Status.Warning.Subtle}"/>
+        <Setter Property="Foreground"  Value="{DynamicResource AG.Brush.Status.Warning}"/>
+    </Style>
+    <Style x:Key="NoteDanger" TargetType="ContentControl" BasedOn="{StaticResource Note}">
+        <Setter Property="Background"  Value="{DynamicResource AG.Brush.Status.Danger.Subtle}"/>
+        <Setter Property="Foreground"  Value="{DynamicResource AG.Brush.Status.Danger}"/>
+    </Style>
 </ResourceDictionary>

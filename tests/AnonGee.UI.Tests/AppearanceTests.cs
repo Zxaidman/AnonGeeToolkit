@@ -1,0 +1,107 @@
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using AnonGee.Core.Settings;
+using AnonGee.UI.Appearance;
+using AnonGee.UI.Themes;
+using AnonGee.UI.Windows;
+
+namespace AnonGee.UI.Tests;
+
+/// <summary>The one light / dark setting reaches every window, including open ones.</summary>
+public class AppearanceTests
+{
+    private sealed class MemoryStore : ISettingsStore
+    {
+        private readonly Dictionary<string, object> _saved = new(StringComparer.Ordinal);
+
+        public T Load<T>(string key)
+            where T : class, new() => _saved.TryGetValue(key, out var value) ? (T)value : new T();
+
+        public void Save<T>(string key, T settings)
+            where T : class => _saved[key] = settings;
+    }
+
+    [Theory]
+    [InlineData(ThemeMode.FollowRevit, false, ThemeVariant.Light)]
+    [InlineData(ThemeMode.FollowRevit, true, ThemeVariant.Dark)]
+    [InlineData(ThemeMode.Light, true, ThemeVariant.Light)]
+    [InlineData(ThemeMode.Dark, false, ThemeVariant.Dark)]
+    public void The_setting_and_revit_decide_the_palette(ThemeMode mode, bool revitIsDark, ThemeVariant expected) => Sta.Run(() =>
+    {
+        _ = new AppearanceService(new MemoryStore()) { HostIsDark = revitIsDark, Theme = mode };
+        Assert.Equal(expected, AnonGeeTheme.Variant);
+    });
+
+    [Fact]
+    public void The_choice_is_remembered() => Sta.Run(() =>
+    {
+        var store = new MemoryStore();
+        _ = new AppearanceService(store) { Theme = ThemeMode.Dark };
+        Assert.Equal(ThemeMode.Dark, new AppearanceService(store).Theme);
+    });
+
+    [Fact]
+    public void An_open_window_changes_at_once() => Sta.Run(() =>
+    {
+        AnonGeeTheme.Variant = ThemeVariant.Light;
+        var button = new Button { Content = "Close" };
+        var panel = new StackPanel { Children = { button, new DataGrid(), new TextBox() } };
+        Offscreen.Show(new ToolWindow { Content = panel }, inspect: window =>
+        {
+            button.Style = (Style)button.FindResource("ButtonSecondary");
+            foreach (var variant in new[] { ThemeVariant.Dark, ThemeVariant.Light })
+            {
+                AnonGeeTheme.Variant = variant;
+                window.UpdateLayout();
+                Assert.Equal(Token("AG.Color.Bg.Surface"), ((SolidColorBrush)window.Background).Color);
+                Assert.Equal(Token("AG.Color.Control.Bg"), ((SolidColorBrush)button.Background).Color);
+                foreach (var control in panel.Children.OfType<Control>().Skip(1))
+                {
+                    Assert.Equal(Token("AG.Color.Text.Primary"), ((SolidColorBrush)control.Foreground).Color);
+                }
+            }
+
+            Color Token(string key) => (Color)window.FindResource(key);
+        });
+    });
+
+    /// <summary>The focus ring is drawn outside the control's own tree; its colour must still resolve.</summary>
+    [Fact]
+    public void Every_control_can_draw_its_focus_ring() => Sta.Run(() =>
+    {
+        var layer = new AdornerHost();
+        Offscreen.Show(new ToolWindow { Content = layer.Target }, inspect: _ => Assert.True(layer.RingBrushResolves()));
+    });
+
+    private sealed class AdornerHost
+    {
+        public Button Target { get; } = new() { Content = "Focus" };
+
+        public bool RingBrushResolves()
+        {
+            var layer = System.Windows.Documents.AdornerLayer.GetAdornerLayer(Target);
+            return layer is not null && layer.TryFindResource("AG.Brush.Focus.Ring") is SolidColorBrush;
+        }
+    }
+
+    public static TheoryData<ThemeVariant, double> Sheets() => new()
+    {
+        { ThemeVariant.Light, 1.0 }, { ThemeVariant.Light, 2.0 }, { ThemeVariant.Dark, 1.0 }, { ThemeVariant.Dark, 2.0 },
+    };
+
+    /// <summary>Draws every shared control in every state; the pictures are for people to check.</summary>
+    [Theory]
+    [MemberData(nameof(Sheets))]
+    public void Control_gallery_renders(ThemeVariant variant, double scale) => Sta.Run(() =>
+    {
+        AnonGeeTheme.Variant = variant;
+        var gallery = ControlGallery.Build(ToolWindow.Theme);
+        var host = new Window { Content = new ScrollViewer { Content = gallery } };
+        Offscreen.Show(host, inspect: _ =>
+        {
+            Assert.True(gallery.ActualHeight > 400);
+            Snapshots.Save(gallery, FormattableString.Invariant($"_Controls.{variant}.{scale * 100}pct"), scale);
+        });
+    });
+}

@@ -1,50 +1,41 @@
 namespace AnonGee.UI.Themes;
 
-/// <summary>Which colour palette the AnonGee theme loads.</summary>
+/// <summary>Which colour palette AnonGee windows use.</summary>
 public enum ThemeVariant
 {
-    /// <summary>Light grey canvas, white surfaces. The default.</summary>
+    /// <summary>White surfaces on a light grey canvas. The default.</summary>
     Light,
 
-    /// <summary>Revit's blue-grey, for Revit's dark UI theme.</summary>
+    /// <summary>Revit's dark blue-grey.</summary>
     Dark,
 }
 
 /// <summary>
-/// Entry point for choosing the theme variant. Set <see cref="Variant"/> once at
-/// add-in start-up, before the first AnonGee window opens, from Revit's own theme:
-/// <code>
-/// AnonGeeTheme.Variant = UIThemeManager.CurrentTheme == UITheme.Dark
-///     ? ThemeVariant.Dark : ThemeVariant.Light;
-/// </code>
-/// AnonGee.UI does not reference the Revit API, so the App project makes that call.
+/// The palette in use. <see cref="Appearance.AppearanceService"/> sets it from the user's
+/// setting and Revit's own theme; nothing else should.
 /// </summary>
-/// <remarks>
-/// The theme dictionary is parsed once and shared by every window, and tool XAML
-/// binds colours with <c>StaticResource</c>, so a variant chosen after the first
-/// window has opened applies after Revit restarts. <see cref="RestartRequired"/>
-/// tells the caller (for example a <c>ThemeChanged</c> handler) when that is the case.
-/// </remarks>
 public static class AnonGeeTheme
 {
-    /// <summary>Design system name, shown in About boxes and logs.</summary>
-    public const string SystemName = "Plain";
-
     /// <summary>Token version (semver). Keep in step with tools/theme/build_palette.py.</summary>
-    public const string TokensVersion = "2.0.0";
+    public const string TokensVersion = "3.0.0";
 
-    private static ThemeVariant _requested = ThemeVariant.Light;
+    private static ThemeVariant _variant = ThemeVariant.Light;
 
-    /// <summary>The variant the next theme load will use.</summary>
+    /// <summary>Raised after <see cref="Variant"/> changed. Only for code that draws with brushes itself.</summary>
+    public static event EventHandler? VariantChanged;
+
+    /// <summary>The palette every AnonGee window shows. Setting it recolours open windows at once. UI thread only.</summary>
     public static ThemeVariant Variant
     {
-        get => _requested;
-        set => _requested = value;
+        get => _variant;
+        set
+        {
+            if (_variant != value)
+            {
+                _variant = value;
+                ThemePart.ApplyVariant();
+                VariantChanged?.Invoke(null, EventArgs.Empty);
+            }
+        }
     }
-
-    /// <summary>The variant already loaded, or <c>null</c> before the first window.</summary>
-    public static ThemeVariant? Loaded { get; internal set; }
-
-    /// <summary>True when <see cref="Variant"/> differs from the palette already in use.</summary>
-    public static bool RestartRequired => Loaded is { } loaded && loaded != _requested;
 }

@@ -119,7 +119,7 @@
                                             <Style TargetType="ContentControl" BasedOn="{StaticResource Tag}">
                                                 <Style.Triggers>
                                                     <DataTrigger Binding="{Binding IsAttention}" Value="True">
-                                                        <Setter Property="Foreground" Value="{StaticResource AG.Brush.Status.Warning}"/>
+                                                        <Setter Property="Foreground" Value="{DynamicResource AG.Brush.Status.Warning}"/>
                                                     </DataTrigger>
                                                 </Style.Triggers>
                                             </Style>

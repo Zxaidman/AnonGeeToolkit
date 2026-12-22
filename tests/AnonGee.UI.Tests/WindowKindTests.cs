@@ -4,7 +4,6 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Media;
-using System.Windows.Media.Imaging;
 using AnonGee.UI.Themes;
 using AnonGee.UI.Windows;
 
@@ -189,27 +188,17 @@ public partial class WindowKindTests
         }
     }
 
-    private static string? SnapshotDir => Environment.GetEnvironmentVariable("ANONGEE_UI_SNAPSHOTS") is { Length: > 0 } dir ? dir : null;
-
     private static void Snapshot(Window window, string file, string suffix)
     {
-        if (SnapshotDir is not { } dir || window.Content is not FrameworkElement content)
+        if (window.Content is FrameworkElement content)
         {
-            return;
+            Snapshots.Save(content, $"{Path.GetFileNameWithoutExtension(file)}.{suffix}");
         }
-
-        Directory.CreateDirectory(dir);
-        var bitmap = new RenderTargetBitmap((int)Math.Ceiling(content.ActualWidth), (int)Math.Ceiling(content.ActualHeight), 96, 96, PixelFormats.Pbgra32);
-        bitmap.Render(content);
-        var encoder = new PngBitmapEncoder();
-        encoder.Frames.Add(BitmapFrame.Create(bitmap));
-        using var stream = File.Create(Path.Combine(dir, $"{Path.GetFileNameWithoutExtension(file)}.{suffix}.png"));
-        encoder.Save(stream);
     }
 
     private static void Report(string file, List<string> problems)
     {
-        if (SnapshotDir is not { } dir)
+        if (Snapshots.Directory is not { } dir)
         {
             return;
         }

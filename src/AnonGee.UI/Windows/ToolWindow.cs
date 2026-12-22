@@ -44,7 +44,9 @@ public class ToolWindow : Window
         // is drawn around the window; the 1 DIP outline below separates it from Revit.
         WindowChrome.SetWindowChrome(this, new WindowChrome
         {
-            CaptionHeight = 48,
+            // The 36 DIP title bar and no more: the resize border's 6 DIP is added to this, and
+            // a taller caption swallows clicks on the controls just below it.
+            CaptionHeight = 30,
             ResizeBorderThickness = new Thickness(6),
             GlassFrameThickness = new Thickness(0),
             CornerRadius = new CornerRadius(0),
@@ -70,8 +72,7 @@ public class ToolWindow : Window
     /// <summary>
     /// The theme dictionary, parsed once and shared by every window (all windows live on
     /// Revit's single UI thread, so sharing is safe and saves re-parsing per window).
-    /// Re-parsed when <see cref="Themes.AnonGeeTheme.Variant"/> changes, so windows opened
-    /// after Revit switches light/dark use the new palette; open windows keep theirs.
+    /// Its brushes change in place when <see cref="Themes.AnonGeeTheme.Variant"/> changes.
     /// </summary>
     public static ResourceDictionary Theme => Themes.ThemePart.Load("Theme");
 

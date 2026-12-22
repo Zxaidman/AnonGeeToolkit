@@ -21,24 +21,20 @@
         <Style x:Key="StatusTag" TargetType="ContentControl" BasedOn="{StaticResource Tag}">
             <Style.Triggers>
                 <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Content}" Value="Good">
-                    <Setter Property="Background" Value="{StaticResource AG.Brush.Status.Success.Subtle}"/>
-                    <Setter Property="BorderBrush" Value="{StaticResource AG.Brush.Status.Success}"/>
-                    <Setter Property="Foreground" Value="{StaticResource AG.Brush.Text.Primary}"/>
+                    <Setter Property="Background" Value="{DynamicResource AG.Brush.Status.Success.Subtle}"/>
+                    <Setter Property="Foreground" Value="{DynamicResource AG.Brush.Status.Success}"/>
                 </DataTrigger>
                 <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Content}" Value="Watch">
-                    <Setter Property="Background" Value="{StaticResource AG.Brush.Status.Warning.Subtle}"/>
-                    <Setter Property="BorderBrush" Value="{StaticResource AG.Brush.Status.Warning}"/>
-                    <Setter Property="Foreground" Value="{StaticResource AG.Brush.Text.Primary}"/>
+                    <Setter Property="Background" Value="{DynamicResource AG.Brush.Status.Warning.Subtle}"/>
+                    <Setter Property="Foreground" Value="{DynamicResource AG.Brush.Status.Warning}"/>
                 </DataTrigger>
                 <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Content}" Value="Fair">
-                    <Setter Property="Background" Value="{StaticResource AG.Brush.Status.Warning.Subtle}"/>
-                    <Setter Property="BorderBrush" Value="{StaticResource AG.Brush.Status.Warning}"/>
-                    <Setter Property="Foreground" Value="{StaticResource AG.Brush.Text.Primary}"/>
+                    <Setter Property="Background" Value="{DynamicResource AG.Brush.Status.Warning.Subtle}"/>
+                    <Setter Property="Foreground" Value="{DynamicResource AG.Brush.Status.Warning}"/>
                 </DataTrigger>
                 <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Content}" Value="Poor">
-                    <Setter Property="Background" Value="{StaticResource AG.Brush.Status.Danger.Subtle}"/>
-                    <Setter Property="BorderBrush" Value="{StaticResource AG.Brush.Status.Danger}"/>
-                    <Setter Property="Foreground" Value="{StaticResource AG.Brush.Text.Primary}"/>
+                    <Setter Property="Background" Value="{DynamicResource AG.Brush.Status.Danger.Subtle}"/>
+                    <Setter Property="Foreground" Value="{DynamicResource AG.Brush.Status.Danger}"/>
                 </DataTrigger>
             </Style.Triggers>
         </Style>

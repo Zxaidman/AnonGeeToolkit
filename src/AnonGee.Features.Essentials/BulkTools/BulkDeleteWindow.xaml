@@ -64,7 +64,7 @@
                                             <Style TargetType="TextBlock">
                                                 <Style.Triggers>
                                                     <DataTrigger Binding="{Binding InUse}" Value="True">
-                                                        <Setter Property="Foreground" Value="{StaticResource AG.Brush.Status.Danger}"/>
+                                                        <Setter Property="Foreground" Value="{DynamicResource AG.Brush.Status.Danger}"/>
                                                         <Setter Property="FontWeight" Value="SemiBold"/>
                                                     </DataTrigger>
                                                 </Style.Triggers>
