@@ -21,6 +21,29 @@ Some of its tools carry their own version and changelog:
 
 ---
 
+## Unreleased — C# add-in, next minor version
+
+### Added (minor): one light / dark setting
+- **AnonGee Settings** on the ribbon: Follow Revit (default), Light or Dark for every AnonGee
+  window and the Filter Views pane. Open windows change at once; no restart.
+
+### Changed (minor): one design for every control
+- Buttons, chips, inputs, lists, tables, tabs, cards, tags, dividers, titles and notes share
+  one design, in the style of the cad2bim dialog (theme tokens 3.1.0): charcoal title bar,
+  grey window body, white cards, lists and tables on it.
+- Option chips are round, so they no longer look like buttons. States use their own colour
+  (good, watch, conflict), and columns of numbers align right.
+- Every footer has the same order: other actions, Close, then the red main action.
+- Link Manager opens one size larger, so link names and paths can be read.
+- Hover and selection are shown by fill. A mouse click no longer leaves a blue outline.
+
+### Fixed
+- Text and inputs cut off by fixed heights, most visibly in tables. Column headers always fit,
+  and long text ends in an ellipsis.
+- Clicks on controls just below a window's title bar moved the window instead.
+- Filter View Manager: the "Saved rules" title was invisible.
+- Auto Level: the names in the level drawing were too small to read.
+
 ## Unreleased — C# add-in 3.2.0
 
 ### Changed (minor): every tool shows where to start

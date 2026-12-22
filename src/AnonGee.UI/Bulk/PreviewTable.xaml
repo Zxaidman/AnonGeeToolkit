@@ -1,5 +1,5 @@
 <!--
-  The before/after table of every Bulk tool. DataContext: a BulkToolViewModel (Preview, PreviewText).
+  The before/after table of every Bulk tool. DataContext: a BulkToolViewModel (Preview).
   Columns: Name, Before, After, a state tag (Change / Same / Skip / Conflict) and the reason.
   Headers are set per tool: BeforeHeader="Current number" AfterHeader="New number".
 -->
@@ -15,9 +15,7 @@
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </UserControl.Resources>
-    <DockPanel>
-        <TextBlock DockPanel.Dock="Top" Text="{Binding PreviewText}" Style="{StaticResource TextCaption}" Margin="0,0,0,8"
-                   TextTrimming="CharacterEllipsis"/>
+    <Grid>
         <DataGrid ItemsSource="{Binding Preview}" AutoGenerateColumns="False" IsReadOnly="True"
                   HeadersVisibility="Column" GridLinesVisibility="Horizontal" EnableRowVirtualization="True"
                   AutomationProperties.Name="Preview">
@@ -33,10 +31,12 @@
                                     <Style TargetType="ContentControl" BasedOn="{StaticResource Tag}">
                                         <Style.Triggers>
                                             <DataTrigger Binding="{Binding State}" Value="Conflict">
-                                                <Setter Property="Foreground" Value="{StaticResource AG.Brush.Status.Danger}"/>
+                                                <Setter Property="Background" Value="{DynamicResource AG.Brush.Status.Danger.Subtle}"/>
+                                                <Setter Property="Foreground" Value="{DynamicResource AG.Brush.Status.Danger}"/>
                                             </DataTrigger>
-                                            <DataTrigger Binding="{Binding State}" Value="Skip">
-                                                <Setter Property="Foreground" Value="{StaticResource AG.Brush.Text.Secondary}"/>
+                                            <DataTrigger Binding="{Binding State}" Value="Change">
+                                                <Setter Property="Background" Value="{DynamicResource AG.Brush.Status.Info.Subtle}"/>
+                                                <Setter Property="Foreground" Value="{DynamicResource AG.Brush.Status.Info}"/>
                                             </DataTrigger>
                                         </Style.Triggers>
                                     </Style>
@@ -48,5 +48,5 @@
                 <DataGridTextColumn Header="Note" Binding="{Binding Note}" Width="4*"/>
             </DataGrid.Columns>
         </DataGrid>
-    </DockPanel>
+    </Grid>
 </UserControl>

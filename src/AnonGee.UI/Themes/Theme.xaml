@@ -1,5 +1,5 @@
 <!--
-  The AnonGee design system for every C# window: Plain, tokens 2.0.0.
+  The AnonGee design system for every C# window: tokens 3.1.0.
   Windows derived from AnonGee.UI.Windows.ToolWindow get it automatically; anything
   else merges it:
 
@@ -7,13 +7,13 @@
 
   Every part merges the parts it uses itself (see ThemePart.cs): siblings here cannot see
   each other's keys, and Revit has no WPF Application to fall back on.
-    Palette            Colors.Light.xaml or Colors.Dark.xaml (AnonGeeTheme.Variant)
+    Palette            the colours; swapped between Colors.Light and Colors.Dark while windows
+                       are open, so every brush is a DynamicResource
     Metrics            radii, border width, control heights, spacing
     Typography         Segoe UI text styles
-    Controls           buttons, inputs, lists, cards, tags, scroll bars
-    Panels             group boxes, dividers
-    Icons              geometry
-    Data               implicit DataGrid, TabControl, ProgressBar styles
+    Controls           buttons, chips, inputs, lists, scroll bars
+    Panels             cards, group boxes, dividers, tags, notes
+    Data               DataGrid, TabControl, ProgressBar styles
     Frame              the shared ToolFrame (title bar, footer)
 
   See Themes/README.md.
@@ -27,7 +27,6 @@
         <themes:ThemePart Part="Typography"/>
         <themes:ThemePart Part="Controls"/>
         <themes:ThemePart Part="Panels"/>
-        <themes:ThemePart Part="Icons"/>
         <themes:ThemePart Part="Data"/>
         <themes:ThemePart Part="Frame"/>
     </ResourceDictionary.MergedDictionaries>

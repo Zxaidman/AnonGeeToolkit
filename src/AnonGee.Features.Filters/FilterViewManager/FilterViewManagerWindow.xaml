@@ -41,10 +41,10 @@
                             ToolTip="Isolate this rule in SEVERAL views at once. Views that cannot be isolated are listed with the reason, and one Undo puts every view back."/>
                     <Button Content="Clear" Style="{StaticResource ButtonSecondary}" Margin="6,0,0,0" Command="{Binding ClearCommand}"
                             ToolTip="Put the view back. The same as Revit's own Reset Temporary Hide/Isolate."/>
-                    <Button Content="Isolate in view" Style="{StaticResource ButtonPrimary}" MinWidth="110" Margin="6,0,0,0" Command="{Binding ApplyCommand}"
-                            ToolTip="Isolate the matches in the active view. Temporary, this view only, and nothing is written to the project."/>
                     <Button Content="Close" Style="{StaticResource ButtonGhost}" Margin="6,0,0,0" Click="OnCloseClick" IsCancel="True"
                             ToolTip="Close the window. Saved rules stay saved."/>
+                    <Button Content="Isolate in view" Style="{StaticResource ButtonPrimary}" MinWidth="110" Margin="6,0,0,0" Command="{Binding ApplyCommand}"
+                            ToolTip="Isolate the matches in the active view. Temporary, this view only, and nothing is written to the project."/>
                 </StackPanel>
             </DockPanel>
         </ctl:ToolFrame.Footer>
@@ -102,23 +102,23 @@
                     </GroupBox.Header>
                     <DockPanel>
                         <UniformGrid DockPanel.Dock="Bottom" Columns="3" Margin="0,8,0,0">
-                            <Button Content="New" Style="{StaticResource ButtonSecondary}" Margin="0,0,4,4" Command="{Binding NewRuleCommand}"
+                            <Button Content="New" Style="{StaticResource ButtonSecondary}" Padding="4" Margin="0,0,4,4" Command="{Binding NewRuleCommand}"
                                     ToolTip="Clear the editor and start a new rule. Nothing is saved until you press Save rule."/>
-                            <Button Content="Duplicate" Style="{StaticResource ButtonSecondary}" Margin="0,0,4,4" Command="{Binding DuplicateCommand}"
+                            <Button Content="Duplicate" Style="{StaticResource ButtonSecondary}" Padding="4" Margin="0,0,4,4" Command="{Binding DuplicateCommand}"
                                     ToolTip="Copy everything selected under new names."/>
-                            <Button Content="Delete rule" Style="{StaticResource ButtonDanger}" Margin="0,0,0,4" Command="{Binding DeleteRulesCommand}"
+                            <Button Content="Delete" Style="{StaticResource ButtonDanger}" Padding="4" Margin="0,0,0,4" Command="{Binding DeleteRulesCommand}"
                                     ToolTip="Delete everything selected. You are asked first. Nothing in the model changes."/>
-                            <Button Content="Move up" Style="{StaticResource ButtonGhost}" Margin="0,0,4,4" Command="{Binding MoveUpCommand}"
+                            <Button Content="Up" Style="{StaticResource ButtonGhost}" Padding="4" Margin="0,0,4,4" Command="{Binding MoveUpCommand}"
                                     ToolTip="Move everything selected up one place. The order here is the order of the panel's buttons."/>
-                            <Button Content="Move down" Style="{StaticResource ButtonGhost}" Margin="0,0,4,4" Command="{Binding MoveDownCommand}"
+                            <Button Content="Down" Style="{StaticResource ButtonGhost}" Padding="4" Margin="0,0,4,4" Command="{Binding MoveDownCommand}"
                                     ToolTip="Move everything selected down one place."/>
-                            <Button Content="Import" Style="{StaticResource ButtonGhost}" Margin="0,0,0,4" Command="{Binding ImportCommand}"
+                            <Button Content="Import" Style="{StaticResource ButtonGhost}" Padding="4" Margin="0,0,0,4" Command="{Binding ImportCommand}"
                                     ToolTip="Add the rules from a file. Nothing is replaced: an incoming rule with a name you use is brought in numbered."/>
-                            <Button Content="To top" Style="{StaticResource ButtonGhost}" Margin="0,0,4,0" Command="{Binding MoveTopCommand}"
+                            <Button Content="Top" Style="{StaticResource ButtonGhost}" Padding="4" Margin="0,0,4,0" Command="{Binding MoveTopCommand}"
                                     ToolTip="Send everything selected to the top, keeping its own order."/>
-                            <Button Content="To bottom" Style="{StaticResource ButtonGhost}" Margin="0,0,4,0" Command="{Binding MoveBottomCommand}"
+                            <Button Content="Bottom" Style="{StaticResource ButtonGhost}" Padding="4" Margin="0,0,4,0" Command="{Binding MoveBottomCommand}"
                                     ToolTip="Send everything selected to the bottom, keeping its own order."/>
-                            <Button Content="Export" Style="{StaticResource ButtonGhost}" Command="{Binding ExportCommand}"
+                            <Button Content="Export" Style="{StaticResource ButtonGhost}" Padding="4" Command="{Binding ExportCommand}"
                                     ToolTip="Write rules to a file to send on: what is SELECTED, or all of them when nothing is."/>
                         </UniformGrid>
                         <ListBox ItemsSource="{Binding Rules}" Style="{StaticResource InputListBox}" SelectionMode="Extended"

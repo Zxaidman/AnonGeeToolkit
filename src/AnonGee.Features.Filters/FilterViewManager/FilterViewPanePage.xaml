@@ -1,6 +1,6 @@
 <!--
-  The Filter Views dockable pane. It sits in Revit's own chrome, so it wears the theme's
-  on-dark styles. The theme is merged in code (a pane is not a ToolWindow).
+  The Filter Views dockable pane. It uses the same controls and the same light or dark
+  setting as every window. The theme is merged in code (a pane is not a ToolWindow).
 -->
 <UserControl x:Class="AnonGee.Features.Filters.FilterViewManager.FilterViewPanePage"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -11,16 +11,18 @@
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance Type=local:FilterViewPaneViewModel}"
              MinWidth="180" MinHeight="52" UseLayoutRounding="True"
-             Background="{DynamicResource BrushDarkCanvas}">
+             Background="{DynamicResource AG.Brush.Bg.Canvas}">
+    <!-- Revit gives a pane no adorner layer, and the keyboard focus ring is drawn on one. -->
+    <AdornerDecorator>
     <DockPanel Margin="6">
-        <TextBlock DockPanel.Dock="Bottom" Text="{Binding Status.Text}" Style="{DynamicResource TextSmallOnDark}"
+        <TextBlock DockPanel.Dock="Bottom" Text="{Binding Status.Text}" Style="{DynamicResource TextSmall}"
                    TextWrapping="{Binding StatusWrapping}" TextTrimming="CharacterEllipsis" Margin="0,4,0,0"/>
         <StackPanel x:Name="Actions" DockPanel.Dock="Right" Orientation="Horizontal" Margin="6,0,0,0" VerticalAlignment="Top">
-            <TextBox Width="120" Style="{DynamicResource InputTextBoxOnDark}" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}"
+            <TextBox Width="120" Style="{DynamicResource InputTextBox}" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}"
                      ToolTip="Type to narrow the rule buttons by name"/>
-            <Button Content="Refresh" Style="{DynamicResource ButtonGhostOnDark}" Margin="6,0,0,0" Command="{Binding RefreshCommand}"
+            <Button Content="Refresh" Style="{DynamicResource ButtonGhost}" Margin="6,0,0,0" Command="{Binding RefreshCommand}"
                     ToolTip="Read the rules again: press it after saving a rule in Filter View Manager"/>
-            <Button Content="Clear" Style="{DynamicResource ButtonSecondaryOnDark}" Margin="6,0,0,0" Command="{Binding ClearCommand}"
+            <Button Content="Clear" Style="{DynamicResource ButtonSecondary}" Margin="6,0,0,0" Command="{Binding ClearCommand}"
                     ToolTip="Put the active view back (Revit's Reset Temporary Hide/Isolate)"/>
         </StackPanel>
         <ScrollViewer x:Name="Scroll" VerticalScrollBarVisibility="Disabled" HorizontalScrollBarVisibility="Auto" PreviewMouseWheel="OnWheel">
@@ -32,7 +34,8 @@
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <Button Content="{Binding Name}" ToolTip="{Binding Summary}" Style="{DynamicResource ButtonRuleOnDark}"
+                        <Button Content="{Binding Name}" ToolTip="{Binding Summary}" Style="{DynamicResource ButtonSecondary}"
+                                HorizontalContentAlignment="Left"
                                 Margin="{Binding DataContext.ChipMargin, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                 HorizontalAlignment="{Binding DataContext.ChipAlignment, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                 MaxWidth="{Binding DataContext.ChipMaxWidth, RelativeSource={RelativeSource AncestorType=UserControl}}"
@@ -43,4 +46,5 @@
             </ItemsControl>
         </ScrollViewer>
     </DockPanel>
+    </AdornerDecorator>
 </UserControl>

@@ -38,7 +38,9 @@
             </Grid.ColumnDefinitions>
 
             <!-- 1 and 2. Choices, top to bottom in the order they are made -->
-            <StackPanel Grid.Column="0">
+            <!-- Fits at the default size; scrolls when the Box card is opened too. -->
+            <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto" Focusable="False" Tag="AllowScroll">
+            <StackPanel>
                 <ctl:ToolStep Number="1" Header="Pick what to fit" Margin="0,0,0,12">
                     <WrapPanel>
                         <Button Content="Use selection" Style="{StaticResource ButtonSecondary}" MinWidth="100" Margin="0,0,8,4"
@@ -139,6 +141,7 @@
                 </StackPanel>
                 </ctl:ToolStep>
             </StackPanel>
+            </ScrollViewer>
 
             <!-- 3. Exactly what Create will make -->
             <ctl:ToolStep Grid.Column="2" Number="3" Header="Check">

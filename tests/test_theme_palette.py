@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Static checks on the C# theme (src/AnonGee.UI/Themes), Plain.
+"""Static checks on the C# theme (src/AnonGee.UI/Themes).
 
 WPF resolves ``StaticResource`` at run time, inside Revit. A key that is
 misspelled, missing from one theme variant, or used before the dictionary that
@@ -11,6 +11,7 @@ this suite, so it is checked here, from the XAML text:
 * ``Colors.Light.xaml`` and ``Colors.Dark.xaml`` define exactly the same keys;
 * every key a theme dictionary references is defined earlier in merge order
   (StaticResource cannot look forward);
+* every colour is a DynamicResource, so open windows follow a light / dark change;
 * every key a tool window or C# lookup names exists in the theme or its own file;
 * the colour pairs the design relies on meet WCAG 2.1 AA, in both variants;
 * no fonts are embedded: the theme uses Segoe UI and Consolas from Windows.
@@ -35,7 +36,7 @@ _REF = re.compile(r"\{(?:Static|Dynamic)Resource\s+(?:ResourceKey=)?([^}\s,]+)\s
 _CS_LOOKUP = re.compile(r'(?:FindResource|TryFindResource|Brush)\("([A-Za-z.]+)"\)')
 
 #: Merge order of Themes/Theme.xaml (ThemePart names). "Palette" loads one Colors.* file.
-_PARTS = ("Palette", "Metrics", "Typography", "Controls", "Panels", "Icons", "Data", "Frame")
+_PARTS = ("Palette", "Metrics", "Typography", "Controls", "Panels", "Data", "Frame")
 _MERGE_ORDER = tuple(p + ".xaml" for p in _PARTS[1:])
 _PART_REF = re.compile(r'<themes:ThemePart\s+Part="([A-Za-z]+)"\s*/>')
 
@@ -152,6 +153,17 @@ class ResourceResolutionTests(unittest.TestCase):
                     problems.append("{0}: {1}".format(part, match.group(2)))
         self.assertEqual(problems, [])
 
+    def test_every_brush_reference_is_dynamic(self):
+        """A StaticResource brush would keep its old colour when the user switches theme."""
+        problems = []
+        for path in glob.glob(os.path.join(_SRC, "**", "*.xaml"), recursive=True):
+            if os.sep + "obj" + os.sep in path:
+                continue
+            with open(path, encoding="utf-8") as fh:
+                for key in re.findall(r"\{StaticResource\s+(AG\.Brush\.[A-Za-z.]+)", fh.read()):
+                    problems.append("{0}: {1}".format(os.path.relpath(path, _ROOT), key))
+        self.assertEqual(problems, [])
+
     def test_palette_brushes_reference_their_own_colours(self):
         for variant in BUILD.VARIANTS:
             path = BUILD.target(variant)
@@ -208,9 +220,18 @@ class ContrastTests(unittest.TestCase):
         for bg in ("AG.Color.Accent.Default", "AG.Color.Accent.Hover", "AG.Color.Accent.Pressed"):
             self._check("AG.Color.Accent.On", bg, self.TEXT)
 
-    def test_title_bar_text(self):
-        for fg in ("AG.Color.TitleBar.Text", "AG.Color.TitleBar.Muted"):
-            self._check(fg, "AG.Color.TitleBar.Bg", self.TEXT)
+    def test_button_and_chip_labels(self):
+        for bg in ("AG.Color.Control.Bg", "AG.Color.Control.Hover", "AG.Color.Control.Pressed"):
+            self._check("AG.Color.Text.Primary", bg, self.TEXT)
+        for bg in ("AG.Color.Status.Danger.Hover", "AG.Color.Status.Danger.Pressed"):
+            self._check("AG.Color.Status.Danger", bg, self.NON_TEXT)  # transient, under the pointer
+        self._check("AG.Color.Select.On", "AG.Color.Select.Mark", self.TEXT)
+        self._check("AG.Color.Chip.Text", "AG.Color.Chip.On", self.TEXT)
+
+    def test_title_bar(self):
+        for fg in ("AG.Color.Bar.Text", "AG.Color.Bar.Secondary"):
+            self._check(fg, "AG.Color.Bar.Bg", self.TEXT)
+        self._check("AG.Color.Bar.Text", "AG.Color.Bar.Hover", self.TEXT)
 
     def test_status_text_on_surface_and_badges(self):
         for status in ("Success", "Warning", "Danger", "Info"):
@@ -218,8 +239,12 @@ class ContrastTests(unittest.TestCase):
             self._check(fg, "AG.Color.Bg.Surface", self.TEXT)
             self._check(fg, fg + ".Subtle", self.TEXT)
 
-    def test_control_boundaries_and_focus(self):
-        for fg in ("AG.Color.Line.Strong", "AG.Color.Focus.Ring", "AG.Color.Accent.Default"):
+    def test_check_boxes_and_focus(self):
+        """Controls that are only an outline, and the focus ring, need 3:1.
+
+        Text inputs and buttons use lighter lines on purpose: their text identifies them.
+        """
+        for fg in ("AG.Color.Line.Strong", "AG.Color.Focus.Ring", "AG.Color.Select.Mark"):
             for bg in ("AG.Color.Bg.Surface", "AG.Color.Bg.Canvas", "AG.Color.Bg.Raised"):
                 self._check(fg, bg, self.NON_TEXT)
 
@@ -231,7 +256,7 @@ class ContrastTests(unittest.TestCase):
 
 
 class FontTests(unittest.TestCase):
-    """Plain uses Windows' own fonts only: nothing is embedded or installed."""
+    """The theme uses Windows' own fonts only: nothing is embedded or installed."""
 
     def test_no_embedded_fonts(self):
         self.assertFalse(os.path.isdir(os.path.join(_THEMES, "Fonts")))

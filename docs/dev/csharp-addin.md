@@ -175,17 +175,16 @@ When two tools need the same logic, it goes into the lowest project both can see
 Every window derives from `AnonGee.UI.Windows.ToolWindow` and wraps its content in
 `AnonGee.UI.Controls.ToolFrame`. Tool XAML may use only:
 
-- the frame (`Header`, `Subtitle`, `Accent` = Primary / Danger / Neutral, `Status`, `IsBusy`, `Footer`);
-- the named styles in `Themes/Controls.xaml` and `Themes/Typography.xaml`
-  (`ButtonPrimary`, `ButtonSecondary`, `ButtonGhost`, `ButtonDanger`, `InputTextBox`,
-  `InputComboBox`, `InputCheckBox`, `InputListBox`, `TextH3`, `TextBody`, `TextCaption`, ...);
+- the frame (`Header`, `Subtitle`, `Status`, `IsBusy`, `Footer`);
+- the named styles listed in `src/AnonGee.UI/Themes/README.md` ("Which style for what");
 - the shared controls (`CheckListBox`, `StatusBadge`) and converters;
 - plain `DataGrid`, `TabControl` and `ProgressBar`: they are styled implicitly by
   `Themes/Data.xaml`, so tool XAML names no style for them.
 
 No colours, fonts or header layouts in tool XAML. A new design system replaces the
 dictionaries in `src/AnonGee.UI/Themes/` (keeping the keys), `Data.xaml` and `Frame.xaml`, and
-every tool window follows without being edited.
+every tool window follows without being edited. A colour a tool must name (a status in a
+table) is an `AG.Brush.*` key with `DynamicResource`, so it follows the light / dark setting.
 
 **Standing UI rules** (readable Segoe UI text, no system colours, Revit-like dark palette,
 themed title bar instead of the Windows one, collapsible cards and tags, no scrolling at the

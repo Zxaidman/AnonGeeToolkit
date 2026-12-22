@@ -1,32 +1,24 @@
 <!--
-  Plain typography (tokens 2.0.0).
+  Typography (tokens 3.1.0).
 
-  One font: Segoe UI, the face of Revit's own dialogs, at Revit's density. Everything is
-  12 DIP (Segoe UI 9 pt, the size of Revit's Properties palette) except window and
-  section titles. Hierarchy comes from weight and colour, not from size or typeface.
-  Consolas only for code and fixed-width numbers. Nothing thinner than Normal.
+  One font: Segoe UI, the face of Revit's own dialogs. Body text is 12 DIP (9 pt); the
+  window title is 15, section titles 14. Consolas only for code and fixed-width numbers.
+  One-line styles end in an ellipsis when space runs out: text is never cut mid-letter.
 
-  Key names are the theme contract: tool XAML uses TextH1..H4, TextBody, TextSmall,
-  TextCaption, TextCode, TextError and TextSmallOnDark (dockable pane).
+  Tool XAML uses TextFigure, TextH1..H4, TextBody, TextSmall, TextCaption, TextCode and TextError.
 -->
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                    xmlns:sys="clr-namespace:System;assembly=mscorlib"
-                    xmlns:themes="clr-namespace:AnonGee.UI.Themes">
-    <!-- The parts this file uses (see ThemePart for why each file merges its own). -->
-    <ResourceDictionary.MergedDictionaries>
-        <themes:ThemePart Part="Palette"/>
-    </ResourceDictionary.MergedDictionaries>
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
 
     <!-- ═══ Font families ═══ -->
     <FontFamily x:Key="FontSans">Segoe UI</FontFamily>
     <FontFamily x:Key="FontMono">Consolas</FontFamily>
-    <FontFamily x:Key="AG.Font.Sans">Segoe UI</FontFamily>
-    <FontFamily x:Key="AG.Font.Mono">Consolas</FontFamily>
 
     <!-- ═══ Font sizes ═══ -->
-    <sys:Double x:Key="FontSizeH1">14</sys:Double>       <!-- window title -->
-    <sys:Double x:Key="FontSizeH2">13</sys:Double>       <!-- section title -->
+    <sys:Double x:Key="FontSizeFigure">24</sys:Double>   <!-- one key figure (a score) -->
+    <sys:Double x:Key="FontSizeH1">15</sys:Double>       <!-- window title -->
+    <sys:Double x:Key="FontSizeH2">14</sys:Double>       <!-- section title -->
     <sys:Double x:Key="FontSizeH3">12</sys:Double>       <!-- card and group title -->
     <sys:Double x:Key="FontSizeH4">12</sys:Double>
     <sys:Double x:Key="FontSizeBody">12</sys:Double>
@@ -40,7 +32,7 @@
         <Setter Property="FontFamily"   Value="{StaticResource FontSans}"/>
         <Setter Property="FontSize"     Value="{StaticResource FontSizeBody}"/>
         <Setter Property="FontWeight"   Value="Normal"/>
-        <Setter Property="Foreground"   Value="{StaticResource AG.Brush.Text.Primary}"/>
+        <Setter Property="Foreground"   Value="{DynamicResource AG.Brush.Text.Primary}"/>
         <Setter Property="TextWrapping" Value="Wrap"/>
     </Style>
 
@@ -48,27 +40,38 @@
         <Setter Property="FontSize"     Value="{StaticResource FontSizeH1}"/>
         <Setter Property="FontWeight"   Value="SemiBold"/>
         <Setter Property="TextWrapping" Value="NoWrap"/>
+        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
         <Setter Property="Margin"       Value="0,0,0,8"/>
+    </Style>
+
+    <Style x:Key="TextFigure" TargetType="TextBlock" BasedOn="{StaticResource TextBody}">
+        <Setter Property="FontSize"     Value="{StaticResource FontSizeFigure}"/>
+        <Setter Property="FontWeight"   Value="SemiBold"/>
+        <Setter Property="TextWrapping" Value="NoWrap"/>
     </Style>
 
     <Style x:Key="TextH2" TargetType="TextBlock" BasedOn="{StaticResource TextBody}">
         <Setter Property="FontSize"     Value="{StaticResource FontSizeH2}"/>
         <Setter Property="FontWeight"   Value="SemiBold"/>
         <Setter Property="TextWrapping" Value="NoWrap"/>
+        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
         <Setter Property="Margin"       Value="0,0,0,4"/>
     </Style>
 
     <Style x:Key="TextH3" TargetType="TextBlock" BasedOn="{StaticResource TextBody}">
+        <Setter Property="FontSize"     Value="{StaticResource FontSizeH3}"/>
         <Setter Property="FontWeight"   Value="SemiBold"/>
         <Setter Property="TextWrapping" Value="NoWrap"/>
+        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
     </Style>
 
     <Style x:Key="TextH4" TargetType="TextBlock" BasedOn="{StaticResource TextH3}"/>
 
     <!-- Secondary text: field labels, counts, list metadata. -->
     <Style x:Key="TextSmall" TargetType="TextBlock" BasedOn="{StaticResource TextBody}">
-        <Setter Property="Foreground"   Value="{StaticResource AG.Brush.Text.Secondary}"/>
+        <Setter Property="Foreground"   Value="{DynamicResource AG.Brush.Text.Secondary}"/>
         <Setter Property="TextWrapping" Value="NoWrap"/>
+        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
     </Style>
 
     <Style x:Key="TextCaption" TargetType="TextBlock" BasedOn="{StaticResource TextSmall}"/>
@@ -76,19 +79,14 @@
     <Style x:Key="TextCode" TargetType="TextBlock">
         <Setter Property="FontFamily"   Value="{StaticResource FontMono}"/>
         <Setter Property="FontSize"     Value="{StaticResource FontSizeCode}"/>
-        <Setter Property="Foreground"   Value="{StaticResource AG.Brush.Text.Primary}"/>
-        <Setter Property="Background"   Value="{StaticResource AG.Brush.Bg.Sunken}"/>
+        <Setter Property="Foreground"   Value="{DynamicResource AG.Brush.Text.Primary}"/>
+        <Setter Property="Background"   Value="{DynamicResource AG.Brush.Bg.Sunken}"/>
         <Setter Property="Padding"      Value="8,6"/>
     </Style>
 
     <Style x:Key="TextError" TargetType="TextBlock" BasedOn="{StaticResource TextBody}">
-        <Setter Property="Foreground"   Value="{StaticResource AG.Brush.Status.Danger}"/>
+        <Setter Property="Foreground"   Value="{DynamicResource AG.Brush.Status.Danger}"/>
         <Setter Property="Margin"       Value="0,4,0,0"/>
-    </Style>
-
-    <!-- Revit dockable pane: Revit's own grey, the same in both variants. -->
-    <Style x:Key="TextSmallOnDark" TargetType="TextBlock" BasedOn="{StaticResource TextSmall}">
-        <Setter Property="Foreground"   Value="{StaticResource BrushDarkTextSecondary}"/>
     </Style>
 
 </ResourceDictionary>

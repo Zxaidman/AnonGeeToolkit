@@ -24,7 +24,7 @@ public class BulkDeleteViewModelTests
         var (vm, _, _) = await LoadedAsync();
 
         Assert.Equal(["AG-Center", "AG-Hidden", "Thin Lines"], vm.List.Items.Select(i => i.Label));
-        Assert.Equal("0 of 3 selected", vm.List.CountText);
+        Assert.Equal("0 of 3", vm.List.CountText);
         Assert.Equal(StatusKind.Info, vm.Status.Kind);
     }
 
@@ -109,6 +109,6 @@ public class BulkDeleteViewModelTests
 
         Assert.Empty(repo.Deleted);
         Assert.Equal(StatusKind.Error, vm.Status.Kind);
-        Assert.Equal("0 of 3 selected", vm.List.CountText); // reloaded from the new model
+        Assert.Equal("0 of 3", vm.List.CountText); // reloaded from the new model
     }
 }
