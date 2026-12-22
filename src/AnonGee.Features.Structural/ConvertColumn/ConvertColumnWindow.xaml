@@ -16,7 +16,7 @@
                 <Button Content="Report only" Style="{StaticResource ButtonSecondary}" MinWidth="120"
                         Command="{Binding ReportOnlyCommand}" ToolTip="List what would happen to each ticked element; the model is not changed"/>
                 <Button Content="Close" Style="{StaticResource ButtonGhost}" Margin="8,0,0,0" MinWidth="80" Click="OnCloseClick" IsCancel="True"/>
-                <Button Content="{Binding ConvertText}" Style="{StaticResource ButtonPrimary}" Margin="8,0,0,0" MinWidth="120"
+                <Button Content="{Binding ConvertText, FallbackValue=Convert}" Style="{StaticResource ButtonPrimary}" Margin="8,0,0,0" MinWidth="120"
                         Command="{Binding ConvertCommand}" ToolTip="Convert every ticked element (one Ctrl+Z undoes the whole run)"/>
             </StackPanel>
         </ctl:ToolFrame.Footer>
