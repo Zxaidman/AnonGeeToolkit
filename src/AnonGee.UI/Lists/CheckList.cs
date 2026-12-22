@@ -48,8 +48,8 @@ public sealed partial class CheckList<T> : ObservableObject
     /// <summary>True when at least one row is ticked (a window's next step can open).</summary>
     public bool HasChecked => _items.Any(r => r.IsChecked);
 
-    /// <summary>"3 of 12 selected".</summary>
-    public string CountText => string.Format(CultureInfo.CurrentCulture, "{0} of {1} selected", CheckedCount, _items.Count);
+    /// <summary>"3 of 12".</summary>
+    public string CountText => string.Format(CultureInfo.CurrentCulture, "{0} of {1}", CheckedCount, _items.Count);
 
     /// <summary>The ticked values, in list order.</summary>
     public IReadOnlyList<T> CheckedValues => _items.Where(r => r.IsChecked).Select(r => r.Value).ToList();

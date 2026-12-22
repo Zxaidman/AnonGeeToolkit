@@ -175,6 +175,7 @@
         <Setter Property="Padding"     Value="7,1,7,2"/>
         <Setter Property="Margin"      Value="0,0,4,4"/>
         <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="HorizontalAlignment" Value="Left"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ContentControl">

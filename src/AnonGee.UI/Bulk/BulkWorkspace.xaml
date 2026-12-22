@@ -56,7 +56,14 @@
             </ctl:ToolStep>
 
             <!-- 3. Exactly what the main button will do -->
-            <ctl:ToolStep Grid.Row="1" Number="3" Header="Check" IsEnabled="{Binding HasTicked}">
+            <ctl:ToolStep Grid.Row="1" Number="3" IsEnabled="{Binding HasTicked}">
+                <ctl:ToolStep.Header>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="Check"/>
+                        <TextBlock Text="{Binding DataContext.PreviewText, ElementName=Root}" Style="{DynamicResource TextCaption}"
+                                   FontWeight="Normal" VerticalAlignment="Center" Margin="12,1,0,0"/>
+                    </StackPanel>
+                </ctl:ToolStep.Header>
                 <bulk:PreviewTable x:Name="Table"/>
             </ctl:ToolStep>
         </Grid>

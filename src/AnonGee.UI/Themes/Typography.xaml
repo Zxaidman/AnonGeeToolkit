@@ -5,7 +5,7 @@
   window title is 15, section titles 14. Consolas only for code and fixed-width numbers.
   One-line styles end in an ellipsis when space runs out: text is never cut mid-letter.
 
-  Tool XAML uses TextH1..H4, TextBody, TextSmall, TextCaption, TextCode and TextError.
+  Tool XAML uses TextFigure, TextH1..H4, TextBody, TextSmall, TextCaption, TextCode and TextError.
 -->
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -16,6 +16,7 @@
     <FontFamily x:Key="FontMono">Consolas</FontFamily>
 
     <!-- ═══ Font sizes ═══ -->
+    <sys:Double x:Key="FontSizeFigure">24</sys:Double>   <!-- one key figure (a score) -->
     <sys:Double x:Key="FontSizeH1">15</sys:Double>       <!-- window title -->
     <sys:Double x:Key="FontSizeH2">14</sys:Double>       <!-- section title -->
     <sys:Double x:Key="FontSizeH3">12</sys:Double>       <!-- card and group title -->
@@ -41,6 +42,12 @@
         <Setter Property="TextWrapping" Value="NoWrap"/>
         <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
         <Setter Property="Margin"       Value="0,0,0,8"/>
+    </Style>
+
+    <Style x:Key="TextFigure" TargetType="TextBlock" BasedOn="{StaticResource TextBody}">
+        <Setter Property="FontSize"     Value="{StaticResource FontSizeFigure}"/>
+        <Setter Property="FontWeight"   Value="SemiBold"/>
+        <Setter Property="TextWrapping" Value="NoWrap"/>
     </Style>
 
     <Style x:Key="TextH2" TargetType="TextBlock" BasedOn="{StaticResource TextBody}">

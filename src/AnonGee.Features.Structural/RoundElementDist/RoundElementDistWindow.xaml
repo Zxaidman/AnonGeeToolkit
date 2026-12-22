@@ -145,7 +145,7 @@
                 <DataGrid Grid.Row="3" ItemsSource="{Binding Rows}" AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single"
                           EnableRowVirtualization="True" AutomationProperties.Name="Measured distances">
                     <DataGrid.Columns>
-                        <DataGridTextColumn themes:ThemedColumns.IsNumber="True" Header="Id" Binding="{Binding Row.Id, Mode=OneWay}" Width="Auto"/>
+                        <DataGridTextColumn Header="Id" Binding="{Binding Row.Id, Mode=OneWay}" Width="Auto"/>
                         <DataGridTextColumn Header="Category" Binding="{Binding Row.Category, Mode=OneWay}" Width="*"/>
                         <DataGridTextColumn Header="Group" Binding="{Binding GroupLabel, Mode=OneWay}" Width="Auto"/>
                         <DataGridTextColumn Header="Joined" Binding="{Binding JoinedSet, Mode=OneWay}" Width="Auto"/>

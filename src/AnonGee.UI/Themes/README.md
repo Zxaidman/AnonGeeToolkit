@@ -17,7 +17,7 @@ sizes or templates of their own.
 | Close, Cancel, a row action | `ButtonGhost` |
 | Choose one / several of a few options | `TagRadio` / `TagToggle` chips |
 | Text box, combo box, check box, radio, list, table, tabs, progress | no style: they are themed by default |
-| Window title, section title, card title | `TextH1`, `TextH2`, `TextH3` |
+| Window title, section title, card title; one key figure | `TextH1`, `TextH2`, `TextH3`; `TextFigure` |
 | Body text, labels and counts, code, error | `TextBody`, `TextSmall`, `TextCode`, `TextError` |
 | A card; one that folds; one with a fixed title | `CardBorder`, `CardExpander`, `GroupBox` |
 | A line between two groups | `SectionDivider` |

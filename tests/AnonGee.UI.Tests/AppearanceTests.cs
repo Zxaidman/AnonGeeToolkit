@@ -54,7 +54,7 @@ public class AppearanceTests
             {
                 AnonGeeTheme.Variant = variant;
                 window.UpdateLayout();
-                Assert.Equal(Token("AG.Color.Bg.Surface"), ((SolidColorBrush)window.Background).Color);
+                Assert.Equal(Token("AG.Color.Bg.Canvas"), ((SolidColorBrush)window.Background).Color);
                 Assert.Equal(Token("AG.Color.Control.Bg"), ((SolidColorBrush)button.Background).Color);
                 foreach (var control in panel.Children.OfType<Control>().Skip(1))
                 {

@@ -252,7 +252,6 @@
     <Style TargetType="TabItem">
         <Setter Property="FontFamily"       Value="{StaticResource FontSans}"/>
         <Setter Property="FontSize"         Value="{StaticResource FontSizeBody}"/>
-        <Setter Property="FontWeight"       Value="SemiBold"/>
         <Setter Property="Foreground"       Value="{DynamicResource AG.Brush.Text.Secondary}"/>
         <Setter Property="FocusVisualStyle" Value="{StaticResource AG.FocusVisual.Inside}"/>
         <Setter Property="Cursor"           Value="Hand"/>
@@ -261,7 +260,8 @@
                 <ControlTemplate TargetType="TabItem">
                     <Border x:Name="Tab" Padding="12,6,12,6" Background="Transparent"
                             BorderBrush="Transparent" BorderThickness="0,0,0,2">
-                        <ContentPresenter ContentSource="Header" HorizontalAlignment="Center"
+                        <!-- The weight is set here, not on the TabItem, whose content would inherit it. -->
+                        <ContentPresenter ContentSource="Header" HorizontalAlignment="Center" TextElement.FontWeight="SemiBold"
                                           VerticalAlignment="Center" RecognizesAccessKey="True"/>
                     </Border>
                     <ControlTemplate.Triggers>

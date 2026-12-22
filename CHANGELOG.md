@@ -34,6 +34,7 @@ Some of its tools carry their own version and changelog:
 - Option chips are round, so they no longer look like buttons. States use their own colour
   (good, watch, conflict), and columns of numbers align right.
 - Every footer has the same order: other actions, Close, then the red main action.
+- Link Manager opens one size larger, so link names and paths can be read.
 - Hover and selection are shown by fill. A mouse click no longer leaves a blue outline.
 
 ### Fixed

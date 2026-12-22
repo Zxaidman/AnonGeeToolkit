@@ -70,9 +70,9 @@
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,14,0">
-                            <TextBlock Text="{Binding ScoreText}" Style="{StaticResource TextH1}" VerticalAlignment="Bottom"
+                            <TextBlock Text="{Binding ScoreText}" Style="{StaticResource TextFigure}" VerticalAlignment="Bottom"
                                        AutomationProperties.Name="Health score"/>
-                            <TextBlock Text=" / 100" Style="{StaticResource TextCaption}" VerticalAlignment="Bottom" Margin="0,0,0,4"/>
+                            <TextBlock Text=" / 100" Style="{StaticResource TextCaption}" VerticalAlignment="Bottom" Margin="0,0,0,5"/>
                         </StackPanel>
                         <StackPanel Grid.Column="1" VerticalAlignment="Center">
                             <StackPanel Orientation="Horizontal">

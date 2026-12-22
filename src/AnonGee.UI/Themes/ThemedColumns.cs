@@ -70,6 +70,15 @@ public static class ThemedColumns
             Apply(grid, column);
         }
 
+        // Headers can still change until the grid is shown (PreviewTable names its columns per tool).
+        grid.Loaded += (_, _) =>
+        {
+            foreach (var column in grid.Columns)
+            {
+                FitHeader(grid, column);
+            }
+        };
+
         grid.Columns.CollectionChanged += (_, change) =>
         {
             if (change.Action != NotifyCollectionChangedAction.Move)
@@ -107,6 +116,14 @@ public static class ThemedColumns
                 break;
         }
 
+        if (grid.IsLoaded)
+        {
+            FitHeader(grid, column);
+        }
+    }
+
+    private static void FitHeader(DataGrid grid, DataGridColumn column)
+    {
         if (column.Header is string { Length: > 0 } header && IsUnset(column, DataGridColumn.MinWidthProperty))
         {
             column.MinWidth = Math.Ceiling(TextWidth(grid, header)) + HeaderRoom;

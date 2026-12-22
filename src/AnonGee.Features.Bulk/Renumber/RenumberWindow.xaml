@@ -24,7 +24,7 @@
                         Command="{Binding ApplyCommand}" ToolTip="Do every row of the preview in one step (one Undo)"/>
             </StackPanel>
         </ctl:ToolFrame.Footer>
-        <bulk:BulkWorkspace RulesHeader="Set numbers" SearchHint="Search names or numbers..." BeforeHeader="Number now" AfterHeader="New number">
+        <bulk:BulkWorkspace RulesHeader="Set numbers" SearchHint="Search names or numbers..." BeforeHeader="Now" AfterHeader="New">
             <bulk:BulkWorkspace.Rules>
                 <StackPanel>
                     <Expander Header="Number format" Style="{StaticResource CardExpander}" IsExpanded="True" Tag="{Binding Sample}">
