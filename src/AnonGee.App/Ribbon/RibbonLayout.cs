@@ -10,7 +10,7 @@ namespace AnonGee.App.Ribbon;
 /// <para>
 /// Panels run left to right in the order the work usually happens (agreed with Akshad,
 /// 2026-12-10): set up and generate the model, edit the structure, control what views show,
-/// document, and finally Labs, which keeps tools still in development apart from the rest.
+/// document, and finally Labs, which keeps tools still in development apart from the rest. The add-in's own settings come last.
 /// Moving a tool out of Labs is a one-line move between panels.
 /// </para>
 /// <para>
@@ -56,6 +56,10 @@ internal static class RibbonLayout
             ViewsRibbon.SectionBox,
             ModelHealthRibbon.ModelHealth,
             StructuralRibbon.ConvertColumn,
+        ]),
+        new PanelEntry("Add-in",
+        [
+            SettingsRibbon.Settings,
         ]),
     ];
 }

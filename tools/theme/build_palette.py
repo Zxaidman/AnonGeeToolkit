@@ -1,17 +1,17 @@
 # -*- coding: utf-8 -*-
 """Generate the AnonGee WPF colour palettes from one token table.
 
-The design system is **Plain** (tokens 2.0.0): flat, one weight of border, one
-font, one size of control, in the spirit of Revit's own dialogs. Every colour in the C#
-add-in comes from :data:`TOKENS` below. This script writes two dictionaries
-with exactly the same keys, one per theme variant:
+One design for every control, with the soft greys, light borders and filled buttons of
+the cad2bim dialog. Every colour in the C# add-in comes from :data:`TOKENS` below. This
+script writes two dictionaries with
+exactly the same keys, one per theme variant:
 
     src/AnonGee.UI/Themes/Colors.Light.xaml
     src/AnonGee.UI/Themes/Colors.Dark.xaml
 
-``Themes/ThemePart.cs`` (Part="Palette") merges one of them at start-up, so a key that
-exists in one file and not the other would break only one theme. Generating
-both from one table makes that impossible, and ``tests/test_theme_palette.py``
+``Themes/ThemePart.cs`` (Part="Palette") shows one of them and swaps it when the
+user changes the theme, so a key that exists in only one file would break the other
+theme. Generating both from one table makes that impossible, and ``tests/test_theme_palette.py``
 fails if the XAML on disk is out of date with this file.
 
 Usage::
@@ -31,10 +31,10 @@ from __future__ import annotations
 import argparse
 import os
 import sys
-from typing import Callable, Dict, List, Tuple, Union
+from typing import Callable, Dict, List, Tuple
 
-TOKENS_VERSION = "2.0.0"
-SYSTEM_NAME = "Plain"
+TOKENS_VERSION = "3.1.0"
+SYSTEM_NAME = "AnonGee"
 
 _ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 THEMES_DIR = os.path.join(_ROOT, "src", "AnonGee.UI", "Themes")
@@ -42,43 +42,51 @@ VARIANTS = ("Light", "Dark")
 
 # ─────────────────────────────────────────────────────────────────────────────
 # 1. Semantic tokens: (light, dark). Names map to XAML keys as
-#    bg.surface -> AG.Color.Bg.Surface.
+#    bg.surface -> AG.Brush.Bg.Surface.
 #
-#    Light is neutral white and grey. Dark is Revit's blue-grey (approved by
-#    Akshad 2026-12-10). Colour has three jobs only:
+#    Light takes its greys from the cad2bim dialog. Dark is Revit's blue-grey (approved
+#    by Akshad 2026-12-10). Colour has three jobs only:
 #      accent  red, the ONE main action of a window (ButtonPrimary)
 #      select  blue, what is selected or checked (rows, tabs, check boxes, chips)
 #      focus   blue, keyboard focus; never the same as the error red
+#    Depth comes from two flat layers, not from boxes in boxes: the window body is the grey
+#    canvas and everything the user works in (cards, lists, tables, inputs) is surface.
+#    The title bar is the charcoal of the cad2bim rail.
+#    Lines come in three weights: default (cards, tables, dividers), input (text and
+#    combo boxes) and strong (check boxes and radio buttons, which are only an outline).
 # ─────────────────────────────────────────────────────────────────────────────
 TOKENS: Dict[str, Tuple[str, str]] = {
-    "bg.canvas":      ("#F3F3F3", "#323A46"),
-    "bg.surface":     ("#FFFFFF", "#3B4453"),
-    "bg.raised":      ("#F7F7F7", "#424B5A"),
-    "bg.sunken":      ("#F0F0F0", "#363E4B"),
-    "line.default":   ("#DCDCDC", "#4F596B"),
-    "line.strong":    ("#878787", "#949FB1"),
-    "text.primary":   ("#1F1F1F", "#F1F3F6"),
-    "text.secondary": ("#5C5C5C", "#C5CCD6"),
-    "text.disabled":  ("#A3A3A3", "#828B9B"),
-    "accent.default": ("#C8372D", "#F27A70"),
-    "accent.hover":   ("#AE2F26", "#F58E85"),
-    "accent.pressed": ("#93271F", "#EE6D62"),
-    "accent.on":      ("#FFFFFF", "#1E232B"),
-    "accent.subtle":  ("#FBEAE8", "#55414A"),
-    "select.bg":      ("#E5EFFA", "#44536B"),
-    "select.mark":    ("#1A66C2", "#8DB3F7"),
-    "focus.ring":     ("#2F6FDE", "#9DBEF8"),
-    "status.success": ("#1E7A3C", "#8CE8B4"),
-    "status.warning": ("#8A5A00", "#F6D28A"),
-    "status.danger":  ("#B3261E", "#FFC2BC"),
-    "status.info":    ("#1A66C2", "#B7CEF8"),
-    "brand.red":      ("#E02020", "#E02020"),
-    "brand.charcoal": ("#141414", "#141414"),
-    "brand.silver":   ("#C0C8D8", "#C0C8D8"),
-    # The title bar is the window's own surface: no coloured band.
-    "titleBar.bg":    ("#FFFFFF", "#3B4453"),
-    "titleBar.text":  ("#1F1F1F", "#F1F3F6"),
-    "titleBar.muted": ("#5C5C5C", "#C5CCD6"),
+    "bar.bg":          ("#1F2329", "#222832"),   # title bar, the cad2bim rail
+    "bar.hover":       ("#3A404A", "#3A4352"),   # a window button under the pointer
+    "bar.text":        ("#FFFFFF", "#F1F3F6"),
+    "bar.secondary":   ("#B8BFCA", "#B4BCC9"),
+    "bg.canvas":       ("#F1F2F5", "#2E3541"),   # window body, table header
+    "bg.surface":      ("#FFFFFF", "#3B4453"),   # cards, lists, tables, inputs, footer
+    "bg.raised":       ("#F9F9FB", "#424B5A"),   # tooltips, read-only inputs
+    "bg.sunken":       ("#E9EBF0", "#343C49"),   # code, disabled inputs, tags
+    "control.bg":      ("#E1E4EB", "#505B6F"),   # buttons at rest
+    "control.hover":   ("#D5D9E2", "#5B677D"),
+    "control.pressed": ("#C7CCD8", "#606C83"),
+    "line.default":    ("#DDE0E7", "#4F596B"),
+    "line.input":      ("#C6CAD4", "#697488"),
+    "line.strong":     ("#858B98", "#949FB1"),
+    "text.primary":    ("#1A1C20", "#F1F3F6"),
+    "text.secondary":  ("#545B68", "#C5CCD6"),
+    "text.disabled":   ("#A0A6B2", "#828B9B"),
+    "accent.default":  ("#D92020", "#D93636"),
+    "accent.hover":    ("#C41A1A", "#CC2C2C"),
+    "accent.pressed":  ("#A81515", "#B92424"),
+    "accent.on":       ("#FFFFFF", "#FFFFFF"),
+    "select.bg":       ("#E6EEFD", "#435476"),
+    "select.mark":     ("#2563EB", "#8DB3F7"),
+    "select.on":       ("#FFFFFF", "#1E232B"),   # the tick on select.mark
+    "chip.on":         ("#D5E3FD", "#48649C"),   # the chosen chip, a step's number
+    "chip.text":       ("#1B4CC4", "#F1F5FE"),
+    "focus.ring":      ("#2563EB", "#9DBEF8"),
+    "status.success":  ("#13783A", "#8CE8B4"),
+    "status.warning":  ("#8F4A0A", "#F6D28A"),
+    "status.danger":   ("#B91C1C", "#FFC2BC"),
+    "status.info":     ("#1D55C9", "#B7CEF8"),
 }
 
 
@@ -100,11 +108,6 @@ def mix(a: str, b: str, t: float) -> str:
     return _hex(tuple(ra[i] * t + rb[i] * (1 - t) for i in range(3)))
 
 
-def alpha(a: str, t: float) -> str:
-    """``#AARRGGBB`` with opacity ``t`` (WPF colour syntax)."""
-    return "#{:02X}{}".format(int(round(t * 255)), a.lstrip("#")[-6:])
-
-
 def luminance(hex_: str) -> float:
     def lin(c: int) -> float:
         s = c / 255.0
@@ -118,9 +121,8 @@ def contrast(a: str, b: str) -> float:
     return (la + 0.05) / (lb + 0.05)
 
 
-# A palette value is a token name, a literal hex, or a function of the variant's
-# token values. Literal hexes are the same in both themes.
-Value = Union[str, Callable[[Dict[str, str]], str]]
+# A derived value is a function of the variant's token values.
+Value = Callable[[Dict[str, str]], str]
 
 
 def _subtle(status: str) -> Callable[[Dict[str, str]], str]:
@@ -140,124 +142,9 @@ DERIVED: Dict[str, Value] = {
     "status.warning.subtle": _subtle("status.warning"),
     "status.danger.subtle":  _subtle("status.danger"),
     "status.info.subtle":    _subtle("status.info"),
-    "status.danger.hover":          lambda t: mix(t["status.danger"], t["bg.surface"], 0.10),
+    "status.danger.hover":   lambda t: mix(t["status.danger"], t["bg.surface"], 0.18),   # Danger button
+    "status.danger.pressed": lambda t: mix(t["status.danger"], t["bg.surface"], 0.24),
 }
-
-# ─────────────────────────────────────────────────────────────────────────────
-# 3. Legacy keys. Tool XAML written for the pyRevit theme still names these
-#    (BrushPureWhite, BrushCharcoalBlack, ...). They keep their names (renaming
-#    would be a major change for every tool) and now carry the colour of their
-#    ROLE, so "PureWhite" is the surface colour, dark in the dark theme.
-# ─────────────────────────────────────────────────────────────────────────────
-LEGACY_COLORS: List[Tuple[str, Value]] = [
-    ("ColorVividRed",        "accent.default"),
-    ("ColorCharcoalBlack",   "text.primary"),
-    ("ColorSilverSteel",     "brand.silver"),
-    ("ColorPureWhite",       "bg.surface"),
-    ("ColorOffWhite",        "bg.raised"),
-    ("ColorMidGrey",         "text.secondary"),
-    ("ColorLightBorder",     "line.default"),
-    ("ColorSuccessGreen",    "status.success"),
-    ("ColorCautionAmber",    "status.warning"),
-    ("ColorErrorRed",        "status.danger"),
-    ("ColorInfoBlue",        "status.info"),
-    ("ColorVividRedHover",   "accent.hover"),
-    ("ColorVividRedPressed", "accent.pressed"),
-    ("ColorErrorRedHover",   "status.danger.hover"),
-    ("ColorVividRed10",      "accent.subtle"),
-    ("ColorOffWhiteHover",   "bg.sunken"),
-    # Dockable-pane palette. It matches REVIT's grey, not ours, so it is the
-    # same in both themes (see the comment in the generated file).
-    ("ColorDarkCanvas",          "#383838"),
-    ("ColorDarkSurface",         "#434347"),
-    ("ColorDarkSurfaceHover",    "#4E4E55"),
-    ("ColorDarkSurfacePressed",  "#5A5A63"),
-    ("ColorDarkBorder",          "#4A4A4E"),
-    ("ColorDarkBorderStrong",    "#9EA1AB"),
-    ("ColorDarkTextPrimary",     "#F2F3F5"),
-    ("ColorDarkTextMuted",       "#B4BBC8"),
-    ("ColorDarkDisabled",        "#8A8D96"),
-    ("ColorVividRedOnDark",      "#FF5F4C"),
-    ("ColorSuccessGreenOnDark",  "#4ADE80"),
-    ("ColorCautionAmberOnDark",  "#FBBF24"),
-    ("ColorErrorRedOnDark",      "#FF9A93"),
-    ("ColorInfoBlueOnDark",      "#8FC1FF"),
-]
-
-LEGACY_BRUSHES: List[Tuple[str, Value]] = [
-    # Brand / role
-    ("BrushVividRed",          "accent.default"),
-    ("BrushCharcoalBlack",     "text.primary"),
-    ("BrushSilverSteel",       "brand.silver"),
-    ("BrushPureWhite",         "bg.surface"),
-    ("BrushOffWhite",          "bg.raised"),
-    ("BrushMidGrey",           "text.secondary"),
-    ("BrushLightBorder",       "line.default"),
-    ("BrushSuccessGreen",      "status.success"),
-    ("BrushCautionAmber",      "status.warning"),
-    ("BrushErrorRed",          "status.danger"),
-    ("BrushInfoBlue",          "status.info"),
-    # Hover / pressed
-    ("BrushVividRedHover",     "accent.hover"),
-    ("BrushVividRedPressed",   "accent.pressed"),
-    ("BrushErrorRedHover",     "status.danger.hover"),
-    ("BrushSecondaryHover",    "bg.sunken"),
-    ("BrushGhostHover",        "bg.sunken"),
-    # Disabled
-    ("BrushDisabledBackground", "bg.sunken"),
-    ("BrushDisabledForeground", "text.disabled"),
-    # Buttons: only the primary action is filled. Secondary and neutral are the
-    # same plain outline; danger is outlined red.
-    ("BrushPrimaryForeground",   "accent.on"),
-    ("BrushSecondaryBackground", "bg.surface"),
-    ("BrushSecondaryBorder",     "line.strong"),
-    ("BrushSecondaryForeground", "text.primary"),
-    ("BrushNeutralBackground",   "bg.surface"),
-    ("BrushNeutralForeground",   "text.primary"),
-    ("BrushNeutralBorder",       "line.strong"),
-    ("BrushDangerForeground",    "status.danger"),
-    ("BrushGhostForeground",     "text.secondary"),
-    # Inputs: one outer border; focus is blue so it never reads as an error.
-    ("BrushInputBackground",   "bg.surface"),
-    ("BrushInputBorder",       "line.strong"),
-    ("BrushInputFocusBorder",  "focus.ring"),
-    ("BrushInputErrorBorder",  "status.danger"),
-    # Badges
-    ("BrushSuccessBadgeBackground", "status.success.subtle"),
-    ("BrushSuccessBadgeText",       "status.success"),
-    ("BrushWarningBadgeBackground", "status.warning.subtle"),
-    ("BrushWarningBadgeText",       "status.warning"),
-    ("BrushErrorBadgeBackground",   "status.danger.subtle"),
-    ("BrushErrorBadgeText",         "status.danger"),
-    ("BrushInfoBadgeBackground",    "status.info.subtle"),
-    ("BrushInfoBadgeText",          "status.info"),
-    ("BrushBetaBadgeBackground",    "bg.sunken"),
-    ("BrushBetaBadgeText",          "text.primary"),
-    ("BrushActiveBadgeBackground",  "accent.default"),
-    ("BrushActiveBadgeText",        "accent.on"),
-    # Tables
-    ("BrushTableHeaderBackground",  "bg.sunken"),
-    ("BrushTableHeaderText",        "text.primary"),
-    ("BrushTableRowHover",          "row.hover"),
-    ("BrushTableRowSelected",       "select.bg"),
-    ("BrushTableRowSelectedBorder", "select.mark"),
-    # Dockable pane
-    ("BrushDarkCanvas",          "ColorDarkCanvas"),
-    ("BrushDarkSurface",         "ColorDarkSurface"),
-    ("BrushDarkSurfaceHover",    "ColorDarkSurfaceHover"),
-    ("BrushDarkSurfacePressed",  "ColorDarkSurfacePressed"),
-    ("BrushDarkBorder",          "ColorDarkBorder"),
-    ("BrushDarkBorderStrong",    "ColorDarkBorderStrong"),
-    ("BrushDarkTextPrimary",     "ColorDarkTextPrimary"),
-    ("BrushDarkTextSecondary",   "brand.silver"),
-    ("BrushDarkTextMuted",       "ColorDarkTextMuted"),
-    ("BrushDarkDisabled",        "ColorDarkDisabled"),
-    ("BrushVividRedOnDark",      "ColorVividRedOnDark"),
-    ("BrushSuccessGreenOnDark",  "ColorSuccessGreenOnDark"),
-    ("BrushCautionAmberOnDark",  "ColorCautionAmberOnDark"),
-    ("BrushErrorRedOnDark",      "ColorErrorRedOnDark"),
-    ("BrushInfoBlueOnDark",      "ColorInfoBlueOnDark"),
-]
 
 
 def ag_key(token: str, kind: str = "Color") -> str:
@@ -270,41 +157,15 @@ def resolve(variant: str) -> Dict[str, str]:
     i = VARIANTS.index(variant)
     t = {k: v[i] for k, v in TOKENS.items()}
     for k, f in DERIVED.items():
-        t[k] = f(t) if callable(f) else f
+        t[k] = f(t)
     return t
-
-
-def _legacy_value(v: Value, t: Dict[str, str], legacy: Dict[str, str]) -> str:
-    if callable(v):
-        return v(t)
-    if v in t:
-        return t[v]
-    if v in legacy:
-        return legacy[v]
-    if v.startswith("#"):
-        return v
-    raise KeyError("unknown palette value: " + v)
 
 
 def palette(variant: str) -> Dict[str, Dict[str, str]]:
     """``{"colors": {key: hex}, "brushes": {key: color-key}}`` for one variant."""
-    t = resolve(variant)
-    colors: Dict[str, str] = {}
-    for tok in list(TOKENS) + list(DERIVED):
-        colors[ag_key(tok)] = t[tok]
-    for key, v in LEGACY_COLORS:
-        colors[key] = _legacy_value(v, t, colors)
-    brushes: Dict[str, str] = {}
-    for tok in list(TOKENS) + list(DERIVED):
-        brushes[ag_key(tok, "Brush")] = ag_key(tok)
-    for key, v in LEGACY_BRUSHES:
-        if isinstance(v, str) and v in colors:      # a legacy Color key
-            brushes[key] = v
-        elif isinstance(v, str) and v in t:         # a token
-            brushes[key] = ag_key(v)
-        else:
-            raise KeyError("brush {} must name a token or a Color key".format(key))
-    return {"colors": colors, "brushes": brushes}
+    values = resolve(variant)
+    return {"colors": {ag_key(k): v for k, v in values.items()},
+            "brushes": {ag_key(k, "Brush"): ag_key(k) for k in values}}
 
 
 def _argb(hex_: str) -> str:
@@ -321,15 +182,10 @@ def render(variant: str) -> str:
     w('')
     w('  GENERATED by tools/theme/build_palette.py. Do not edit by hand: change the')
     w('  token table there and run it. Colors.Light.xaml and Colors.Dark.xaml always')
-    w('  hold the same keys; Themes/ThemePart.cs (Part="Palette") merges one of them.')
+    w('  hold the same keys; Themes/ThemePart.cs (Part="Palette") shows one of them.')
     w('')
-    w('  AG.Color.* / AG.Brush.*  semantic tokens. Use these in new theme XAML.')
-    w('  Color* / Brush*          legacy names kept for tool XAML written against the')
-    w('                           pyRevit theme. Each now carries the colour of its')
-    w('                           role: BrushPureWhite is the surface, BrushCharcoalBlack')
-    w('                           is primary text, so both follow the theme variant.')
-    w('  *OnDark                  dockable-pane palette matched to REVIT\'s own grey,')
-    w('                           identical in both variants on purpose.')
+    w('  Use the brushes with DynamicResource, never StaticResource: that is what lets')
+    w('  open windows change between light and dark.')
     w('-->')
     w('<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"')
     w('                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">')

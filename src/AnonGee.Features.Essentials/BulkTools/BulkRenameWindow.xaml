@@ -166,7 +166,7 @@
                                             <Style TargetType="ContentControl" BasedOn="{StaticResource Tag}">
                                                 <Style.Triggers>
                                                     <DataTrigger Binding="{Binding IsConflict}" Value="True">
-                                                        <Setter Property="Foreground" Value="{StaticResource AG.Brush.Status.Danger}"/>
+                                                        <Setter Property="Foreground" Value="{DynamicResource AG.Brush.Status.Danger}"/>
                                                     </DataTrigger>
                                                 </Style.Triggers>
                                             </Style>

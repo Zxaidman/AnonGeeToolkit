@@ -2,7 +2,7 @@
   Bulk Parameter Edit (Workspace): elements on the left; Parameter, Where and Operation cards in
   the middle; live preview on the right. Each operation shows only the inputs it uses.
 -->
-<win:ToolWindow Kind="Workspace" x:Class="AnonGee.Features.Bulk.ParameterEdit.ParameterEditWindow"
+<win:ToolWindow Kind="Studio" x:Class="AnonGee.Features.Bulk.ParameterEdit.ParameterEditWindow"
                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                 xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -22,10 +22,10 @@
     <ctl:ToolFrame Header="{Binding Title}" Status="{Binding Status}" IsBusy="{Binding IsBusy}">
         <ctl:ToolFrame.Footer>
             <StackPanel Orientation="Horizontal">
-                <Button Content="Close" Style="{StaticResource ButtonGhost}" MinWidth="80" Click="OnCloseClick" IsCancel="True"/>
-                <Button Content="Select" Style="{StaticResource ButtonSecondary}" MinWidth="80" Margin="8,0,0,0"
+                <Button Content="Select" Style="{StaticResource ButtonSecondary}" MinWidth="80"
                         Command="{Binding SelectCommand}" ToolTip="Select the ticked elements that pass Where in Revit"/>
-                <Button Content="{Binding ApplyText, FallbackValue=Change}" Style="{StaticResource ButtonPrimary}" MinWidth="120" Margin="8,0,0,0"
+                <Button Content="Close" Style="{StaticResource ButtonGhost}" Margin="8,0,0,0" MinWidth="80" Click="OnCloseClick" IsCancel="True"/>
+                <Button Content="{Binding ApplyText, FallbackValue=Change}" Style="{StaticResource ButtonPrimary}" Margin="8,0,0,0" MinWidth="120"
                         Command="{Binding ApplyCommand}" ToolTip="Change every row of the preview in one step (one Undo)"/>
             </StackPanel>
         </ctl:ToolFrame.Footer>
@@ -37,12 +37,11 @@
                         <ComboBox Style="{StaticResource InputComboBox}" IsEditable="True" AutomationProperties.Name="Parameter"
                                   ItemsSource="{Binding Parameters}" Text="{Binding Parameter, UpdateSourceTrigger=LostFocus}"/>
                     </Expander>
-                    <Expander Header="Where" Style="{StaticResource CardExpander}" IsExpanded="False" Margin="0,8,0,0"
+                    <Expander Header="Where" Style="{StaticResource CardExpander}" IsExpanded="False"
                               Tag="{Binding WhereSummary}" ToolTip="Edit only the ticked elements that pass these conditions">
                         <bulk:BulkConditionListView DataContext="{Binding Where}"/>
                     </Expander>
-                    <Expander Header="Operation" Style="{StaticResource CardExpander}" IsExpanded="True" Margin="0,8,0,0"
-                              Tag="{Binding Operation}">
+                    <Expander Header="Operation" Style="{StaticResource CardExpander}" IsExpanded="True">
                         <StackPanel>
                             <WrapPanel Margin="0,0,0,8">
                                 <RadioButton Content="Set" Style="{StaticResource TagRadio}" GroupName="ParamOp"

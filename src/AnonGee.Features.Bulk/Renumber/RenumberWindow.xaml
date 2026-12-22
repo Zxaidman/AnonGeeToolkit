@@ -24,7 +24,7 @@
                         Command="{Binding ApplyCommand}" ToolTip="Do every row of the preview in one step (one Undo)"/>
             </StackPanel>
         </ctl:ToolFrame.Footer>
-        <bulk:BulkWorkspace RulesHeader="Set numbers" SearchHint="Search names or numbers..." BeforeHeader="Number now" AfterHeader="New number">
+        <bulk:BulkWorkspace RulesHeader="Set numbers" SearchHint="Search names or numbers..." BeforeHeader="Now" AfterHeader="New">
             <bulk:BulkWorkspace.Rules>
                 <StackPanel>
                     <Expander Header="Number format" Style="{StaticResource CardExpander}" IsExpanded="True" Tag="{Binding Sample}">
@@ -62,7 +62,7 @@
                                      Text="{Binding Suffix, UpdateSourceTrigger=PropertyChanged}"/>
                         </Grid>
                     </Expander>
-                    <Expander Header="Order" Style="{StaticResource CardExpander}" IsExpanded="True" Margin="0,8,0,0" Tag="{Binding Order}">
+                    <Expander Header="Order" Style="{StaticResource CardExpander}" IsExpanded="True">
                         <WrapPanel>
                             <RadioButton Content="By number now" Style="{StaticResource TagRadio}" GroupName="NumberOrder"
                                          IsChecked="{Binding Order, Converter={StaticResource EnumToBool}, ConverterParameter=ByCurrent}"/>

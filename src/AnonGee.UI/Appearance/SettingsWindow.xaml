@@ -1,0 +1,32 @@
+<!-- The add-in's settings. One card per subject; a choice applies at once. -->
+<win:ToolWindow Kind="Confirm" x:Class="AnonGee.UI.Appearance.SettingsWindow"
+                xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                xmlns:local="clr-namespace:AnonGee.UI.Appearance"
+                xmlns:conv="clr-namespace:AnonGee.UI.Converters"
+                xmlns:win="clr-namespace:AnonGee.UI.Windows"
+                xmlns:ctl="clr-namespace:AnonGee.UI.Controls"
+                mc:Ignorable="d"
+                d:DataContext="{d:DesignInstance Type=local:SettingsViewModel}"
+                Title="AnonGee Settings">
+    <win:ToolWindow.Resources>
+        <conv:EnumToBoolConverter x:Key="EnumToBool"/>
+    </win:ToolWindow.Resources>
+    <ctl:ToolFrame Header="Settings">
+        <ctl:ToolFrame.Footer>
+            <Button Content="Close" Style="{StaticResource ButtonSecondary}" MinWidth="84" IsCancel="True" Click="OnCloseClick"/>
+        </ctl:ToolFrame.Footer>
+        <GroupBox Header="Appearance" VerticalAlignment="Top">
+            <WrapPanel AutomationProperties.Name="Appearance">
+                <RadioButton Content="Follow Revit" Style="{StaticResource TagRadio}"
+                             IsChecked="{Binding Theme, Converter={StaticResource EnumToBool}, ConverterParameter=FollowRevit}"/>
+                <RadioButton Content="Light" Style="{StaticResource TagRadio}"
+                             IsChecked="{Binding Theme, Converter={StaticResource EnumToBool}, ConverterParameter=Light}"/>
+                <RadioButton Content="Dark" Style="{StaticResource TagRadio}"
+                             IsChecked="{Binding Theme, Converter={StaticResource EnumToBool}, ConverterParameter=Dark}"/>
+            </WrapPanel>
+        </GroupBox>
+    </ctl:ToolFrame>
+</win:ToolWindow>

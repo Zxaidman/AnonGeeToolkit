@@ -1,41 +1,65 @@
-# AnonGee theme: Plain
+# AnonGee theme
 
-The look of every C# AnonGee window, tokens **2.0.0**. Plain replaced Blockwork Soft in
-3.1.0 (Akshad, 2026-12-11: "keep simple like DiRoots.One", one size and one colour scheme
-across every window).
+One look for every C# AnonGee window, tokens **3.1.0** (Akshad, 2026-12-22: one design for
+all controls, in the style of the cad2bim dialog). Tools use these styles and set no colours,
+sizes or templates of their own.
 
 > Simple purpose, simple architecture, simple design, simple implementation. Cut taglines,
 > helper text and secondary labels. If a screen needs them to make sense, fix the layout.
+
+## Which style for what
+
+| You need | Use |
+|---|---|
+| The one action that changes the model | `ButtonPrimary` (filled red, last in the footer) |
+| Any other action | `ButtonSecondary` (`ButtonNeutral` is the same) |
+| Delete or remove | `ButtonDanger` |
+| Close, Cancel, a row action | `ButtonGhost` |
+| Choose one / several of a few options | `TagRadio` / `TagToggle` chips |
+| Text box, combo box, check box, radio, list, table, tabs, progress | no style: they are themed by default |
+| Window title, section title, card title; one key figure | `TextH1`, `TextH2`, `TextH3`; `TextFigure` |
+| Body text, labels and counts, code, error | `TextBody`, `TextSmall`, `TextCode`, `TextError` |
+| A card; one that folds; one with a fixed title | `CardBorder`, `CardExpander`, `GroupBox` |
+| A line between two groups | `SectionDivider` |
+| A type or count; a state | `Tag`, `TagAccent`; `TagSuccess`, `TagWarning`, `TagDanger` |
+| A column of numbers | `themes:ThemedColumns.IsNumber="True"` on the column (right-aligned) |
+| Something to know before going on | `Note`, `NoteSuccess`, `NoteWarning`, `NoteDanger` |
+| What just happened | `ToolFrame.Status` (footer) |
+| The parts of a window, in order | `ToolStep` |
+
+`ControlGallery` in `tests/AnonGee.UI.Tests` draws all of them in every state; CI uploads the
+pictures as `_Controls.*.png` in the `ui-snapshots` artifact.
 
 ## Files
 
 | File | What it holds | Edit by hand? |
 |---|---|---|
-| `Theme.xaml` | Merges everything below, in order. Windows get it through `ToolWindow`. | yes |
-| `ThemePart.cs` | Merges one theme file, cached per variant. Every file merges the parts it uses (siblings can't see each other in Revit). | yes |
-| `AnonGeeTheme.cs` | `AnonGeeTheme.Variant` (Light / Dark). | yes |
+| `Theme.xaml` | Merges everything below. Windows get it through `ToolWindow`. | yes |
+| `ThemePart.cs` | Merges one theme file and swaps the palette. Every file merges the parts it uses (siblings can't see each other in Revit). | yes |
+| `AnonGeeTheme.cs` | The palette in use (light or dark). | yes |
 | `Colors.Light.xaml`, `Colors.Dark.xaml` | Every colour and brush, same keys in both. | **no**, generated |
-| `Metrics.xaml` | Radii, border width, control and row heights, spacing. | yes |
+| `Metrics.xaml` | Radii, borders, control and row heights, spacing. | yes |
 | `Typography.xaml` | Segoe UI (and Consolas for code), the `Text*` styles. | yes |
-| `Controls.xaml` | Buttons, inputs, check boxes, lists, cards, scroll bars, implicit defaults, `CardExpander`, `Tag` / `TagAccent` / `TagToggle` / `TagRadio`, caption buttons, `*OnDark` pane controls. | yes |
-| `Panels.xaml` | `SectionGroup`, `SectionDivider`. | yes |
-| `Data.xaml` | Implicit `DataGrid`, `TabControl`, `ProgressBar` styles. | yes |
-| `Frame.xaml` | The `ToolFrame` every tool window uses: title bar (min / max / close), footer. | yes |
-| `Icons.xaml` | Icon geometry. | yes |
+| `Controls.xaml` | Buttons, chips, inputs, check boxes, lists, scroll bars, window buttons. | yes |
+| `Panels.xaml` | Cards, group boxes, dividers, tags, notes. | yes |
+| `Data.xaml`, `ThemedColumns.cs` | Tables, tabs, progress bars. | yes |
+| `Frame.xaml` | `ToolFrame` (title bar, footer) and `ToolStep`. | yes |
 
 ## The look in one screen
 
-* **One font, one size.** Segoe UI 12 DIP (9 pt, Revit's Properties palette) for
-  everything; window title 14, section title 13, card titles 12 SemiBold. Hierarchy is
-  weight and colour, never another typeface. Consolas for code only.
-* **One border.** 1 DIP, radius 3 on controls and 4 on containers. No shadows.
-* **Three colours with a job.** Red fills the one main action of a window
-  (`ButtonPrimary`). Blue marks what is selected or checked (`AG.Brush.Select.*`: rows,
-  tabs, check boxes, chips) and keyboard focus (`AG.Brush.Focus.Ring`). Red text and
-  borders mean an error. Everything else is neutral grey.
-* **Plain title bar.** The window's own surface with the tool name and the window
-  buttons; no coloured band, no Windows chrome.
-* **Dark** is Revit's blue-grey, softer contrast; **light** is white and grey.
+* **One font.** Segoe UI 12 DIP (9 pt, as Revit); window title 15, section title 14.
+  Hierarchy is weight and colour. Consolas for code only.
+* **Two heights.** Controls and rows are at least 28 DIP. Radius 5 on controls, 6 on cards.
+* **Three shapes.** A button is a grey block, an input is white with an edge, a chip is
+  round. Nobody has to guess which is which. Three line weights: `Line.Default` (cards, tables),
+  `Line.Input` (inputs), `Line.Strong` (check boxes, which are only an outline).
+* **Three colours with a job.** Red fills the one main action. Blue marks what is selected
+  and where the keyboard is. Status colours are for tags, notes and errors.
+* **Two layers.** The window body is the grey canvas; what the user works in (cards, lists,
+  tables, inputs) is white on it. The title bar is the charcoal of the cad2bim rail.
+* **One rhythm.** 16 around the body and between columns, 8 between cards and controls. A
+  card brings its own 8 below, so never add a margin above it.
+* **One footer order.** Other actions, then Close, then the red main action, always last.
 
 ## Standing UI rules (Akshad)
 
@@ -56,13 +80,16 @@ These apply to every window, now and later. The shared layer enforces what it ca
    opens; only long lists, tables and reading text (`Tag="AllowScroll"` on its
    ScrollViewer) scroll. Buttons use `MinWidth`, never a fixed `Width`.
 7. **One of five window types.** See below. No window sets its own size.
-8. **Inputs have one outer border** in every state; focus is blue, an error red, and a
-   button's keyboard focus is an even 2 DIP ring with a 2 DIP gap.
-9. **Numbered steps show where to start** (2026-12-12). A window with more than one part
-   wraps each part in `ToolStep` (`Number`, a short verb-first `Header` such as "Pick
-   sheets"), in reading order: left to right, top to bottom. A step that can't be used yet
-   is `IsEnabled="False"` (greyed); `IsDone` turns its number green. The one red button
-   comes last and names its result ("Renumber 12 sheets"), never "Apply" or "OK".
+8. **States are fills, not outlines** (2026-12-22). Hover, pressed and selected change the
+   fill only. Inputs have one outer border in every state: blue when focused, red on an
+   error. Everything else shows keyboard focus as an even blue ring, never after a click.
+9. **Never fix a height.** Controls and rows have a minimum height and grow with their text.
+   One-line text ends in an ellipsis, never mid-letter.
+10. **Numbered steps show where to start** (2026-12-12). A window with more than one part
+    wraps each part in `ToolStep` (`Number`, a short verb-first `Header` such as "Pick
+    sheets"), in reading order: left to right, top to bottom. A step that can't be used yet
+    is `IsEnabled="False"` (greyed); `IsDone` turns its number green. The one red button
+    comes last and names its result ("Renumber 12 sheets"), never "Apply" or "OK".
 
 ## Window types
 
@@ -106,30 +133,19 @@ key that does not exist, or if a text or control colour drops below WCAG 2.1 AA.
 
 ## Keys
 
-* `AG.Color.*` / `AG.Brush.*` are the semantic tokens (`AG.Brush.Bg.Surface`,
-  `AG.Brush.Text.Primary`, `AG.Brush.Focus.Ring`, ...). New theme XAML uses these.
-* The older names (`BrushPureWhite`, `BrushCharcoalBlack`, `ButtonPrimary`, `TextH3`, ...)
-  are the theme contract that tool XAML is written against. They are kept and now carry
-  the colour of their role: `BrushPureWhite` is the surface colour, so it is dark in the
-  dark variant. Do not rename them.
-* `*OnDark` keys are for the Revit dockable pane (Filter View Manager). They match Revit's
-  own panel grey and are the same in both variants.
-
-Token versions follow semver: renaming or removing a key is **major**, adding a key is
-**minor**, changing a value is **patch**. Bump `TOKENS_VERSION` in the generator and
-`AnonGeeTheme.TokensVersion` together (the test checks they agree).
+`AG.Color.*` / `AG.Brush.*` are the colours (`AG.Brush.Bg.Surface`, `AG.Brush.Text.Primary`).
+Always use the brushes with `DynamicResource`; a test fails on `StaticResource`. Token versions
+follow semver: renaming or removing a key is **major**, adding one is **minor**, changing a
+value is **patch**. Bump `TOKENS_VERSION` in the generator and `AnonGeeTheme.TokensVersion`
+together (the test checks they agree).
 
 ## Light and dark
 
-`AnonGeeTheme.Variant` picks the palette. The App project sets it once at start-up from
-Revit's theme, before the first window opens:
+The user chooses Follow Revit, Light or Dark in **AnonGee Settings** on the ribbon.
+`Appearance/AppearanceService` keeps that choice (`Appearance.json` in the settings folder),
+combines it with Revit's own theme, and is the only code that sets `AnonGeeTheme.Variant`.
 
-```csharp
-AnonGeeTheme.Variant = UIThemeManager.CurrentTheme == UITheme.Dark
-    ? ThemeVariant.Dark : ThemeVariant.Light;
-```
-
-The theme dictionary is parsed once and tools bind colours with `StaticResource`, so
-switching Revit's theme while it runs takes effect after a restart.
-`AnonGeeTheme.RestartRequired` tells a `ThemeChanged` handler when to say so.
-
+Changing the variant swaps the one shared palette dictionary, so every open window and the
+Filter Views pane recolour at once. Code that draws with brushes itself
+holds one as a dependency property with `AffectsRender` (see `LevelStackView`). Ribbon icons always follow Revit, because they sit
+on Revit's ribbon.

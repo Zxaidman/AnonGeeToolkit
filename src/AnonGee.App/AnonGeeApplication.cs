@@ -18,8 +18,8 @@ using AnonGee.Features.ModelHealth;
 using AnonGee.Revit.Hosting;
 using AnonGee.Revit.Selection;
 using AnonGee.Revit.Threading;
+using AnonGee.UI.Appearance;
 using AnonGee.UI.Progress;
-using AnonGee.UI.Themes;
 using AnonGee.UI.Windows;
 using Autodesk.Revit.UI;
 using Autodesk.Revit.UI.Events;
@@ -53,12 +53,12 @@ public sealed class AnonGeeApplication : IExternalApplication
         {
             DependencyResolver.Install();
             UI.PackScheme.EnsureRegistered(); // Revit has no WPF Application to do it; see PackScheme.
-            SyncThemeVariant(); // Before any window parses the theme.
             FileLog.Info($"AnonGee {Version} starting in Revit {application.ControlledApplication.VersionNumber}");
 
             _services = ConfigureServices(application).BuildServiceProvider(
                 new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
             ServiceHost.Initialize(_services);
+            SyncHostTheme(); // Before any window or pane shows.
 
             // Dockable panes can only be registered while Revit starts. Never throws;
             // a failure is reported when the user opens the pane.
@@ -115,6 +115,7 @@ public sealed class AnonGeeApplication : IExternalApplication
         services.AddSingleton<IDialogService, DialogService>();
         services.AddSingleton<IProgressService, ProgressService>();
         services.AddSingleton<ISettingsStore>(new JsonSettingsStore());
+        services.AddSingleton<AppearanceService>();
         services.AddSingleton<ISelectionSource, RevitSelectionSource>();
 
         // Features, one line per feature project.
@@ -135,11 +136,16 @@ public sealed class AnonGeeApplication : IExternalApplication
 
     private void OnThemeChanged(object? sender, ThemeChangedEventArgs e)
     {
-        SyncThemeVariant();
+        SyncHostTheme();
         _ribbon?.ApplyIcons();
     }
 
-    /// <summary>Windows follow Revit's light or dark UI theme (the Plain theme has both palettes).</summary>
-    private static void SyncThemeVariant() =>
-        AnonGeeTheme.Variant = UIThemeManager.CurrentTheme == UITheme.Dark ? ThemeVariant.Dark : ThemeVariant.Light;
+    /// <summary>Tells the add-in whether Revit is dark; the user's setting decides what to do with it.</summary>
+    private void SyncHostTheme()
+    {
+        if (_services?.GetService<AppearanceService>() is { } appearance)
+        {
+            appearance.HostIsDark = UIThemeManager.CurrentTheme == UITheme.Dark;
+        }
+    }
 }

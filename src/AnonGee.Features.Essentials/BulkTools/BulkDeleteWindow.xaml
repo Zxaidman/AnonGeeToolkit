@@ -19,7 +19,7 @@
         <ctl:ToolFrame.Footer>
             <StackPanel Orientation="Horizontal">
                 <Button Content="Close" Style="{StaticResource ButtonGhost}" MinWidth="80" Click="OnCloseClick" IsCancel="True"/>
-                <Button Content="Delete" Style="{StaticResource ButtonDanger}" MinWidth="130" Margin="8,0,0,0"
+                <Button Content="Delete" Style="{StaticResource ButtonPrimary}" MinWidth="130" Margin="8,0,0,0"
                         Command="{Binding DeleteCommand}" ToolTip="Delete the ticked items in one step (one Undo)"/>
             </StackPanel>
         </ctl:ToolFrame.Footer>
@@ -64,7 +64,7 @@
                                             <Style TargetType="TextBlock">
                                                 <Style.Triggers>
                                                     <DataTrigger Binding="{Binding InUse}" Value="True">
-                                                        <Setter Property="Foreground" Value="{StaticResource AG.Brush.Status.Danger}"/>
+                                                        <Setter Property="Foreground" Value="{DynamicResource AG.Brush.Status.Danger}"/>
                                                         <Setter Property="FontWeight" Value="SemiBold"/>
                                                     </DataTrigger>
                                                 </Style.Triggers>

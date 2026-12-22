@@ -22,13 +22,13 @@ public readonly record struct ElevationWindow(double Low, double High)
 public sealed class StackCamera
 {
     /// <summary>Pixels above the highest level.</summary>
-    public const double TopPad = 16.0;
+    public const double TopPad = 20.0;
 
     /// <summary>Pixels below the lowest level.</summary>
     public const double BottomPad = 20.0;
 
     /// <summary>Closer than this many pixels and a level's name is dropped rather than overprinted.</summary>
-    public const double LabelGap = 13.0;
+    public const double LabelGap = 16.0;
 
     /// <summary>How near a click (in pixels) counts as "on that level".</summary>
     public const double HitTolerance = 6.0;

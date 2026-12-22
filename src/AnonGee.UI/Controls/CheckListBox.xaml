@@ -24,7 +24,7 @@
                      AutomationProperties.Name="Search"/>
             <TextBlock Text="{Binding SearchHint, ElementName=Root}" IsHitTestVisible="False" Margin="10,0" VerticalAlignment="Center"
                        FontFamily="{DynamicResource FontSans}" FontSize="{DynamicResource FontSizeBody}"
-                       Foreground="{DynamicResource BrushMidGrey}"
+                       Foreground="{DynamicResource AG.Brush.Text.Secondary}"
                        Visibility="{Binding SearchText, Converter={StaticResource EmptyToVisible}}"/>
         </Grid>
 

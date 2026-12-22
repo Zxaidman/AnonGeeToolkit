@@ -23,7 +23,7 @@ public class BulkRenameViewModelTests
     {
         var (vm, _) = await LoadedAsync("Solid fill", "Diagonal up");
 
-        Assert.Equal("2 of 2 selected", vm.List.CountText);
+        Assert.Equal("2 of 2", vm.List.CountText);
         Assert.Empty(vm.Preview);
         Assert.False(vm.RenameCommand.CanExecute(null));
     }

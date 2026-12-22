@@ -71,15 +71,48 @@ public sealed partial class ConvertColumnViewModel : ObservableObject
     /// <summary>Window title.</summary>
     public string Title { get; } = ToolTitle;
 
-    /// <summary>Group mode choices.</summary>
-    public IReadOnlyList<string> GroupModeOptions { get; } =
-    [
-        "Normal: skip grouped elements",
-        "Grouped elements only: build over one group, finish in Edit Group",
-    ];
+    /// <summary>Group chip: skip anything inside a model group (the default).</summary>
+    public bool IsGroupSkip
+    {
+        get => GroupModeIndex == 0;
+        set { if (value) { GroupModeIndex = 0; } }
+    }
 
-    /// <summary>Structural Usage choices for new walls.</summary>
-    public IReadOnlyList<string> WallUsageOptions { get; } = ["Bearing", "Shear", "Structural combined"];
+    /// <summary>Group chip: work on one group instance and finish in Edit Group.</summary>
+    public bool IsGroupGuided
+    {
+        get => GroupModeIndex == 1;
+        set { if (value) { GroupModeIndex = 1; } }
+    }
+
+    /// <summary>Wall usage chip: Bearing.</summary>
+    public bool IsUsageBearing
+    {
+        get => WallUsageIndex == 0;
+        set { if (value) { WallUsageIndex = 0; } }
+    }
+
+    /// <summary>Wall usage chip: Shear (the default).</summary>
+    public bool IsUsageShear
+    {
+        get => WallUsageIndex == 1;
+        set { if (value) { WallUsageIndex = 1; } }
+    }
+
+    /// <summary>Wall usage chip: Structural combined.</summary>
+    public bool IsUsageCombined
+    {
+        get => WallUsageIndex == 2;
+        set { if (value) { WallUsageIndex = 2; } }
+    }
+
+    /// <summary>The red button names its result, for example "Convert 12 elements".</summary>
+    public string ConvertText => Elements.CheckedCount switch
+    {
+        0 => "Convert",
+        1 => "Convert 1 element",
+        var n => $"Convert {n} elements",
+    };
 
     /// <summary>Tokens the name patterns accept, for the tooltip.</summary>
     public string PatternHelp { get; } = $"Tokens: {ColumnWallTypes.TypeNameTokens}";
@@ -299,9 +332,20 @@ public sealed partial class ConvertColumnViewModel : ObservableObject
     [RelayCommand(CanExecute = nameof(CanUseGuide))]
     private Task SelectNewAsync() => SelectGuidedAsync(e => e.NewUniqueId, "new elements (Add these in Edit Group)");
 
-    partial void OnGroupModeIndexChanged(int value) => OnOptionChanged();
+    partial void OnGroupModeIndexChanged(int value)
+    {
+        OnPropertyChanged(nameof(IsGroupSkip));
+        OnPropertyChanged(nameof(IsGroupGuided));
+        OnOptionChanged();
+    }
 
-    partial void OnWallUsageIndexChanged(int value) => OnOptionChanged(replan: false);
+    partial void OnWallUsageIndexChanged(int value)
+    {
+        OnPropertyChanged(nameof(IsUsageBearing));
+        OnPropertyChanged(nameof(IsUsageShear));
+        OnPropertyChanged(nameof(IsUsageCombined));
+        OnOptionChanged(replan: false);
+    }
 
     partial void OnWallTypeNamePatternChanged(string value) => OnOptionChanged();
 
@@ -478,6 +522,7 @@ public sealed partial class ConvertColumnViewModel : ObservableObject
     {
         ReportOnlyCommand.NotifyCanExecuteChanged();
         ConvertCommand.NotifyCanExecuteChanged();
+        OnPropertyChanged(nameof(ConvertText));
     }
 
     private static double? Parse(string? text) =>

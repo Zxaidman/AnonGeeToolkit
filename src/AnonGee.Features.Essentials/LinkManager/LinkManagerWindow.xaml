@@ -2,8 +2,9 @@
   Link Manager (Workspace): every Revit and CAD link in one table on the left, action cards
   on the right (Load, Pin, Visibility in the active view). Only the table scrolls.
 -->
-<win:ToolWindow Kind="Workspace" x:Class="AnonGee.Features.Essentials.LinkManager.LinkManagerWindow"
+<win:ToolWindow Kind="Studio" x:Class="AnonGee.Features.Essentials.LinkManager.LinkManagerWindow"
                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                xmlns:themes="clr-namespace:AnonGee.UI.Themes;assembly=AnonGee.UI"
                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                 xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
                 xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -34,7 +35,7 @@
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="5*" MinWidth="400"/>
                 <ColumnDefinition Width="16"/>
-                <ColumnDefinition Width="2*" MinWidth="240"/>
+                <ColumnDefinition Width="280"/>
             </Grid.ColumnDefinitions>
 
             <!-- 1. Every link -->
@@ -45,7 +46,7 @@
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <TextBox Style="{StaticResource InputTextBox}" AutomationProperties.Name="Search links"
+                    <TextBox Style="{StaticResource InputTextBox}" VerticalAlignment="Center" AutomationProperties.Name="Search links"
                              ToolTip="Search link names and paths"
                              Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"/>
                     <WrapPanel Grid.Column="1" Margin="10,4,0,0" VerticalAlignment="Center"
@@ -89,7 +90,7 @@
                                 </DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
-                        <DataGridTemplateColumn Header="Name" Width="3*" SortMemberPath="Label">
+                        <DataGridTemplateColumn Header="Name" Width="3*" MinWidth="180" SortMemberPath="Label">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
                                     <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
@@ -108,19 +109,19 @@
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
                                     <Grid>
-                                        <!-- A link that needs attention gets the accent tag. -->
+                                        <!-- A link that needs attention gets the warning tag. -->
                                         <ContentControl Content="{Binding Value.StatusLabel}" Style="{StaticResource Tag}" Margin="0,2"
                                                         Visibility="{Binding Value.HasProblem, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}"/>
-                                        <ContentControl Content="{Binding Value.StatusLabel}" Style="{StaticResource TagAccent}" Margin="0,2"
+                                        <ContentControl Content="{Binding Value.StatusLabel}" Style="{StaticResource TagWarning}" Margin="0,2"
                                                         Visibility="{Binding Value.HasProblem, Converter={StaticResource BoolToVisibility}}"/>
                                     </Grid>
                                 </DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
-                        <DataGridTextColumn Header="Placed" Binding="{Binding Value.InstanceCount}" Width="Auto" IsReadOnly="True"/>
+                        <DataGridTextColumn themes:ThemedColumns.IsNumber="True" Header="Placed" Binding="{Binding Value.InstanceCount}" Width="Auto" IsReadOnly="True"/>
                         <DataGridTextColumn Header="Pinned" Binding="{Binding Value.PinnedText}" Width="Auto" IsReadOnly="True"/>
                         <DataGridTextColumn Header="In view" Binding="{Binding Value.InViewText}" Width="Auto" IsReadOnly="True"/>
-                        <DataGridTemplateColumn Header="Path" Width="4*" SortMemberPath="Detail">
+                        <DataGridTemplateColumn Header="Path" Width="4*" MinWidth="120" SortMemberPath="Detail">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
                                     <TextBlock Text="{Binding Detail}" Style="{StaticResource TextCaption}" TextTrimming="CharacterEllipsis"
