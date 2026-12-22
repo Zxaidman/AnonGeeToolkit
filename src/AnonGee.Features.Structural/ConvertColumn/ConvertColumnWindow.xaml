@@ -28,58 +28,27 @@
                 <ColumnDefinition Width="2*" MinWidth="260"/>
             </Grid.ColumnDefinitions>
 
-            <ctl:ToolStep Number="1" Header="Pick columns and walls" IsDone="{Binding Elements.HasChecked}">
-                <DockPanel>
-                    <Grid DockPanel.Dock="Top" Margin="0,0,0,8">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-                        <Button Content="Select elements" Style="{StaticResource ButtonSecondary}" MinWidth="120"
-                                Command="{Binding SelectCommand}"
-                                ToolTip="Use the current selection, or pick structural columns, walls or a group. Columns become walls, walls become columns."/>
-                        <TextBlock Grid.Column="1" Text="{Binding SelectionText}" Style="{StaticResource TextCaption}" Margin="10,0,0,0"
-                                   VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                    </Grid>
-                    <ctl:CheckListBox DataContext="{Binding Elements}" SearchHint="Search ids, types or reasons..."
-                                      ToolTip="[ok] converts cleanly · [!] converts, with points to check afterwards · [BLOCKED] skipped, reason on the right"/>
-                </DockPanel>
-            </ctl:ToolStep>
-
-            <Grid Grid.Column="2">
+            <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="*"/>
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
-                <ctl:ToolStep Number="2" Header="Options">
-                    <ScrollViewer VerticalScrollBarVisibility="Auto">
-                        <StackPanel>
-                            <TextBlock Text="Groups" Style="{StaticResource TextCaption}" Margin="0,0,0,3"/>
-                            <ComboBox Style="{StaticResource InputComboBox}" Margin="0,0,0,8"
-                                      ItemsSource="{Binding GroupModeOptions}" SelectedIndex="{Binding GroupModeIndex}"
-                                      ToolTip="Normal skips anything inside a model group. Grouped elements only works on ONE group instance (the first selected): it builds the new elements over the old members, deletes nothing, and opens a 3D view for you to finish in Edit Group."/>
-                            <TextBlock Text="New wall type name" Style="{StaticResource TextCaption}" Margin="0,0,0,3"/>
-                            <TextBox Style="{StaticResource InputTextBox}" Margin="0,0,0,8" Text="{Binding WallTypeNamePattern, UpdateSourceTrigger=LostFocus}" ToolTip="{Binding PatternHelp}"/>
-                            <TextBlock Text="New column type name" Style="{StaticResource TextCaption}" Margin="0,0,0,3"/>
-                            <TextBox Style="{StaticResource InputTextBox}" Margin="0,0,0,8" Text="{Binding ColumnTypeNamePattern, UpdateSourceTrigger=LostFocus}" ToolTip="{Binding PatternHelp}"/>
-                            <TextBlock Text="New wall structural usage" Style="{StaticResource TextCaption}" Margin="0,0,0,3"/>
-                            <ComboBox Style="{StaticResource InputComboBox}" Margin="0,0,0,8"
-                                      ItemsSource="{Binding WallUsageOptions}" SelectedIndex="{Binding WallUsageIndex}"/>
-                            <TextBlock Text="Walls become columns up to (× thickness)" Style="{StaticResource TextCaption}" Margin="0,0,0,3"/>
-                            <TextBox Style="{StaticResource InputTextBox}" Margin="0,0,0,8" Text="{Binding MaxWallLengthRatio, UpdateSourceTrigger=LostFocus}"
-                                     ToolTip="A straight wall qualifies when its length is at most this many times its thickness. Default 4."/>
-                            <TextBlock Text="Columns become walls from ratio (optional)" Style="{StaticResource TextCaption}" Margin="0,0,0,3"/>
-                            <TextBox Style="{StaticResource InputTextBox}" Margin="0,0,0,8" Text="{Binding MinColumnRatio, UpdateSourceTrigger=LostFocus}"
-                                     ToolTip="Leave empty to convert every ticked column. With 4, only columns whose long side is at least 4 × the short side."/>
-                            <CheckBox Style="{StaticResource InputCheckBox}" Margin="0,4" Content="Create missing types" IsChecked="{Binding CreateMissingTypes}"
-                                      ToolTip="Make a wall or column type of the right size from the name pattern when none exists"/>
-                            <CheckBox Style="{StaticResource InputCheckBox}" Margin="0,4" Content="Same material only" IsChecked="{Binding MatchMaterial}"
-                                      ToolTip="Reuse an existing type only when its structural material matches the source's"/>
-                            <CheckBox Style="{StaticResource InputCheckBox}" Margin="0,4" Content="Back up the model first" IsChecked="{Binding BackupBeforeRun}"
-                                      ToolTip="Copy the model file into an 'AnonGee backups' folder next to it before anything changes"/>
-                            <CheckBox Style="{StaticResource InputCheckBox}" Margin="0,4" Content="Select new elements after" IsChecked="{Binding SelectResultsAfterRun}"/>
-                        </StackPanel>
-                    </ScrollViewer>
+                <ctl:ToolStep Number="1" Header="Pick columns and walls" IsDone="{Binding Elements.HasChecked}">
+                    <DockPanel>
+                        <Grid DockPanel.Dock="Top" Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Button Content="Select elements" Style="{StaticResource ButtonSecondary}" MinWidth="120"
+                                    Command="{Binding SelectCommand}"
+                                    ToolTip="Use the current selection, or pick structural columns, walls or a group. Columns become walls, walls become columns."/>
+                            <TextBlock Grid.Column="1" Text="{Binding SelectionText}" Style="{StaticResource TextCaption}" Margin="10,0,0,0"
+                                       VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                        </Grid>
+                        <ctl:CheckListBox DataContext="{Binding Elements}" SearchHint="Search ids, types or reasons..."
+                                          ToolTip="[ok] converts cleanly · [!] converts, with points to check afterwards · [BLOCKED] skipped, reason on the right"/>
+                    </DockPanel>
                 </ctl:ToolStep>
 
                 <ctl:ToolStep Grid.Row="1" Number="3" Header="Finish group swaps" Margin="0,12,0,0" IsEnabled="{Binding HasGuide}">
@@ -98,6 +67,35 @@
                     </StackPanel>
                 </ctl:ToolStep>
             </Grid>
+
+            <ctl:ToolStep Grid.Column="2" Number="2" Header="Options">
+                <StackPanel>
+                    <TextBlock Text="Groups" Style="{StaticResource TextCaption}" Margin="0,0,0,3"/>
+                    <ComboBox Style="{StaticResource InputComboBox}" Margin="0,0,0,8"
+                              ItemsSource="{Binding GroupModeOptions}" SelectedIndex="{Binding GroupModeIndex}"
+                              ToolTip="Normal skips anything inside a model group. Grouped elements only works on ONE group instance (the first selected): it builds the new elements over the old members, deletes nothing, and opens a 3D view for you to finish in Edit Group."/>
+                    <TextBlock Text="New wall type name" Style="{StaticResource TextCaption}" Margin="0,0,0,3"/>
+                    <TextBox Style="{StaticResource InputTextBox}" Margin="0,0,0,6" Text="{Binding WallTypeNamePattern, UpdateSourceTrigger=LostFocus}" ToolTip="{Binding PatternHelp}"/>
+                    <TextBlock Text="New column type name" Style="{StaticResource TextCaption}" Margin="0,0,0,3"/>
+                    <TextBox Style="{StaticResource InputTextBox}" Margin="0,0,0,6" Text="{Binding ColumnTypeNamePattern, UpdateSourceTrigger=LostFocus}" ToolTip="{Binding PatternHelp}"/>
+                    <TextBlock Text="New wall structural usage" Style="{StaticResource TextCaption}" Margin="0,0,0,3"/>
+                    <ComboBox Style="{StaticResource InputComboBox}" Margin="0,0,0,8"
+                              ItemsSource="{Binding WallUsageOptions}" SelectedIndex="{Binding WallUsageIndex}"/>
+                    <TextBlock Text="Walls become columns up to (× thickness)" Style="{StaticResource TextCaption}" Margin="0,0,0,3"/>
+                    <TextBox Style="{StaticResource InputTextBox}" Margin="0,0,0,6" Text="{Binding MaxWallLengthRatio, UpdateSourceTrigger=LostFocus}"
+                             ToolTip="A straight wall qualifies when its length is at most this many times its thickness. Default 4."/>
+                    <TextBlock Text="Columns become walls from ratio (optional)" Style="{StaticResource TextCaption}" Margin="0,0,0,3"/>
+                    <TextBox Style="{StaticResource InputTextBox}" Margin="0,0,0,6" Text="{Binding MinColumnRatio, UpdateSourceTrigger=LostFocus}"
+                             ToolTip="Leave empty to convert every ticked column. With 4, only columns whose long side is at least 4 × the short side."/>
+                    <CheckBox Style="{StaticResource InputCheckBox}" Margin="0,4" Content="Create missing types" IsChecked="{Binding CreateMissingTypes}"
+                              ToolTip="Make a wall or column type of the right size from the name pattern when none exists"/>
+                    <CheckBox Style="{StaticResource InputCheckBox}" Margin="0,4" Content="Same material only" IsChecked="{Binding MatchMaterial}"
+                              ToolTip="Reuse an existing type only when its structural material matches the source's"/>
+                    <CheckBox Style="{StaticResource InputCheckBox}" Margin="0,4" Content="Back up the model first" IsChecked="{Binding BackupBeforeRun}"
+                              ToolTip="Copy the model file into an 'AnonGee backups' folder next to it before anything changes"/>
+                    <CheckBox Style="{StaticResource InputCheckBox}" Margin="0,4" Content="Select new elements after" IsChecked="{Binding SelectResultsAfterRun}"/>
+                </StackPanel>
+            </ctl:ToolStep>
         </Grid>
     </ctl:ToolFrame>
 </win:ToolWindow>
