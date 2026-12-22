@@ -12,7 +12,7 @@ public sealed class SettingsViewModel : ObservableObject
         _appearance = appearance ?? throw new ArgumentNullException(nameof(appearance));
 
     /// <inheritdoc cref="AppearanceService.Theme"/>
-    public ThemeMode Theme
+    public AppearanceMode Theme
     {
         get => _appearance.Theme;
         set => SetProperty(_appearance.Theme, value, _appearance, static (service, theme) => service.Theme = theme);

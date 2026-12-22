@@ -14,7 +14,7 @@ public sealed class AppearanceService
 
     private readonly ISettingsStore _store;
     private bool _hostIsDark;
-    private ThemeMode _theme;
+    private AppearanceMode _theme;
 
     /// <summary>Reads the saved setting and applies it.</summary>
     public AppearanceService(ISettingsStore store)
@@ -25,7 +25,7 @@ public sealed class AppearanceService
     }
 
     /// <summary>The user's choice. Setting it saves it and recolours open windows.</summary>
-    public ThemeMode Theme
+    public AppearanceMode Theme
     {
         get => _theme;
         set
@@ -52,8 +52,8 @@ public sealed class AppearanceService
 
     private void Apply() => AnonGeeTheme.Variant = _theme switch
     {
-        ThemeMode.Light => ThemeVariant.Light,
-        ThemeMode.Dark => ThemeVariant.Dark,
+        AppearanceMode.Light => ThemeVariant.Light,
+        AppearanceMode.Dark => ThemeVariant.Dark,
         _ => _hostIsDark ? ThemeVariant.Dark : ThemeVariant.Light,
     };
 }

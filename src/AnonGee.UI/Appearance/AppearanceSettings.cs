@@ -3,8 +3,8 @@ using System.Text.Json.Serialization;
 namespace AnonGee.UI.Appearance;
 
 /// <summary>The user's choice of light or dark.</summary>
-[JsonConverter(typeof(JsonStringEnumConverter<ThemeMode>))]
-public enum ThemeMode
+[JsonConverter(typeof(JsonStringEnumConverter<AppearanceMode>))]
+public enum AppearanceMode
 {
     /// <summary>The same as Revit's own UI theme. The default.</summary>
     FollowRevit,
@@ -20,5 +20,5 @@ public enum ThemeMode
 public sealed class AppearanceSettings
 {
     /// <summary>Light, dark, or the same as Revit.</summary>
-    public ThemeMode Theme { get; set; }
+    public AppearanceMode Theme { get; set; }
 }

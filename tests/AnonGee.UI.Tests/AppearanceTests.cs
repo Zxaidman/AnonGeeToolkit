@@ -23,11 +23,11 @@ public class AppearanceTests
     }
 
     [Theory]
-    [InlineData(ThemeMode.FollowRevit, false, ThemeVariant.Light)]
-    [InlineData(ThemeMode.FollowRevit, true, ThemeVariant.Dark)]
-    [InlineData(ThemeMode.Light, true, ThemeVariant.Light)]
-    [InlineData(ThemeMode.Dark, false, ThemeVariant.Dark)]
-    public void The_setting_and_revit_decide_the_palette(ThemeMode mode, bool revitIsDark, ThemeVariant expected) => Sta.Run(() =>
+    [InlineData(AppearanceMode.FollowRevit, false, ThemeVariant.Light)]
+    [InlineData(AppearanceMode.FollowRevit, true, ThemeVariant.Dark)]
+    [InlineData(AppearanceMode.Light, true, ThemeVariant.Light)]
+    [InlineData(AppearanceMode.Dark, false, ThemeVariant.Dark)]
+    public void The_setting_and_revit_decide_the_palette(AppearanceMode mode, bool revitIsDark, ThemeVariant expected) => Sta.Run(() =>
     {
         _ = new AppearanceService(new MemoryStore()) { HostIsDark = revitIsDark, Theme = mode };
         Assert.Equal(expected, AnonGeeTheme.Variant);
@@ -37,8 +37,8 @@ public class AppearanceTests
     public void The_choice_is_remembered() => Sta.Run(() =>
     {
         var store = new MemoryStore();
-        _ = new AppearanceService(store) { Theme = ThemeMode.Dark };
-        Assert.Equal(ThemeMode.Dark, new AppearanceService(store).Theme);
+        _ = new AppearanceService(store) { Theme = AppearanceMode.Dark };
+        Assert.Equal(AppearanceMode.Dark, new AppearanceService(store).Theme);
     });
 
     [Fact]
@@ -98,7 +98,7 @@ public class AppearanceTests
         Offscreen.Show(new SettingsWindow(viewModel), inspect: window =>
         {
             Snapshots.Save((FrameworkElement)window.Content, "_Settings.Light", 2);
-            viewModel.Theme = ThemeMode.Dark;
+            viewModel.Theme = AppearanceMode.Dark;
             window.UpdateLayout();
             Snapshots.Save((FrameworkElement)window.Content, "_Settings.Dark", 2);
         });
