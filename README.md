@@ -32,6 +32,7 @@ Everyday modelling and clean-up work.
 | **Round Element Dist** | Check element distances against one correct datum element or point and round them to a design value. Reports every deviation first; you approve each fix before anything moves. Skips pinned, grouped and linked elements. |
 | **Draw Floor** | Click inside a closed region formed by structural framing and columns in a plan view; a structural floor or foundation slab is created with its boundary on the **inner faces** of those elements. Pick a type, click regions, repeat. |
 | **Convert Slab** | Convert Structural Floor ⇄ Structural Foundation (slab). Works on a pre-selection or lets you pick in plan, 3D, section or elevation, and shows a pre-flight list of every element with its resolved target type before committing. |
+| **Convert Column** (Labs) | Convert Structural Column ⇄ Structural Wall (shear walls), both ways, keeping place, size, rotation, levels and data. Types matched or made from a name pattern. Backup copy, one Undo, old → new report. Model groups: skip, or a guided mode that builds over the first group and opens an isolated red/green 3D view with the Edit Group steps. |
 
 **Bulk Tool** — model-wide clean-up
 

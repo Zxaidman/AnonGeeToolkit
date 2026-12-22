@@ -21,6 +21,39 @@ Some of its tools carry their own version and changelog:
 
 ---
 
+## Unreleased — C# add-in 3.3.0
+
+### Added (minor): Convert Column (Labs)
+- **Structural Column ⇄ Structural Wall, both ways**, for shear walls modelled as columns
+  (or the other way round) when a client standard checks the category. Revit cannot change
+  an element's category, so each element is rebuilt in the other category at the same
+  place, size, rotation, base/top levels and offsets, and the original is deleted (keeping
+  both gives the identical-instance warning and a double count).
+- **What is kept:** instance parameters with the same name, mark, comments, workset, phase;
+  the old element's UniqueId goes into a text parameter ("AnonGee Source" by default) so
+  schedules and IFC can be traced. Joins are restored with the same cut order. The new
+  element gets a new IFC GUID.
+- **Types:** matched by size (and material if ticked) or created from a name pattern,
+  `SW {t}` for walls and `C {b}x{h}` for columns (`{material}` and `{source}` also work).
+- **Skipped and reported, never half done:** non-rectangular or sloped columns, walls that
+  are not straight, have openings, or are longer than 4× their thickness (setting), elements
+  with hosted rebar, tags or dimensions (deleting the original would delete them), assembly,
+  copy/monitor and design-option members.
+- **Model groups**: pick *Skip groups* (default) or *Groups: guided*. Guided works on the
+  first group only: it builds the new elements on top of the old ones without ungrouping,
+  opens an isolated 3D view (old = red see-through, new = green), and lists the Edit Group
+  steps (delete old, add new). *Check groups* tells you what is left and offers to delete
+  the view when done. Revit's API has no Edit Group mode, so that part stays by hand.
+- **Safety:** a backup copy of the saved model goes to an "AnonGee backups" folder next to
+  it before anything changes (not for cloud models); the whole run is one Undo; the report
+  maps every old element to its new one.
+- Not run in Revit yet: see the PR for the test list.
+
+### Changed (patch): Convert Slab shares the swap code
+- Parameter copy, join read/restore and dependent checks moved to
+  `Features.Structural/Shared/Swap` so Convert Slab and Convert Column use one copy. No
+  behaviour change.
+
 ## Unreleased — C# add-in 3.2.0
 
 ### Changed (minor): every tool shows where to start

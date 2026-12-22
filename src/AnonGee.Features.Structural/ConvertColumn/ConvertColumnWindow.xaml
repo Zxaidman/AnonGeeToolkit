@@ -1,0 +1,103 @@
+<win:ToolWindow Kind="Studio" x:Class="AnonGee.Features.Structural.ConvertColumn.ConvertColumnWindow"
+                xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                xmlns:local="clr-namespace:AnonGee.Features.Structural.ConvertColumn"
+                xmlns:win="clr-namespace:AnonGee.UI.Windows;assembly=AnonGee.UI"
+                xmlns:ctl="clr-namespace:AnonGee.UI.Controls;assembly=AnonGee.UI"
+                mc:Ignorable="d"
+                d:DataContext="{d:DesignInstance Type=local:ConvertColumnViewModel}"
+                Title="{Binding Title}">
+    <ctl:ToolFrame Header="{Binding Title}"
+                   Status="{Binding Status}" IsBusy="{Binding IsBusy}">
+        <ctl:ToolFrame.Footer>
+            <StackPanel Orientation="Horizontal">
+                <Button Content="Close" Style="{StaticResource ButtonGhost}" MinWidth="80" Click="OnCloseClick" IsCancel="True"/>
+                <Button Content="Report only" Style="{StaticResource ButtonSecondary}" MinWidth="120" Margin="8,0,0,0"
+                        Command="{Binding ReportOnlyCommand}" ToolTip="List what would happen to each ticked element; the model is not changed"/>
+                <Button Content="Convert" Style="{StaticResource ButtonPrimary}" MinWidth="120" Margin="8,0,0,0"
+                        Command="{Binding ConvertCommand}" ToolTip="Convert every ticked element (one Ctrl+Z undoes the whole run)"/>
+            </StackPanel>
+        </ctl:ToolFrame.Footer>
+        <!-- 1 Pick columns and walls, 2 Options, 3 Finish group swaps (guided mode). Convert is the last step. -->
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="3*" MinWidth="300"/>
+                <ColumnDefinition Width="16"/>
+                <ColumnDefinition Width="2*" MinWidth="260"/>
+            </Grid.ColumnDefinitions>
+
+            <ctl:ToolStep Number="1" Header="Pick columns and walls" IsDone="{Binding Elements.HasChecked}">
+                <DockPanel>
+                    <Grid DockPanel.Dock="Top" Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Button Content="Select elements" Style="{StaticResource ButtonSecondary}" MinWidth="120"
+                                Command="{Binding SelectCommand}"
+                                ToolTip="Use the current selection, or pick structural columns, walls or a group. Columns become walls, walls become columns."/>
+                        <TextBlock Grid.Column="1" Text="{Binding SelectionText}" Style="{StaticResource TextCaption}" Margin="10,0,0,0"
+                                   VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                    </Grid>
+                    <ctl:CheckListBox DataContext="{Binding Elements}" SearchHint="Search ids, types or reasons..."
+                                      ToolTip="[ok] converts cleanly · [!] converts, with points to check afterwards · [BLOCKED] skipped, reason on the right"/>
+                </DockPanel>
+            </ctl:ToolStep>
+
+            <Grid Grid.Column="2">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <ctl:ToolStep Number="2" Header="Options">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel>
+                            <TextBlock Text="Groups" Style="{StaticResource TextCaption}" Margin="0,0,0,3"/>
+                            <ComboBox Style="{StaticResource InputComboBox}" Margin="0,0,0,8"
+                                      ItemsSource="{Binding GroupModeOptions}" SelectedIndex="{Binding GroupModeIndex}"
+                                      ToolTip="Normal skips anything inside a model group. Grouped elements only works on ONE group instance (the first selected): it builds the new elements over the old members, deletes nothing, and opens a 3D view for you to finish in Edit Group."/>
+                            <TextBlock Text="New wall type name" Style="{StaticResource TextCaption}" Margin="0,0,0,3"/>
+                            <TextBox Style="{StaticResource InputTextBox}" Margin="0,0,0,8" Text="{Binding WallTypeNamePattern, UpdateSourceTrigger=LostFocus}" ToolTip="{Binding PatternHelp}"/>
+                            <TextBlock Text="New column type name" Style="{StaticResource TextCaption}" Margin="0,0,0,3"/>
+                            <TextBox Style="{StaticResource InputTextBox}" Margin="0,0,0,8" Text="{Binding ColumnTypeNamePattern, UpdateSourceTrigger=LostFocus}" ToolTip="{Binding PatternHelp}"/>
+                            <TextBlock Text="New wall structural usage" Style="{StaticResource TextCaption}" Margin="0,0,0,3"/>
+                            <ComboBox Style="{StaticResource InputComboBox}" Margin="0,0,0,8"
+                                      ItemsSource="{Binding WallUsageOptions}" SelectedIndex="{Binding WallUsageIndex}"/>
+                            <TextBlock Text="Walls become columns up to (× thickness)" Style="{StaticResource TextCaption}" Margin="0,0,0,3"/>
+                            <TextBox Style="{StaticResource InputTextBox}" Margin="0,0,0,8" Text="{Binding MaxWallLengthRatio, UpdateSourceTrigger=LostFocus}"
+                                     ToolTip="A straight wall qualifies when its length is at most this many times its thickness. Default 4."/>
+                            <TextBlock Text="Columns become walls from ratio (optional)" Style="{StaticResource TextCaption}" Margin="0,0,0,3"/>
+                            <TextBox Style="{StaticResource InputTextBox}" Margin="0,0,0,8" Text="{Binding MinColumnRatio, UpdateSourceTrigger=LostFocus}"
+                                     ToolTip="Leave empty to convert every ticked column. With 4, only columns whose long side is at least 4 × the short side."/>
+                            <CheckBox Style="{StaticResource InputCheckBox}" Margin="0,4" Content="Create missing types" IsChecked="{Binding CreateMissingTypes}"
+                                      ToolTip="Make a wall or column type of the right size from the name pattern when none exists"/>
+                            <CheckBox Style="{StaticResource InputCheckBox}" Margin="0,4" Content="Same material only" IsChecked="{Binding MatchMaterial}"
+                                      ToolTip="Reuse an existing type only when its structural material matches the source's"/>
+                            <CheckBox Style="{StaticResource InputCheckBox}" Margin="0,4" Content="Back up the model first" IsChecked="{Binding BackupBeforeRun}"
+                                      ToolTip="Copy the model file into an 'AnonGee backups' folder next to it before anything changes"/>
+                            <CheckBox Style="{StaticResource InputCheckBox}" Margin="0,4" Content="Select new elements after" IsChecked="{Binding SelectResultsAfterRun}"/>
+                        </StackPanel>
+                    </ScrollViewer>
+                </ctl:ToolStep>
+
+                <ctl:ToolStep Grid.Row="1" Number="3" Header="Finish group swaps" Margin="0,12,0,0" IsEnabled="{Binding HasGuide}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,0,0,6"
+                                   Text="In Edit Group: DELETE the old members (not Remove), then Add the new ones. The 3D view shows old in red, new in green."/>
+                        <ListBox Style="{StaticResource InputListBox}" ItemsSource="{Binding GuideRows}" MaxHeight="110" Margin="0,0,0,8"/>
+                        <WrapPanel>
+                            <Button Content="Select old" Style="{StaticResource ButtonSecondary}" MinWidth="90" Margin="0,0,8,4" Command="{Binding SelectOldCommand}"
+                                    ToolTip="Select the old members in Revit (to delete in Edit Group)"/>
+                            <Button Content="Select new" Style="{StaticResource ButtonSecondary}" MinWidth="90" Margin="0,0,8,4" Command="{Binding SelectNewCommand}"
+                                    ToolTip="Select the new elements in Revit (to Add in Edit Group)"/>
+                            <Button Content="Check groups" Style="{StaticResource ButtonSecondary}" MinWidth="100" Margin="0,0,0,4" Command="{Binding CheckGroupsCommand}"
+                                    ToolTip="Check the active model: old members gone, new elements in the group. Offers to delete the 3D view when done."/>
+                        </WrapPanel>
+                    </StackPanel>
+                </ctl:ToolStep>
+            </Grid>
+        </Grid>
+    </ctl:ToolFrame>
+</win:ToolWindow>

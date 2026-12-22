@@ -55,6 +55,7 @@ internal static class RibbonLayout
             DataRibbon.ParameterSync,
             ViewsRibbon.SectionBox,
             ModelHealthRibbon.ModelHealth,
+            StructuralRibbon.ConvertColumn,
         ]),
     ];
 }

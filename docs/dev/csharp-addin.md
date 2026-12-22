@@ -25,7 +25,8 @@ src/
   AnonGee.UI/                theme, ToolWindow + ToolFrame, dialogs, progress, check lists, icons
   AnonGee.Features.Essentials/   Essential panel: bulk tools, links, joins, columns, dims, schedules
   AnonGee.Features.Rebar/        Copy Rebar Visibility, Obscured Rebar, BBS Generator
-  AnonGee.Features.Structural/   Round Element Distance, Draw Floor, Convert Floor, AutoLevel
+  AnonGee.Features.Structural/   Round Element Distance, Draw Floor, Convert Floor,
+                                 Convert Column (Shared/Swap is their common swap code), AutoLevel
   AnonGee.Features.Filters/      Filter View Manager
   AnonGee.Features.Modeling/     BIM Generation, FramewinToBIM, RC Automation, Excel bridge,
                                  Extract Template (one project: they share element builders)
@@ -250,3 +251,4 @@ statically on any OS; `tests/AnonGee.UI.Tests` loads every style and window on W
 | Core › BIM Generation, FramewinToBIM (one shared INP parser and builder) | `BimGenerationCommand`, `FramewinToBimCommand` | 3.0.0-alpha.2 |
 | Dev › Bridge Check, Bridge Listener (add-in serves the same /anongee routes) | `BridgeCheckCommand`, `BridgeListenerCommand` | 3.0.0-alpha.2 |
 | New › Labs › Section and Callout Box (no pyRevit predecessor) | `SectionBoxCommand` | unreleased |
+| New › Labs › Convert Column (no pyRevit predecessor) | `ConvertColumnCommand` | 3.3.0 (unreleased) |

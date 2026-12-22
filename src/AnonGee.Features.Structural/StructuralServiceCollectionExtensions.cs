@@ -1,3 +1,4 @@
+using AnonGee.Features.Structural.ConvertColumn;
 using AnonGee.Features.Structural.ConvertFloor;
 using AnonGee.Features.Structural.DrawFloor;
 using AnonGee.Features.Structural.RoundElementDist;
@@ -17,6 +18,9 @@ public static class StructuralServiceCollectionExtensions
         services.AddSingleton<IElementDistanceService, RevitElementDistanceService>();
         services.AddSingleton<RegionScanner>(); // Holds Draw Floor's scan cache for the session.
         services.AddSingleton<ISlabConversionService, RevitSlabConversionService>();
+
+        // Labs: Convert Column (Structural Column <-> Structural Wall).
+        services.AddSingleton<IColumnWallConversionService, RevitColumnWallConversionService>();
 
         // ── Auto Level Manager (AutoLevel/) ──
         // The model behind the level window, and the DXF/DWG text reader (ACadSharp).
