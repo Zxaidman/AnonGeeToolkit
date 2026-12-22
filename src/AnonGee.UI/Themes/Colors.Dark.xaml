@@ -42,6 +42,8 @@
     <Color x:Key="AG.Color.Status.Warning.Subtle">#FF55585B</Color>
     <Color x:Key="AG.Color.Status.Danger.Subtle">#FF565662</Color>
     <Color x:Key="AG.Color.Status.Info.Subtle">#FF4C576A</Color>
+    <Color x:Key="AG.Color.Status.Danger.Hover">#FF5E5B66</Color>
+    <Color x:Key="AG.Color.Status.Danger.Pressed">#FF6A626C</Color>
 
     <!-- Brushes. Frozen by the XAML loader, so they are safe across threads. -->
     <SolidColorBrush x:Key="AG.Brush.Bg.Canvas"              Color="{StaticResource AG.Color.Bg.Canvas}"/>
@@ -74,5 +76,7 @@
     <SolidColorBrush x:Key="AG.Brush.Status.Warning.Subtle"  Color="{StaticResource AG.Color.Status.Warning.Subtle}"/>
     <SolidColorBrush x:Key="AG.Brush.Status.Danger.Subtle"   Color="{StaticResource AG.Color.Status.Danger.Subtle}"/>
     <SolidColorBrush x:Key="AG.Brush.Status.Info.Subtle"     Color="{StaticResource AG.Color.Status.Info.Subtle}"/>
+    <SolidColorBrush x:Key="AG.Brush.Status.Danger.Hover"    Color="{StaticResource AG.Color.Status.Danger.Hover}"/>
+    <SolidColorBrush x:Key="AG.Brush.Status.Danger.Pressed"  Color="{StaticResource AG.Color.Status.Danger.Pressed}"/>
 
 </ResourceDictionary>

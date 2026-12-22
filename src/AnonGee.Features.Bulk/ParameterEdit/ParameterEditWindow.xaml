@@ -2,7 +2,7 @@
   Bulk Parameter Edit (Workspace): elements on the left; Parameter, Where and Operation cards in
   the middle; live preview on the right. Each operation shows only the inputs it uses.
 -->
-<win:ToolWindow Kind="Workspace" x:Class="AnonGee.Features.Bulk.ParameterEdit.ParameterEditWindow"
+<win:ToolWindow Kind="Studio" x:Class="AnonGee.Features.Bulk.ParameterEdit.ParameterEditWindow"
                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                 xmlns:d="http://schemas.microsoft.com/expression/blend/2008"

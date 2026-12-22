@@ -223,6 +223,8 @@ class ContrastTests(unittest.TestCase):
     def test_button_and_chip_labels(self):
         for bg in ("AG.Color.Control.Bg", "AG.Color.Control.Hover", "AG.Color.Control.Pressed"):
             self._check("AG.Color.Text.Primary", bg, self.TEXT)
+        for bg in ("AG.Color.Status.Danger.Hover", "AG.Color.Status.Danger.Pressed"):
+            self._check("AG.Color.Status.Danger", bg, self.NON_TEXT)  # transient, under the pointer
         self._check("AG.Color.Select.On", "AG.Color.Select.Mark", self.TEXT)
 
     def test_status_text_on_surface_and_badges(self):

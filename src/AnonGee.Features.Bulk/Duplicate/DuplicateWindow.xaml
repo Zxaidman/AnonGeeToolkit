@@ -49,16 +49,14 @@
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="Auto"/>
                             </Grid.RowDefinitions>
                             <TextBlock Text="Copies each" Style="{StaticResource TextCaption}" Margin="0,0,0,3"/>
                             <TextBlock Grid.Column="2" Text="Name pattern" Style="{StaticResource TextCaption}" Margin="0,0,0,3"/>
                             <TextBox Grid.Row="1" Style="{StaticResource InputTextBox}" AutomationProperties.Name="Copies each"
                                      Text="{Binding Copies, UpdateSourceTrigger=PropertyChanged}"/>
                             <TextBox Grid.Row="1" Grid.Column="2" Style="{StaticResource InputTextBox}" AutomationProperties.Name="Name pattern"
-                                     Text="{Binding Pattern, UpdateSourceTrigger=PropertyChanged}"/>
-                            <TextBlock Grid.Row="2" Grid.ColumnSpan="3" Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,8,0,0"
-                                       Text="{}{name} is the source name, {n} the copy number. A name already in the model moves on to the next number."/>
+                                     Text="{Binding Pattern, UpdateSourceTrigger=PropertyChanged}"
+                                     ToolTip="{}{name} is the source name, {n} the copy number. A name already in the model moves on to the next number."/>
                         </Grid>
                     </Expander>
                 </StackPanel>

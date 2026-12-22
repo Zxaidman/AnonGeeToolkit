@@ -90,6 +90,21 @@ public class AppearanceTests
         { ThemeVariant.Light, 1.0 }, { ThemeVariant.Light, 2.0 }, { ThemeVariant.Dark, 1.0 }, { ThemeVariant.Dark, 2.0 },
     };
 
+    /// <summary>The Settings window with a choice made, as the user sees it.</summary>
+    [Fact]
+    public void Settings_window_shows_the_choice() => Sta.Run(() =>
+    {
+        var viewModel = new SettingsViewModel(new AppearanceService(new MemoryStore()));
+        Offscreen.Show(new SettingsWindow(viewModel), inspect: window =>
+        {
+            Snapshots.Save((FrameworkElement)window.Content, "_Settings.Light", 2);
+            viewModel.Theme = ThemeMode.Dark;
+            window.UpdateLayout();
+            Snapshots.Save((FrameworkElement)window.Content, "_Settings.Dark", 2);
+        });
+        Assert.Equal(ThemeVariant.Dark, AnonGeeTheme.Variant);
+    });
+
     /// <summary>Draws every shared control in every state; the pictures are for people to check.</summary>
     [Theory]
     [MemberData(nameof(Sheets))]
@@ -97,7 +112,7 @@ public class AppearanceTests
     {
         AnonGeeTheme.Variant = variant;
         var gallery = ControlGallery.Build(ToolWindow.Theme);
-        var host = new Window { Content = new ScrollViewer { Content = gallery } };
+        var host = new Window { Content = new ScrollViewer { Content = gallery, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto } };
         Offscreen.Show(host, inspect: _ =>
         {
             Assert.True(gallery.ActualHeight > 400);

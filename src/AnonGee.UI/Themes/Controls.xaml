@@ -143,10 +143,10 @@
         <Setter Property="BorderBrush" Value="Transparent"/>
         <Style.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
-                <Setter Property="BorderBrush" Value="{DynamicResource AG.Brush.Status.Danger}"/>
+                <Setter Property="Background" Value="{DynamicResource AG.Brush.Status.Danger.Hover}"/>
             </Trigger>
             <Trigger Property="IsPressed" Value="True">
-                <Setter Property="Background" Value="{DynamicResource AG.Brush.Bg.Sunken}"/>
+                <Setter Property="Background" Value="{DynamicResource AG.Brush.Status.Danger.Pressed}"/>
             </Trigger>
             <Trigger Property="IsEnabled" Value="False">
                 <Setter Property="Background" Value="{DynamicResource AG.Brush.Bg.Sunken}"/>
@@ -243,8 +243,8 @@
                 <ControlTemplate TargetType="TextBox">
                     <Grid>
                         <Border x:Name="Bg" CornerRadius="{StaticResource AG.Radius.Sm}" Background="{TemplateBinding Background}"/>
+                        <!-- WPF gives the content host the text box's own Padding. -->
                         <ScrollViewer x:Name="PART_ContentHost" Focusable="False"
-                                      Margin="{TemplateBinding Padding}"
                                       VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
                         <Border x:Name="Stroke" CornerRadius="{StaticResource AG.Radius.Sm}" IsHitTestVisible="False"
                                 BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"/>

@@ -3,7 +3,6 @@ using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
 using AnonGee.Core.Levels;
-using AnonGee.UI.Themes;
 
 namespace AnonGee.Features.Structural.AutoLevel;
 
@@ -33,6 +32,12 @@ public sealed class LevelStackView : FrameworkElement
     public static readonly DependencyProperty SnapMmProperty = DependencyProperty.Register(
         nameof(SnapMm), typeof(double), typeof(LevelStackView), new PropertyMetadata(10.0));
 
+    // The drawing looks its brushes up itself, so WPF does not know that it depends on them.
+    // This one follows the theme and redraws the view when light and dark are switched.
+    private static readonly DependencyProperty InkProperty = DependencyProperty.Register(
+        "Ink", typeof(Brush), typeof(LevelStackView),
+        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+
     private static readonly DependencyPropertyKey HintTextKey = DependencyProperty.RegisterReadOnly(
         nameof(HintText), typeof(string), typeof(LevelStackView), new PropertyMetadata(string.Empty));
 
@@ -61,12 +66,8 @@ public sealed class LevelStackView : FrameworkElement
         ClipToBounds = true;
         Focusable = false;
 
-        // The drawing holds brushes itself, so it must redraw when the palette changes.
-        Loaded += (_, _) => AnonGeeTheme.VariantChanged += OnVariantChanged;
-        Unloaded += (_, _) => AnonGeeTheme.VariantChanged -= OnVariantChanged;
+        SetResourceReference(InkProperty, "AG.Brush.Text.Primary");
     }
-
-    private void OnVariantChanged(object? sender, EventArgs e) => InvalidateVisual();
 
     /// <summary>Raised on a double-click on a level: the window edits its name in the table.</summary>
     public event EventHandler<LevelRowItem>? LevelDoubleClicked;
@@ -146,7 +147,7 @@ public sealed class LevelStackView : FrameworkElement
             return;
         }
 
-        var text = Brush("AG.Brush.Text.Primary");
+        var text = GetValue(InkProperty) as Brush ?? SystemColors.ControlTextBrush;
         var muted = Brush("AG.Brush.Text.Secondary");
         var newBrush = Brush("AG.Brush.Status.Success");
         var edit = Brush("AG.Brush.Status.Info");

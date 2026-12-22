@@ -31,7 +31,10 @@ internal static class ControlGallery
     /// <summary>Two columns: controls by state on the left, containers and data on the right.</summary>
     public static FrameworkElement Build(ResourceDictionary theme)
     {
-        var root = new Grid { Resources = theme, Width = 1240 };
+        var root = new Grid
+        {
+            Resources = theme, Width = 1240, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top,
+        };
         root.SetResourceReference(Panel.BackgroundProperty, "AG.Brush.Bg.Surface");
         root.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(660) });
         root.ColumnDefinitions.Add(new ColumnDefinition());

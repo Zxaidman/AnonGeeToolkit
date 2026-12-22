@@ -21,9 +21,6 @@ public static class AnonGeeTheme
 
     private static ThemeVariant _variant = ThemeVariant.Light;
 
-    /// <summary>Raised after <see cref="Variant"/> changed. Only for code that draws with brushes itself.</summary>
-    public static event EventHandler? VariantChanged;
-
     /// <summary>The palette every AnonGee window shows. Setting it recolours open windows at once. UI thread only.</summary>
     public static ThemeVariant Variant
     {
@@ -34,7 +31,6 @@ public static class AnonGeeTheme
             {
                 _variant = value;
                 ThemePart.ApplyVariant();
-                VariantChanged?.Invoke(null, EventArgs.Empty);
             }
         }
     }

@@ -140,6 +140,6 @@ The user chooses Follow Revit, Light or Dark in **AnonGee Settings** on the ribb
 combines it with Revit's own theme, and is the only code that sets `AnonGeeTheme.Variant`.
 
 Changing the variant swaps the one shared palette dictionary, so every open window and the
-Filter Views pane recolour at once. Code that draws with brushes itself (`LevelStackView`)
-redraws on `AnonGeeTheme.VariantChanged`. Ribbon icons always follow Revit, because they sit
+Filter Views pane recolour at once. Code that draws with brushes itself
+holds one as a dependency property with `AffectsRender` (see `LevelStackView`). Ribbon icons always follow Revit, because they sit
 on Revit's ribbon.

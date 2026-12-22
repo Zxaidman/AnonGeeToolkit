@@ -133,6 +133,8 @@ DERIVED: Dict[str, Value] = {
     "status.warning.subtle": _subtle("status.warning"),
     "status.danger.subtle":  _subtle("status.danger"),
     "status.info.subtle":    _subtle("status.info"),
+    "status.danger.hover":   lambda t: mix(t["status.danger"], t["bg.surface"], 0.18),   # Danger button
+    "status.danger.pressed": lambda t: mix(t["status.danger"], t["bg.surface"], 0.24),
 }
 
 
