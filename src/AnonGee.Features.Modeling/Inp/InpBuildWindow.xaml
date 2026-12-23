@@ -54,9 +54,8 @@
                     <ctl:ToolStep Number="2" Header="Name levels and pick types">
                     <StackPanel>
 
-                    <Border Style="{StaticResource CardBorder}" Margin="0,0,0,8">
+                    <GroupBox Style="{StaticResource SectionGroup}" Header="Level naming">
                         <StackPanel>
-                            <TextBlock Text="Level naming" Style="{StaticResource TextH3}" Margin="0,0,0,6"/>
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
@@ -89,11 +88,10 @@
                             <TextBlock Text="{Binding Preview}" Style="{StaticResource TextCode}" Margin="0,8,0,0"
                                        ToolTip="The first three levels from the bottom, as they will be named."/>
                         </StackPanel>
-                    </Border>
+                    </GroupBox>
 
-                    <Border Style="{StaticResource CardBorder}" Margin="0,0,0,8">
+                    <GroupBox Style="{StaticResource SectionGroup}" Header="Types">
                         <StackPanel>
-                            <TextBlock Text="Types" Style="{StaticResource TextH3}" Margin="0,0,0,2"/>
                             <TextBlock Text="{Binding TypesHint}" Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,0,0,6"/>
                             <Grid>
                                 <Grid.ColumnDefinitions>
@@ -118,20 +116,17 @@
                             <CheckBox Content="Inset slabs to the beams around them" Style="{StaticResource InputCheckBox}" Margin="0,8,0,0" IsChecked="{Binding InsetSlabs}"
                                       ToolTip="Pull each slab edge in by half the width of the nearest parallel beam at that level, so the slab stops at the beam face instead of overlapping it. Off: the slab follows the file's outline exactly."/>
                         </StackPanel>
-                    </Border>
+                    </GroupBox>
 
                     </StackPanel>
                     </ctl:ToolStep>
                 </StackPanel>
             </ScrollViewer>
-            <Border Grid.Column="1" Style="{StaticResource CardBorder}" Margin="8,0,0,0">
-                <DockPanel>
-                    <TextBlock DockPanel.Dock="Top" Text="What will be built" Style="{StaticResource TextH3}" Margin="0,0,0,6"/>
-                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
-                        <TextBlock Text="{Binding Report}" Style="{StaticResource TextCode}"/>
-                    </ScrollViewer>
-                </DockPanel>
-            </Border>
+            <GroupBox Grid.Column="1" Style="{StaticResource SectionGroup}" Header="What will be built" Margin="8,0,0,0">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
+                    <TextBlock Text="{Binding Report}" Style="{StaticResource TextCode}"/>
+                </ScrollViewer>
+            </GroupBox>
         </Grid>
     </ctl:ToolFrame>
 </win:ToolWindow>

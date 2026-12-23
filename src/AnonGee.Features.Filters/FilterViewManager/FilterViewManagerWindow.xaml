@@ -26,7 +26,7 @@
                             ToolTip="Read the categories, families, types and parameters again. Press it after changing the model, or after saving a model that had never been saved."/>
                     <Button Content="Panel" Style="{StaticResource ButtonGhost}" Margin="6,0,0,0" Command="{Binding PanelCommand}"
                             ToolTip="Show the dockable panel that holds these rules as buttons. It docks under the ribbon and can be dragged to either edge, like Properties."/>
-                    <TextBlock Text="{Binding LiveCount}" Style="{StaticResource TextSmall}" VerticalAlignment="Center" Margin="16,0,0,0"/>
+                    <TextBlock Text="{Binding LiveCount}" Style="{StaticResource TextSmall}" VerticalAlignment="Center" Margin="16,0,12,0"/>
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                     <Button Content="Save rule" Style="{StaticResource ButtonSecondary}" Command="{Binding SaveRuleCommand}"
@@ -96,7 +96,7 @@
                 <GroupBox Grid.Column="0" Style="{StaticResource SectionGroup}">
                     <GroupBox.Header>
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="Saved rules"/>
+                            <TextBlock Text="Saved rules" Style="{StaticResource TextH3}"/>
                             <TextBlock Text="{Binding RuleCount}" Style="{StaticResource TextCaption}" Margin="8,0,0,0" VerticalAlignment="Center"/>
                         </StackPanel>
                     </GroupBox.Header>
@@ -121,10 +121,10 @@
                             <Button Content="Export" Style="{StaticResource ButtonGhost}" Padding="4" Command="{Binding ExportCommand}"
                                     ToolTip="Write rules to a file to send on: what is SELECTED, or all of them when nothing is."/>
                         </UniformGrid>
-                        <ListBox ItemsSource="{Binding Rules}" Style="{StaticResource InputListBox}" SelectionMode="Extended"
+                        <ListBox ItemsSource="{Binding Rules}" Style="{StaticResource InputListBox}" Padding="1" SelectionMode="Extended"
                                  ToolTip="Click a rule to load it. Ctrl+click adds to the selection, Shift+click takes a run.">
                             <ListBox.ItemContainerStyle>
-                                <Style TargetType="ListBoxItem" BasedOn="{StaticResource ListBoxItemBase}">
+                                <Style TargetType="ListBoxItem" BasedOn="{StaticResource ListBoxItemLined}">
                                     <Setter Property="IsSelected" Value="{Binding IsSelected, Mode=TwoWay}"/>
                                 </Style>
                             </ListBox.ItemContainerStyle>
@@ -133,9 +133,9 @@
                                     <StackPanel Margin="2" ToolTip="{Binding Summary}">
                                         <DockPanel>
                                             <TextBlock DockPanel.Dock="Right" Text="{Binding Badge}" Style="{StaticResource TextCaption}" Margin="8,0,0,0"/>
-                                            <TextBlock Text="{Binding Name}" Style="{StaticResource TextBody}" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Text="{Binding Name}" Style="{StaticResource TextBody}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
                                         </DockPanel>
-                                        <TextBlock Text="{Binding Summary}" Style="{StaticResource TextCaption}" TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Text="{Binding Summary}" Style="{StaticResource TextCaption}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
                                     </StackPanel>
                                 </DataTemplate>
                             </ListBox.ItemTemplate>
@@ -166,7 +166,7 @@
                                       IsEditable="True" IsTextSearchEnabled="True"
                                       ToolTip="Optional. Leave on (any type) to match every type in the chosen family."/>
                         </StackPanel>
-                        <ListBox ItemsSource="{Binding CategoryRows}" Style="{StaticResource InputListBox}"
+                        <ListBox ItemsSource="{Binding CategoryRows}" Style="{StaticResource InputListBox}" ItemContainerStyle="{StaticResource ListBoxItemLined}" Padding="1"
                                  VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling">
                             <ListBox.ItemTemplate>
                                 <DataTemplate DataType="{x:Type local:CategoryItem}">
@@ -190,63 +190,66 @@
                                              IsChecked="{Binding MatchAny}" ToolTip="An element only has to satisfy one of the rules below."/>
                             </StackPanel>
                         </DockPanel>
-                        <Grid DockPanel.Dock="Top" Margin="0,0,0,4">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="6"/>
-                                <ColumnDefinition Width="120"/>
-                                <ColumnDefinition Width="6"/>
-                                <ColumnDefinition Width="160"/>
-                                <ColumnDefinition Width="6"/>
-                                <ColumnDefinition Width="70"/>
-                                <ColumnDefinition Width="32"/>
-                            </Grid.ColumnDefinitions>
-                            <TextBlock Grid.Column="0" Text="Parameter" Style="{StaticResource TextLabel}"/>
-                            <TextBlock Grid.Column="2" Text="Compare" Style="{StaticResource TextLabel}"/>
-                            <TextBlock Grid.Column="4" Text="Value" Style="{StaticResource TextLabel}"/>
-                            <TextBlock Grid.Column="6" Text="Unit" Style="{StaticResource TextLabel}"/>
-                        </Grid>
                         <TextBlock DockPanel.Dock="Bottom" Text="{Binding ProblemText}" Style="{StaticResource TextSmall}" TextWrapping="Wrap" Margin="0,8,0,0"/>
                         <ScrollViewer VerticalScrollBarVisibility="Auto">
-                            <ItemsControl ItemsSource="{Binding Conditions}">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate DataType="{x:Type local:ConditionEditorRow}">
-                                        <Grid Margin="0,0,0,6">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*"/>
-                                                <ColumnDefinition Width="6"/>
-                                                <ColumnDefinition Width="120"/>
-                                                <ColumnDefinition Width="6"/>
-                                                <ColumnDefinition Width="160"/>
-                                                <ColumnDefinition Width="6"/>
-                                                <ColumnDefinition Width="70"/>
-                                                <ColumnDefinition Width="32"/>
-                                            </Grid.ColumnDefinitions>
-                                            <ComboBox Grid.Column="0" Style="{StaticResource InputComboBox}" IsEditable="True" IsTextSearchEnabled="True"
-                                                      ItemsSource="{Binding DataContext.ParameterChoices, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                                                      SelectedItem="{Binding Parameter}"/>
-                                            <ComboBox Grid.Column="2" Style="{StaticResource InputComboBox}" ItemsSource="{x:Static local:ConditionEditorRow.Operators}"
-                                                      SelectedItem="{Binding Operator}"/>
-                                            <Grid Grid.Column="4">
+                            <!-- The titles scroll with the rows, so they stay in line when a scroll bar shows. -->
+                            <StackPanel>
+                                <Grid Margin="0,0,0,4">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="6"/>
+                                        <ColumnDefinition Width="120"/>
+                                        <ColumnDefinition Width="6"/>
+                                        <ColumnDefinition Width="160"/>
+                                        <ColumnDefinition Width="6"/>
+                                        <ColumnDefinition Width="70"/>
+                                        <ColumnDefinition Width="32"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="Parameter" Style="{StaticResource TextLabel}"/>
+                                    <TextBlock Grid.Column="2" Text="Compare" Style="{StaticResource TextLabel}"/>
+                                    <TextBlock Grid.Column="4" Text="Value" Style="{StaticResource TextLabel}"/>
+                                    <TextBlock Grid.Column="6" Text="Unit" Style="{StaticResource TextLabel}"/>
+                                </Grid>
+                                <ItemsControl ItemsSource="{Binding Conditions}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="{x:Type local:ConditionEditorRow}">
+                                            <Grid Margin="0,0,0,6">
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="*"/>
-                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="6"/>
+                                                    <ColumnDefinition Width="120"/>
+                                                    <ColumnDefinition Width="6"/>
+                                                    <ColumnDefinition Width="160"/>
+                                                    <ColumnDefinition Width="6"/>
+                                                    <ColumnDefinition Width="70"/>
+                                                    <ColumnDefinition Width="32"/>
                                                 </Grid.ColumnDefinitions>
-                                                <TextBox Grid.Column="0" Style="{StaticResource InputTextBox}" IsEnabled="{Binding HasValue}"
-                                                         Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}"/>
-                                                <TextBox Grid.Column="1" Style="{StaticResource InputTextBox}" Width="90" Margin="6,0,0,0"
-                                                         Visibility="{Binding IsBetween, Converter={StaticResource BoolToVisibility}}"
-                                                         Text="{Binding Value2, UpdateSourceTrigger=PropertyChanged}" ToolTip="The upper end of the range"/>
+                                                <ComboBox Grid.Column="0" Style="{StaticResource InputComboBox}" IsEditable="True" IsTextSearchEnabled="True"
+                                                          ItemsSource="{Binding DataContext.ParameterChoices, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                          SelectedItem="{Binding Parameter}"/>
+                                                <ComboBox Grid.Column="2" Style="{StaticResource InputComboBox}" ItemsSource="{x:Static local:ConditionEditorRow.Operators}"
+                                                          SelectedItem="{Binding Operator}"/>
+                                                <Grid Grid.Column="4">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBox Grid.Column="0" Style="{StaticResource InputTextBox}" IsEnabled="{Binding HasValue}"
+                                                             Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}"/>
+                                                    <TextBox Grid.Column="1" Style="{StaticResource InputTextBox}" Width="90" Margin="6,0,0,0"
+                                                             Visibility="{Binding IsBetween, Converter={StaticResource BoolToVisibility}}"
+                                                             Text="{Binding Value2, UpdateSourceTrigger=PropertyChanged}" ToolTip="The upper end of the range"/>
+                                                </Grid>
+                                                <ComboBox Grid.Column="6" Style="{StaticResource InputComboBox}" ItemsSource="{x:Static local:ConditionEditorRow.Units}"
+                                                          SelectedItem="{Binding Unit}" IsEnabled="{Binding HasValue}"/>
+                                                <Button Grid.Column="7" Content="X" Style="{StaticResource ButtonGhost}" Margin="6,0,0,0"
+                                                        Command="{Binding DataContext.RemoveConditionCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                        CommandParameter="{Binding}" ToolTip="Remove this rule row."/>
                                             </Grid>
-                                            <ComboBox Grid.Column="6" Style="{StaticResource InputComboBox}" ItemsSource="{x:Static local:ConditionEditorRow.Units}"
-                                                      SelectedItem="{Binding Unit}" IsEnabled="{Binding HasValue}"/>
-                                            <Button Grid.Column="7" Content="X" Style="{StaticResource ButtonGhost}" Margin="6,0,0,0"
-                                                    Command="{Binding DataContext.RemoveConditionCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                                                    CommandParameter="{Binding}" ToolTip="Remove this rule row."/>
-                                        </Grid>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
                         </ScrollViewer>
                     </DockPanel>
                 </ctl:ToolStep>

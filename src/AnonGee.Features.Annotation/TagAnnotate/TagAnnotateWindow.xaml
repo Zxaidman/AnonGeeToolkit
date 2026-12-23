@@ -35,7 +35,7 @@
             <TabItem Header="Tag">
                 <Grid Margin="0,10,0,0">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="7*" MinWidth="340"/>
+                        <ColumnDefinition Width="8*" MinWidth="340"/>
                         <ColumnDefinition Width="16"/>
                         <ColumnDefinition Width="5*" MinWidth="260"/>
                     </Grid.ColumnDefinitions>
@@ -90,7 +90,7 @@
                                 <DataGridTextColumn Header="Category" Binding="{Binding Name}" Width="3*" IsReadOnly="True"/>
                                 <DataGridTextColumn themes:ThemedColumns.IsNumber="True" Header="Untagged" Binding="{Binding Untagged}" Width="Auto" IsReadOnly="True"/>
                                 <DataGridTextColumn themes:ThemedColumns.IsNumber="True" Header="In view" Binding="{Binding Total}" Width="Auto" IsReadOnly="True"/>
-                                <DataGridTemplateColumn Header="Tag type" Width="5*" MinWidth="150">
+                                <DataGridTemplateColumn Header="Tag type" Width="5*" MinWidth="120">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
                                             <Grid>
@@ -127,7 +127,7 @@
             <TabItem Header="Arrange">
                 <Grid Margin="0,10,0,0">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="7*" MinWidth="340"/>
+                        <ColumnDefinition Width="8*" MinWidth="340"/>
                         <ColumnDefinition Width="16"/>
                         <ColumnDefinition Width="5*" MinWidth="260"/>
                     </Grid.ColumnDefinitions>
@@ -192,7 +192,7 @@
             <TabItem Header="Dimension">
                 <Grid Margin="0,10,0,0">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="7*" MinWidth="340"/>
+                        <ColumnDefinition Width="8*" MinWidth="340"/>
                         <ColumnDefinition Width="16"/>
                         <ColumnDefinition Width="5*" MinWidth="260"/>
                     </Grid.ColumnDefinitions>
@@ -203,7 +203,7 @@
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="8"/>
-                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="56"/>
                                 </Grid.ColumnDefinitions>
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="Auto"/>
@@ -221,11 +221,11 @@
                                     <CheckBox Content="Both ends" Style="{StaticResource InputCheckBox}" IsChecked="{Binding BothEnds}"
                                               ToolTip="Strings near both ends of the grids instead of the top or right end only"/>
                                 </WrapPanel>
-                                <TextBlock Grid.Row="2" Text="In from ends (printed mm)" Style="{StaticResource TextLabel}" Margin="0,8,0,3"/>
-                                <TextBlock Grid.Row="2" Grid.Column="2" Text="Between strings (printed mm)" Style="{StaticResource TextLabel}" Margin="0,8,0,3"/>
-                                <TextBox Grid.Row="3" Style="{StaticResource InputTextBox}" AutomationProperties.Name="In from ends"
+                                <TextBlock Grid.Row="2" Text="In from ends (printed mm)" Style="{StaticResource TextLabel}" VerticalAlignment="Center" Margin="0,8,0,0"/>
+                                <TextBlock Grid.Row="3" Text="Between strings (printed mm)" Style="{StaticResource TextLabel}" VerticalAlignment="Center" Margin="0,6,0,0"/>
+                                <TextBox Grid.Row="2" Grid.Column="2" Style="{StaticResource InputTextBox}" Margin="0,8,0,0" AutomationProperties.Name="In from ends"
                                          Text="{Binding InsetPaperMm}"/>
-                                <TextBox Grid.Row="3" Grid.Column="2" Style="{StaticResource InputTextBox}" AutomationProperties.Name="Between strings"
+                                <TextBox Grid.Row="3" Grid.Column="2" Style="{StaticResource InputTextBox}" Margin="0,6,0,0" AutomationProperties.Name="Between strings"
                                          Text="{Binding StringGapPaperMm}" IsEnabled="{Binding Overall}"/>
                             </Grid>
                         </Expander>

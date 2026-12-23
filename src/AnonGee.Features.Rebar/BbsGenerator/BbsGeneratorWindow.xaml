@@ -155,9 +155,9 @@
 
                             <TextBlock Text="Sheets" Style="{StaticResource TextH3}" Margin="0,0,0,6"/>
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                                <CheckBox Content="BBS Sheet" Style="{StaticResource InputCheckBox}" Margin="0,0,16,0" IsChecked="{Binding IncludeBbsSheet}"/>
-                                <CheckBox Content="Calculation Sheet" Style="{StaticResource InputCheckBox}" Margin="0,0,16,0" IsChecked="{Binding IncludeCalculationSheet}"/>
-                                <CheckBox Content="Summary Sheet" Style="{StaticResource InputCheckBox}" IsChecked="{Binding IncludeSummarySheet}"/>
+                                <CheckBox Content="BBS" Style="{StaticResource InputCheckBox}" Margin="0,0,16,0" IsChecked="{Binding IncludeBbsSheet}"/>
+                                <CheckBox Content="Calculation" Style="{StaticResource InputCheckBox}" Margin="0,0,16,0" IsChecked="{Binding IncludeCalculationSheet}"/>
+                                <CheckBox Content="Summary" Style="{StaticResource InputCheckBox}" IsChecked="{Binding IncludeSummarySheet}"/>
                             </StackPanel>
                             <CheckBox Content="Show Unit Weight column (kg/m)" Style="{StaticResource InputCheckBox}" Margin="0,0,0,6" IsChecked="{Binding ShowUnitWeight}"/>
                             <CheckBox Content="Export PDF alongside Excel (needs Microsoft Excel)" Style="{StaticResource InputCheckBox}" Margin="0,0,0,14" IsChecked="{Binding ExportPdf}"/>
@@ -253,15 +253,14 @@
                             <TextBox Style="{StaticResource InputTextBox}" Margin="0,0,0,12" Text="{Binding FileName, UpdateSourceTrigger=PropertyChanged}"
                                      ToolTip=".xlsx is added if missing"/>
 
-                            <Border Style="{StaticResource CardBorder}" Margin="0,0,0,12">
+                            <GroupBox Style="{StaticResource SectionGroup}" Header="Revision Diff" Margin="0,0,0,12">
                                 <StackPanel>
-                                    <TextBlock Text="Revision Diff" Style="{StaticResource TextH4}" Margin="0,0,0,4"/>
                                     <TextBlock Text="{Binding DiffNewText}" Style="{StaticResource TextBody}"/>
                                     <TextBlock Text="{Binding DiffChangedText}" Style="{StaticResource TextBody}"/>
                                     <TextBlock Text="{Binding DiffDeletedText}" Style="{StaticResource TextBody}"/>
                                     <TextBlock Text="{Binding DiffSameText}" Style="{StaticResource TextBody}"/>
                                 </StackPanel>
-                            </Border>
+                            </GroupBox>
 
                             <Button Content="Export BBS" Style="{StaticResource ButtonPrimary}" MinWidth="150" HorizontalAlignment="Left"
                                     Command="{Binding ExportCommand}" ToolTip="Write the workbook, then the PDF and revision sidecar if enabled"/>
@@ -275,9 +274,9 @@
             </TabControl>
 
             <!-- ── Live preview panel ─────────────────────────────────────── -->
-            <Border Grid.Column="2" Style="{StaticResource CardBorder}">
-                <DockPanel>
-                    <Grid DockPanel.Dock="Top" Margin="0,0,0,10">
+            <GroupBox Grid.Column="2" Style="{StaticResource SectionGroup}" Margin="0">
+                <GroupBox.Header>
+                    <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
@@ -286,6 +285,8 @@
                         <Button Grid.Column="1" Content="Load bars" Style="{StaticResource ButtonSecondary}" MinWidth="100"
                                 Command="{Binding LoadBarsCommand}" ToolTip="Read the rebar in scope and build the schedule"/>
                     </Grid>
+                </GroupBox.Header>
+                <DockPanel>
                     <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,10">
                         <TextBlock Text="{Binding TotalBarsText}" Style="{StaticResource TextH4}" Margin="0,0,16,0"/>
                         <TextBlock Text="{Binding TotalWeightText}" Style="{StaticResource TextH4}"/>
@@ -296,14 +297,14 @@
                         <DataGrid.Columns>
                             <DataGridTextColumn themes:ThemedColumns.IsNumber="True" Header="Dia" Binding="{Binding Label}" Width="50"/>
                             <DataGridTextColumn themes:ThemedColumns.IsNumber="True" Header="No. Bars" Binding="{Binding NumberOfBars}" Width="70"/>
-                            <DataGridTextColumn themes:ThemedColumns.IsNumber="True" Header="Length (m)" Binding="{Binding TotalLengthM, StringFormat=N2}" Width="*"/>
-                            <DataGridTextColumn themes:ThemedColumns.IsNumber="True" Header="Wt (kg)" Binding="{Binding TotalWeightKg, StringFormat=N3}" Width="*"/>
+                            <DataGridTextColumn themes:ThemedColumns.IsNumber="True" Header="Length (m)" Binding="{Binding TotalLengthM, StringFormat=N2}" Width="*" MinWidth="78"/>
+                            <DataGridTextColumn themes:ThemedColumns.IsNumber="True" Header="Wt (kg)" Binding="{Binding TotalWeightKg, StringFormat=N3}" Width="*" MinWidth="70"/>
                         </DataGrid.Columns>
                     </DataGrid>
                     <TextBlock DockPanel.Dock="Top" Text="{Binding WarningsText}" Style="{StaticResource TextH4}" Margin="0,0,0,6"/>
                     <ListBox Style="{StaticResource InputListBox}" ItemsSource="{Binding Warnings}"/>
                 </DockPanel>
-            </Border>
+            </GroupBox>
         </Grid>
     </ctl:ToolFrame>
 </win:ToolWindow>
