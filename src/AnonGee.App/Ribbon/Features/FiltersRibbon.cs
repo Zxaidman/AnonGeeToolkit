@@ -26,7 +26,7 @@ internal static class FiltersRibbon
         + "Where rules live\n"
         + "  • This workstation (default), This project (beside the model) or Shared (one file the office points at).\n\n"
         + "Buttons\n"
-        + "  Count, Select, Apply, Views... (several views, one Undo), Make filter (the ONLY write: creates a real\n"
+        + "  Count, Show in Revit, Isolate in view, Isolate in views... (several views, one Undo), Make filter (the ONLY write: creates a real\n"
         + "  Revit view filter after showing you what it will be), Clear, Diagnostics.\n\n"
         + "The dockable panel\n"
         + "  • Press Panel to show it: the saved rules as buttons. It is registered at startup and hidden until shown.",

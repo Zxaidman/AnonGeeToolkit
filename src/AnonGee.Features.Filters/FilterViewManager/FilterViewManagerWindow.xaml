@@ -26,18 +26,16 @@
                             ToolTip="Read the categories, families, types and parameters again. Press it after changing the model, or after saving a model that had never been saved."/>
                     <Button Content="Panel" Style="{StaticResource ButtonGhost}" Margin="6,0,0,0" Command="{Binding PanelCommand}"
                             ToolTip="Show the dockable panel that holds these rules as buttons. It docks under the ribbon and can be dragged to either edge, like Properties."/>
-                    <TextBlock Text="{Binding LiveCount}" Style="{StaticResource TextSmall}" VerticalAlignment="Center" Margin="16,0,0,0"/>
+                    <Button Content="Count" Style="{StaticResource ButtonGhost}" Margin="6,0,0,0" Command="{Binding CountCommand}"
+                            ToolTip="Count what this rule matches in the active view, without changing anything."/>
+                    <TextBlock Text="{Binding LiveCount}" Style="{StaticResource TextSmall}" VerticalAlignment="Center" Margin="8,0,0,0"/>
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                    <Button Content="Save rule" Style="{StaticResource ButtonSecondary}" Command="{Binding SaveRuleCommand}"
-                            ToolTip="Save this rule so it is here next time, and in your next project."/>
-                    <Button Content="Count" Style="{StaticResource ButtonSecondary}" Margin="6,0,0,0" Command="{Binding CountCommand}"
-                            ToolTip="Count what this rule matches in the active view, without changing anything."/>
-                    <Button Content="Show in Revit" Style="{StaticResource ButtonSecondary}" Margin="6,0,0,0" Command="{Binding SelectCommand}"
+                    <Button Content="Show in Revit" Style="{StaticResource ButtonSecondary}" Command="{Binding SelectCommand}"
                             ToolTip="Put the matches into Revit's selection instead of isolating them."/>
                     <Button Content="Make filter" Style="{StaticResource ButtonSecondary}" Margin="6,0,0,0" Command="{Binding MakeFilterCommand}"
                             ToolTip="Create a REAL Revit view filter from this rule, in Manage &gt; Filters. The one thing here that WRITES to the project - you are shown exactly what first."/>
-                    <Button Content="Views..." Style="{StaticResource ButtonSecondary}" Margin="6,0,0,0" Command="{Binding ViewsCommand}"
+                    <Button Content="Isolate in views..." Style="{StaticResource ButtonSecondary}" Margin="6,0,0,0" Command="{Binding ViewsCommand}"
                             ToolTip="Isolate this rule in SEVERAL views at once. Views that cannot be isolated are listed with the reason, and one Undo puts every view back."/>
                     <Button Content="Clear" Style="{StaticResource ButtonSecondary}" Margin="6,0,0,0" Command="{Binding ClearCommand}"
                             ToolTip="Put the view back. The same as Revit's own Reset Temporary Hide/Isolate."/>
@@ -78,6 +76,8 @@
                                  ToolTip="One file the whole office points at, usually on a network share. Everyone reads and writes the same set."/>
                     <Button Content="Choose..." Style="{StaticResource ButtonGhost}" Margin="8,0,0,0" Command="{Binding ChooseSharedCommand}"
                             ToolTip="Point this workstation at the shared rules file. Pick the same file everybody else picks - typically on a network drive."/>
+                    <Button Content="Save rule" Style="{StaticResource ButtonSecondary}" Margin="16,0,0,0" Command="{Binding SaveRuleCommand}"
+                            ToolTip="Save this rule so it is here next time, and in your next project."/>
                 </StackPanel>
                 <TextBlock Grid.Row="1" Grid.Column="3" Grid.ColumnSpan="2" Text="{Binding StoreHint}" Style="{StaticResource TextCaption}"
                            TextWrapping="Wrap" Margin="0,4,0,0"/>

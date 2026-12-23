@@ -46,6 +46,23 @@ Some of its tools carry their own version and changelog:
 
 ## Unreleased — C# add-in, after 3.3.0-alpha.1
 
+### Changed (minor): tools are easier to follow
+- Windows remember your choices (operation, values, filters, last element type) and open the
+  way you left them. A **Reset** button puts them back. BBS and Auto Level no longer need a
+  Save button.
+- Bulk Parameter Edit: the "Only where" filter sits on the element list and starts empty
+  (no repeated Category). Prefix and Suffix are one **Add text** choice. **Show in Revit**
+  replaces Select and sits beside **Use Revit selection**. Conditions read as words (is,
+  contains, has a value).
+- One name per job in every window: Use Revit selection, Show in Revit, Read again.
+- Red buttons say what they do: Tag 1,595 elements, Apply 3 changes, Apply join order, Make
+  rebar visible, Copy visibility.
+- Auto Level: one **Read levels** button reads the paste box or the source. The In project
+  units and Source columns are gone.
+- Filter View Manager: Save rule sits by the rule name, Count by the count; fewer buttons in
+  the footer.
+- Counts read "3 levels", not "3 level(s)".
+
 ### Changed (minor): cards, tables and text are easier to read
 - Cards and tables start with a header band over a line, and tables have a line between
   columns, as in the current cad2bim design. Tick lists have a line under every row.
