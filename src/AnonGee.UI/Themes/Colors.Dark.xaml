@@ -34,7 +34,7 @@
     <Color x:Key="AG.Color.Accent.Hover">#FFCC2C2C</Color>
     <Color x:Key="AG.Color.Accent.Pressed">#FFB92424</Color>
     <Color x:Key="AG.Color.Accent.On">#FFFFFFFF</Color>
-    <Color x:Key="AG.Color.Select.Bg">#FF435476</Color>
+    <Color x:Key="AG.Color.Select.Bg">#FF3B4C72</Color>
     <Color x:Key="AG.Color.Select.Mark">#FF8DB3F7</Color>
     <Color x:Key="AG.Color.Select.On">#FF1E232B</Color>
     <Color x:Key="AG.Color.Chip.On">#FF48649C</Color>
@@ -44,7 +44,7 @@
     <Color x:Key="AG.Color.Status.Warning">#FFF6D28A</Color>
     <Color x:Key="AG.Color.Status.Danger">#FFFFC2BC</Color>
     <Color x:Key="AG.Color.Status.Info">#FFB7CEF8</Color>
-    <Color x:Key="AG.Color.Row.Hover">#FF3F4C64</Color>
+    <Color x:Key="AG.Color.Row.Hover">#FF3B4862</Color>
     <Color x:Key="AG.Color.Status.Success.Subtle">#FF465B61</Color>
     <Color x:Key="AG.Color.Status.Warning.Subtle">#FF55585B</Color>
     <Color x:Key="AG.Color.Status.Danger.Subtle">#FF565662</Color>

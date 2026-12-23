@@ -78,7 +78,7 @@ TOKENS: Dict[str, Tuple[str, str]] = {
     "accent.hover":    ("#C41A1A", "#CC2C2C"),
     "accent.pressed":  ("#A81515", "#B92424"),
     "accent.on":       ("#FFFFFF", "#FFFFFF"),
-    "select.bg":       ("#E6EEFD", "#435476"),
+    "select.bg":       ("#E6EEFD", "#3B4C72"),
     "select.mark":     ("#2563EB", "#8DB3F7"),
     "select.on":       ("#FFFFFF", "#1E232B"),   # the tick on select.mark
     "chip.on":         ("#D5E3FD", "#48649C"),   # the chosen chip, a step's number
