@@ -115,7 +115,7 @@ public sealed partial class AutoLevelViewModel : ObservableObject
 
     /// <summary>True while a call into Revit or a drawing read is running.</summary>
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(ScanCommand), nameof(ApplyCommand), nameof(RefreshCommand), nameof(SelectInRevitCommand), nameof(OpenPlanCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ScanCommand), nameof(ReadLevelsCommand), nameof(ApplyCommand), nameof(RefreshCommand), nameof(SelectInRevitCommand), nameof(OpenPlanCommand))]
     private bool _isBusy;
 
     /// <summary>Second header line: what this is and which model.</summary>
@@ -209,7 +209,7 @@ public sealed partial class AutoLevelViewModel : ObservableObject
 
     /// <summary>What the last scan found.</summary>
     [ObservableProperty]
-    private string _detectSummary = "Nothing scanned yet. Open a section or elevation, then Scan — Revit stays interactive while this window is open.";
+    private string _detectSummary = "Nothing read yet. Open a section or elevation, then press Read levels.";
 
     // Generate tab
 
@@ -599,6 +599,22 @@ public sealed partial class AutoLevelViewModel : ObservableObject
         {
             DrawingPath = path;
         }
+    }
+
+    /// <summary>
+    /// The one read button: the paste box when it holds text, else the chosen source. Stages what
+    /// it finds; nothing is written to the model.
+    /// </summary>
+    [RelayCommand(CanExecute = nameof(NotBusy))]
+    private Task ReadLevelsAsync()
+    {
+        if (!string.IsNullOrWhiteSpace(PasteText))
+        {
+            ParsePaste();
+            return Task.CompletedTask;
+        }
+
+        return ScanAsync();
     }
 
     /// <summary>Reads the chosen source and stages what it finds.</summary>
@@ -1218,7 +1234,7 @@ public sealed partial class AutoLevelViewModel : ObservableObject
         {
             var report = await _repository.ApplyAsync(document, changes).ConfigureAwait(true);
             OnSnapshot(await _repository.LoadAsync().ConfigureAwait(true)); // rebuild from what the model now has
-            DetectSummary = "Applied. Scan again to detect more levels.";
+            DetectSummary = "Applied. Press Read levels to find more.";
             ShowApplied(report);
         }).ConfigureAwait(true);
     }

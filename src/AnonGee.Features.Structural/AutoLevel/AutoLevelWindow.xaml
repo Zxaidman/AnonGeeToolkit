@@ -21,7 +21,7 @@
         <ctl:ToolFrame.Footer>
             <StackPanel Orientation="Horizontal">
                 <TextBlock Text="{Binding LiveCount}" Style="{StaticResource TextCaption}" VerticalAlignment="Center" Margin="12,0"/>
-                <Button Content="Refresh" Style="{StaticResource ButtonSecondary}" MinWidth="90"
+                <Button Content="Read again" Style="{StaticResource ButtonSecondary}" MinWidth="90"
                         Command="{Binding RefreshCommand}"
                         ToolTip="Re-read the model's levels, throwing away anything staged."/>
                 <Button Content="Close" Style="{StaticResource ButtonGhost}" Margin="8,0,0,0" MinWidth="80" Click="OnCloseClick" IsCancel="True"
@@ -188,12 +188,10 @@
                                              AcceptsReturn="True" TextWrapping="NoWrap" VerticalContentAlignment="Top"
                                              VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
                                              AutomationProperties.Name="Pasted level text"
-                                             ToolTip="Paste level text here, one per line, then press Read pasted text. Anything the detector understands works."/>
+                                             ToolTip="Paste level text here, one per line, then press Read levels. Anything the detector understands works."/>
                                     <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,8,0,8">
-                                        <Button Content="Scan for levels" Style="{StaticResource ButtonSecondary}" Margin="0,0,8,0" Command="{Binding ScanCommand}"
-                                                ToolTip="Read the source and stage what it finds in the table. Nothing is written to the model."/>
-                                        <Button Content="Read pasted text" Style="{StaticResource ButtonSecondary}" Command="{Binding ParsePasteCommand}"
-                                                ToolTip="Read the paste box instead of the source."/>
+                                        <Button Content="Read levels" Style="{StaticResource ButtonSecondary}" MinWidth="100" Command="{Binding ReadLevelsCommand}"
+                                                ToolTip="Read the pasted text if there is any, otherwise the source on the left. Nothing is written to the model yet."/>
                                     </StackPanel>
                                     <TextBlock Grid.Row="3" Text="{Binding DetectSummary}" Style="{StaticResource TextCaption}" TextWrapping="Wrap"/>
                                 </Grid>
@@ -454,10 +452,8 @@
                         <ctl:CheckColumn Checked="{Binding IsSelected, Mode=TwoWay, RelativeSource={RelativeSource AncestorType=DataGridRow}}" RowName="{Binding Name}"/>
                         <DataGridTextColumn x:Name="NameColumn" Header="Level name" Width="*" MinWidth="170" Binding="{Binding Name, Mode=OneWay}"/>
                         <DataGridTextColumn x:Name="ElevationColumn" themes:ThemedColumns.IsNumber="True" Header="Elevation (mm)" Width="Auto" Binding="{Binding ElevationText, Mode=OneWay}"/>
-                        <DataGridTextColumn themes:ThemedColumns.IsNumber="True" Header="In project units" Width="Auto" IsReadOnly="True" Binding="{Binding ProjectText, Mode=OneWay}"/>
                         <DataGridTextColumn x:Name="GapColumn" themes:ThemedColumns.IsNumber="True" Header="Δ below" Width="Auto" Binding="{Binding DeltaText, Mode=OneWay}"/>
                         <DataGridTextColumn Header="State" Width="Auto" IsReadOnly="True" Binding="{Binding StateText, Mode=OneWay}"/>
-                        <DataGridTextColumn Header="Source" Width="Auto" IsReadOnly="True" Binding="{Binding SourceText, Mode=OneWay}"/>
                         <DataGridTemplateColumn Header="Confidence" Width="Auto" IsReadOnly="True">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>

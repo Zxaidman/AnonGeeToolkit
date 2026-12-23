@@ -54,7 +54,7 @@ internal static class EssentialsRibbon
         + "  • Loading or unloading a Revit link clears Revit's Undo history, as Manage Links does; you are asked first.\n"
         + "  • Pin, hide and CAD reloads are one Undo step each.\n"
         + "  • The Revit API cannot unload CAD links; only DWG links can be reloaded from a new file.\n"
-        + "  • The window stays open while you work in the model; press Refresh after switching views.",
+        + "  • The window stays open while you work in the model; press Read again after switching views.",
         Icons);
 
     public static ButtonEntry RotateColumn { get; } = new(RotateColumnCommand.Key, "Rotate\nColumn", typeof(RotateColumnCommand),

@@ -1093,7 +1093,7 @@ public sealed partial class FilterViewManagerViewModel : ObservableObject
     }
 
     private DocumentKey RequireDocument() =>
-        _document ?? throw new InvalidOperationException("Open a project, then press Re-read model.");
+        _document ?? throw new InvalidOperationException("Open a project, then press Read again.");
 
     private Task WithRule(string what, Func<DocumentKey, FilterRule, Task> work) => Run(what, async () =>
     {

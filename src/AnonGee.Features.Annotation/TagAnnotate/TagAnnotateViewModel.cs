@@ -227,7 +227,7 @@ public sealed partial class TagAnnotateViewModel : ObservableObject
             await ReloadAsync().ConfigureAwait(true);
             Status = View is { CanAnnotate: true }
                 ? StatusMessage.Info($"Read {View.ViewName}")
-                : StatusMessage.Error("Open a plan, section or elevation, then click Refresh.");
+                : StatusMessage.Error("Open a plan, section or elevation, then click Read again.");
         }
 #pragma warning disable CA1031 // Show every failure in the window; an exception escaping an async command would reach Revit.
         catch (Exception ex)
@@ -440,14 +440,14 @@ public sealed partial class TagAnnotateViewModel : ObservableObject
 
         if (View is not { CanAnnotate: true } view)
         {
-            Summary = "Open a plan, section or elevation, then click Refresh.";
+            Summary = "Open a plan, section or elevation, then click Read again.";
             return;
         }
 
         Summary = Mode switch
         {
             AnnotateMode.Arrange => ArrangeScope == ArrangeScope.Selected
-                ? $"{Plural.Of(view.SelectedTags, "tag")} selected · {Plural.Of(view.TagsInView, "tag")} in view. Select tags in Revit, then Refresh."
+                ? $"{Plural.Of(view.SelectedTags, "tag")} selected · {Plural.Of(view.TagsInView, "tag")} in view. Select tags in Revit, then Read again."
                 : $"All {Plural.Of(view.TagsInView, "tag")} in this view will move.",
             AnnotateMode.Dimension => DimensionSummary(view),
             _ => TagSummary(),

@@ -44,7 +44,7 @@
     <ctl:ToolFrame Header="{Binding Title}" Status="{Binding Status}" IsBusy="{Binding IsBusy}">
         <ctl:ToolFrame.Footer>
             <StackPanel Orientation="Horizontal">
-                <Button Content="Rescan" Style="{StaticResource ButtonSecondary}" MinWidth="90"
+                <Button Content="Read again" Style="{StaticResource ButtonSecondary}" MinWidth="90"
                         Command="{Binding ScanCommand}" ToolTip="Read the model again after changes"/>
                 <Button Content="Show in Revit" Style="{StaticResource ButtonSecondary}" Margin="8,0,0,0" MinWidth="120"
                         Click="OnSelectClick" ToolTip="Select and zoom to the elements of the highlighted rows (or double-click a row)"/>

@@ -22,7 +22,7 @@
                 <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
                     <Button Content="Diagnostics" Style="{StaticResource ButtonGhost}" Command="{Binding DiagnosticsCommand}"
                             ToolTip="What this tool has done this session and anything that failed; opens the folder the log is in."/>
-                    <Button Content="Re-read model" Style="{StaticResource ButtonGhost}" Margin="6,0,0,0" Command="{Binding ReadModelCommand}"
+                    <Button Content="Read again" Style="{StaticResource ButtonGhost}" Margin="6,0,0,0" Command="{Binding ReadModelCommand}"
                             ToolTip="Read the categories, families, types and parameters again. Press it after changing the model, or after saving a model that had never been saved."/>
                     <Button Content="Panel" Style="{StaticResource ButtonGhost}" Margin="6,0,0,0" Command="{Binding PanelCommand}"
                             ToolTip="Show the dockable panel that holds these rules as buttons. It docks under the ribbon and can be dragged to either edge, like Properties."/>

@@ -25,7 +25,7 @@
                 <!-- Works on the whole view, not on ticked links, so it sits outside the steps. -->
                 <Button Content="{Binding CategoryButtonText}" Style="{StaticResource ButtonSecondary}" MinWidth="120"
                         Command="{Binding ToggleCategoryCommand}" ToolTip="{Binding CategoryText}"/>
-                <Button Content="Refresh" Style="{StaticResource ButtonSecondary}" MinWidth="80" Margin="8,0,0,0"
+                <Button Content="Read again" Style="{StaticResource ButtonSecondary}" MinWidth="80" Margin="8,0,0,0"
                         Command="{Binding LoadCommand}" ToolTip="Read the links and the active view again"/>
                 <Button Content="Close" Style="{StaticResource ButtonGhost}" MinWidth="80" Margin="8,0,0,0"
                         Click="OnCloseClick" IsCancel="True"/>

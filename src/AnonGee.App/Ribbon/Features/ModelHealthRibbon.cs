@@ -15,7 +15,7 @@ internal static class ModelHealthRibbon
         + "  4. Export report saves everything as Excel (.xlsx) or a web page (.html): pick the type in the save dialog.\n\n"
         + "Notes\n"
         + "  • Read-only: the tool never changes the model.\n"
-        + "  • The scan is a snapshot; click Rescan after you fix things.\n"
+        + "  • The scan is a snapshot; click Read again after you fix things.\n"
         + "  • File size is the saved file on disk; cloud models show n/a.\n"
         + "  • Thresholds are rules of thumb for one building; hover a check to see why it matters.",
         ToolIcons.AssemblyName);
