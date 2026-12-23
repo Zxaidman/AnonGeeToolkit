@@ -274,23 +274,14 @@
             </TabControl>
 
             <!-- ── Live preview panel ─────────────────────────────────────── -->
-            <GroupBox Grid.Column="2" Style="{StaticResource SectionGroup}" Margin="0">
-                <GroupBox.Header>
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-                        <TextBlock Text="Live Preview" Style="{StaticResource TextH3}" VerticalAlignment="Center"/>
-                        <Button Grid.Column="1" Content="Load bars" Style="{StaticResource ButtonSecondary}" MinWidth="100"
-                                Command="{Binding LoadBarsCommand}" ToolTip="Read the rebar in scope and build the schedule"/>
-                    </Grid>
-                </GroupBox.Header>
+            <GroupBox Grid.Column="2" Style="{StaticResource SectionGroup}" Header="Live Preview" Margin="0">
                 <DockPanel>
-                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,10">
-                        <TextBlock Text="{Binding TotalBarsText}" Style="{StaticResource TextH4}" Margin="0,0,16,0"/>
-                        <TextBlock Text="{Binding TotalWeightText}" Style="{StaticResource TextH4}"/>
-                    </StackPanel>
+                    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                        <Button DockPanel.Dock="Right" Content="Load bars" Style="{StaticResource ButtonSecondary}" MinWidth="80" Margin="8,0,0,0"
+                                Command="{Binding LoadBarsCommand}" ToolTip="Read the rebar in scope and build the schedule"/>
+                        <TextBlock Text="{Binding TotalBarsText}" Style="{StaticResource TextH4}" VerticalAlignment="Center" Margin="0,0,16,0"/>
+                        <TextBlock Text="{Binding TotalWeightText}" Style="{StaticResource TextH4}" VerticalAlignment="Center"/>
+                    </DockPanel>
                     <TextBlock DockPanel.Dock="Top" Text="Weight by Diameter" Style="{StaticResource TextH4}" Margin="0,0,0,6"/>
                     <DataGrid DockPanel.Dock="Top" ItemsSource="{Binding DiameterTotals}" AutoGenerateColumns="False" IsReadOnly="True"
                               HeadersVisibility="Column" GridLinesVisibility="Horizontal" CanUserAddRows="False" MaxHeight="220" Margin="0,0,0,10">
