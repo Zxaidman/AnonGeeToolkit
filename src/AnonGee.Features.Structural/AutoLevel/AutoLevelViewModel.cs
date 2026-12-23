@@ -69,7 +69,7 @@ public sealed record SourceOption(string Label, SourceKind Kind, string Path = "
 /// Apply, which lands as one Revit undo step. The model is reached only through
 /// <see cref="IAutoLevelRepository"/>.
 /// </remarks>
-public sealed partial class AutoLevelViewModel : ObservableObject
+public sealed partial class AutoLevelViewModel : ObservableObject, IRemembersChoices
 {
     private const string ToolTitle = "Auto Level Manager";
     private const int GenerateLimit = 200;
@@ -319,7 +319,7 @@ public sealed partial class AutoLevelViewModel : ObservableObject
 
     /// <summary>Where the saved defaults stand.</summary>
     [ObservableProperty]
-    private string _settingsHint = "Save as my defaults remembers every option on all four tabs.";
+    private string _settingsHint = string.Empty;
 
     // ── derived state ────────────────────────────────────────────────
 
@@ -923,14 +923,11 @@ public sealed partial class AutoLevelViewModel : ObservableObject
         Status = StatusMessage.Success("Back to the model's own levels.");
     }
 
-    /// <summary>Remembers every option on all four tabs for next time.</summary>
-    [RelayCommand]
-    private void SaveSettings()
+    /// <summary>Remembers every option on all four tabs for next time; called when the window closes.</summary>
+    public void SaveChoices()
     {
         _settings = CollectSettings();
         _settingsStore.Save(AutoLevelSettings.Key, _settings);
-        SettingsHint = "Saved as your defaults. Preferences only — view types are remembered by name.";
-        Status = StatusMessage.Success("Saved as your defaults.");
     }
 
     /// <summary>Back to the built-in defaults, and forgets the saved ones.</summary>

@@ -19,7 +19,9 @@
                    Status="{Binding Status}" IsBusy="{Binding IsBusy}">
         <ctl:ToolFrame.Footer>
             <StackPanel Orientation="Horizontal">
-                <Button Content="Close" Style="{StaticResource ButtonGhost}" MinWidth="80" Click="OnCloseClick" IsCancel="True"/>
+                <Button Content="Reset" Style="{StaticResource ButtonGhost}" MinWidth="70" Command="{Binding ResetCommand}"
+                        ToolTip="Put every setting back to the start"/>
+                <Button Content="Close" Style="{StaticResource ButtonGhost}" Margin="8,0,0,0" MinWidth="80" Click="OnCloseClick" IsCancel="True"/>
             </StackPanel>
         </ctl:ToolFrame.Footer>
 
@@ -197,8 +199,6 @@
                                 <TextBox Grid.Row="3" Grid.Column="1" Style="{StaticResource InputTextBox}" Margin="0,2" Text="{Binding Revision, UpdateSourceTrigger=PropertyChanged}"/>
                             </Grid>
 
-                            <Button Content="Save Settings" Style="{StaticResource ButtonSecondary}" MinWidth="130" HorizontalAlignment="Left"
-                                    Command="{Binding SaveSettingsCommand}" ToolTip="Remember these settings for next time"/>
                         </StackPanel>
                     </Grid>
                 </TabItem>

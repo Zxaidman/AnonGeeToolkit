@@ -393,10 +393,8 @@
                                     <WrapPanel Margin="0,0,0,6">
                                         <Button Content="Discard changes" Style="{StaticResource ButtonDanger}" Margin="0,0,8,6" Command="{Binding ResetCommand}"
                                                 ToolTip="Throw away everything staged and go back to the model's own levels."/>
-                                        <Button Content="Save as my defaults" Style="{StaticResource ButtonSecondary}" Margin="0,0,8,6" Command="{Binding SaveSettingsCommand}"
-                                                ToolTip="Remember every option on all four tabs, so the window opens set up this way next time. Preferences only — nothing about this model is stored."/>
-                                        <Button Content="Reset defaults" Style="{StaticResource ButtonGhost}" Margin="0,0,0,6" Command="{Binding ForgetSettingsCommand}"
-                                                ToolTip="Delete your saved settings and go back to the ones the tool ships with."/>
+                                        <Button Content="Reset settings" Style="{StaticResource ButtonGhost}" Margin="0,0,0,6" Command="{Binding ForgetSettingsCommand}"
+                                                ToolTip="Options on every tab are remembered when you close. This puts them back to how the tool starts."/>
                                     </WrapPanel>
                                     <TextBlock Text="{Binding SettingsHint}" Style="{StaticResource TextCaption}" TextWrapping="Wrap"/>
                                 </StackPanel>
