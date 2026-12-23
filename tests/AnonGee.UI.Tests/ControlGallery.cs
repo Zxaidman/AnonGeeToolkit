@@ -78,6 +78,7 @@ internal static class ControlGallery
         panel.Children.Add(Text("Section title", "TextH2"));
         panel.Children.Add(Text("Card title", "TextH3"));
         panel.Children.Add(Text("Body text for what the user reads.", "TextBody"));
+        panel.Children.Add(Text("Name of a field", "TextLabel"));
         panel.Children.Add(Text("Secondary text for labels and counts", "TextSmall"));
 
         Title(panel, "Steps");

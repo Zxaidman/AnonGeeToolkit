@@ -40,15 +40,9 @@
             </Grid.ColumnDefinitions>
 
             <!-- ── the stack, to scale ─────────────────────────────────── -->
-            <Border Grid.Column="0" Style="{StaticResource CardBorder}">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="*"/>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                    </Grid.RowDefinitions>
-                    <Grid Grid.Row="0" Margin="0,0,0,8">
+            <GroupBox Grid.Column="0" Style="{StaticResource SectionGroup}" Margin="0">
+                <GroupBox.Header>
+                    <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
@@ -58,9 +52,16 @@
                                    VerticalAlignment="Center"
                                    ToolTip="The height on screen, and the zoom factor when you are zoomed in."/>
                     </Grid>
-                    <local:LevelStackView Grid.Row="1" x:Name="Stack" Cursor="Hand"
+                </GroupBox.Header>
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <local:LevelStackView x:Name="Stack" Cursor="Hand"
                                           Items="{Binding Rows}" Version="{Binding TickVersion}" SnapMm="{Binding SnapMm}"/>
-                    <Grid Grid.Row="2" Margin="0,8,0,4">
+                    <Grid Grid.Row="1" Margin="0,8,0,4">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto"/>
                             <ColumnDefinition Width="*"/>
@@ -80,9 +81,9 @@
                                   ItemsSource="{Binding SnapChoices}" SelectedIndex="{Binding SnapIndex}"
                                   ToolTip="Dragging a level rounds it to this. Hold Shift while dragging for no rounding."/>
                     </Grid>
-                    <TextBlock Grid.Row="3" Text="{Binding HintText, ElementName=Stack}" Style="{StaticResource TextCaption}" TextWrapping="Wrap"/>
+                    <TextBlock Grid.Row="2" Text="{Binding HintText, ElementName=Stack}" Style="{StaticResource TextCaption}" TextWrapping="Wrap"/>
                 </Grid>
-            </Border>
+            </GroupBox>
 
             <!-- ── tabs, toolbar, table ────────────────────────────────── -->
             <Grid Grid.Column="2">

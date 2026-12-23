@@ -44,19 +44,9 @@
                              double-click to maximise, and the window buttons on the right. -->
                         <Border x:Name="PART_TitleBar" DockPanel.Dock="Top" Background="{DynamicResource AG.Brush.Bar.Bg}"
                                 MinHeight="36" Padding="16,0,0,0">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="0" Text="{TemplateBinding Header}" Style="{StaticResource TextH1}" Margin="0"
-                                           Foreground="{DynamicResource AG.Brush.Bar.Text}"
-                                           VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                                <TextBlock x:Name="SubtitleText" Grid.Column="1" Text="{TemplateBinding Subtitle}"
-                                           Style="{StaticResource TextSmall}" Foreground="{DynamicResource AG.Brush.Bar.Secondary}"
-                                           Margin="10,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                                <StackPanel x:Name="CaptionButtons" Grid.Column="2" Orientation="Horizontal"
+                            <!-- The buttons dock first, so a long title is cut, never the buttons. -->
+                            <DockPanel>
+                                <StackPanel x:Name="CaptionButtons" DockPanel.Dock="Right" Orientation="Horizontal"
                                             Visibility="Collapsed" WindowChrome.IsHitTestVisibleInChrome="True">
                                     <Button x:Name="MinButton" Style="{StaticResource AG.CaptionButton}" ToolTip="Minimise"
                                             Command="{x:Static SystemCommands.MinimizeWindowCommand}" Visibility="Collapsed">
@@ -80,7 +70,13 @@
                                               Data="M0.5,0.5 L9.5,9.5 M9.5,0.5 L0.5,9.5"/>
                                     </Button>
                                 </StackPanel>
-                            </Grid>
+                                <TextBlock DockPanel.Dock="Left" Text="{TemplateBinding Header}" Style="{StaticResource TextH1}" Margin="0"
+                                           Foreground="{DynamicResource AG.Brush.Bar.Text}"
+                                           VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock x:Name="SubtitleText" Text="{TemplateBinding Subtitle}"
+                                           Style="{StaticResource TextSmall}" Foreground="{DynamicResource AG.Brush.Bar.Secondary}"
+                                           Margin="10,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                            </DockPanel>
                         </Border>
                         <!-- Busy bar -->
                         <ProgressBar x:Name="BusyBar" DockPanel.Dock="Top" Height="2" IsIndeterminate="True"
@@ -149,7 +145,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="ctl:ToolStep">
                     <DockPanel>
-                        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
+                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
                             <Border x:Name="Dot" Width="20" Height="20" CornerRadius="10" VerticalAlignment="Center"
                                     Background="{DynamicResource AG.Brush.Chip.On}">
                                 <TextBlock x:Name="DotText" Text="{Binding Number, RelativeSource={RelativeSource TemplatedParent}}" FontSize="11" FontWeight="SemiBold"
@@ -160,7 +156,7 @@
                             <ContentPresenter x:Name="Head" ContentSource="Header" Margin="8,0,0,0" VerticalAlignment="Center"
                                               TextElement.FontWeight="Bold" TextElement.FontFamily="{StaticResource FontSans}"
                                               TextElement.FontSize="{StaticResource FontSizeH2}"/>
-                        </StackPanel>
+                        </DockPanel>
                         <ContentPresenter x:Name="Body"/>
                     </DockPanel>
                     <ControlTemplate.Triggers>

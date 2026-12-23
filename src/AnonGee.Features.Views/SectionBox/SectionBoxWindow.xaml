@@ -70,7 +70,7 @@
                         </WrapPanel>
 
                         <!-- Callout only: the views to draw in -->
-                        <ctl:CheckListBox DataContext="{Binding Hosts}" SearchHint="Search views..." Height="120" Margin="0,4,0,0"
+                        <ctl:CheckListBox DataContext="{Binding Hosts}" SearchHint="Search views..." Height="160" Margin="0,4,0,0"
                                           Visibility="{Binding DataContext.IsCallout, RelativeSource={RelativeSource AncestorType=Expander}, Converter={StaticResource BoolToVisibility}}"/>
 
                         <!-- 3D only -->

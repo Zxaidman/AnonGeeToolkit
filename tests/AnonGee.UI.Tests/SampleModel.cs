@@ -137,7 +137,13 @@ internal sealed partial class SampleModel : DynamicObject
 
                 if (path.Length > 0)
                 {
-                    kinds.TryAdd(path[^1], Classify(element, attribute, path[^1], shownTogether));
+                    // The same name can be bound twice: a tooltip says nothing about it, a list says most.
+                    var kind = Classify(element, attribute, path[^1], shownTogether);
+                    if (!kinds.TryGetValue(path[^1], out var known) || known.Shape == Shape.Nothing
+                        || (kind.Shape == Shape.List && known.Shape == Shape.Text))
+                    {
+                        kinds[path[^1]] = kind;
+                    }
                 }
             }
         }
@@ -197,7 +203,7 @@ internal sealed partial class SampleModel : DynamicObject
     [GeneratedRegex(@"ConverterParameter=(?<value>\w+)", RegexOptions.CultureInvariant)]
     private static partial Regex Parameter();
 
-    [GeneratedRegex(@"State|Status|Kind|Severity|Action|Turn|Shape|Mark|Prefix|Suffix|Command|Detail|Count|Unit|Size|Source", RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"State|Status|Kind|Severity|Action|Turn|Shape|Mark|Prefix|Suffix|Command|Detail|Count|Unit|Size|Source|Badge", RegexOptions.CultureInvariant)]
     private static partial Regex ShortWord();
 
     private sealed record Kind(Shape Shape, string? Value = null);

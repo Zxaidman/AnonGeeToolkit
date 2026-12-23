@@ -8,8 +8,8 @@ namespace AnonGee.UI.Bulk;
 /// </summary>
 public partial class BulkWorkspace
 {
-    // Step 3 always keeps its title, the table header and four rows.
-    private const double PreviewRoom = 176;
+    // Step 3 always keeps its title, the table header and three rows.
+    private const double PreviewRoom = 152;
 
     /// <summary>Step 2: the tool's rule cards.</summary>
     public static readonly DependencyProperty RulesProperty =
