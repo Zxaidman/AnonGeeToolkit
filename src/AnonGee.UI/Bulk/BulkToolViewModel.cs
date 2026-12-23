@@ -3,9 +3,11 @@ using System.ComponentModel;
 using AnonGee.Core.Bulk;
 using AnonGee.Core.Diagnostics;
 using AnonGee.Core.Elements;
+using AnonGee.Core.Settings;
 using AnonGee.Core.Text;
 using AnonGee.UI.Lists;
 using AnonGee.UI.Status;
+using AnonGee.UI.Windows;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -19,12 +21,16 @@ namespace AnonGee.UI.Bulk;
 /// <remarks>
 /// <para>Rules are plain observable properties on the derived class; call <see cref="RefreshPreview"/>
 /// when one changes (or list them in <see cref="PreviewProperties"/> and it happens automatically).</para>
+/// <para>Choices: a tool writes its rules in <see cref="WriteChoices"/> and reads them back in
+/// <see cref="ReadChoices"/> with its defaults as fallbacks. They are read before the first load,
+/// saved when the window closes or a change is applied, and Reset reads an empty set.</para>
 /// <para>No Revit types here (UI references Core only): the derived class keeps the model key its
 /// repository returned and passes it back on apply.</para>
 /// </remarks>
-public abstract partial class BulkToolViewModel : ObservableObject
+public abstract partial class BulkToolViewModel : ObservableObject, IRemembersChoices
 {
     private IReadOnlyList<NamedItem> _items = [];
+    private bool _choicesRead;
 
     /// <summary>Creates the view model. Call <see cref="LoadCommand"/> to fill it.</summary>
     /// <param name="title">Window title: "Bulk Renumber".</param>
@@ -104,7 +110,7 @@ public abstract partial class BulkToolViewModel : ObservableObject
     protected virtual string ApplyVerb => Verb.Length == 0 ? Verb : char.ToUpperInvariant(Verb[0]) + Verb[1..];
 
     /// <summary>
-    /// Where "From Revit selection" reads the selection; set by the command that opens the
+    /// Where "Use Revit selection" reads the selection; set by the command that opens the
     /// window. Null hides the button.
     /// </summary>
     public ISelectionSource? Selection
@@ -121,7 +127,7 @@ public abstract partial class BulkToolViewModel : ObservableObject
 
     private ISelectionSource? _selection;
 
-    /// <summary>True when the window can offer "From Revit selection".</summary>
+    /// <summary>True when the window can offer "Use Revit selection".</summary>
     public bool CanTickSelection => _selection is not null;
 
     /// <summary>Properties of the derived class whose change rebuilds the preview.</summary>
@@ -156,6 +162,12 @@ public abstract partial class BulkToolViewModel : ObservableObject
     [RelayCommand]
     private Task LoadAsync() => RunAsync(async () =>
     {
+        if (!_choicesRead)
+        {
+            _choicesRead = true;
+            ReadChoicesSafely(Picker.LoadChoices());
+        }
+
         await ReloadAsync().ConfigureAwait(true);
         return StatusMessage.Info($"{Plural.Of(_items.Count, Info.Noun, Info.Plural)} in model");
     });
@@ -191,6 +203,7 @@ public abstract partial class BulkToolViewModel : ObservableObject
         {
             var message = await ApplyPlanAsync().ConfigureAwait(true);
             Picker.RecordUse(kind);
+            SaveChoices();
             await ReloadAsync().ConfigureAwait(true);
             return StatusMessage.Success(message);
         }
@@ -201,6 +214,69 @@ public abstract partial class BulkToolViewModel : ObservableObject
             throw;
         }
     });
+
+    /// <summary>
+    /// Puts the rules back to how the tool starts, clears the search and ticks the list as on
+    /// first open. The element type stays.
+    /// </summary>
+    [RelayCommand]
+    private void Reset()
+    {
+        ReadChoicesSafely(new ToolChoices());
+        List.SearchText = string.Empty;
+        var start = _items.Where(TickOnLoad).Select(i => i.Id).ToHashSet();
+        List.SetChecked(start.Contains);
+        Picker.SaveChoices(new ToolChoices());
+        RefreshPreview();
+        Status = StatusMessage.Info("Back to the start");
+    }
+
+    /// <inheritdoc />
+    public void SaveChoices()
+    {
+        var choices = new ToolChoices();
+        try
+        {
+            WriteChoices(choices);
+        }
+#pragma warning disable CA1031 // A tool's bad choice must never stop the window closing.
+        catch (Exception ex)
+#pragma warning restore CA1031
+        {
+            FileLog.Error($"{Title}: choices not saved", ex);
+            return;
+        }
+
+        Picker.SaveChoices(choices);
+    }
+
+    /// <summary>Writes the tool's current rules to <paramref name="choices"/>. Default: none.</summary>
+    protected virtual void WriteChoices(ToolChoices choices)
+    {
+    }
+
+    /// <summary>
+    /// Sets the tool's rules from <paramref name="choices"/>, using the tool's defaults for
+    /// anything missing; an empty set is a reset. Default: none.
+    /// </summary>
+    protected virtual void ReadChoices(ToolChoices choices)
+    {
+    }
+
+    private void ReadChoicesSafely(ToolChoices choices)
+    {
+        try
+        {
+            ReadChoices(choices);
+        }
+#pragma warning disable CA1031 // A bad saved file must never stop the window opening.
+        catch (Exception ex)
+#pragma warning restore CA1031
+        {
+            FileLog.Error($"{Title}: saved choices unreadable; using defaults", ex);
+            ReadChoices(new ToolChoices());
+        }
+    }
 
     /// <summary>Rebuilds the preview from the ticked items and the current rules.</summary>
     public void RefreshPreview()

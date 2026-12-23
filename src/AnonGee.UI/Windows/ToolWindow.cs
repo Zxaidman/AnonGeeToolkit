@@ -66,7 +66,11 @@ public class ToolWindow : Window
             (_, e) => e.CanExecute = CanResize));
 
         StateChanged += (_, _) => KeepInsideScreenWhenMaximized();
-        Closing += (_, _) => SavePlacement();
+        Closing += (_, _) =>
+        {
+            SavePlacement();
+            (DataContext as IRemembersChoices)?.SaveChoices();
+        };
     }
 
     /// <summary>

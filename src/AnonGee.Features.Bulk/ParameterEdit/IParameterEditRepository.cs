@@ -19,6 +19,7 @@ public interface IParameterEditRepository
     /// <summary>
     /// The value of <paramref name="parameter"/> on each element, with its category, level and
     /// the parameters named in <paramref name="fields"/> (formula tokens, condition fields).
+    /// An empty <paramref name="parameter"/> reads only those facts (for the list filter).
     /// </summary>
     /// <exception cref="ModelChangedException">The active model is not <paramref name="document"/>.</exception>
     Task<IReadOnlyList<ParameterTarget>> ReadAsync(DocumentKey document, IReadOnlyCollection<long> ids, string parameter, IReadOnlyCollection<string> fields);

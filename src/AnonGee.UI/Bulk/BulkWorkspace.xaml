@@ -34,12 +34,18 @@
                 <!-- Hidden when the tool offers one kind only (Rotate Column). -->
                 <bulk:BulkKindSelector DockPanel.Dock="Top" DataContext="{Binding Picker}" Margin="0,0,0,8"
                                        Visibility="{Binding HasChoice, Converter={StaticResource BoolToVisibility}}"/>
+                <!-- A tool's filter on the list ("Only where ..."), when it has one. -->
+                <ContentPresenter DockPanel.Dock="Top" Content="{Binding ListFilter, ElementName=Root}" Margin="0,0,0,8"
+                                  Visibility="{Binding ListFilter, ElementName=Root, Converter={StaticResource BoolToVisibility}}"/>
                 <ctl:CheckListBox DataContext="{Binding List}" SearchHint="{Binding SearchHint, ElementName=Root}">
                     <ctl:CheckListBox.ExtraButtons>
-                        <Button Content="Use selection" Style="{DynamicResource ButtonSecondary}"
-                                DataContext="{Binding DataContext, ElementName=Root}" Command="{Binding TickSelectionCommand}"
-                                Visibility="{Binding CanTickSelection, Converter={StaticResource BoolToVisibility}}"
-                                ToolTip="Tick what is selected in Revit"/>
+                        <StackPanel Orientation="Horizontal">
+                            <Button Content="Use Revit selection" Style="{DynamicResource ButtonSecondary}"
+                                    DataContext="{Binding DataContext, ElementName=Root}" Command="{Binding TickSelectionCommand}"
+                                    Visibility="{Binding CanTickSelection, Converter={StaticResource BoolToVisibility}}"
+                                    ToolTip="Tick what is selected in Revit"/>
+                            <ContentPresenter Content="{Binding ListButtons, ElementName=Root}" Margin="6,0,0,0"/>
+                        </StackPanel>
                     </ctl:CheckListBox.ExtraButtons>
                 </ctl:CheckListBox>
             </DockPanel>

@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using AnonGee.Core.Bulk;
 using AnonGee.Core.Bulk.Parameters;
+using AnonGee.Core.Settings;
 using AnonGee.Core.Text;
 using AnonGee.Revit.Documents;
 using AnonGee.UI.Bulk;
@@ -11,8 +12,9 @@ using CommunityToolkit.Mvvm.Input;
 namespace AnonGee.Features.Bulk.ParameterEdit;
 
 /// <summary>
-/// Bulk Parameter Edit: pick elements and a parameter, optionally narrow them with Where
-/// conditions, choose an operation, check the preview, apply in one transaction.
+/// Bulk Parameter Edit: pick elements (the "Only where" conditions filter the list), pick a
+/// parameter and how to change it, check the preview, apply in one transaction. The choices
+/// are remembered between runs.
 /// </summary>
 /// <remarks>
 /// <para>Values are read once per parameter choice for every listed element, with the extra
@@ -42,21 +44,13 @@ public sealed partial class ParameterEditViewModel : BulkToolViewModel
         _repository = repository ?? throw new ArgumentNullException(nameof(repository));
         Where.Changed += (_, _) =>
         {
-            OnPropertyChanged(nameof(WhereSummary));
+            UpdateListFilter();
             OnFieldsChanged(refresh: true);
         };
     }
 
-    /// <summary>Only elements that pass these are edited (and selected).</summary>
+    /// <summary>"Only where": the list shows, and the tool edits, only elements that pass these.</summary>
     public BulkConditionList Where { get; } = new();
-
-    /// <summary>The Where card's header tag: "2 conditions", or empty when none.</summary>
-    public string WhereSummary => Where.Conditions.Count switch
-    {
-        0 => string.Empty,
-        1 => "1 condition",
-        var n => $"{n} conditions · {(Where.MatchAll ? "all" : "any")}",
-    };
 
     /// <summary>Every case, for the Case drop-down.</summary>
     public IReadOnlyList<TextCase> Cases { get; } = Enum.GetValues<TextCase>();
@@ -72,7 +66,7 @@ public sealed partial class ParameterEditViewModel : BulkToolViewModel
     /// <summary>What to do to it.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ValueLabel), nameof(ShowValue), nameof(ShowReplacement), nameof(ShowCase),
-        nameof(ShowCalculate), nameof(ShowDecimals), nameof(ShowStep))]
+        nameof(ShowCalculate), nameof(ShowDecimals), nameof(ShowStep), nameof(IsAddText), nameof(AddAtEnd))]
     private ParameterOperation _operation = ParameterOperation.Set;
 
     /// <summary>Set: the value. Prefix/Suffix: the text. Find and replace: the text to find. Formula: the formula. Sequence: the first value.</summary>
@@ -103,14 +97,43 @@ public sealed partial class ParameterEditViewModel : BulkToolViewModel
     [ObservableProperty]
     private long _step = 1;
 
+    /// <summary>
+    /// "Add text": one choice for Prefix and Suffix, with <see cref="AddAtEnd"/> saying which.
+    /// Unticking (another How picked) is ignored: that choice sets <see cref="Operation"/> itself.
+    /// </summary>
+    public bool IsAddText
+    {
+        get => Operation is ParameterOperation.Prefix or ParameterOperation.Suffix;
+        set
+        {
+            if (value && !IsAddText)
+            {
+                Operation = ParameterOperation.Prefix;
+            }
+        }
+    }
+
+    /// <summary>Add text: true puts it after the value (Suffix), false before it (Prefix).</summary>
+    public bool AddAtEnd
+    {
+        get => Operation == ParameterOperation.Suffix;
+        set
+        {
+            if (IsAddText)
+            {
+                Operation = value ? ParameterOperation.Suffix : ParameterOperation.Prefix;
+            }
+        }
+    }
+
     /// <summary>The label over the main input, named for what the operation does with it.</summary>
     public string ValueLabel => Operation switch
     {
-        ParameterOperation.Prefix or ParameterOperation.Suffix => "Text",
+        ParameterOperation.Prefix or ParameterOperation.Suffix => "Text to add",
         ParameterOperation.FindReplace => "Find",
         ParameterOperation.Formula => "Formula",
         ParameterOperation.Sequence => "Start at",
-        _ => "Value",
+        _ => "New value",
     };
 
     /// <summary>True when the operation takes the main input.</summary>
@@ -180,15 +203,13 @@ public sealed partial class ParameterEditViewModel : BulkToolViewModel
         }
 
         Parameters = Items.Count == 0 ? [] : await _repository.ParameterNamesAsync(_document, Items.Select(i => i.Id).ToList()).ConfigureAwait(true);
-        Where.Fields = [ElementFacts.CategoryField, ElementFacts.LevelField, ElementFacts.NameField, .. Parameters];
-        if (!Parameters.Contains(Parameter, StringComparer.Ordinal))
+        Where.Fields = [ElementFacts.LevelField, ElementFacts.NameField, ElementFacts.CategoryField, .. Parameters];
+        if (Parameter.Length > 0 && !Parameters.Contains(Parameter, StringComparer.Ordinal))
         {
             Parameter = string.Empty; // Kind changed: the old parameter may not exist here.
         }
-        else
-        {
-            await ReadTargetsAsync().ConfigureAwait(true);
-        }
+
+        await ReadTargetsAsync().ConfigureAwait(true);
     }
 
     /// <inheritdoc />
@@ -233,9 +254,8 @@ public sealed partial class ParameterEditViewModel : BulkToolViewModel
     [RelayCommand(CanExecute = nameof(CanSelect))]
     private Task SelectAsync() => RunAsync(async () =>
     {
-        // Without a parameter there is no plan; the conditions then need no parameter values
-        // beyond what was read, so fall back to the ticked items.
-        var ids = _plan?.Matches ?? TickedItems.Select(i => i.Id).ToList();
+        // Without a parameter there is no plan: select the ticked items the filter shows.
+        var ids = _plan?.Matches ?? TickedItems.Select(i => i.Id).Where(PassesWhere).ToList();
         var count = await _repository.SelectAsync(_document!, ids).ConfigureAwait(true);
         return StatusMessage.Success($"Selected {Plural.Of(count, Info.Noun, Info.Plural)} in Revit");
     });
@@ -243,7 +263,7 @@ public sealed partial class ParameterEditViewModel : BulkToolViewModel
     partial void OnParameterChanged(string value) => _ = RunAsync(async () =>
     {
         await ReadTargetsAsync().ConfigureAwait(true);
-        return StatusMessage.Info(string.IsNullOrEmpty(value) ? "Pick a parameter" : $"Editing {value}");
+        return Status; // The parameter shows in its own box and in the main button.
     });
 
     // Value and Operation are rule properties: the base re-previews after these run.
@@ -261,10 +281,75 @@ public sealed partial class ParameterEditViewModel : BulkToolViewModel
         }
     }
 
-    /// <summary>Reads again when a formula token or condition names a parameter not read yet; else re-previews when asked.</summary>
+    /// <inheritdoc />
+    protected override void WriteChoices(ToolChoices choices)
+    {
+        ArgumentNullException.ThrowIfNull(choices);
+        choices.Set(nameof(Parameter), Parameter);
+        choices.Set(nameof(Operation), Operation);
+        choices.Set(nameof(Value), Value);
+        choices.Set(nameof(Replacement), Replacement);
+        choices.Set(nameof(Case), Case);
+        choices.Set(nameof(Factor), Factor);
+        choices.Set(nameof(Offset), Offset);
+        choices.Set(nameof(Decimals), Decimals);
+        choices.Set(nameof(Step), Step);
+        choices.Set(nameof(Where.MatchAll), Where.MatchAll);
+        choices.SetList(nameof(Where), Where.Conditions.Select(c => $"{c.Field}\t{c.Operator}\t{c.Value}"));
+    }
+
+    /// <inheritdoc />
+    protected override void ReadChoices(ToolChoices choices)
+    {
+        ArgumentNullException.ThrowIfNull(choices);
+        var start = new ParameterEditRule();
+        Operation = choices.Choice(nameof(Operation), start.Operation);
+        Value = choices.Text(nameof(Value), start.Value);
+        Replacement = choices.Text(nameof(Replacement), start.Replacement);
+        Case = choices.Choice(nameof(Case), start.Case);
+        Factor = choices.Number(nameof(Factor), start.Factor);
+        Offset = choices.Number(nameof(Offset), start.Offset);
+        Decimals = (int)Math.Clamp(choices.Whole(nameof(Decimals), start.Decimals), 0, 10);
+        Step = choices.Whole(nameof(Step), start.Step);
+        Where.Load(ReadConditions(choices.List(nameof(Where))), choices.Flag(nameof(Where.MatchAll), fallback: true));
+        Parameter = choices.Text(nameof(Parameter)); // Last: its change reads the model.
+    }
+
+    private static IEnumerable<ElementCondition> ReadConditions(IEnumerable<string> lines)
+    {
+        foreach (var line in lines)
+        {
+            var parts = line.Split('\t');
+            if (parts.Length == 3 && parts[0].Length > 0 && Enum.TryParse<ConditionOperator>(parts[1], out var op) && Enum.IsDefined(op))
+            {
+                yield return new ElementCondition(parts[0], op, parts[2]);
+            }
+        }
+    }
+
+    /// <summary>True when <paramref name="id"/> passes "Only where" (or it has no conditions, or the element is not read yet).</summary>
+    private bool PassesWhere(long id)
+    {
+        var conditions = Where.Conditions;
+        if (conditions.Count == 0 || !_targets.TryGetValue(id, out var target))
+        {
+            return true;
+        }
+
+        var facts = target.ConditionFacts;
+        return Where.MatchAll ? conditions.All(c => c.Matches(facts)) : conditions.Any(c => c.Matches(facts));
+    }
+
+    /// <summary>Shows only the elements that pass "Only where"; All then ticks just those.</summary>
+    private void UpdateListFilter() => List.Where = Where.Conditions.Count == 0 ? null : PassesWhere;
+
+    /// <summary>True when values must be read: a parameter is picked, or a condition needs element facts.</summary>
+    private bool NeedsTargets => !string.IsNullOrWhiteSpace(Parameter) || Where.Conditions.Count > 0;
+
+    /// <summary>Reads again when a formula token or condition needs values not read yet; else re-previews when asked.</summary>
     private void OnFieldsChanged(bool refresh)
     {
-        if (_targets.Count > 0 && !NeededFields.IsSubsetOf(_readFields))
+        if (_document is not null && NeedsTargets && (_targets.Count == 0 || !NeededFields.IsSubsetOf(_readFields)))
         {
             _ = RunAsync(async () =>
             {
@@ -283,10 +368,10 @@ public sealed partial class ParameterEditViewModel : BulkToolViewModel
     private async Task ReadTargetsAsync()
     {
         _targets.Clear();
-        if (_document is not null && !string.IsNullOrWhiteSpace(Parameter) && Items.Count > 0)
+        if (_document is not null && NeedsTargets && Items.Count > 0)
         {
             var fields = NeededFields;
-            var targets = await _repository.ReadAsync(_document, Items.Select(i => i.Id).ToList(), Parameter, fields).ConfigureAwait(true);
+            var targets = await _repository.ReadAsync(_document, Items.Select(i => i.Id).ToList(), Parameter.Trim(), fields).ConfigureAwait(true);
             foreach (var target in targets)
             {
                 _targets[target.Id] = target;
@@ -295,6 +380,7 @@ public sealed partial class ParameterEditViewModel : BulkToolViewModel
             _readFields = fields;
         }
 
+        UpdateListFilter(); // Facts are new: let the filter judge them.
         RefreshPreview();
     }
 }

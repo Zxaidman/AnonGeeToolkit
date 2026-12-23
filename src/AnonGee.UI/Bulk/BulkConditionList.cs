@@ -10,9 +10,24 @@ namespace AnonGee.UI.Bulk;
 /// <summary>One editable condition: "Field Operator Value". The base of a rule row.</summary>
 public partial class BulkConditionRow : ObservableObject
 {
+    private readonly string _startField;
+
+    /// <summary>Creates a row testing Category (rule rows start there).</summary>
+    public BulkConditionRow()
+        : this(ElementFacts.CategoryField)
+    {
+    }
+
+    /// <summary>Creates a row that starts on <paramref name="field"/>; empty leaves the field for the user to pick.</summary>
+    public BulkConditionRow(string field)
+    {
+        _startField = field ?? string.Empty;
+        _field = _startField;
+    }
+
     /// <summary>Name, Category, Level, or a parameter name.</summary>
     [ObservableProperty]
-    private string _field = ElementFacts.CategoryField;
+    private string _field;
 
     /// <summary>How to compare.</summary>
     [ObservableProperty]
@@ -33,7 +48,7 @@ public partial class BulkConditionRow : ObservableObject
     /// <summary>Resets the row to blank.</summary>
     public void Clear()
     {
-        Field = ElementFacts.CategoryField;
+        Field = _startField;
         Operator = ConditionOperator.Equals;
         Value = string.Empty;
     }
@@ -57,11 +72,11 @@ public partial class BulkConditionRow : ObservableObject
 /// </summary>
 public sealed partial class BulkConditionList : ObservableObject
 {
-    /// <summary>Creates the list with one blank row (which tests nothing).</summary>
+    /// <summary>Creates the list with one blank row (which tests nothing). Rows start with no field picked.</summary>
     public BulkConditionList()
     {
         Rows.CollectionChanged += OnRowsChanged;
-        Rows.Add(new BulkConditionRow());
+        Rows.Add(NewRow());
     }
 
     /// <summary>Raised when a row changes, a row is added or removed, or All / Any changes.</summary>
@@ -89,7 +104,33 @@ public sealed partial class BulkConditionList : ObservableObject
 
     /// <summary>Adds a blank row.</summary>
     [RelayCommand]
-    private void Add() => Rows.Add(new BulkConditionRow());
+    private void Add() => Rows.Add(NewRow());
+
+    /// <summary>True with two or more rows: All / Any then matters and is shown.</summary>
+    public bool HasSeveral => Rows.Count > 1;
+
+    /// <summary>Replaces the rows with <paramref name="conditions"/> (one blank row when none), as when a window reopens.</summary>
+    public void Load(IEnumerable<ElementCondition> conditions, bool matchAll)
+    {
+        ArgumentNullException.ThrowIfNull(conditions);
+        while (Rows.Count > 0)
+        {
+            Rows.RemoveAt(Rows.Count - 1); // Not Clear(): a reset reports no old rows to unhook.
+        }
+        foreach (var c in conditions)
+        {
+            Rows.Add(new BulkConditionRow(string.Empty) { Field = c.Field, Operator = c.Operator, Value = c.Value });
+        }
+
+        if (Rows.Count == 0)
+        {
+            Rows.Add(NewRow());
+        }
+
+        MatchAll = matchAll;
+    }
+
+    private static BulkConditionRow NewRow() => new(string.Empty);
 
     /// <summary>Removes <paramref name="row"/>; the last row is cleared instead, so there is always one.</summary>
     [RelayCommand]
@@ -123,6 +164,7 @@ public sealed partial class BulkConditionList : ObservableObject
             row.PropertyChanged += OnRowChanged;
         }
 
+        OnPropertyChanged(nameof(HasSeveral));
         Changed?.Invoke(this, EventArgs.Empty);
     }
 

@@ -6,6 +6,9 @@ public sealed class BulkUsage
     /// <summary>Uses by <see cref="BulkKindInfo.Key"/>.</summary>
     public Dictionary<string, int> Uses { get; set; } = [];
 
+    /// <summary>The kind the window was left on, opened first next time; null before the first close.</summary>
+    public string? Last { get; set; }
+
     /// <summary>Counts one use of <paramref name="key"/>.</summary>
     public void Record(string key)
     {

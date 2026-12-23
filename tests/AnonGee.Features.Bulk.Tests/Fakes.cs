@@ -26,9 +26,9 @@ internal static class Fake
     public static readonly DocumentKey Model = new("Tower A", @"C:\Models\Tower A.rvt");
 
     /// <summary>A picker with <paramref name="kind"/> selected.</summary>
-    public static BulkKindPicker Picker(BulkCapabilities capability, string kind)
+    public static BulkKindPicker Picker(BulkCapabilities capability, string kind, ISettingsStore? settings = null)
     {
-        var picker = new BulkKindPicker(new MemorySettings(), "Bulk.Test", BulkKinds.With(capability), [kind]);
+        var picker = new BulkKindPicker(settings ?? new MemorySettings(), "Bulk.Test", BulkKinds.With(capability), [kind]);
         picker.Select(kind);
         return picker;
     }
