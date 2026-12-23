@@ -1,10 +1,11 @@
 <!--
-  Containers and notes (tokens 3.1.0): cards, collapsible cards, group boxes, dividers, tags
+  Containers and notes (tokens 3.2.0): cards, collapsible cards, group boxes, dividers, tags
   and notes. Windows get their own frame from ToolFrame (Frame.xaml).
 
     CardBorder      a plain card
     CardExpander    a card with a title that folds away; Tag shows a short summary
     SectionGroup    a card with a fixed title (GroupBox)
+                    Both have a header band over a line, as the cards of cad2bim.
     SectionDivider  a hairline between two groups
     Tag, TagAccent  a small label: state, category, count
     TagSuccess, TagWarning, TagDanger   the same in a status colour
@@ -37,7 +38,7 @@
         <Setter Property="BorderThickness" Value="{StaticResource AG.Border}"/>
         <Setter Property="Background"      Value="{DynamicResource AG.Brush.Bg.Surface}"/>
         <Setter Property="Foreground"      Value="{DynamicResource AG.Brush.Text.Primary}"/>
-        <Setter Property="Padding"         Value="{StaticResource AG.Pad.Card}"/>
+        <Setter Property="Padding"         Value="{StaticResource AG.Pad.CardBody}"/>
         <Setter Property="Margin"          Value="0,0,0,8"/>
         <Setter Property="FontFamily"      Value="{StaticResource FontSans}"/>
         <Setter Property="FontSize"        Value="{StaticResource FontSizeBody}"/>
@@ -48,12 +49,14 @@
                     <Border Background="{TemplateBinding Background}"
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="{StaticResource AG.Radius.Md}"
-                            Padding="{TemplateBinding Padding}">
+                            CornerRadius="{StaticResource AG.Radius.Md}">
                         <DockPanel LastChildFill="True">
-                            <ContentPresenter DockPanel.Dock="Top" ContentSource="Header" Margin="0,0,0,8"
-                                              RecognizesAccessKey="True" TextElement.FontWeight="SemiBold"/>
-                            <ContentPresenter/>
+                            <Border DockPanel.Dock="Top" Background="{DynamicResource AG.Brush.Bg.Head}"
+                                    BorderBrush="{DynamicResource AG.Brush.Line.Default}" BorderThickness="{StaticResource AG.Border.Bottom}"
+                                    CornerRadius="{StaticResource AG.Radius.MdTop}" Padding="{StaticResource AG.Pad.CardHead}">
+                                <ContentPresenter ContentSource="Header" RecognizesAccessKey="True" TextElement.FontWeight="Bold"/>
+                            </Border>
+                            <ContentPresenter Margin="{TemplateBinding Padding}"/>
                         </DockPanel>
                     </Border>
                 </ControlTemplate>
@@ -81,7 +84,9 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ToggleButton">
-                    <Border x:Name="Bd" Background="Transparent" Padding="12,8" CornerRadius="{StaticResource AG.Radius.MdInner}">
+                    <!-- Folded, the band is the whole card; open, a line sets it off from the body. -->
+                    <Border x:Name="Bd" Background="{DynamicResource AG.Brush.Bg.Head}" Padding="{StaticResource AG.Pad.CardHead}"
+                            BorderBrush="{DynamicResource AG.Brush.Line.Default}" CornerRadius="{StaticResource AG.Radius.MdInner}">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
@@ -97,9 +102,11 @@
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsChecked" Value="True">
                             <Setter TargetName="Chevron" Property="Data" Value="M0,2 L5,7 L10,2"/>
+                            <Setter TargetName="Bd" Property="BorderThickness" Value="{StaticResource AG.Border.Bottom}"/>
+                            <Setter TargetName="Bd" Property="CornerRadius" Value="{StaticResource AG.Radius.MdTop}"/>
                         </Trigger>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AG.Brush.Bg.Canvas}"/>
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AG.Brush.Control.Hover}"/>
                             <Setter TargetName="Chevron" Property="Stroke" Value="{DynamicResource AG.Brush.Text.Primary}"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
@@ -115,7 +122,7 @@
         <Setter Property="Foreground"      Value="{DynamicResource AG.Brush.Text.Primary}"/>
         <Setter Property="FontFamily"      Value="{StaticResource FontSans}"/>
         <Setter Property="FontSize"        Value="{StaticResource FontSizeBody}"/>
-        <Setter Property="Padding"         Value="12,2,12,12"/>
+        <Setter Property="Padding"         Value="{StaticResource AG.Pad.CardBody}"/>
         <Setter Property="Margin"          Value="0,0,0,8"/>
         <Setter Property="IsExpanded"      Value="True"/>
         <Setter Property="SnapsToDevicePixels" Value="True"/>
@@ -136,7 +143,7 @@
                                     <ContentPresenter Grid.Column="0" ContentSource="Header" RecognizesAccessKey="True"
                                                       TextElement.FontFamily="{StaticResource FontSans}"
                                                       TextElement.FontSize="{StaticResource FontSizeH3}"
-                                                      TextElement.FontWeight="SemiBold"
+                                                      TextElement.FontWeight="Bold"
                                                       TextElement.Foreground="{DynamicResource AG.Brush.Text.Primary}"/>
                                     <TextBlock x:Name="Summary" Grid.Column="1" Margin="12,0,0,0"
                                                HorizontalAlignment="Right" VerticalAlignment="Center"

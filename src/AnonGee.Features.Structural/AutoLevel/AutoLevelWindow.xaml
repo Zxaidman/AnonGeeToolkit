@@ -75,7 +75,7 @@
                             <Button Content="Fit" MinWidth="44" Style="{StaticResource ButtonNeutral}" Click="OnZoomFit"
                                     ToolTip="Back to the whole stack in one screen."/>
                         </StackPanel>
-                        <TextBlock Grid.Column="2" Text="Snap" Style="{StaticResource TextCaption}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                        <TextBlock Grid.Column="2" Text="Snap" Style="{StaticResource TextLabel}" VerticalAlignment="Center" Margin="0,0,6,0"/>
                         <ComboBox Grid.Column="3" Width="80" Style="{StaticResource InputComboBox}"
                                   ItemsSource="{Binding SnapChoices}" SelectedIndex="{Binding SnapIndex}"
                                   ToolTip="Dragging a level rounds it to this. Hold Shift while dragging for no rounding."/>
@@ -127,7 +127,7 @@
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
                                 <StackPanel Grid.Column="0">
-                                    <TextBlock Text="Read levels from" Style="{StaticResource TextCaption}" Margin="0,0,0,4"/>
+                                    <TextBlock Text="Read levels from" Style="{StaticResource TextLabel}" Margin="0,0,0,4"/>
                                     <Grid>
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="*"/>
@@ -153,9 +153,9 @@
                                             <RowDefinition Height="Auto"/>
                                             <RowDefinition Height="Auto"/>
                                         </Grid.RowDefinitions>
-                                        <TextBlock Text="Drawing unit" Style="{StaticResource TextCaption}" Margin="0,0,0,4"/>
-                                        <TextBlock Grid.Column="2" Text="Datum offset (mm)" Style="{StaticResource TextCaption}" Margin="0,0,0,4"/>
-                                        <TextBlock Grid.Column="4" Text="Match ± (mm)" Style="{StaticResource TextCaption}" Margin="0,0,0,4"/>
+                                        <TextBlock Text="Drawing unit" Style="{StaticResource TextLabel}" Margin="0,0,0,4"/>
+                                        <TextBlock Grid.Column="2" Text="Datum offset (mm)" Style="{StaticResource TextLabel}" Margin="0,0,0,4"/>
+                                        <TextBlock Grid.Column="4" Text="Match ± (mm)" Style="{StaticResource TextLabel}" Margin="0,0,0,4"/>
                                         <ComboBox Grid.Row="1" Style="{StaticResource InputComboBox}" ItemsSource="{Binding UnitChoices}" SelectedIndex="{Binding UnitIndex}"
                                                   ToolTip="Leave on Auto-detect: the tool works out mm / cm / m / feet from the storey heights the numbers imply. Set it by hand only when Auto gets it wrong."/>
                                         <TextBox Grid.Row="1" Grid.Column="2" Style="{StaticResource InputTextBox}" Text="{Binding DatumText, UpdateSourceTrigger=PropertyChanged}"
@@ -165,7 +165,7 @@
                                                  AutomationProperties.Name="Match tolerance"
                                                  ToolTip="How close a detected level has to be to an existing one to count as the same level rather than a new one."/>
                                     </Grid>
-                                    <TextBlock Text="Drawing layers (optional, comma separated)" Style="{StaticResource TextCaption}" Margin="0,0,0,4"/>
+                                    <TextBlock Text="Drawing layers (optional, comma separated)" Style="{StaticResource TextLabel}" Margin="0,0,0,4"/>
                                     <TextBox Style="{StaticResource InputTextBox}" Text="{Binding LayersText, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,8"
                                              AutomationProperties.Name="Drawing layers"
                                              ToolTip="Drawing files only. Leave empty to read every layer, or name the text layers to read, separated by commas."/>
@@ -183,7 +183,7 @@
                                         <RowDefinition Height="Auto"/>
                                         <RowDefinition Height="Auto"/>
                                     </Grid.RowDefinitions>
-                                    <TextBlock Text="Or paste level text — one per line" Style="{StaticResource TextCaption}" Margin="0,0,0,4"/>
+                                    <TextBlock Text="Or paste level text — one per line" Style="{StaticResource TextLabel}" Margin="0,0,0,4"/>
                                     <TextBox Grid.Row="1" Style="{StaticResource InputTextBox}" Text="{Binding PasteText, UpdateSourceTrigger=PropertyChanged}"
                                              AcceptsReturn="True" TextWrapping="NoWrap" VerticalContentAlignment="Top"
                                              VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
@@ -222,9 +222,9 @@
                                             <RowDefinition Height="Auto"/>
                                             <RowDefinition Height="Auto"/>
                                         </Grid.RowDefinitions>
-                                        <TextBlock Text="How many" Style="{StaticResource TextCaption}" Margin="0,0,0,4"/>
-                                        <TextBlock Grid.Column="2" Text="Storey height (mm)" Style="{StaticResource TextCaption}" Margin="0,0,0,4"/>
-                                        <TextBlock Grid.Column="4" Text="Start above" Style="{StaticResource TextCaption}" Margin="0,0,0,4"/>
+                                        <TextBlock Text="How many" Style="{StaticResource TextLabel}" Margin="0,0,0,4"/>
+                                        <TextBlock Grid.Column="2" Text="Storey height (mm)" Style="{StaticResource TextLabel}" Margin="0,0,0,4"/>
+                                        <TextBlock Grid.Column="4" Text="Start above" Style="{StaticResource TextLabel}" Margin="0,0,0,4"/>
                                         <TextBox Grid.Row="1" Style="{StaticResource InputTextBox}" Text="{Binding CountText, UpdateSourceTrigger=PropertyChanged}"
                                                  AutomationProperties.Name="How many" ToolTip="How many levels to add above the starting point."/>
                                         <TextBox Grid.Row="1" Grid.Column="2" Style="{StaticResource InputTextBox}" Text="{Binding HeightText, UpdateSourceTrigger=PropertyChanged}"
@@ -232,7 +232,7 @@
                                         <ComboBox Grid.Row="1" Grid.Column="4" Style="{StaticResource InputComboBox}" ItemsSource="{Binding BaseOptions}" SelectedIndex="{Binding BaseIndex}"
                                                   ToolTip="The level the new ones stack on top of. Top of the stack means the highest level there is."/>
                                     </Grid>
-                                    <TextBlock Text="Name them" Style="{StaticResource TextCaption}" Margin="0,0,0,4"/>
+                                    <TextBlock Text="Name them" Style="{StaticResource TextLabel}" Margin="0,0,0,4"/>
                                     <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                                         <RadioButton Content="Follow the model's naming" Style="{StaticResource InputRadioButton}" GroupName="AutoLevelNaming" Margin="0,0,16,0"
                                                      IsChecked="{Binding FollowNaming}"
@@ -251,8 +251,8 @@
                                             <RowDefinition Height="Auto"/>
                                             <RowDefinition Height="Auto"/>
                                         </Grid.RowDefinitions>
-                                        <TextBlock Text="Template" Style="{StaticResource TextCaption}" Margin="0,0,0,4"/>
-                                        <TextBlock Grid.Column="2" Text="Start at" Style="{StaticResource TextCaption}" Margin="0,0,0,4"/>
+                                        <TextBlock Text="Template" Style="{StaticResource TextLabel}" Margin="0,0,0,4"/>
+                                        <TextBlock Grid.Column="2" Text="Start at" Style="{StaticResource TextLabel}" Margin="0,0,0,4"/>
                                         <TextBox Grid.Row="1" Style="{StaticResource InputTextBox}" Text="{Binding TemplateText, UpdateSourceTrigger=PropertyChanged}"
                                                  AutomationProperties.Name="Naming template" ToolTip="{x:Static levels:LevelNaming.TemplateHelp}"/>
                                         <TextBox Grid.Row="1" Grid.Column="2" Style="{StaticResource InputTextBox}" Text="{Binding StartText, UpdateSourceTrigger=PropertyChanged}"
@@ -268,7 +268,7 @@
                                         <RowDefinition Height="*"/>
                                         <RowDefinition Height="Auto"/>
                                     </Grid.RowDefinitions>
-                                    <TextBlock Text="Preview" Style="{StaticResource TextCaption}" Margin="0,0,0,4"/>
+                                    <TextBlock Text="Preview" Style="{StaticResource TextLabel}" Margin="0,0,0,4"/>
                                     <TextBlock Grid.Row="1" Text="{Binding NamePreview}" Style="{StaticResource TextCode}" TextWrapping="Wrap"/>
                                     <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,8,0,0">
                                         <Button Content="Add levels" Style="{StaticResource ButtonSecondary}" Margin="0,0,8,0" Command="{Binding GenerateCommand}"
@@ -303,14 +303,14 @@
                                             <RowDefinition Height="Auto"/>
                                             <RowDefinition Height="Auto"/>
                                         </Grid.RowDefinitions>
-                                        <TextBlock Text="Prefix" Style="{StaticResource TextCaption}" Margin="0,0,0,4"/>
-                                        <TextBlock Grid.Column="2" Text="Suffix" Style="{StaticResource TextCaption}" Margin="0,0,0,4"/>
+                                        <TextBlock Text="Prefix" Style="{StaticResource TextLabel}" Margin="0,0,0,4"/>
+                                        <TextBlock Grid.Column="2" Text="Suffix" Style="{StaticResource TextLabel}" Margin="0,0,0,4"/>
                                         <TextBox Grid.Row="1" Style="{StaticResource InputTextBox}" Text="{Binding Prefix, UpdateSourceTrigger=PropertyChanged}"
                                                  AutomationProperties.Name="Prefix" ToolTip="Put this in front of each name."/>
                                         <TextBox Grid.Row="1" Grid.Column="2" Style="{StaticResource InputTextBox}" Text="{Binding Suffix, UpdateSourceTrigger=PropertyChanged}"
                                                  AutomationProperties.Name="Suffix" ToolTip="Put this after each name."/>
-                                        <TextBlock Grid.Row="3" Text="Find" Style="{StaticResource TextCaption}" Margin="0,0,0,4"/>
-                                        <TextBlock Grid.Row="3" Grid.Column="2" Text="Replace with" Style="{StaticResource TextCaption}" Margin="0,0,0,4"/>
+                                        <TextBlock Grid.Row="3" Text="Find" Style="{StaticResource TextLabel}" Margin="0,0,0,4"/>
+                                        <TextBlock Grid.Row="3" Grid.Column="2" Text="Replace with" Style="{StaticResource TextLabel}" Margin="0,0,0,4"/>
                                         <TextBox Grid.Row="4" Style="{StaticResource InputTextBox}" Text="{Binding FindText, UpdateSourceTrigger=PropertyChanged}"
                                                  AutomationProperties.Name="Find" ToolTip="Text to look for in each name."/>
                                         <TextBox Grid.Row="4" Grid.Column="2" Style="{StaticResource InputTextBox}" Text="{Binding ReplaceText, UpdateSourceTrigger=PropertyChanged}"
@@ -326,8 +326,8 @@
                                             <RowDefinition Height="Auto"/>
                                             <RowDefinition Height="Auto"/>
                                         </Grid.RowDefinitions>
-                                        <TextBlock Text="Case" Style="{StaticResource TextCaption}" Margin="0,0,0,4"/>
-                                        <TextBlock Grid.Column="2" Text="Apply to" Style="{StaticResource TextCaption}" Margin="0,0,0,4"/>
+                                        <TextBlock Text="Case" Style="{StaticResource TextLabel}" Margin="0,0,0,4"/>
+                                        <TextBlock Grid.Column="2" Text="Apply to" Style="{StaticResource TextLabel}" Margin="0,0,0,4"/>
                                         <ComboBox Grid.Row="1" Style="{StaticResource InputComboBox}" ItemsSource="{Binding CaseChoices}" SelectedIndex="{Binding CaseIndex}"
                                                   ToolTip="Force the whole name to a case, or leave it as typed."/>
                                         <StackPanel Grid.Row="1" Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
@@ -358,7 +358,7 @@
                                         <RowDefinition Height="*"/>
                                         <RowDefinition Height="Auto"/>
                                     </Grid.RowDefinitions>
-                                    <TextBlock Text="Preview" Style="{StaticResource TextCaption}" Margin="0,0,0,4"/>
+                                    <TextBlock Text="Preview" Style="{StaticResource TextLabel}" Margin="0,0,0,4"/>
                                     <TextBlock Grid.Row="1" Text="{Binding RenamePreview}" Style="{StaticResource TextCode}" TextWrapping="Wrap"/>
                                     <Button Grid.Row="2" Content="Rename" Style="{StaticResource ButtonSecondary}" HorizontalAlignment="Left" MinWidth="120" Margin="0,8,0,0"
                                             Command="{Binding ApplyRenameCommand}"
@@ -386,11 +386,11 @@
                             </Grid>
                             <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto">
                                 <StackPanel>
-                                    <TextBlock Text="View template for the new views" Style="{StaticResource TextCaption}" Margin="0,0,0,4"/>
+                                    <TextBlock Text="View template for the new views" Style="{StaticResource TextLabel}" Margin="0,0,0,4"/>
                                     <ComboBox Style="{StaticResource InputComboBox}" ItemsSource="{Binding ViewTemplateOptions}" SelectedIndex="{Binding ViewTemplateIndex}"
                                               IsEnabled="{Binding CreateViews}" Margin="0,0,0,10"
                                               ToolTip="Applied to each view this tool creates. Optional."/>
-                                    <TextBlock Text="What Apply changes will do" Style="{StaticResource TextCaption}" Margin="0,0,0,4"/>
+                                    <TextBlock Text="What Apply changes will do" Style="{StaticResource TextLabel}" Margin="0,0,0,4"/>
                                     <TextBlock Text="{Binding ChangeSummary}" Style="{StaticResource TextBody}" TextWrapping="Wrap" Margin="0,0,0,10"/>
                                     <WrapPanel Margin="0,0,0,6">
                                         <Button Content="Discard changes" Style="{StaticResource ButtonDanger}" Margin="0,0,8,6" Command="{Binding ResetCommand}"
@@ -432,12 +432,12 @@
                                TextAlignment="Right" VerticalAlignment="Center" Margin="12,0,0,0"/>
                 </Grid>
 
-                <!-- the levels themselves (the theme has no DataGrid style yet, so this one is plain) -->
+                <!-- the levels themselves; the tick and the name stay in view when the table scrolls sideways -->
                 <DataGrid Grid.Row="3" x:Name="LevelGrid" ItemsSource="{Binding Rows}"
                           AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False"
                           CanUserReorderColumns="False" CanUserSortColumns="False"
                           HeadersVisibility="Column" GridLinesVisibility="Horizontal"
-                          SelectionMode="Extended" SelectionUnit="FullRow"
+                          SelectionMode="Extended" SelectionUnit="FullRow" FrozenColumnCount="2"
                           SelectionChanged="OnGridSelectionChanged" CellEditEnding="OnCellEditEnding"
                           ToolTip="Double-click to edit Level name, Elevation, or Δ below.  Δ below is the storey height under that row: type 4000 and the row moves so it sits 4000 above the one beneath it, carrying everything above it with it so no other gap changes.  Tick rows to act on them with the buttons above.">
                     <DataGrid.RowStyle>
@@ -451,30 +451,23 @@
                         </Style>
                     </DataGrid.RowStyle>
                     <DataGrid.Columns>
-                        <DataGridTemplateColumn Header="" Width="36" CanUserResize="False" IsReadOnly="True">
-                            <DataGridTemplateColumn.CellTemplate>
-                                <DataTemplate>
-                                    <CheckBox Style="{StaticResource InputCheckBox}" HorizontalAlignment="Center" VerticalAlignment="Center"
-                                              IsChecked="{Binding IsSelected, Mode=TwoWay, RelativeSource={RelativeSource AncestorType=DataGridRow}}"/>
-                                </DataTemplate>
-                            </DataGridTemplateColumn.CellTemplate>
-                        </DataGridTemplateColumn>
-                        <DataGridTextColumn x:Name="NameColumn" Header="Level name" Width="2*" Binding="{Binding Name, Mode=OneWay}"/>
-                        <DataGridTextColumn x:Name="ElevationColumn" themes:ThemedColumns.IsNumber="True" Header="Elevation (mm)" Width="*" Binding="{Binding ElevationText, Mode=OneWay}"/>
-                        <DataGridTextColumn themes:ThemedColumns.IsNumber="True" Header="In project units" Width="*" IsReadOnly="True" Binding="{Binding ProjectText, Mode=OneWay}"/>
-                        <DataGridTextColumn x:Name="GapColumn" themes:ThemedColumns.IsNumber="True" Header="Δ below" Width="0.8*" Binding="{Binding DeltaText, Mode=OneWay}"/>
-                        <DataGridTextColumn Header="State" Width="0.8*" IsReadOnly="True" Binding="{Binding StateText, Mode=OneWay}"/>
-                        <DataGridTextColumn Header="Source" Width="*" IsReadOnly="True" Binding="{Binding SourceText, Mode=OneWay}"/>
-                        <DataGridTemplateColumn Header="Confidence" Width="0.9*" IsReadOnly="True">
+                        <ctl:CheckColumn Checked="{Binding IsSelected, Mode=TwoWay, RelativeSource={RelativeSource AncestorType=DataGridRow}}" RowName="{Binding Name}"/>
+                        <DataGridTextColumn x:Name="NameColumn" Header="Level name" Width="*" MinWidth="170" Binding="{Binding Name, Mode=OneWay}"/>
+                        <DataGridTextColumn x:Name="ElevationColumn" themes:ThemedColumns.IsNumber="True" Header="Elevation (mm)" Width="Auto" Binding="{Binding ElevationText, Mode=OneWay}"/>
+                        <DataGridTextColumn themes:ThemedColumns.IsNumber="True" Header="In project units" Width="Auto" IsReadOnly="True" Binding="{Binding ProjectText, Mode=OneWay}"/>
+                        <DataGridTextColumn x:Name="GapColumn" themes:ThemedColumns.IsNumber="True" Header="Δ below" Width="Auto" Binding="{Binding DeltaText, Mode=OneWay}"/>
+                        <DataGridTextColumn Header="State" Width="Auto" IsReadOnly="True" Binding="{Binding StateText, Mode=OneWay}"/>
+                        <DataGridTextColumn Header="Source" Width="Auto" IsReadOnly="True" Binding="{Binding SourceText, Mode=OneWay}"/>
+                        <DataGridTemplateColumn Header="Confidence" Width="Auto" IsReadOnly="True">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
                                     <ctl:StatusBadge Message="{Binding Confidence}" VerticalAlignment="Center"/>
                                 </DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
-                        <DataGridTextColumn themes:ThemedColumns.IsNumber="True" Header="Plans" Width="0.6*" IsReadOnly="True" Binding="{Binding ViewsText, Mode=OneWay}"/>
-                        <DataGridTextColumn themes:ThemedColumns.IsNumber="True" Header="Elements" Width="0.7*" IsReadOnly="True" Binding="{Binding CountText, Mode=OneWay}"/>
-                        <DataGridTextColumn Header="Note" Width="1.6*" IsReadOnly="True" Binding="{Binding NoteText, Mode=OneWay}"/>
+                        <DataGridTextColumn themes:ThemedColumns.IsNumber="True" Header="Plans" Width="Auto" IsReadOnly="True" Binding="{Binding ViewsText, Mode=OneWay}"/>
+                        <DataGridTextColumn themes:ThemedColumns.IsNumber="True" Header="Elements" Width="Auto" IsReadOnly="True" Binding="{Binding CountText, Mode=OneWay}"/>
+                        <DataGridTextColumn Header="Note" Width="*" IsReadOnly="True" Binding="{Binding NoteText, Mode=OneWay}"/>
                     </DataGrid.Columns>
                 </DataGrid>
             </Grid>

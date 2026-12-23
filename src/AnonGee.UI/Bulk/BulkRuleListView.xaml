@@ -18,9 +18,9 @@
                 <ColumnDefinition Width="4*"/>
                 <ColumnDefinition Width="30"/>
             </Grid.ColumnDefinitions>
-            <TextBlock Text="When" Style="{DynamicResource TextCaption}"/>
-            <TextBlock Grid.Column="2" Text="is" Style="{DynamicResource TextCaption}"/>
-            <TextBlock Grid.Column="4" Text="Value" Style="{DynamicResource TextCaption}"/>
+            <TextBlock Text="When" Style="{DynamicResource TextLabel}"/>
+            <TextBlock Grid.Column="2" Text="is" Style="{DynamicResource TextLabel}"/>
+            <TextBlock Grid.Column="4" Text="Value" Style="{DynamicResource TextLabel}"/>
             <TextBlock Grid.Column="6" Text="{Binding TargetHeader, ElementName=Root}" Style="{DynamicResource TextCaption}"/>
         </Grid>
         <Button DockPanel.Dock="Bottom" Content="Add rule" Style="{DynamicResource ButtonGhost}" HorizontalAlignment="Left"
@@ -49,7 +49,7 @@
                             <TextBox Grid.Column="4" Style="{DynamicResource InputTextBox}" AutomationProperties.Name="Value"
                                      Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}"/>
                             <TextBlock Grid.Column="5" Text="→" HorizontalAlignment="Center" VerticalAlignment="Center"
-                                       Style="{DynamicResource TextCaption}"/>
+                                       Style="{DynamicResource TextLabel}"/>
                             <ComboBox Grid.Column="6" Style="{DynamicResource InputComboBox}" AutomationProperties.Name="Target"
                                       ItemsSource="{Binding DataContext.Targets, ElementName=Root}" SelectedItem="{Binding Target}"/>
                             <Button Grid.Column="7" Content="✕" Style="{DynamicResource ButtonGhost}" Margin="4,0,0,0" Padding="0"

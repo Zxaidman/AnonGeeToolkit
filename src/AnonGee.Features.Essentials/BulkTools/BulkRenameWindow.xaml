@@ -61,8 +61,8 @@
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
-                        <TextBlock Text="Find" Style="{StaticResource TextCaption}" Margin="0,0,0,3"/>
-                        <TextBlock Grid.Column="2" Text="Replace with" Style="{StaticResource TextCaption}" Margin="0,0,0,3"/>
+                        <TextBlock Text="Find" Style="{StaticResource TextLabel}" Margin="0,0,0,3"/>
+                        <TextBlock Grid.Column="2" Text="Replace with" Style="{StaticResource TextLabel}" Margin="0,0,0,3"/>
                         <TextBox Grid.Row="1" Style="{StaticResource InputTextBox}" AutomationProperties.Name="Find"
                                  Text="{Binding FindText, UpdateSourceTrigger=PropertyChanged}"/>
                         <TextBox Grid.Row="1" Grid.Column="2" Style="{StaticResource InputTextBox}" AutomationProperties.Name="Replace with"
@@ -84,8 +84,8 @@
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
-                        <TextBlock Text="Prefix" Style="{StaticResource TextCaption}" Margin="0,0,0,3"/>
-                        <TextBlock Grid.Column="2" Text="Suffix" Style="{StaticResource TextCaption}" Margin="0,0,0,3"/>
+                        <TextBlock Text="Prefix" Style="{StaticResource TextLabel}" Margin="0,0,0,3"/>
+                        <TextBlock Grid.Column="2" Text="Suffix" Style="{StaticResource TextLabel}" Margin="0,0,0,3"/>
                         <TextBox Grid.Row="1" Style="{StaticResource InputTextBox}" AutomationProperties.Name="Prefix"
                                  Text="{Binding Prefix, UpdateSourceTrigger=PropertyChanged}"/>
                         <TextBox Grid.Row="1" Grid.Column="2" Style="{StaticResource InputTextBox}" AutomationProperties.Name="Suffix"
@@ -125,10 +125,10 @@
                         </Grid.RowDefinitions>
                         <CheckBox Grid.ColumnSpan="7" Content="Add a running number, in list order" Style="{StaticResource InputCheckBox}"
                                   IsChecked="{Binding Renumber}" Margin="0,0,0,6"/>
-                        <TextBlock Grid.Row="1" Text="Start" Style="{StaticResource TextCaption}" Margin="0,0,0,3"/>
-                        <TextBlock Grid.Row="1" Grid.Column="2" Text="Step" Style="{StaticResource TextCaption}" Margin="0,0,0,3"/>
-                        <TextBlock Grid.Row="1" Grid.Column="4" Text="Digits" Style="{StaticResource TextCaption}" Margin="0,0,0,3"/>
-                        <TextBlock Grid.Row="1" Grid.Column="6" Text="Separator" Style="{StaticResource TextCaption}" Margin="0,0,0,3"/>
+                        <TextBlock Grid.Row="1" Text="Start" Style="{StaticResource TextLabel}" Margin="0,0,0,3"/>
+                        <TextBlock Grid.Row="1" Grid.Column="2" Text="Step" Style="{StaticResource TextLabel}" Margin="0,0,0,3"/>
+                        <TextBlock Grid.Row="1" Grid.Column="4" Text="Digits" Style="{StaticResource TextLabel}" Margin="0,0,0,3"/>
+                        <TextBlock Grid.Row="1" Grid.Column="6" Text="Separator" Style="{StaticResource TextLabel}" Margin="0,0,0,3"/>
                         <TextBox Grid.Row="2" Style="{StaticResource InputTextBox}" AutomationProperties.Name="Start"
                                  Text="{Binding Start, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding Renumber}"/>
                         <TextBox Grid.Row="2" Grid.Column="2" Style="{StaticResource InputTextBox}" AutomationProperties.Name="Step"
@@ -158,7 +158,7 @@
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="Current name" Binding="{Binding OldName}" Width="*"/>
                         <DataGridTextColumn Header="New name" Binding="{Binding NewName}" Width="*"/>
-                        <DataGridTemplateColumn Header="" Width="Auto">
+                        <DataGridTemplateColumn Header="State" Width="Auto">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
                                     <ContentControl Content="{Binding State}" Margin="4,0">

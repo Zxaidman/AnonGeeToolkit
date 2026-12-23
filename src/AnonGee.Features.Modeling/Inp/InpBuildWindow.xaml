@@ -68,21 +68,21 @@
                                     <ColumnDefinition Width="64"/>
                                 </Grid.ColumnDefinitions>
                                 <StackPanel Grid.Column="0">
-                                    <TextBlock Text="Prefix" Style="{StaticResource TextCaption}"/>
+                                    <TextBlock Text="Prefix" Style="{StaticResource TextLabel}"/>
                                     <TextBox Style="{StaticResource InputTextBox}" Text="{Binding Prefix, UpdateSourceTrigger=PropertyChanged}"
                                              ToolTip="A number ('00') counts up with each level and keeps its width: 00, 01, 02. Anything else repeats as it is."/>
                                 </StackPanel>
                                 <StackPanel Grid.Column="2">
-                                    <TextBlock Text="Name" Style="{StaticResource TextCaption}"/>
+                                    <TextBlock Text="Name" Style="{StaticResource TextLabel}"/>
                                     <TextBox Style="{StaticResource InputTextBox}" Text="{Binding StartName, UpdateSourceTrigger=PropertyChanged}"
                                              ToolTip="The first level's ordinal. Its number is where the count starts: 0TH, 1ST, 2ND..."/>
                                 </StackPanel>
                                 <StackPanel Grid.Column="4">
-                                    <TextBlock Text="Suffix" Style="{StaticResource TextCaption}"/>
+                                    <TextBlock Text="Suffix" Style="{StaticResource TextLabel}"/>
                                     <TextBox Style="{StaticResource InputTextBox}" Text="{Binding Suffix, UpdateSourceTrigger=PropertyChanged}"/>
                                 </StackPanel>
                                 <StackPanel Grid.Column="6">
-                                    <TextBlock Text="Separator" Style="{StaticResource TextCaption}"/>
+                                    <TextBlock Text="Separator" Style="{StaticResource TextLabel}"/>
                                     <TextBox Style="{StaticResource InputTextBox}" Text="{Binding Separator, UpdateSourceTrigger=PropertyChanged}"/>
                                 </StackPanel>
                             </Grid>

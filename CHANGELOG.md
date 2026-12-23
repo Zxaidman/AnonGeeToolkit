@@ -44,6 +44,20 @@ Some of its tools carry their own version and changelog:
 - Filter View Manager: the "Saved rules" title was invisible.
 - Auto Level: the names in the level drawing were too small to read.
 
+## Unreleased — C# add-in, after 3.3.0-alpha.1
+
+### Changed (minor): cards, tables and text are easier to read
+- Cards and tables start with a header band over a line, and tables have a line between
+  columns, as in the current cad2bim design. Tick lists have a line under every row.
+- Three clear text levels: bold titles, normal text, dimmed notes (theme tokens 3.2.0).
+- The tick column has the same clear space around its box in every table.
+
+### Fixed
+- A table that was short of room squeezed its narrow columns: half a check box in Auto Level,
+  a dark sliver instead of the state in Tag and Annotate, one-letter drop-downs. Columns now
+  keep a readable width and the table scrolls sideways instead.
+- The preview in the Bulk tools no longer collapses when more rules are open; the rules scroll.
+
 ## Unreleased — C# add-in 3.2.0
 
 ### Changed (minor): every tool shows where to start

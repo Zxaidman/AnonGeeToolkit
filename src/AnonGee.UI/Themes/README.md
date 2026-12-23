@@ -1,6 +1,6 @@
 # AnonGee theme
 
-One look for every C# AnonGee window, tokens **3.1.0** (Akshad, 2026-12-22: one design for
+One look for every C# AnonGee window, tokens **3.2.0** (Akshad, 2026-12-22: one design for
 all controls, in the style of the cad2bim dialog). Tools use these styles and set no colours,
 sizes or templates of their own.
 
@@ -18,10 +18,12 @@ sizes or templates of their own.
 | Choose one / several of a few options | `TagRadio` / `TagToggle` chips |
 | Text box, combo box, check box, radio, list, table, tabs, progress | no style: they are themed by default |
 | Window title, section title, card title; one key figure | `TextH1`, `TextH2`, `TextH3`; `TextFigure` |
-| Body text, labels and counts, code, error | `TextBody`, `TextSmall`, `TextCode`, `TextError` |
+| Body text; the name of a field; a dimmed note or count | `TextBody`; `TextLabel`; `TextCaption` (`TextSmall` is the same) |
+| Code, error | `TextCode`, `TextError` |
 | A card; one that folds; one with a fixed title | `CardBorder`, `CardExpander`, `GroupBox` |
 | A line between two groups | `SectionDivider` |
 | A type or count; a state | `Tag`, `TagAccent`; `TagSuccess`, `TagWarning`, `TagDanger` |
+| The tick column of a table | `ctl:CheckColumn` (never a hand-made one) |
 | A column of numbers | `themes:ThemedColumns.IsNumber="True"` on the column (right-aligned) |
 | Something to know before going on | `Note`, `NoteSuccess`, `NoteWarning`, `NoteDanger` |
 | What just happened | `ToolFrame.Status` (footer) |
@@ -48,7 +50,13 @@ pictures as `_Controls.*.png` in the `ui-snapshots` artifact.
 ## The look in one screen
 
 * **One font.** Segoe UI 12 DIP (9 pt, as Revit); window title 15, section title 14.
-  Hierarchy is weight and colour. Consolas for code only.
+  Consolas for code only.
+* **Three text levels.** Bold titles (`TextH*`, card and table headers), normal text (values,
+  names of fields), dimmed notes (counts, results). Nothing in between.
+* **Bands and lines.** A card or table starts with a header band over a line. Tables have a
+  line under every row and between columns; tick lists have one under every row.
+* **Tables never cut a column.** `ThemedColumns` gives every column a real minimum width, and
+  what does not fit scrolls sideways. Use `Auto` for numbers and states, a star for text.
 * **Two heights.** Controls and rows are at least 28 DIP. Radius 5 on controls, 6 on cards.
 * **Three shapes.** A button is a grey block, an input is white with an edge, a chip is
   round. Nobody has to guess which is which. Three line weights: `Line.Default` (cards, tables),

@@ -1,5 +1,5 @@
 <!--
-  Metrics (tokens 3.1.0): radii, borders, sizes, spacing. WPF DIPs (1/96 inch).
+  Metrics (tokens 3.2.0): radii, borders, sizes, spacing. WPF DIPs (1/96 inch).
 
   One height for everything a user clicks or types in (28), one for rows (28). Both are
   MINIMUM heights in the styles, never fixed ones, so taller text grows its control instead
@@ -13,7 +13,7 @@
     <CornerRadius x:Key="AG.Radius.Sm">5</CornerRadius>      <!-- buttons, inputs, chips -->
     <CornerRadius x:Key="AG.Radius.Md">6</CornerRadius>      <!-- cards, lists, tables, popups -->
     <CornerRadius x:Key="AG.Radius.MdInner">5</CornerRadius> <!-- a fill inside a Md border -->
-    <CornerRadius x:Key="AG.Radius.MdTop">5,5,0,0</CornerRadius>
+    <CornerRadius x:Key="AG.Radius.MdTop">5,5,0,0</CornerRadius> <!-- a header band -->
     <CornerRadius x:Key="AG.Radius.Row">4</CornerRadius>     <!-- list rows, tags -->
     <CornerRadius x:Key="AG.Radius.Pill">12</CornerRadius>   <!-- chips: half their height -->
     <CornerRadius x:Key="AG.Radius.Check">3</CornerRadius>
@@ -22,6 +22,7 @@
 
     <!-- Borders -->
     <Thickness x:Key="AG.Border">1</Thickness>
+    <Thickness x:Key="AG.Border.Left">1,0,0,0</Thickness>
     <Thickness x:Key="AG.Border.Top">0,1,0,0</Thickness>
     <Thickness x:Key="AG.Border.Bottom">0,0,0,1</Thickness>
     <Thickness x:Key="AG.Border.Focus">2</Thickness>
@@ -37,4 +38,6 @@
     <Thickness x:Key="AG.Pad.Input">8,4</Thickness>
     <Thickness x:Key="AG.Pad.Row">8,4</Thickness>
     <Thickness x:Key="AG.Pad.Card">12</Thickness>
+    <Thickness x:Key="AG.Pad.CardBody">12,8,12,10</Thickness> <!-- under a card's header band -->
+    <Thickness x:Key="AG.Pad.CardHead">12,5</Thickness>
 </ResourceDictionary>

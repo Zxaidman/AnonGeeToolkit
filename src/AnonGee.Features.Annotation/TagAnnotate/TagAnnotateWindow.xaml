@@ -17,6 +17,7 @@
                 Title="{Binding Title}">
     <win:ToolWindow.Resources>
         <conv:EnumToBoolConverter x:Key="EnumToBool"/>
+        <conv:BoolToVisibilityConverter x:Key="BoolToVisibility"/>
     </win:ToolWindow.Resources>
     <ctl:ToolFrame Header="{Binding Title}" Subtitle="{Binding ViewLabel}" Status="{Binding Status}" IsBusy="{Binding IsBusy}">
         <ctl:ToolFrame.Footer>
@@ -40,8 +41,7 @@
                     </Grid.ColumnDefinitions>
                     <ctl:ToolStep Grid.Column="2" Number="2" Header="Place tags">
                     <StackPanel>
-                        <Expander Header="Placement" Style="{StaticResource CardExpander}" IsExpanded="True"
-                                  Tag="Room, space and area tags go on their element">
+                        <Expander Header="Placement" Style="{StaticResource CardExpander}" IsExpanded="True">
                             <StackPanel>
                                 <WrapPanel>
                                     <RadioButton Content="Above" Style="{StaticResource TagRadio}" GroupName="TagPosition"
@@ -55,7 +55,8 @@
                                     <RadioButton Content="Centre" Style="{StaticResource TagRadio}" GroupName="TagPosition"
                                                  IsChecked="{Binding Position, Converter={StaticResource EnumToBool}, ConverterParameter=Center}"/>
                                 </WrapPanel>
-                                <TextBlock Text="Gap from element (printed mm)" Style="{StaticResource TextCaption}" Margin="0,8,0,3"/>
+                                <TextBlock Text="Room, space and area tags go on their element." Style="{StaticResource TextCaption}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                                <TextBlock Text="Gap from element (printed mm)" Style="{StaticResource TextLabel}" Margin="0,8,0,3"/>
                                 <TextBox Style="{StaticResource InputTextBox}" AutomationProperties.Name="Gap from element"
                                          Text="{Binding OffsetPaperMm}" HorizontalAlignment="Left" MinWidth="90"
                                          ToolTip="Measured on the printed sheet, so it reads the same at 1:50 and 1:200"/>
@@ -85,42 +86,33 @@
                                   GridLinesVisibility="Horizontal" CanUserAddRows="False" CanUserDeleteRows="False"
                                   EnableRowVirtualization="True">
                             <DataGrid.Columns>
-                                <DataGridTemplateColumn Header="" Width="Auto">
-                                    <DataGridTemplateColumn.CellTemplate>
-                                        <DataTemplate>
-                                            <CheckBox Style="{StaticResource InputCheckBox}" IsEnabled="{Binding CanTag}" Margin="4,0"
-                                                      IsChecked="{Binding IsChecked, UpdateSourceTrigger=PropertyChanged}"
-                                                      AutomationProperties.Name="{Binding Name}"/>
-                                        </DataTemplate>
-                                    </DataGridTemplateColumn.CellTemplate>
-                                </DataGridTemplateColumn>
+                                <ctl:CheckColumn Checked="{Binding IsChecked}" Enabled="{Binding CanTag}" RowName="{Binding Name}"/>
                                 <DataGridTextColumn Header="Category" Binding="{Binding Name}" Width="3*" IsReadOnly="True"/>
                                 <DataGridTextColumn themes:ThemedColumns.IsNumber="True" Header="Untagged" Binding="{Binding Untagged}" Width="Auto" IsReadOnly="True"/>
                                 <DataGridTextColumn themes:ThemedColumns.IsNumber="True" Header="In view" Binding="{Binding Total}" Width="Auto" IsReadOnly="True"/>
-                                <DataGridTemplateColumn Header="Tag type" Width="4*">
+                                <DataGridTemplateColumn Header="Tag type" Width="5*" MinWidth="150">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
-                                            <ComboBox Style="{StaticResource InputComboBox}" ItemsSource="{Binding TagTypes}"
-                                                      SelectedItem="{Binding SelectedTagType, UpdateSourceTrigger=PropertyChanged}"
-                                                      DisplayMemberPath="Name" IsEnabled="{Binding CanTag}" Margin="0,1"
-                                                      AutomationProperties.Name="Tag type"/>
-                                        </DataTemplate>
-                                    </DataGridTemplateColumn.CellTemplate>
-                                </DataGridTemplateColumn>
-                                <DataGridTemplateColumn Header="" Width="Auto">
-                                    <DataGridTemplateColumn.CellTemplate>
-                                        <DataTemplate>
-                                            <ContentControl Content="{Binding State}" Margin="4,0">
-                                                <ContentControl.Style>
-                                                    <Style TargetType="ContentControl" BasedOn="{StaticResource Tag}">
-                                                        <Style.Triggers>
-                                                            <DataTrigger Binding="{Binding IsWarning}" Value="True">
-                                                                <Setter Property="Foreground" Value="{DynamicResource AG.Brush.Status.Danger}"/>
-                                                            </DataTrigger>
-                                                        </Style.Triggers>
-                                                    </Style>
-                                                </ContentControl.Style>
-                                            </ContentControl>
+                                            <Grid>
+                                                <ComboBox Style="{StaticResource InputComboBox}" ItemsSource="{Binding TagTypes}"
+                                                          SelectedItem="{Binding SelectedTagType, UpdateSourceTrigger=PropertyChanged}"
+                                                          DisplayMemberPath="Name" Margin="0,1" AutomationProperties.Name="Tag type"
+                                                          Visibility="{Binding CanTag, Converter={StaticResource BoolToVisibility}}"/>
+                                                <!-- Nothing to pick: say why ("All tagged", "No tag loaded"). -->
+                                                <ContentControl Content="{Binding State}" Margin="0,2"
+                                                                Visibility="{Binding CanTag, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}">
+                                                    <ContentControl.Style>
+                                                        <Style TargetType="ContentControl" BasedOn="{StaticResource Tag}">
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding IsWarning}" Value="True">
+                                                                    <Setter Property="Background" Value="{DynamicResource AG.Brush.Status.Warning.Subtle}"/>
+                                                                    <Setter Property="Foreground" Value="{DynamicResource AG.Brush.Status.Warning}"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </ContentControl.Style>
+                                                </ContentControl>
+                                            </Grid>
                                         </DataTemplate>
                                     </DataGridTemplateColumn.CellTemplate>
                                 </DataGridTemplateColumn>
@@ -171,7 +163,7 @@
                                     <RadioButton Content="Stack in a row" Style="{StaticResource TagRadio}" GroupName="Arrange"
                                                  IsChecked="{Binding ArrangeMode, Converter={StaticResource EnumToBool}, ConverterParameter=StackRow}"/>
                                 </WrapPanel>
-                                <TextBlock Text="Gap between stacked tags (printed mm)" Style="{StaticResource TextCaption}" Margin="0,8,0,3"/>
+                                <TextBlock Text="Gap between stacked tags (printed mm)" Style="{StaticResource TextLabel}" Margin="0,8,0,3"/>
                                 <TextBox Style="{StaticResource InputTextBox}" AutomationProperties.Name="Gap between stacked tags"
                                          Text="{Binding GapPaperMm}" HorizontalAlignment="Left" MinWidth="90" IsEnabled="{Binding UsesGap}"/>
                             </StackPanel>
@@ -229,8 +221,8 @@
                                     <CheckBox Content="Both ends" Style="{StaticResource InputCheckBox}" IsChecked="{Binding BothEnds}"
                                               ToolTip="Strings near both ends of the grids instead of the top or right end only"/>
                                 </WrapPanel>
-                                <TextBlock Grid.Row="2" Text="In from ends (printed mm)" Style="{StaticResource TextCaption}" Margin="0,8,0,3"/>
-                                <TextBlock Grid.Row="2" Grid.Column="2" Text="Between strings (printed mm)" Style="{StaticResource TextCaption}" Margin="0,8,0,3"/>
+                                <TextBlock Grid.Row="2" Text="In from ends (printed mm)" Style="{StaticResource TextLabel}" Margin="0,8,0,3"/>
+                                <TextBlock Grid.Row="2" Grid.Column="2" Text="Between strings (printed mm)" Style="{StaticResource TextLabel}" Margin="0,8,0,3"/>
                                 <TextBox Grid.Row="3" Style="{StaticResource InputTextBox}" AutomationProperties.Name="In from ends"
                                          Text="{Binding InsetPaperMm}"/>
                                 <TextBox Grid.Row="3" Grid.Column="2" Style="{StaticResource InputTextBox}" AutomationProperties.Name="Between strings"

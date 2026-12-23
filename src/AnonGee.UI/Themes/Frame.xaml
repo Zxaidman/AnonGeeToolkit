@@ -1,5 +1,5 @@
 <!--
-  The shared window frame (AnonGee.UI.Controls.ToolFrame), tokens 3.1.0.
+  The shared window frame (AnonGee.UI.Controls.ToolFrame), tokens 3.2.0.
 
     ┌───────────────────────────────────────────┐
     │ Header  context                   _ □ ✕   │  charcoal title bar
@@ -158,7 +158,7 @@
                                            HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Border>
                             <ContentPresenter x:Name="Head" ContentSource="Header" Margin="8,0,0,0" VerticalAlignment="Center"
-                                              TextElement.FontWeight="SemiBold" TextElement.FontFamily="{StaticResource FontSans}"
+                                              TextElement.FontWeight="Bold" TextElement.FontFamily="{StaticResource FontSans}"
                                               TextElement.FontSize="{StaticResource FontSizeH2}"/>
                         </StackPanel>
                         <ContentPresenter x:Name="Body"/>

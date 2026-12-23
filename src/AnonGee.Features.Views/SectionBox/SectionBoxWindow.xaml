@@ -81,7 +81,7 @@
 
                         <!-- Section only -->
                         <WrapPanel Visibility="{Binding IsSection, Converter={StaticResource BoolToVisibility}}">
-                            <TextBlock Text="Look" Style="{StaticResource TextCaption}" VerticalAlignment="Center" Margin="0,0,8,4"/>
+                            <TextBlock Text="Look" Style="{StaticResource TextLabel}" VerticalAlignment="Center" Margin="0,0,8,4"/>
                             <RadioButton Content="Auto" Style="{StaticResource TagRadio}" GroupName="BoxFacing"
                                          IsChecked="{Binding Facing, Converter={StaticResource EnumToBool}, ConverterParameter=Auto}"
                                          ToolTip="At the long side, toward north (or east)"/>
@@ -93,7 +93,7 @@
                                          IsChecked="{Binding Facing, Converter={StaticResource EnumToBool}, ConverterParameter=East}"/>
                             <RadioButton Content="W" Style="{StaticResource TagRadio}" GroupName="BoxFacing" ToolTip="Look west"
                                          IsChecked="{Binding Facing, Converter={StaticResource EnumToBool}, ConverterParameter=West}"/>
-                            <TextBlock Text="Cut" Style="{StaticResource TextCaption}" VerticalAlignment="Center" Margin="8,0,8,4"/>
+                            <TextBlock Text="Cut" Style="{StaticResource TextLabel}" VerticalAlignment="Center" Margin="8,0,8,4"/>
                             <RadioButton Content="Front" Style="{StaticResource TagRadio}" GroupName="BoxCut"
                                          IsChecked="{Binding Cut, Converter={StaticResource EnumToBool}, ConverterParameter=Front}"
                                          ToolTip="Cut plane on the near face: everything in the box is seen"/>
@@ -128,8 +128,8 @@
                                          IsChecked="{Binding Alignment, Converter={StaticResource EnumToBool}, ConverterParameter=Tightest}"
                                          ToolTip="Turn the box to the smallest footprint, for skewed wings and diagonal walls"/>
                         </WrapPanel>
-                        <TextBlock Grid.Row="1" Text="Offset, sides" Style="{StaticResource TextCaption}" Margin="0,2,0,3"/>
-                        <TextBlock Grid.Row="1" Grid.Column="2" Text="Offset, top and bottom" Style="{StaticResource TextCaption}" Margin="0,2,0,3"/>
+                        <TextBlock Grid.Row="1" Text="Offset, sides" Style="{StaticResource TextLabel}" Margin="0,2,0,3"/>
+                        <TextBlock Grid.Row="1" Grid.Column="2" Text="Offset, top and bottom" Style="{StaticResource TextLabel}" Margin="0,2,0,3"/>
                         <TextBox Grid.Row="2" Style="{StaticResource InputTextBox}" AutomationProperties.Name="Offset, sides"
                                  Text="{Binding SideOffset, UpdateSourceTrigger=PropertyChanged}"
                                  ToolTip="Millimetres, or add a unit: 0.3 m, 1 ft. Negative shrinks the box."/>
@@ -146,7 +146,7 @@
             <!-- 3. Exactly what Create will make -->
             <ctl:ToolStep Grid.Column="2" Number="3" Header="Check">
             <DockPanel>
-                <TextBlock DockPanel.Dock="Top" Text="Name" Style="{StaticResource TextCaption}" Margin="0,0,0,3"/>
+                <TextBlock DockPanel.Dock="Top" Text="Name" Style="{StaticResource TextLabel}" Margin="0,0,0,3"/>
                 <TextBox DockPanel.Dock="Top" Style="{StaticResource InputTextBox}" AutomationProperties.Name="Name"
                          Text="{Binding BaseName, UpdateSourceTrigger=PropertyChanged}"
                          ToolTip="Start of each new view's name; leave empty for Box, Section or Callout. Names are made unique."/>
@@ -161,7 +161,7 @@
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="View" Binding="{Binding Name}" Width="*"/>
                         <DataGridTextColumn Header="Size (W × D × H)" Binding="{Binding Size}" Width="Auto"/>
-                        <DataGridTemplateColumn Header="" Width="Auto">
+                        <DataGridTemplateColumn Header="Turn" Width="Auto">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
                                     <ContentControl Content="{Binding Turn}" Style="{StaticResource Tag}" Margin="4,0"

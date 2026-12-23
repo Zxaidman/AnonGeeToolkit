@@ -13,13 +13,29 @@ namespace AnonGee.UI.Themes;
 /// <remarks>
 /// WPF's built-in columns bring their own hard-coded cell styles: text is cut mid-letter, and
 /// the editor is a white system text box even in the dark palette. A column that sets its own
-/// ElementStyle or EditingElementStyle keeps it. Each column's MinWidth is raised so that its
-/// header is always readable.
+/// ElementStyle or EditingElementStyle keeps it.
+/// <para>
+/// When a table is short of room WPF first squeezes every fixed and Auto column down to its
+/// MinWidth, 20 DIP by default, which cuts check boxes, tags and numbers in half. So every column
+/// gets a real minimum here: its header, a readable width for text that stretches, and its widest
+/// cell for an Auto column. What still does not fit scrolls sideways, and nothing is cut.
+/// A column that sets its own MinWidth keeps it.
+/// </para>
 /// </remarks>
 public static class ThemedColumns
 {
     // Header cell padding (AG.Pad.Row, 8 + 8) plus room for the sort arrow.
     private const double HeaderRoom = 28;
+
+    // The least a stretching column shrinks to: about 14 letters.
+    private const double MinTextWidth = 110;
+
+    // An Auto column grows with its widest cell up to here; a longer text ends in an ellipsis.
+    private const double MaxAutoWidth = 260;
+
+    // The minimum this class gave a column. A different MinWidth came from the window: leave it.
+    private static readonly DependencyProperty GivenMinWidthProperty = DependencyProperty.RegisterAttached(
+        "GivenMinWidth", typeof(double), typeof(ThemedColumns), new PropertyMetadata(double.NaN));
 
     /// <summary>Set by the DataGrid style.</summary>
     public static readonly DependencyProperty IsEnabledProperty = DependencyProperty.RegisterAttached(
@@ -79,6 +95,16 @@ public static class ThemedColumns
             }
         };
 
+        // An Auto column only knows its width once its cells are measured. The minimum only ever
+        // grows, so this settles at once and costs a comparison per column afterwards.
+        grid.LayoutUpdated += (_, _) =>
+        {
+            foreach (var column in grid.Columns)
+            {
+                FitCells(column);
+            }
+        };
+
         grid.Columns.CollectionChanged += (_, change) =>
         {
             if (change.Action != NotifyCollectionChangedAction.Move)
@@ -116,17 +142,41 @@ public static class ThemedColumns
                 break;
         }
 
-        if (grid.IsLoaded)
-        {
-            FitHeader(grid, column);
-        }
+        FitHeader(grid, column);
     }
 
     private static void FitHeader(DataGrid grid, DataGridColumn column)
     {
-        if (column.Header is string { Length: > 0 } header && IsUnset(column, DataGridColumn.MinWidthProperty))
+        var width = column.Header is string { Length: > 0 } header ? Math.Ceiling(TextWidth(grid, header)) + HeaderRoom : 0;
+        if (column.Width.IsStar)
         {
-            column.MinWidth = Math.Ceiling(TextWidth(grid, header)) + HeaderRoom;
+            width = Math.Max(width, MinTextWidth);
+        }
+        else if (column.Width.IsAbsolute)
+        {
+            width = Math.Max(width, column.Width.Value);
+        }
+
+        RaiseMinWidth(column, width);
+    }
+
+    private static void FitCells(DataGridColumn column)
+    {
+        var width = column.Width;
+        if (width.IsAuto || width.IsSizeToCells)
+        {
+            RaiseMinWidth(column, Math.Min(width.DesiredValue, MaxAutoWidth)); // NaN until measured
+        }
+    }
+
+    private static void RaiseMinWidth(DataGridColumn column, double width)
+    {
+        var given = (double)column.GetValue(GivenMinWidthProperty);
+        var isOurs = IsUnset(column, DataGridColumn.MinWidthProperty) || column.MinWidth.Equals(given);
+        if (isOurs && width > column.MinWidth + 0.5 && width <= column.MaxWidth)
+        {
+            column.SetValue(GivenMinWidthProperty, width);
+            column.MinWidth = width;
         }
     }
 
@@ -147,6 +197,6 @@ public static class ThemedColumns
 
     private static double TextWidth(DataGrid grid, string text) => new FormattedText(
         text, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight,
-        new Typeface(grid.FontFamily, FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal),
+        new Typeface(grid.FontFamily, FontStyles.Normal, FontWeights.Bold, FontStretches.Normal),
         grid.FontSize, Brushes.Black, pixelsPerDip: 1).WidthIncludingTrailingWhitespace;
 }

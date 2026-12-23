@@ -63,10 +63,10 @@
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
-                <TextBlock Text="Rule name" Style="{StaticResource TextCaption}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <TextBlock Text="Rule name" Style="{StaticResource TextLabel}" VerticalAlignment="Center" Margin="0,0,8,0"/>
                 <TextBox Grid.Column="1" Style="{StaticResource InputTextBox}" Text="{Binding RuleName, UpdateSourceTrigger=PropertyChanged}"
                          ToolTip="What the button will be called. It is the only thing you will see on the dockable panel, so name it for what it shows."/>
-                <TextBlock Grid.Column="3" Text="Saved in" Style="{StaticResource TextCaption}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <TextBlock Grid.Column="3" Text="Saved in" Style="{StaticResource TextLabel}" VerticalAlignment="Center" Margin="0,0,8,0"/>
                 <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Center">
                     <RadioButton Content="This workstation" Style="{StaticResource InputRadioButton}" GroupName="Store" IsChecked="{Binding StoreMachine}"
                                  ToolTip="Your AppData. The rule follows YOU into every project on this machine, and survives a Revit restart."/>
@@ -157,11 +157,11 @@
                                 <Button Content="Check none" Style="{StaticResource ButtonSecondary}" Margin="6,0,0,0" Command="{Binding CheckNoneCommand}"
                                         ToolTip="Untick every category currently shown."/>
                             </StackPanel>
-                            <TextBlock Text="Family" Style="{StaticResource TextCaption}" Margin="0,10,0,2"/>
+                            <TextBlock Text="Family" Style="{StaticResource TextLabel}" Margin="0,10,0,2"/>
                             <ComboBox Style="{StaticResource InputComboBox}" ItemsSource="{Binding Families}" SelectedItem="{Binding Family}"
                                       IsEditable="True" IsTextSearchEnabled="True"
                                       ToolTip="Optional. Leave on (any family) to match every family in the ticked categories. Basic Wall is a system family and appears here like any other."/>
-                            <TextBlock Text="Type" Style="{StaticResource TextCaption}" Margin="0,6,0,2"/>
+                            <TextBlock Text="Type" Style="{StaticResource TextLabel}" Margin="0,6,0,2"/>
                             <ComboBox Style="{StaticResource InputComboBox}" ItemsSource="{Binding Types}" SelectedItem="{Binding TypeName}"
                                       IsEditable="True" IsTextSearchEnabled="True"
                                       ToolTip="Optional. Leave on (any type) to match every type in the chosen family."/>
@@ -201,10 +201,10 @@
                                 <ColumnDefinition Width="70"/>
                                 <ColumnDefinition Width="32"/>
                             </Grid.ColumnDefinitions>
-                            <TextBlock Grid.Column="0" Text="Parameter" Style="{StaticResource TextCaption}"/>
-                            <TextBlock Grid.Column="2" Text="Compare" Style="{StaticResource TextCaption}"/>
-                            <TextBlock Grid.Column="4" Text="Value" Style="{StaticResource TextCaption}"/>
-                            <TextBlock Grid.Column="6" Text="Unit" Style="{StaticResource TextCaption}"/>
+                            <TextBlock Grid.Column="0" Text="Parameter" Style="{StaticResource TextLabel}"/>
+                            <TextBlock Grid.Column="2" Text="Compare" Style="{StaticResource TextLabel}"/>
+                            <TextBlock Grid.Column="4" Text="Value" Style="{StaticResource TextLabel}"/>
+                            <TextBlock Grid.Column="6" Text="Unit" Style="{StaticResource TextLabel}"/>
                         </Grid>
                         <TextBlock DockPanel.Dock="Bottom" Text="{Binding ProblemText}" Style="{StaticResource TextSmall}" TextWrapping="Wrap" Margin="0,8,0,0"/>
                         <ScrollViewer VerticalScrollBarVisibility="Auto">

@@ -8,6 +8,9 @@ namespace AnonGee.UI.Bulk;
 /// </summary>
 public partial class BulkWorkspace
 {
+    // Step 3 always keeps its title, the table header and four rows.
+    private const double PreviewRoom = 176;
+
     /// <summary>Step 2: the tool's rule cards.</summary>
     public static readonly DependencyProperty RulesProperty =
         DependencyProperty.Register(nameof(Rules), typeof(object), typeof(BulkWorkspace), new PropertyMetadata(null));
@@ -43,6 +46,9 @@ public partial class BulkWorkspace
         get => (string)GetValue(SearchHintProperty);
         set => SetValue(SearchHintProperty, value);
     }
+
+    private void OnRightSideSizeChanged(object sender, SizeChangedEventArgs e) =>
+        RulesStep.MaxHeight = Math.Max(0, e.NewSize.Height - PreviewRoom);
 
     /// <summary>Header of the preview's current-value column.</summary>
     public string BeforeHeader
