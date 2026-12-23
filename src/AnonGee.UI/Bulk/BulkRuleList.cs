@@ -86,6 +86,38 @@ public sealed partial class BulkRuleList : ObservableObject
         return rules;
     }
 
+    /// <summary>The rows as text, one per row ("field, operator, value, target" split by tabs), for remembering.</summary>
+    public IReadOnlyList<string> ToLines() =>
+        Rows.Where(r => !r.IsBlank || !string.IsNullOrWhiteSpace(r.Target))
+            .Select(r => string.Join('\t', Clean(r.Field), r.Operator, Clean(r.Value), Clean(r.Target)))
+            .ToList();
+
+    /// <summary>Replaces the rows with <paramref name="lines"/> from <see cref="ToLines"/>; unreadable lines are skipped, and one empty row stays when none is left.</summary>
+    public void Load(IEnumerable<string> lines)
+    {
+        ArgumentNullException.ThrowIfNull(lines);
+        while (Rows.Count > 0)
+        {
+            Rows.RemoveAt(Rows.Count - 1); // Not Clear(): a reset reports no old rows to unhook.
+        }
+
+        foreach (var line in lines)
+        {
+            var parts = line.Split('\t');
+            if (parts.Length == 4 && Enum.TryParse<ConditionOperator>(parts[1], out var op) && Enum.IsDefined(op))
+            {
+                Rows.Add(new BulkRuleRow { Field = parts[0], Operator = op, Value = parts[2], Target = parts[3] });
+            }
+        }
+
+        if (Rows.Count == 0)
+        {
+            Rows.Add(new BulkRuleRow());
+        }
+    }
+
+    private static string Clean(string text) => (text ?? string.Empty).Replace('\t', ' ').Replace('\n', ' ');
+
     /// <summary>Adds an empty rule at the end.</summary>
     [RelayCommand]
     private void Add() => Rows.Add(new BulkRuleRow());

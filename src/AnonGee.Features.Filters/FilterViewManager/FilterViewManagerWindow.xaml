@@ -33,7 +33,7 @@
                             ToolTip="Save this rule so it is here next time, and in your next project."/>
                     <Button Content="Count" Style="{StaticResource ButtonSecondary}" Margin="6,0,0,0" Command="{Binding CountCommand}"
                             ToolTip="Count what this rule matches in the active view, without changing anything."/>
-                    <Button Content="Select" Style="{StaticResource ButtonSecondary}" Margin="6,0,0,0" Command="{Binding SelectCommand}"
+                    <Button Content="Show in Revit" Style="{StaticResource ButtonSecondary}" Margin="6,0,0,0" Command="{Binding SelectCommand}"
                             ToolTip="Put the matches into Revit's selection instead of isolating them."/>
                     <Button Content="Make filter" Style="{StaticResource ButtonSecondary}" Margin="6,0,0,0" Command="{Binding MakeFilterCommand}"
                             ToolTip="Create a REAL Revit view filter from this rule, in Manage &gt; Filters. The one thing here that WRITES to the project - you are shown exactly what first."/>

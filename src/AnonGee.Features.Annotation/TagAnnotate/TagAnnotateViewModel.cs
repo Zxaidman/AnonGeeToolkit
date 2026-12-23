@@ -111,13 +111,16 @@ public sealed partial class TagAnnotateViewModel : ObservableObject
         set => Mode = Enum.IsDefined(typeof(AnnotateMode), value) ? (AnnotateMode)value : AnnotateMode.Tag;
     }
 
-    /// <summary>The main button's text for the open tab.</summary>
+    /// <summary>The main button's text for the open tab, naming the result: "Tag 1,595 elements".</summary>
     public string RunText => Mode switch
     {
-        AnnotateMode.Arrange => "Arrange Tags",
-        AnnotateMode.Dimension => "Place Dimensions",
-        _ => "Tag Untagged",
+        AnnotateMode.Arrange => "Arrange tags",
+        AnnotateMode.Dimension => "Place dimensions",
+        _ => UntaggedToTag is var n and > 0 ? $"Tag {Plural.Of(n, "element")}" : "Tag elements",
     };
+
+    /// <summary>Untagged elements in the ticked categories that can be tagged.</summary>
+    private int UntaggedToTag => Categories.Where(r => r.IsChecked && r.CanTag).Sum(r => r.Untagged);
 
     /// <summary>The main button's tooltip.</summary>
     public string RunToolTip => Mode switch
@@ -428,6 +431,7 @@ public sealed partial class TagAnnotateViewModel : ObservableObject
 
     private void UpdateSummary()
     {
+        OnPropertyChanged(nameof(RunText));
         if (Mode == AnnotateMode.Dimension && View is { } any)
         {
             Summary = DimensionSummary(any);

@@ -26,7 +26,7 @@
                         ToolTip="Re-read the model's levels, throwing away anything staged."/>
                 <Button Content="Close" Style="{StaticResource ButtonGhost}" Margin="8,0,0,0" MinWidth="80" Click="OnCloseClick" IsCancel="True"
                         ToolTip="Close the window. Anything staged and not applied is discarded."/>
-                <Button Content="Apply changes" Style="{StaticResource ButtonPrimary}" Margin="8,0,0,0" MinWidth="130"
+                <Button Content="{Binding ApplyText, FallbackValue='Apply changes'}" Style="{StaticResource ButtonPrimary}" Margin="8,0,0,0" MinWidth="130"
                         Command="{Binding ApplyCommand}"
                         ToolTip="Write everything staged to the model, as one undo step."/>
             </StackPanel>
@@ -390,7 +390,7 @@
                                     <ComboBox Style="{StaticResource InputComboBox}" ItemsSource="{Binding ViewTemplateOptions}" SelectedIndex="{Binding ViewTemplateIndex}"
                                               IsEnabled="{Binding CreateViews}" Margin="0,0,0,10"
                                               ToolTip="Applied to each view this tool creates. Optional."/>
-                                    <TextBlock Text="What Apply changes will do" Style="{StaticResource TextLabel}" Margin="0,0,0,4"/>
+                                    <TextBlock Text="What applying will do" Style="{StaticResource TextLabel}" Margin="0,0,0,4"/>
                                     <TextBlock Text="{Binding ChangeSummary}" Style="{StaticResource TextBody}" TextWrapping="Wrap" Margin="0,0,0,10"/>
                                     <WrapPanel Margin="0,0,0,6">
                                         <Button Content="Discard changes" Style="{StaticResource ButtonDanger}" Margin="0,0,8,6" Command="{Binding ResetCommand}"
@@ -419,7 +419,7 @@
                         <Button Content="Redo" Style="{StaticResource ButtonNeutral}" Margin="0,0,12,0" Command="{Binding RedoCommand}" ToolTip="{Binding RedoToolTip}"/>
                         <Button Content="Tick all" Style="{StaticResource ButtonNeutral}" Margin="0,0,4,0" Command="{Binding TickAllCommand}" ToolTip="Tick every row."/>
                         <Button Content="Clear" Style="{StaticResource ButtonNeutral}" Margin="0,0,4,0" Command="{Binding ClearTicksCommand}" ToolTip="Untick everything."/>
-                        <Button Content="Select in Revit" Style="{StaticResource ButtonNeutral}" Margin="0,0,4,0" Command="{Binding SelectInRevitCommand}"
+                        <Button Content="Show in Revit" Style="{StaticResource ButtonNeutral}" Margin="0,0,4,0" Command="{Binding SelectInRevitCommand}"
                                 ToolTip="Select the ticked levels in Revit itself, so you can see them in a view."/>
                         <Button Content="Open plan" Style="{StaticResource ButtonNeutral}" Margin="0,0,4,0" Command="{Binding OpenPlanCommand}"
                                 ToolTip="Open a plan view of the first ticked level. This is why the window is modeless - it stays open while Revit changes view."/>

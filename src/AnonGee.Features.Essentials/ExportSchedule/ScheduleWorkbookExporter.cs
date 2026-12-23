@@ -2,6 +2,7 @@ using System.IO;
 using System.Diagnostics;
 using AnonGee.Core.Diagnostics;
 using AnonGee.Core.Schedules;
+using AnonGee.Core.Text;
 using AnonGee.Excel;
 
 namespace AnonGee.Features.Essentials.ExportSchedule;
@@ -24,7 +25,7 @@ public sealed class ScheduleWorkbookExporter : IScheduleWorkbookExporter
             });
             BandedWorkbookWriter.Write(path, sheets);
 
-            var message = $"Exported {tables.Count} schedule(s) to {Path.GetFileName(path)}";
+            var message = $"Exported {Plural.Of(tables.Count, "schedule")} to {Path.GetFileName(path)}";
             var (pdfSaved, info) = ExcelAutomation.Polish(path, options.SavePdf);
             if (options.SavePdf && !pdfSaved)
             {

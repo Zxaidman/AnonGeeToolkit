@@ -1,4 +1,5 @@
 using AnonGee.Core.Slabs;
+using AnonGee.Core.Text;
 using AnonGee.Features.Structural.Slabs;
 using Autodesk.Revit.DB;
 
@@ -85,7 +86,7 @@ internal static class SlabPlanner
                 infos.Add($"group '{typeName}' ungrouped and rebuilt");
                 if (count > 1)
                 {
-                    warnings.Add($"group type '{typeName}' SPLITS: {count - 1} other instance(s) keep the original type");
+                    warnings.Add($"group type '{typeName}' SPLITS: {Plural.Of(count - 1, "other instance")} keep the original type");
                 }
 
                 if (GroupRecord.AttachedDetailCount(group) > 0)
@@ -174,27 +175,27 @@ internal static class SlabPlanner
     {
         if (d.Tags.Count > 0)
         {
-            warnings.Add($"{d.Tags.Count} tag(s) will be lost");
+            warnings.Add($"{Plural.Of(d.Tags.Count, "tag")} will be lost");
         }
 
         if (d.Dimensions.Count > 0)
         {
-            warnings.Add($"{d.Dimensions.Count} dimension(s) will be lost");
+            warnings.Add($"{Plural.Of(d.Dimensions.Count, "dimension")} will be lost");
         }
 
         if (d.Hosted.Count > 0)
         {
-            warnings.Add($"{d.Hosted.Count} hosted family instance(s) will be DELETED");
+            warnings.Add($"{Plural.Of(d.Hosted.Count, "hosted family instance")} will be DELETED");
         }
 
         if (d.Parts.Count > 0)
         {
-            warnings.Add($"{d.Parts.Count} part(s) will be lost");
+            warnings.Add($"{Plural.Of(d.Parts.Count, "part")} will be lost");
         }
 
         if (d.SlabEdges.Count > 0)
         {
-            warnings.Add($"{d.SlabEdges.Count} slab edge(s) will be lost");
+            warnings.Add($"{Plural.Of(d.SlabEdges.Count, "slab edge")} will be lost");
         }
 
         if (d.Analytical.Count > 0)
@@ -204,17 +205,17 @@ internal static class SlabPlanner
 
         if (d.Rebar.Count > 0)
         {
-            infos.Add($"{d.Rebar.Count} reinforcement element(s) - re-host attempted");
+            infos.Add($"{Plural.Of(d.Rebar.Count, "reinforcement element")} - re-host attempted");
         }
 
         if (d.Openings.Count > 0)
         {
-            infos.Add($"{d.Openings.Count} opening(s) recreated");
+            infos.Add($"{Plural.Of(d.Openings.Count, "opening")} recreated");
         }
 
         if (joins > 0)
         {
-            infos.Add($"{joins} join(s) restored");
+            infos.Add($"{Plural.Of(joins, "join")} restored");
         }
     }
 }

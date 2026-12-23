@@ -5,6 +5,7 @@ using ACadSharp.Entities;
 using ACadSharp.IO;
 using AnonGee.Core.Diagnostics;
 using AnonGee.Core.Levels;
+using AnonGee.Core.Text;
 
 namespace AnonGee.Features.Structural.AutoLevel;
 
@@ -103,7 +104,7 @@ public sealed class AcadTextReader : ICadTextReader
 
         var note = collector.Full
             ? string.Create(CultureInfo.InvariantCulture, $"stopped at {Limit} texts — narrow it down with a layer filter")
-            : string.Create(CultureInfo.InvariantCulture, $"{collector.Entries.Count} text entit{(collector.Entries.Count == 1 ? "y" : "ies")} on {collector.Layers.Count} layer(s)");
+            : string.Create(CultureInfo.InvariantCulture, $"{collector.Entries.Count} text entit{(collector.Entries.Count == 1 ? "y" : "ies")} on {Plural.Of(collector.Layers.Count, "layer")}");
         return new CadTextResult(collector.Entries, [.. collector.Layers.Keys.Order(StringComparer.OrdinalIgnoreCase)], note);
     }
 

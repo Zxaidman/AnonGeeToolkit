@@ -4,6 +4,7 @@ using System.IO;
 using System.Text;
 using AnonGee.Core.Diagnostics;
 using AnonGee.Core.Inp;
+using AnonGee.Core.Text;
 using AnonGee.Excel;
 using AnonGee.Revit.Documents;
 using AnonGee.UI.Dialogs;
@@ -207,7 +208,7 @@ public sealed partial class InpBuildViewModel : ObservableObject
         }
 
         var plan = InpPlan.From(_parsed, Options);
-        var question = string.Create(CultureInfo.CurrentCulture, $"Build {plan.Columns.Count} column(s), {plan.Beams.Count} beam(s) and {plan.Slabs.Count} slab(s) on {plan.Levels.Count} level(s) in {_model.Title}?")
+        var question = string.Create(CultureInfo.CurrentCulture, $"Build {Plural.Of(plan.Columns.Count, "column")}, {Plural.Of(plan.Beams.Count, "beam")} and {Plural.Of(plan.Slabs.Count, "slab")} on {Plural.Of(plan.Levels.Count, "level")} in {_model.Title}?")
             + "\n\nElements built by an earlier run of this tool are updated, not duplicated. The whole run is one undo step.";
         if (!_dialogs.Confirm($"AnonGee · {Title}", question, "Generate"))
         {
@@ -388,7 +389,7 @@ public sealed partial class InpBuildViewModel : ObservableObject
         var sections = plan.Columns.Select(c => c.TypeName).Concat(plan.Beams.Select(b => b.TypeName)).Distinct(StringComparer.Ordinal).Count();
         var thicknesses = plan.Slabs.Select(s => s.TypeName).Distinct(StringComparer.Ordinal).ToList();
         text.AppendLine();
-        text.AppendLine(CultureInfo.InvariantCulture, $"Types: {sections} section(s); slabs {string.Join(", ", thicknesses)}");
+        text.AppendLine(CultureInfo.InvariantCulture, $"Types: {Plural.Of(sections, "section")}; slabs {string.Join(", ", thicknesses)}");
         text.AppendLine(CultureInfo.InvariantCulture, $"Base types: {ColumnType?.Label ?? "(none)"} / {BeamType?.Label ?? "(none)"} / {FloorType?.Label ?? "(none)"}");
         if (Tool == InpTool.Framewin && _model is { FloorIsConcrete: false, ConcreteFloor: not null })
         {

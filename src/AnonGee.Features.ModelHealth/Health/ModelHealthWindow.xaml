@@ -46,7 +46,7 @@
             <StackPanel Orientation="Horizontal">
                 <Button Content="Rescan" Style="{StaticResource ButtonSecondary}" MinWidth="90"
                         Command="{Binding ScanCommand}" ToolTip="Read the model again after changes"/>
-                <Button Content="Select in model" Style="{StaticResource ButtonSecondary}" Margin="8,0,0,0" MinWidth="120"
+                <Button Content="Show in Revit" Style="{StaticResource ButtonSecondary}" Margin="8,0,0,0" MinWidth="120"
                         Click="OnSelectClick" ToolTip="Select and zoom to the elements of the highlighted rows (or double-click a row)"/>
                 <Button Content="Close" Style="{StaticResource ButtonGhost}" Margin="8,0,0,0" MinWidth="80" Click="OnCloseClick" IsCancel="True"/>
                 <Button Content="Export report" Style="{StaticResource ButtonPrimary}" Margin="8,0,0,0" MinWidth="120"

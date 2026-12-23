@@ -1,3 +1,4 @@
+using AnonGee.Core.Settings;
 using AnonGee.Core.Bulk;
 using AnonGee.Core.Text;
 using AnonGee.Revit.Documents;
@@ -103,6 +104,20 @@ public abstract class RuleAssignViewModel : BulkToolViewModel
             .Concat(RuleSet.Unmatched(facts, matches, Current))
             .Select(r => names.TryGetValue(r.Id, out var name) ? r with { Name = name } : r)
             .ToList();
+    }
+
+    /// <inheritdoc />
+    protected override void WriteChoices(ToolChoices choices)
+    {
+        ArgumentNullException.ThrowIfNull(choices);
+        choices.SetList(nameof(Rules), Rules.ToLines());
+    }
+
+    /// <inheritdoc />
+    protected override void ReadChoices(ToolChoices choices)
+    {
+        ArgumentNullException.ThrowIfNull(choices);
+        Rules.Load(choices.List(nameof(Rules)));
     }
 
     private async void OnRulesChanged(object? sender, EventArgs e)

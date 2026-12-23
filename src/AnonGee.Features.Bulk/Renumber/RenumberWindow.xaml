@@ -19,7 +19,9 @@
     <ctl:ToolFrame Header="{Binding Title}" Status="{Binding Status}" IsBusy="{Binding IsBusy}">
         <ctl:ToolFrame.Footer>
             <StackPanel Orientation="Horizontal">
-                <Button Content="Close" Style="{StaticResource ButtonGhost}" MinWidth="80" Click="OnCloseClick" IsCancel="True"/>
+                <Button Content="Reset" Style="{StaticResource ButtonGhost}" MinWidth="70" Command="{Binding ResetCommand}"
+                        ToolTip="Put the choices back to the start"/>
+                <Button Content="Close" Style="{StaticResource ButtonGhost}" Margin="8,0,0,0" MinWidth="80" Click="OnCloseClick" IsCancel="True"/>
                 <Button Content="{Binding ApplyText, FallbackValue=Renumber}" Style="{StaticResource ButtonPrimary}" MinWidth="120" Margin="8,0,0,0"
                         Command="{Binding ApplyCommand}" ToolTip="Do every row of the preview in one step (one Undo)"/>
             </StackPanel>

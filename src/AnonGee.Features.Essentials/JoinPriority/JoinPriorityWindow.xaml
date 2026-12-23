@@ -16,7 +16,7 @@
     <ctl:ToolFrame Header="Join Priority" Subtitle="{Binding Subtitle}" Status="{Binding Status}" IsBusy="{Binding IsBusy}">
         <ctl:ToolFrame.Footer>
             <StackPanel Orientation="Horizontal">
-                <Button Content="Use Selection" Style="{StaticResource ButtonSecondary}" MinWidth="120"
+                <Button Content="Use Revit selection" Style="{StaticResource ButtonSecondary}" MinWidth="120"
                         Command="{Binding LoadCommand}"
                         ToolTip="Read the current selection again (or pick elements when nothing is selected)"/>
                 <Button Content="Close" Style="{StaticResource ButtonGhost}" MinWidth="80" Margin="8,0,0,0"

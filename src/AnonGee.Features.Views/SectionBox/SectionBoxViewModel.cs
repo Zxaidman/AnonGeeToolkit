@@ -270,8 +270,8 @@ public sealed partial class SectionBoxViewModel : ObservableObject
             SourceCount = "none";
             Rebuild();
             Status = StatusMessage.Info(Source == BoxSourceKind.Rooms
-                ? "No rooms selected. Select rooms or spaces, then click Use Selection (or click it to pick)."
-                : "Nothing selected. Select elements, then click Use Selection (or click it to pick).");
+                ? "No rooms selected. Select rooms or spaces, then click Use Revit selection (or click it to pick)."
+                : "Nothing selected. Select elements, then click Use Revit selection (or click it to pick).");
             return;
         }
 
@@ -414,7 +414,7 @@ public sealed partial class SectionBoxViewModel : ObservableObject
             Subtitle = string.Empty;
             SourceCount = "none";
             Rebuild();
-            Status = StatusMessage.Error("The active model changed. Select elements in it, then click Use Selection.");
+            Status = StatusMessage.Error("The active model changed. Select elements in it, then click Use Revit selection.");
         }
 #pragma warning disable CA1031 // Show every failure in the window; an exception escaping an async command would reach Revit.
         catch (Exception ex)

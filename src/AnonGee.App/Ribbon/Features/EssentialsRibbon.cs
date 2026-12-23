@@ -106,7 +106,7 @@ internal static class EssentialsRibbon
         + "  5. Click Apply: one Ctrl+Z undoes everything.\n\n"
         + "Notes\n"
         + "  • Same-category joins are left untouched.\n"
-        + "  • The window stays open; Use Selection reads a new selection.",
+        + "  • The window stays open; Use Revit selection reads a new selection.",
         Icons);
 
     /// <summary>Join Priority and Unjoin by Category in one drop-down.</summary>

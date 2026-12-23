@@ -1,3 +1,4 @@
+using AnonGee.Core.Settings;
 using AnonGee.Core.Bulk;
 using AnonGee.Core.Bulk.Duplicate;
 using AnonGee.Core.Text;
@@ -105,5 +106,23 @@ public sealed partial class DuplicateViewModel : BulkToolViewModel
         var summary = await _repository.ApplyAsync(_load.Document, Mode, _steps).ConfigureAwait(true);
         var made = $"Created {Plural.Of(summary.Done, "copy", "copies")}";
         return summary.Skipped == 0 ? made : $"{made} ({summary.Skipped} refused by Revit)";
+    }
+
+    /// <inheritdoc />
+    protected override void WriteChoices(ToolChoices choices)
+    {
+        ArgumentNullException.ThrowIfNull(choices);
+        choices.Set(nameof(Mode), Mode);
+        choices.Set(nameof(Copies), Copies);
+        choices.Set(nameof(Pattern), Pattern);
+    }
+
+    /// <inheritdoc />
+    protected override void ReadChoices(ToolChoices choices)
+    {
+        ArgumentNullException.ThrowIfNull(choices);
+        Mode = choices.Choice(nameof(Mode), DuplicateMode.Duplicate);
+        Copies = (int)Math.Clamp(choices.Whole(nameof(Copies), 1), 1, MaxCopies);
+        Pattern = choices.Text(nameof(Pattern), DuplicatePlan.DefaultPattern);
     }
 }

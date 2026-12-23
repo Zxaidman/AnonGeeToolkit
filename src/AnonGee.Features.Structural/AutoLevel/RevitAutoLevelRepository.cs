@@ -1,6 +1,7 @@
 using System.Globalization;
 using AnonGee.Core.Diagnostics;
 using AnonGee.Core.Levels;
+using AnonGee.Core.Text;
 using AnonGee.Core.Units;
 using AnonGee.Revit.Documents;
 using AnonGee.Revit.Elements;
@@ -239,7 +240,7 @@ public sealed class RevitAutoLevelRepository : IAutoLevelRepository
                 }
 
                 elements = ids.Select(doc.GetElement).Where(e => e is not null).ToList();
-                origin = string.Create(CultureInfo.InvariantCulture, $"Selection ({ids.Count} element(s))");
+                origin = string.Create(CultureInfo.InvariantCulture, $"Selection ({Plural.Of(ids.Count, "element")})");
                 break;
             case TextScope.Document:
                 elements = [.. doc.InstancesOf<TextNote>(), .. doc.InstancesOf<SpotDimension>()];
@@ -296,12 +297,12 @@ public sealed class RevitAutoLevelRepository : IAutoLevelRepository
         var parts = new List<string>();
         if (entries.Count > 0)
         {
-            parts.Add(string.Create(CultureInfo.InvariantCulture, $"{entries.Count} text note(s)"));
+            parts.Add(string.Create(CultureInfo.InvariantCulture, $"{Plural.Of(entries.Count, "text note")}"));
         }
 
         if (exact.Count > 0)
         {
-            parts.Add(string.Create(CultureInfo.InvariantCulture, $"{exact.Count} spot elevation(s)"));
+            parts.Add(string.Create(CultureInfo.InvariantCulture, $"{Plural.Of(exact.Count, "spot elevation")}"));
         }
 
         if (truncated)
@@ -331,7 +332,7 @@ public sealed class RevitAutoLevelRepository : IAutoLevelRepository
                 var extra = (removed?.Count ?? 1) - 1;
                 if (extra > 0)
                 {
-                    report.Warnings.Add(string.Create(CultureInfo.InvariantCulture, $"\"{item.Name}\" took {extra} dependent element(s) with it."));
+                    report.Warnings.Add(string.Create(CultureInfo.InvariantCulture, $"\"{item.Name}\" took {Plural.Of(extra, "dependent element")} with it."));
                 }
             }
             catch (Autodesk.Revit.Exceptions.ApplicationException ex)

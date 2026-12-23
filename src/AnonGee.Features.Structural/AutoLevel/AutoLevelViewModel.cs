@@ -139,7 +139,11 @@ public sealed partial class AutoLevelViewModel : ObservableObject
     [ObservableProperty]
     private string _gridHint = string.Empty;
 
-    /// <summary>"12 level(s) · 3 change(s) · 2 ticked".</summary>
+    /// <summary>The main button's text, naming the result: "Apply 3 changes".</summary>
+    [ObservableProperty]
+    private string _applyText = "Apply changes";
+
+    /// <summary>"12 levels · 3 changes · 2 ticked".</summary>
     [ObservableProperty]
     private string _liveCount = "—";
 
@@ -656,7 +660,7 @@ public sealed partial class AutoLevelViewModel : ObservableObject
             return;
         }
 
-        Absorb(lines.Select(l => new TextEntry(l, "Pasted")).ToList(), [], $"pasted text · {lines.Count} line(s)");
+        Absorb(lines.Select(l => new TextEntry(l, "Pasted")).ToList(), [], $"pasted text · {Plural(lines.Count, "line")}");
     }
 
     /// <summary>Runs detection over the entries and folds the result into the plan.</summary>
@@ -691,22 +695,22 @@ public sealed partial class AutoLevelViewModel : ObservableObject
         var lines = new List<string>
         {
             origin,
-            string.Create(CultureInfo.InvariantCulture, $"{merged.Count} level(s) detected — {created} new, {matched} already in the model"),
+            string.Create(CultureInfo.InvariantCulture, $"{Plural(merged.Count, "level")} detected — {created} new, {matched} already in the model"),
         };
         if (renamed > 0)
         {
-            lines.Add(string.Create(CultureInfo.InvariantCulture, $"{renamed} existing level(s) took the drawing's name"));
+            lines.Add(string.Create(CultureInfo.InvariantCulture, $"{Plural(renamed, "existing level")} took the drawing's name"));
         }
 
         lines.AddRange(result.Notes);
         var low = merged.Count(c => c.Confidence < 45);
         if (low > 0)
         {
-            lines.Add(string.Create(CultureInfo.InvariantCulture, $"{low} low-confidence row(s) — check them before applying"));
+            lines.Add(string.Create(CultureInfo.InvariantCulture, $"{Plural(low, "low-confidence row")} — check them before applying"));
         }
 
         DetectSummary = string.Join('\n', lines);
-        Status = StatusMessage.Success(string.Create(CultureInfo.InvariantCulture, $"Detected {merged.Count} level(s): {created} new, {matched} matched."));
+        Status = StatusMessage.Success(string.Create(CultureInfo.InvariantCulture, $"Detected {Plural(merged.Count, "level")}: {created} new, {matched} matched."));
     }
 
     // ── generate ─────────────────────────────────────────────────────
@@ -759,7 +763,7 @@ public sealed partial class AutoLevelViewModel : ObservableObject
             return;
         }
 
-        _plan.Checkpoint(string.Create(CultureInfo.InvariantCulture, $"re-space {targets.Count} level(s) at {height:F0} mm"));
+        _plan.Checkpoint(string.Create(CultureInfo.InvariantCulture, $"re-space {Plural(targets.Count, "level")} at {height:F0} mm"));
         var changed = _plan.Respace(height, targets);
         if (changed == 0)
         {
@@ -768,7 +772,7 @@ public sealed partial class AutoLevelViewModel : ObservableObject
 
         Refresh();
         Status = changed > 0
-            ? StatusMessage.Success(string.Create(CultureInfo.InvariantCulture, $"Re-spaced {changed} of the {targets.Count} ticked level(s) at {height:F0} mm; \"{targets[0].Name}\" stayed put."))
+            ? StatusMessage.Success(string.Create(CultureInfo.InvariantCulture, $"Re-spaced {changed} of the {Plural(targets.Count, "ticked level")} at {height:F0} mm; \"{targets[0].Name}\" stayed put."))
             : StatusMessage.Info("Those levels are already at that spacing.");
     }
 
@@ -1182,13 +1186,13 @@ public sealed partial class AutoLevelViewModel : ObservableObject
         {
             if (n > 0)
             {
-                body.Append(CultureInfo.InvariantCulture, $"  {n} level(s) to {label}\n");
+                body.Append(CultureInfo.InvariantCulture, $"  {Plural(n, "level")} to {label}\n");
             }
         }
 
         if (CreateViews)
         {
-            body.Append(CultureInfo.InvariantCulture, $"  plan views for every new level ({viewTypeIds.Count} type(s))\n");
+            body.Append(CultureInfo.InvariantCulture, $"  plan views for every new level ({Plural(viewTypeIds.Count, "type")})\n");
         }
 
         var warnings = _plan.Issues.Where(i => !i.IsError).Select(i => i.Message).Take(4).ToList();
@@ -1233,7 +1237,7 @@ public sealed partial class AutoLevelViewModel : ObservableObject
         var summary = parts.Count > 0 ? string.Join(", ", parts) : "no changes landed";
         if (report.Errors.Count > 0)
         {
-            Status = StatusMessage.Error(string.Create(CultureInfo.InvariantCulture, $"{summary}. {report.Errors.Count} problem(s): {report.Errors[0]}"));
+            Status = StatusMessage.Error(string.Create(CultureInfo.InvariantCulture, $"{summary}. {Plural(report.Errors.Count, "problem")}: {report.Errors[0]}"));
             var run = new RunReport($"{ToolTitle} — problems") { Headline = $"Applied with problems: {summary}.", Outcome = RunOutcome.Partial };
             foreach (var error in report.Errors)
             {
@@ -1262,7 +1266,8 @@ public sealed partial class AutoLevelViewModel : ObservableObject
     private void UpdateCounts()
     {
         var counts = _plan.Summary();
-        LiveCount = string.Create(CultureInfo.InvariantCulture, $"{counts.Total} level(s) · {counts.Changes} change(s) · {_ticked.Count} ticked");
+        LiveCount = $"{Plural(counts.Total, "level")} · {Plural(counts.Changes, "change")} · {_ticked.Count} ticked";
+        ApplyText = counts.Changes == 0 ? "Apply changes" : $"Apply {Plural(counts.Changes, "change")}";
         GridHint = BlockingIssue();
         UndoToolTip = _plan.UndoLabel is { } undo ? $"Undo: {undo}. Ctrl+Z. Nothing has reached the model yet." : "Nothing staged to undo yet.";
         RedoToolTip = _plan.RedoLabel is { } redo ? $"Redo: {redo}. Ctrl+Y." : "Nothing to redo.";

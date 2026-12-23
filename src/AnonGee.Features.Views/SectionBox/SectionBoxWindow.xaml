@@ -43,7 +43,7 @@
             <StackPanel>
                 <ctl:ToolStep Number="1" Header="Pick what to fit" Margin="0,0,0,12">
                     <WrapPanel>
-                        <Button Content="Use selection" Style="{StaticResource ButtonSecondary}" MinWidth="100" Margin="0,0,8,4"
+                        <Button Content="Use Revit selection" Style="{StaticResource ButtonSecondary}" MinWidth="100" Margin="0,0,8,4"
                                 Command="{Binding LoadCommand}"
                                 ToolTip="Read the current selection again, or pick when nothing usable is selected"/>
                         <RadioButton Content="Selected elements" Style="{StaticResource TagRadio}" GroupName="BoxSource"

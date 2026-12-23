@@ -35,7 +35,7 @@
                             <ColumnDefinition Width="Auto"/>
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
-                        <Button Content="Select slabs" Style="{StaticResource ButtonSecondary}" MinWidth="110"
+                        <Button Content="Use Revit selection" Style="{StaticResource ButtonSecondary}" MinWidth="110"
                                 Command="{Binding SelectCommand}"
                                 ToolTip="Use the current selection, or pick floors and foundation slabs in plan, 3D, section or elevation"/>
                         <TextBlock Grid.Column="1" Text="{Binding SelectionText}" Style="{StaticResource TextCaption}" Margin="10,0,0,0"

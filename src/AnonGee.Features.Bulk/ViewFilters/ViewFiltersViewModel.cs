@@ -1,3 +1,4 @@
+using AnonGee.Core.Settings;
 using AnonGee.Core.Bulk;
 using AnonGee.Core.Bulk.Filters;
 using AnonGee.Core.Text;
@@ -107,5 +108,21 @@ public sealed partial class ViewFiltersViewModel : BulkToolViewModel
 
         var summary = await _repository.ApplyAsync(_load.Document, _steps, TemplateFix).ConfigureAwait(true);
         return summary.Describe(Action == FilterSetAction.Add ? "Added filters to" : "Removed filters from", Info.Noun, "Revit refused, see the log");
+    }
+
+    /// <inheritdoc />
+    protected override void WriteChoices(ToolChoices choices)
+    {
+        ArgumentNullException.ThrowIfNull(choices);
+        choices.Set(nameof(Action), Action);
+        choices.Set(nameof(TemplateFix), TemplateFix);
+    }
+
+    /// <inheritdoc />
+    protected override void ReadChoices(ToolChoices choices)
+    {
+        ArgumentNullException.ThrowIfNull(choices);
+        Action = choices.Choice(nameof(Action), FilterSetAction.Add);
+        TemplateFix = choices.Choice(nameof(TemplateFix), ViewTemplateFix.None);
     }
 }

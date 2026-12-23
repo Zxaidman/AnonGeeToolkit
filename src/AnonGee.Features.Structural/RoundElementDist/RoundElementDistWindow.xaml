@@ -39,7 +39,7 @@
                         <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
-                    <Button Content="Select elements" Style="{StaticResource ButtonSecondary}" MinWidth="120"
+                    <Button Content="Use Revit selection" Style="{StaticResource ButtonSecondary}" MinWidth="120"
                             Command="{Binding SelectCommand}"
                             ToolTip="Use the current selection, or pick the elements to check (walls, columns, grids, framing...)"/>
                     <TextBlock Grid.Column="1" Text="{Binding SelectionText}" Style="{StaticResource TextCaption}" VerticalAlignment="Center"

@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Controls;
 using AnonGee.Core.Diagnostics;
 using AnonGee.Core.Filters;
+using AnonGee.Core.Text;
 using AnonGee.UI.Status;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -112,7 +113,7 @@ public sealed partial class FilterViewPaneViewModel : ObservableObject
             }
 
             _log.Record("PANEL", $"{rule.Name}: isolated {outcome.Count}");
-            Status = StatusMessage.Success($"{rule.Name}: {outcome.Count} element(s) isolated{(outcome.Replaced ? ", replacing what was shown" : string.Empty)}");
+            Status = StatusMessage.Success($"{rule.Name}: {Plural.Of(outcome.Count, "element")} isolated{(outcome.Replaced ? ", replacing what was shown" : string.Empty)}");
         }
 #pragma warning disable CA1031
         catch (Exception ex)
@@ -189,7 +190,7 @@ public sealed partial class FilterViewPaneViewModel : ObservableObject
         if (shown.Count > 0)
         {
             var of = shown.Count != _rules.Count ? $" of {_rules.Count}" : string.Empty;
-            Status = StatusMessage.Info($"{shown.Count} rule(s){of}. Press one to isolate it in the active view.");
+            Status = StatusMessage.Info($"{Plural.Of(shown.Count, "rule")}{of}. Press one to isolate it in the active view.");
         }
         else
         {
