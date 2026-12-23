@@ -1,5 +1,5 @@
 <!--
-  Controls (tokens 3.1.0): buttons, chips, inputs, lists, scroll bars. Cards, tags and notes
+  Controls (tokens 3.2.0): buttons, chips, inputs, lists, scroll bars. Cards, tags and notes
   are in Panels.xaml; tables, tabs and progress bars in Data.xaml.
 
   The rules every style follows:
@@ -566,6 +566,33 @@
                         </Trigger>
                         <Trigger Property="IsSelected" Value="True">
                             <Setter TargetName="Bd"  Property="Background" Value="{DynamicResource AG.Brush.Select.Bg}"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Foreground" Value="{DynamicResource AG.Brush.Text.Disabled}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- A row of a list that reads as a table (CheckListBox): full width, a line under it. -->
+    <Style x:Key="ListBoxItemLined" TargetType="ListBoxItem" BasedOn="{StaticResource ListBoxItemBase}">
+        <Setter Property="Padding" Value="10,2"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ListBoxItem">
+                    <Border x:Name="Bd" Background="Transparent" Padding="{TemplateBinding Padding}"
+                            BorderBrush="{DynamicResource AG.Brush.Line.Default}" BorderThickness="{StaticResource AG.Border.Bottom}">
+                        <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AG.Brush.Row.Hover}"/>
+                        </Trigger>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AG.Brush.Select.Bg}"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter Property="Foreground" Value="{DynamicResource AG.Brush.Text.Disabled}"/>

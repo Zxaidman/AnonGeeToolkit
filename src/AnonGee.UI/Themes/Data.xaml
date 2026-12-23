@@ -1,8 +1,9 @@
 <!--
-  Tables, tabs and progress bars (tokens 3.1.0). Implicit styles: every DataGrid, TabControl
+  Tables, tabs and progress bars (tokens 3.2.0). Implicit styles: every DataGrid, TabControl
   and ProgressBar in an AnonGee window gets them without naming a style.
 
-  Tables:   rounded light outline, quiet header, one hairline per row, light blue selection.
+  Tables:   rounded outline, a header band with bold titles, a line under every row and
+            between columns, light blue selection.
             A row is at least 28 DIP and grows with what is in it, so an input inside a
             cell is never cut off. ThemedColumns styles the cells' text and editors, and
             keeps every column wide enough for its header.
@@ -72,7 +73,7 @@
                                             <ColumnDefinition Width="*"/>
                                             <ColumnDefinition Width="Auto"/>
                                         </Grid.ColumnDefinitions>
-                                        <Border Grid.ColumnSpan="2" Background="{DynamicResource AG.Brush.Bg.Canvas}"
+                                        <Border Grid.ColumnSpan="2" Background="{DynamicResource AG.Brush.Bg.Head}"
                                                 BorderBrush="{DynamicResource AG.Brush.Line.Default}"
                                                 BorderThickness="{StaticResource AG.Border.Bottom}"
                                                 CornerRadius="{StaticResource AG.Radius.MdTop}"
@@ -114,8 +115,8 @@
 
     <Style TargetType="DataGridColumnHeader">
         <Setter Property="Background" Value="Transparent"/>
-        <Setter Property="Foreground" Value="{DynamicResource AG.Brush.Text.Secondary}"/>
-        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Foreground" Value="{DynamicResource AG.Brush.Text.Primary}"/>
+        <Setter Property="FontWeight" Value="Bold"/>
         <Setter Property="Padding"    Value="{StaticResource AG.Pad.Row}"/>
         <Setter Property="MinHeight"  Value="{StaticResource AG.Size.Row}"/>
         <Setter Property="HorizontalContentAlignment" Value="Left"/>
@@ -123,6 +124,8 @@
             <Setter.Value>
                 <ControlTemplate TargetType="DataGridColumnHeader">
                     <Grid Background="{TemplateBinding Background}">
+                        <!-- The line between columns is drawn on the left, so the last one has none. -->
+                        <Border x:Name="Divider" BorderBrush="{DynamicResource AG.Brush.Line.Default}" BorderThickness="{StaticResource AG.Border.Left}"/>
                         <Grid Margin="{TemplateBinding Padding}">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
@@ -145,8 +148,12 @@
                         <Thumb x:Name="PART_LeftHeaderGripper"  HorizontalAlignment="Left"  Style="{StaticResource AG.HeaderGripper}"/>
                     </Grid>
                     <ControlTemplate.Triggers>
-                        <Trigger Property="IsMouseOver" Value="True">
-                            <Setter Property="Foreground" Value="{DynamicResource AG.Brush.Text.Primary}"/>
+                        <Trigger Property="DisplayIndex" Value="0">
+                            <Setter TargetName="Divider" Property="Visibility" Value="Collapsed"/>
+                        </Trigger>
+                        <!-- The empty stretch right of the last column. -->
+                        <Trigger Property="DisplayIndex" Value="-1">
+                            <Setter TargetName="Divider" Property="Visibility" Value="Collapsed"/>
                         </Trigger>
                         <Trigger Property="SortDirection" Value="Ascending">
                             <Setter TargetName="SortArrow" Property="Visibility" Value="Visible"/>
@@ -189,12 +196,16 @@
             <Setter.Value>
                 <ControlTemplate TargetType="DataGridCell">
                     <Grid Background="Transparent">
+                        <Border x:Name="Divider" BorderBrush="{DynamicResource AG.Brush.Line.Default}" BorderThickness="{StaticResource AG.Border.Left}"/>
                         <Border x:Name="Editor" Visibility="Collapsed" CornerRadius="{StaticResource AG.Radius.Row}"
                                 Background="{DynamicResource AG.Brush.Bg.Surface}"
                                 BorderBrush="{DynamicResource AG.Brush.Focus.Ring}" BorderThickness="{StaticResource AG.Border.Focus}"/>
                         <ContentPresenter Margin="{TemplateBinding Padding}" VerticalAlignment="Center"/>
                     </Grid>
                     <ControlTemplate.Triggers>
+                        <DataTrigger Binding="{Binding Column.DisplayIndex, RelativeSource={RelativeSource Self}}" Value="0">
+                            <Setter TargetName="Divider" Property="Visibility" Value="Collapsed"/>
+                        </DataTrigger>
                         <!-- A text cell being edited. Template cells hold inputs with their own border. -->
                         <MultiDataTrigger>
                             <MultiDataTrigger.Conditions>

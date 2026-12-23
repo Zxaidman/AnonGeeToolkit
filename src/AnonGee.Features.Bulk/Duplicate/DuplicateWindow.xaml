@@ -50,8 +50,8 @@
                                 <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="Auto"/>
                             </Grid.RowDefinitions>
-                            <TextBlock Text="Copies each" Style="{StaticResource TextCaption}" Margin="0,0,0,3"/>
-                            <TextBlock Grid.Column="2" Text="Name pattern" Style="{StaticResource TextCaption}" Margin="0,0,0,3"/>
+                            <TextBlock Text="Copies each" Style="{StaticResource TextLabel}" Margin="0,0,0,3"/>
+                            <TextBlock Grid.Column="2" Text="Name pattern" Style="{StaticResource TextLabel}" Margin="0,0,0,3"/>
                             <TextBox Grid.Row="1" Style="{StaticResource InputTextBox}" AutomationProperties.Name="Copies each"
                                      Text="{Binding Copies, UpdateSourceTrigger=PropertyChanged}"/>
                             <TextBox Grid.Row="1" Grid.Column="2" Style="{StaticResource InputTextBox}" AutomationProperties.Name="Name pattern"

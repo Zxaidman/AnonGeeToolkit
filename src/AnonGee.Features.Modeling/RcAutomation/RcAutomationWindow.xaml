@@ -92,14 +92,11 @@
                         <DataGridTextColumn Header="What was found" Width="*" Binding="{Binding Message, Mode=OneWay}"/>
                     </DataGrid.Columns>
                 </DataGrid>
-                <Border Grid.Column="1" Style="{StaticResource CardBorder}" Margin="8,0,0,0">
-                    <DockPanel>
-                        <TextBlock DockPanel.Dock="Top" Text="{Binding SidePanelTitle}" Style="{StaticResource TextH3}" Margin="0,0,0,6"/>
-                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
-                            <TextBlock Text="{Binding SidePanelText}" Style="{StaticResource TextCode}"/>
-                        </ScrollViewer>
-                    </DockPanel>
-                </Border>
+                <GroupBox Grid.Column="1" Style="{StaticResource SectionGroup}" Header="{Binding SidePanelTitle}" Margin="8,0,0,0">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
+                        <TextBlock Text="{Binding SidePanelText}" Style="{StaticResource TextCode}"/>
+                    </ScrollViewer>
+                </GroupBox>
             </Grid>
             </DockPanel>
             </ctl:ToolStep>

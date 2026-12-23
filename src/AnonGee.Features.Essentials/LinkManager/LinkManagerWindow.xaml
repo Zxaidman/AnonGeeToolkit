@@ -82,14 +82,7 @@
                           CanUserDeleteRows="False" HeadersVisibility="Column" GridLinesVisibility="Horizontal"
                           SelectionMode="Single" EnableRowVirtualization="True" AutomationProperties.Name="Links">
                     <DataGrid.Columns>
-                        <DataGridTemplateColumn Width="Auto">
-                            <DataGridTemplateColumn.CellTemplate>
-                                <DataTemplate>
-                                    <CheckBox IsChecked="{Binding IsChecked, UpdateSourceTrigger=PropertyChanged}"
-                                              HorizontalAlignment="Center" AutomationProperties.Name="{Binding Label}"/>
-                                </DataTemplate>
-                            </DataGridTemplateColumn.CellTemplate>
-                        </DataGridTemplateColumn>
+                        <ctl:CheckColumn Checked="{Binding IsChecked}" RowName="{Binding Label}"/>
                         <DataGridTemplateColumn Header="Name" Width="3*" MinWidth="180" SortMemberPath="Label">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>

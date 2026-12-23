@@ -29,11 +29,12 @@
         </Grid>
 
         <ListBox Grid.Row="1" Style="{DynamicResource InputListBox}" ItemsSource="{Binding View}"
+                 ItemContainerStyle="{DynamicResource ListBoxItemLined}" Padding="1"
                  SelectionMode="Single" VirtualizingPanel.IsVirtualizing="True"
                  VirtualizingPanel.VirtualizationMode="Recycling">
             <ListBox.ItemTemplate>
                 <DataTemplate>
-                    <Grid Margin="2">
+                    <Grid Margin="0,1">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>

@@ -8,7 +8,8 @@
     │ All None Selection  │ │ main button will do         │
     └─────────────────────┘ └─────────────────────────────┘
 
-  DataContext: a BulkToolViewModel. Only the list and the preview scroll.
+  DataContext: a BulkToolViewModel. The list and the preview scroll; the rules only when more
+  cards are open than the window has room for.
 -->
 <UserControl x:Class="AnonGee.UI.Bulk.BulkWorkspace"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -44,25 +45,27 @@
             </DockPanel>
         </ctl:ToolStep>
 
-        <Grid Grid.Column="2">
+        <Grid Grid.Column="2" SizeChanged="OnRightSideSizeChanged">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
-                <RowDefinition Height="*" MinHeight="140"/>
+                <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
 
-            <!-- 2. The tool's rules, top to bottom -->
-            <ctl:ToolStep Number="2" Header="{Binding RulesHeader, ElementName=Root}" IsEnabled="{Binding HasTicked}" Margin="0,0,0,4">
-                <ContentPresenter Content="{Binding Rules, ElementName=Root}"/>
+            <!-- 2. The tool's rules, top to bottom. They scroll before they squash the preview. -->
+            <ctl:ToolStep x:Name="RulesStep" Number="2" Header="{Binding RulesHeader, ElementName=Root}" IsEnabled="{Binding HasTicked}" Margin="0,0,0,4">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <ContentPresenter Content="{Binding Rules, ElementName=Root}"/>
+                </ScrollViewer>
             </ctl:ToolStep>
 
             <!-- 3. Exactly what the main button will do -->
             <ctl:ToolStep Grid.Row="1" Number="3" IsEnabled="{Binding HasTicked}">
                 <ctl:ToolStep.Header>
-                    <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="Check"/>
+                    <DockPanel>
+                        <TextBlock Text="Check" Style="{DynamicResource TextH2}" Margin="0"/>
                         <TextBlock Text="{Binding DataContext.PreviewText, ElementName=Root}" Style="{DynamicResource TextCaption}"
-                                   FontWeight="Normal" VerticalAlignment="Center" Margin="12,1,0,0"/>
-                    </StackPanel>
+                                   VerticalAlignment="Center" Margin="12,1,0,0" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+                    </DockPanel>
                 </ctl:ToolStep.Header>
                 <bulk:PreviewTable x:Name="Table"/>
             </ctl:ToolStep>

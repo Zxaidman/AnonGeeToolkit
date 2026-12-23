@@ -48,7 +48,7 @@
 
             <ctl:ToolStep Grid.Column="2" Number="2" Header="Options" IsEnabled="{Binding Slabs.HasChecked}">
                 <StackPanel>
-                    <TextBlock Text="Target type" Style="{StaticResource TextCaption}" Margin="0,0,0,3"/>
+                    <TextBlock Text="Target type" Style="{StaticResource TextLabel}" Margin="0,0,0,3"/>
                     <ComboBox Style="{StaticResource InputComboBox}" Margin="0,0,0,8"
                               ItemsSource="{Binding TypeNameModeOptions}" SelectedIndex="{Binding TypeNameModeIndex}"
                               ToolTip="Same: the new type carries the source type's name, reused if it exists in the target category, else created with the same layers. Convention: prefix/suffix rules from the settings file, then a type with identical layers, then one of the same thickness."/>
