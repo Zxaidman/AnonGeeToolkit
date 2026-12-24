@@ -1,6 +1,9 @@
 <!--
-  The "Where" conditions of a Bulk tool. DataContext: BulkConditionList.
-  Each row: field, operator, value, remove. All / Any above, Add below.
+  The "Only where" filter of a Bulk list (Parameter Edit). DataContext: BulkConditionList.
+
+    Only where  [field ▾] [is ▾] [value]  ✕         All | Any  (two or more rows)   Add condition
+
+  Each row: field, operator in words, value, remove.
 -->
 <UserControl x:Class="AnonGee.UI.Bulk.BulkConditionListView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -8,35 +11,44 @@
              xmlns:conv="clr-namespace:AnonGee.UI.Converters"
              x:Name="Root">
     <UserControl.Resources>
+        <conv:ConditionOperatorTextConverter x:Key="OperatorText"/>
         <conv:InverseBoolConverter x:Key="InverseBool"/>
+        <conv:BoolToVisibilityConverter x:Key="Visible"/>
     </UserControl.Resources>
     <DockPanel>
-        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,6">
-            <RadioButton Content="All" Style="{DynamicResource TagRadio}"
-                         IsChecked="{Binding MatchAll}" ToolTip="Every condition must pass"/>
-            <RadioButton Content="Any" Style="{DynamicResource TagRadio}"
-                         IsChecked="{Binding MatchAll, Converter={StaticResource InverseBool}}" ToolTip="One condition is enough"/>
-        </StackPanel>
-        <Button DockPanel.Dock="Bottom" Content="Add condition" Style="{DynamicResource ButtonGhost}" HorizontalAlignment="Left"
-                MinWidth="90" Margin="0,6,0,0" Command="{Binding AddCommand}"/>
-        <ScrollViewer VerticalScrollBarVisibility="Auto" Tag="AllowScroll" MaxHeight="120">
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,4" LastChildFill="False">
+            <TextBlock Text="Only where" Style="{DynamicResource TextLabel}" VerticalAlignment="Center"/>
+            <StackPanel Orientation="Horizontal" Margin="12,0,0,0" Visibility="{Binding HasSeveral, Converter={StaticResource Visible}}">
+                <RadioButton Content="All match" Style="{DynamicResource TagRadio}" IsChecked="{Binding MatchAll}"/>
+                <RadioButton Content="Any matches" Style="{DynamicResource TagRadio}"
+                             IsChecked="{Binding MatchAll, Converter={StaticResource InverseBool}}"/>
+            </StackPanel>
+            <Button DockPanel.Dock="Right" Content="Add condition" Style="{DynamicResource ButtonGhost}" Command="{Binding AddCommand}"/>
+        </DockPanel>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Tag="AllowScroll" MaxHeight="104">
             <ItemsControl ItemsSource="{Binding Rows}">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
                         <Grid Margin="0,0,0,4">
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="3*"/>
+                                <ColumnDefinition Width="4*"/>
                                 <ColumnDefinition Width="4"/>
                                 <ColumnDefinition Width="3*"/>
                                 <ColumnDefinition Width="4"/>
-                                <ColumnDefinition Width="3*"/>
+                                <ColumnDefinition Width="4*"/>
                                 <ColumnDefinition Width="30"/>
                             </Grid.ColumnDefinitions>
                             <ComboBox Style="{DynamicResource InputComboBox}" IsEditable="True" AutomationProperties.Name="Field"
                                       ItemsSource="{Binding DataContext.Fields, ElementName=Root}"
                                       Text="{Binding Field, UpdateSourceTrigger=LostFocus}"/>
                             <ComboBox Grid.Column="2" Style="{DynamicResource InputComboBox}" AutomationProperties.Name="Operator"
-                                      ItemsSource="{Binding DataContext.Operators, ElementName=Root}" SelectedItem="{Binding Operator}"/>
+                                      ItemsSource="{Binding DataContext.Operators, ElementName=Root}" SelectedItem="{Binding Operator}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Converter={StaticResource OperatorText}}"/>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
                             <TextBox Grid.Column="4" Style="{DynamicResource InputTextBox}" AutomationProperties.Name="Value"
                                      Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}"/>
                             <Button Grid.Column="5" Content="✕" Style="{DynamicResource ButtonGhost}" Margin="4,0,0,0" Padding="0"

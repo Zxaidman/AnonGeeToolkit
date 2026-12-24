@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using AnonGee.Core.Diagnostics;
 using AnonGee.Core.Filters;
+using AnonGee.Core.Text;
 using AnonGee.Revit.Documents;
 using AnonGee.UI.Dialogs;
 using AnonGee.UI.Status;
@@ -357,7 +358,7 @@ public sealed partial class FilterViewManagerViewModel : ObservableObject
         }
 
         _log.Record("FEAT-12", $"exported {going.Count} rule(s) to {path}");
-        Status = StatusMessage.Success($"Exported {going.Count} {(chosen.Count > 0 ? "selected rule(s)" : "rule(s)")} to {path}");
+        Status = StatusMessage.Success($"Exported {Plural.Of(going.Count, chosen.Count > 0 ? "selected rule" : "rule")} to {path}");
     }
 
     /// <summary>Adds the rules from a file; nothing is replaced.</summary>
@@ -393,7 +394,7 @@ public sealed partial class FilterViewManagerViewModel : ObservableObject
             _ => "this workstation",
         };
         var renames = renamed > 0 ? $", {renamed} renamed because the name was taken" : string.Empty;
-        Status = StatusMessage.Success($"Imported {added} rule(s){renames}. They were saved to {where}.");
+        Status = StatusMessage.Success($"Imported {Plural.Of(added, "rule")}{renames}. They were saved to {where}.");
     }
 
     /// <summary>Points this workstation at the office's shared rules file.</summary>
@@ -545,7 +546,7 @@ public sealed partial class FilterViewManagerViewModel : ObservableObject
             return;
         }
 
-        Status = StatusMessage.Info($"Isolating in {chosen.Count} view(s)...");
+        Status = StatusMessage.Info($"Isolating in {Plural.Of(chosen.Count, "view")}...");
         var (done, reports) = await _repository.IsolateManyAsync(document, rule, chosen).ConfigureAwait(true);
         ReportMany(done, reports);
     });
@@ -747,7 +748,7 @@ public sealed partial class FilterViewManagerViewModel : ObservableObject
         Status = _parameters.Count == 0
             ? StatusMessage.Error($"No parameters found for {string.Join(" + ", picked)}. Nothing of that category is placed, none of its types answered, "
                 + "and Revit offered no filterable parameters for it either. A rule on the cascade alone still works.")
-            : StatusMessage.Info($"{cascade.Families.Count} famil(ies), {cascade.Types.Count} type(s), {_parameters.Count} parameter(s) "
+            : StatusMessage.Info($"{Plural.Of(cascade.Families.Count, "family", "families")}, {Plural.Of(cascade.Types.Count, "type")}, {Plural.Of(_parameters.Count, "parameter")} "
                 + $"({_parameters.Count(p => p.Filterable)} usable in a Revit view filter)");
     }
 
@@ -767,7 +768,7 @@ public sealed partial class FilterViewManagerViewModel : ObservableObject
         }
 
         Validate();
-        Status = StatusMessage.Info($"{types.Count} type(s)");
+        Status = StatusMessage.Info($"{Plural.Of(types.Count, "type")}");
     }
 
     private void FillCombo(ObservableCollection<string> combo, string blank, IReadOnlyList<string> items)
@@ -1067,14 +1068,14 @@ public sealed partial class FilterViewManagerViewModel : ObservableObject
         {
             Status = StatusMessage.Error("Nothing was isolated. " + (skipped.Count == 1
                 ? skipped[0].Why
-                : $"None of the {reports.Count} view(s) could take it -- press Diagnostics for the reason on each."));
+                : $"None of the {Plural.Of(reports.Count, "view")} could take it -- press Diagnostics for the reason on each."));
             return;
         }
 
         var total = reports.Where(r => r.Why.Length == 0).Sum(r => r.Count);
-        var message = $"Isolated in {done} view(s), {total} element(s) in all";
+        var message = $"Isolated in {Plural.Of(done, "view")}, {Plural.Of(total, "element")} in all";
         Status = skipped.Count > 0
-            ? StatusMessage.Info($"{message}. {skipped.Count} view(s) skipped -- press Diagnostics for which and why")
+            ? StatusMessage.Info($"{message}. {Plural.Of(skipped.Count, "view")} skipped -- press Diagnostics for which and why")
             : StatusMessage.Success(message);
     }
 
@@ -1092,7 +1093,7 @@ public sealed partial class FilterViewManagerViewModel : ObservableObject
     }
 
     private DocumentKey RequireDocument() =>
-        _document ?? throw new InvalidOperationException("Open a project, then press Re-read model.");
+        _document ?? throw new InvalidOperationException("Open a project, then press Read again.");
 
     private Task WithRule(string what, Func<DocumentKey, FilterRule, Task> work) => Run(what, async () =>
     {

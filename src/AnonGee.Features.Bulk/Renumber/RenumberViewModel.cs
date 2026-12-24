@@ -1,3 +1,4 @@
+using AnonGee.Core.Settings;
 using AnonGee.Core.Bulk;
 using AnonGee.Core.Bulk.Numbering;
 using AnonGee.Core.Text;
@@ -99,5 +100,29 @@ public sealed partial class RenumberViewModel : BulkToolViewModel
 
         var summary = await _repository.ApplyAsync(_load.Document, Info.Key, _plan.Steps, _plan.NeedsTwoPhase).ConfigureAwait(true);
         return summary.Describe("Renumbered", Info.Noun, "number in use or read-only");
+    }
+
+    /// <inheritdoc />
+    protected override void WriteChoices(ToolChoices choices)
+    {
+        ArgumentNullException.ThrowIfNull(choices);
+        choices.Set(nameof(Prefix), Prefix);
+        choices.Set(nameof(Start), Start);
+        choices.Set(nameof(Step), Step);
+        choices.Set(nameof(Digits), Digits);
+        choices.Set(nameof(Suffix), Suffix);
+        choices.Set(nameof(Order), Order);
+    }
+
+    /// <inheritdoc />
+    protected override void ReadChoices(ToolChoices choices)
+    {
+        ArgumentNullException.ThrowIfNull(choices);
+        Prefix = choices.Text(nameof(Prefix));
+        Start = (int)Math.Clamp(choices.Whole(nameof(Start), 1), int.MinValue, int.MaxValue);
+        Step = (int)Math.Clamp(choices.Whole(nameof(Step), 1), int.MinValue, int.MaxValue);
+        Digits = (int)Math.Clamp(choices.Whole(nameof(Digits), 2), 0, 10);
+        Suffix = choices.Text(nameof(Suffix));
+        Order = choices.Choice(nameof(Order), NumberingOrder.ByCurrent);
     }
 }

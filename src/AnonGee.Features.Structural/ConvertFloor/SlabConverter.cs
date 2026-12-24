@@ -1,5 +1,6 @@
 using System.Globalization;
 using AnonGee.Core.Slabs;
+using AnonGee.Core.Text;
 using AnonGee.Features.Structural.Slabs;
 using AnonGee.Features.Structural.Swap;
 using Autodesk.Revit.DB;
@@ -99,7 +100,7 @@ internal static class SlabConverter
         if (missed.Count > 0)
         {
             var names = missed.Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToList();
-            notes.Add($"{names.Count} param(s) had no counterpart: {string.Join(", ", names.Take(4))}");
+            notes.Add($"{Plural.Of(names.Count, "param")} had no counterpart: {string.Join(", ", names.Take(4))}");
         }
 
         if (context.SlopeArrow is not null)

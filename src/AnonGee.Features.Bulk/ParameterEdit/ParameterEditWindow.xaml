@@ -1,6 +1,7 @@
 <!--
-  Bulk Parameter Edit (Workspace): elements on the left; Parameter, Where and Operation cards in
-  the middle; live preview on the right. Each operation shows only the inputs it uses.
+  Bulk Parameter Edit: 1 pick elements (type, "Only where" filter, list) | 2 Parameter, How, the
+  inputs that How uses | 3 check. One red button names the result. Choices are remembered;
+  Reset puts them back.
 -->
 <win:ToolWindow Kind="Studio" x:Class="AnonGee.Features.Bulk.ParameterEdit.ParameterEditWindow"
                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -18,102 +19,106 @@
     <win:ToolWindow.Resources>
         <conv:EnumToBoolConverter x:Key="EnumToBool"/>
         <conv:BoolToVisibilityConverter x:Key="Visible"/>
+        <conv:InverseBoolConverter x:Key="InverseBool"/>
     </win:ToolWindow.Resources>
     <ctl:ToolFrame Header="{Binding Title}" Status="{Binding Status}" IsBusy="{Binding IsBusy}">
         <ctl:ToolFrame.Footer>
             <StackPanel Orientation="Horizontal">
-                <Button Content="Select" Style="{StaticResource ButtonSecondary}" MinWidth="80"
-                        Command="{Binding SelectCommand}" ToolTip="Select the ticked elements that pass Where in Revit"/>
+                <Button Content="Reset" Style="{StaticResource ButtonGhost}" MinWidth="70" Command="{Binding ResetCommand}"
+                        ToolTip="Put parameter, how, values and filter back to the start"/>
                 <Button Content="Close" Style="{StaticResource ButtonGhost}" Margin="8,0,0,0" MinWidth="80" Click="OnCloseClick" IsCancel="True"/>
                 <Button Content="{Binding ApplyText, FallbackValue=Change}" Style="{StaticResource ButtonPrimary}" Margin="8,0,0,0" MinWidth="120"
                         Command="{Binding ApplyCommand}" ToolTip="Change every row of the preview in one step (one Undo)"/>
             </StackPanel>
         </ctl:ToolFrame.Footer>
-        <bulk:BulkWorkspace RulesHeader="Set values" SearchHint="Search elements..." BeforeHeader="Now" AfterHeader="New value">
+        <bulk:BulkWorkspace RulesHeader="Set values" SearchHint="Search..." BeforeHeader="Now" AfterHeader="New value">
+            <bulk:BulkWorkspace.ListFilter>
+                <bulk:BulkConditionListView DataContext="{Binding Where}"/>
+            </bulk:BulkWorkspace.ListFilter>
+            <bulk:BulkWorkspace.ListButtons>
+                <Button Content="Show in Revit" Style="{StaticResource ButtonSecondary}" Command="{Binding SelectCommand}"
+                        ToolTip="Select the ticked elements in Revit"/>
+            </bulk:BulkWorkspace.ListButtons>
             <bulk:BulkWorkspace.Rules>
-                <StackPanel>
-                    <Expander Header="Parameter" Style="{StaticResource CardExpander}" IsExpanded="True"
-                              Tag="{Binding Parameter}">
+                <Border Style="{StaticResource CardBorder}">
+                    <StackPanel>
+                        <TextBlock Text="Parameter" Style="{StaticResource TextLabel}" Margin="0,0,0,3"/>
                         <ComboBox Style="{StaticResource InputComboBox}" IsEditable="True" AutomationProperties.Name="Parameter"
                                   ItemsSource="{Binding Parameters}" Text="{Binding Parameter, UpdateSourceTrigger=LostFocus}"/>
-                    </Expander>
-                    <Expander Header="Where" Style="{StaticResource CardExpander}" IsExpanded="False"
-                              Tag="{Binding WhereSummary}" ToolTip="Edit only the ticked elements that pass these conditions">
-                        <bulk:BulkConditionListView DataContext="{Binding Where}"/>
-                    </Expander>
-                    <Expander Header="Operation" Style="{StaticResource CardExpander}" IsExpanded="True">
-                        <StackPanel>
-                            <WrapPanel Margin="0,0,0,8">
+
+                        <TextBlock Text="How" Style="{StaticResource TextLabel}" Margin="0,12,0,3"/>
+                        <WrapPanel>
                                 <RadioButton Content="Set" Style="{StaticResource TagRadio}" GroupName="ParamOp"
                                              IsChecked="{Binding Operation, Converter={StaticResource EnumToBool}, ConverterParameter=Set}"/>
-                                <RadioButton Content="Prefix" Style="{StaticResource TagRadio}" GroupName="ParamOp"
-                                             IsChecked="{Binding Operation, Converter={StaticResource EnumToBool}, ConverterParameter=Prefix}"/>
-                                <RadioButton Content="Suffix" Style="{StaticResource TagRadio}" GroupName="ParamOp"
-                                             IsChecked="{Binding Operation, Converter={StaticResource EnumToBool}, ConverterParameter=Suffix}"/>
+                                <RadioButton Content="Add text" Style="{StaticResource TagRadio}" GroupName="ParamOp" IsChecked="{Binding IsAddText}"/>
                                 <RadioButton Content="Find and replace" Style="{StaticResource TagRadio}" GroupName="ParamOp"
                                              IsChecked="{Binding Operation, Converter={StaticResource EnumToBool}, ConverterParameter=FindReplace}"/>
-                                <RadioButton Content="Case" Style="{StaticResource TagRadio}" GroupName="ParamOp"
+                                <RadioButton Content="Change case" Style="{StaticResource TagRadio}" GroupName="ParamOp"
                                              IsChecked="{Binding Operation, Converter={StaticResource EnumToBool}, ConverterParameter=Case}"/>
+                                <RadioButton Content="Calculate" Style="{StaticResource TagRadio}" GroupName="ParamOp" ToolTip="Value × factor + offset, in the value's own units"
+                                             IsChecked="{Binding Operation, Converter={StaticResource EnumToBool}, ConverterParameter=Calculate}"/>
+                                <RadioButton Content="Formula" Style="{StaticResource TagRadio}" GroupName="ParamOp" ToolTip="Build the value from other parameters: {Mark}-{Level}, or {Width} * 2"
+                                             IsChecked="{Binding Operation, Converter={StaticResource EnumToBool}, ConverterParameter=Formula}"/>
+                                <RadioButton Content="Number in order" Style="{StaticResource TagRadio}" GroupName="ParamOp" ToolTip="Number the ticked elements in list order: D-01, D-02..."
+                                             IsChecked="{Binding Operation, Converter={StaticResource EnumToBool}, ConverterParameter=Sequence}"/>
                                 <RadioButton Content="Clear" Style="{StaticResource TagRadio}" GroupName="ParamOp"
                                              IsChecked="{Binding Operation, Converter={StaticResource EnumToBool}, ConverterParameter=Clear}"/>
-                                <RadioButton Content="Calculate" Style="{StaticResource TagRadio}" GroupName="ParamOp"
-                                             IsChecked="{Binding Operation, Converter={StaticResource EnumToBool}, ConverterParameter=Calculate}"/>
-                                <RadioButton Content="Formula" Style="{StaticResource TagRadio}" GroupName="ParamOp"
-                                             ToolTip="Build the value from other parameters: {Mark}-{Level}, or {Width} * 2 for a number"
-                                             IsChecked="{Binding Operation, Converter={StaticResource EnumToBool}, ConverterParameter=Formula}"/>
-                                <RadioButton Content="Sequence" Style="{StaticResource TagRadio}" GroupName="ParamOp"
-                                             ToolTip="Number the elements in list order: D-01, D-02..."
-                                             IsChecked="{Binding Operation, Converter={StaticResource EnumToBool}, ConverterParameter=Sequence}"/>
-                            </WrapPanel>
-                            <!-- One row; each operation shows only its own inputs. -->
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="8"/>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="8"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-                                <StackPanel Grid.ColumnSpan="3" Visibility="{Binding ShowValue, Converter={StaticResource Visible}}">
-                                    <TextBlock Text="{Binding ValueLabel}" Style="{StaticResource TextCaption}" Margin="0,0,0,3"/>
-                                    <TextBox Style="{StaticResource InputTextBox}" AutomationProperties.Name="Value"
-                                             Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}"/>
+                        </WrapPanel>
+
+                        <!-- The inputs the chosen How uses, nothing else. -->
+                        <Grid Margin="0,12,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="8"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Visibility="{Binding ShowValue, Converter={StaticResource Visible}}">
+                                <TextBlock Text="{Binding ValueLabel}" Style="{StaticResource TextLabel}" Margin="0,0,0,3"/>
+                                <TextBox Style="{StaticResource InputTextBox}" AutomationProperties.Name="Value"
+                                         Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2" Visibility="{Binding IsAddText, Converter={StaticResource Visible}}">
+                                <TextBlock Text="Put it" Style="{StaticResource TextLabel}" Margin="0,0,0,3"/>
+                                <StackPanel Orientation="Horizontal">
+                                    <RadioButton Content="Before" Style="{StaticResource TagRadio}" GroupName="AddSide"
+                                                 IsChecked="{Binding AddAtEnd, Converter={StaticResource InverseBool}}"/>
+                                    <RadioButton Content="After" Style="{StaticResource TagRadio}" GroupName="AddSide" IsChecked="{Binding AddAtEnd}"/>
                                 </StackPanel>
-                                <StackPanel Visibility="{Binding ShowCase, Converter={StaticResource Visible}}">
-                                    <TextBlock Text="Change to" Style="{StaticResource TextCaption}" Margin="0,0,0,3"/>
-                                    <ComboBox Style="{StaticResource InputComboBox}" AutomationProperties.Name="Case"
-                                              ItemsSource="{Binding Cases}" SelectedItem="{Binding Case}"/>
-                                </StackPanel>
-                                <StackPanel Visibility="{Binding ShowCalculate, Converter={StaticResource Visible}}">
-                                    <TextBlock Text="× Factor" Style="{StaticResource TextCaption}" Margin="0,0,0,3"/>
-                                    <TextBox Style="{StaticResource InputTextBox}" AutomationProperties.Name="Factor"
-                                             ToolTip="Works on the value as shown, in its own units: 3000 mm × 1.1 = 3300 mm"
-                                             Text="{Binding Factor, UpdateSourceTrigger=PropertyChanged}"/>
-                                </StackPanel>
-                                <StackPanel Grid.Column="2" Visibility="{Binding ShowCalculate, Converter={StaticResource Visible}}">
-                                    <TextBlock Text="+ Offset" Style="{StaticResource TextCaption}" Margin="0,0,0,3"/>
-                                    <TextBox Style="{StaticResource InputTextBox}" AutomationProperties.Name="Offset"
-                                             Text="{Binding Offset, UpdateSourceTrigger=PropertyChanged}"/>
-                                </StackPanel>
-                                <StackPanel Grid.Column="4" Visibility="{Binding ShowReplacement, Converter={StaticResource Visible}}">
-                                    <TextBlock Text="Replace with" Style="{StaticResource TextCaption}" Margin="0,0,0,3"/>
-                                    <TextBox Style="{StaticResource InputTextBox}" AutomationProperties.Name="Replace with"
-                                             Text="{Binding Replacement, UpdateSourceTrigger=PropertyChanged}"/>
-                                </StackPanel>
-                                <StackPanel Grid.Column="4" Visibility="{Binding ShowStep, Converter={StaticResource Visible}}">
-                                    <TextBlock Text="Step" Style="{StaticResource TextCaption}" Margin="0,0,0,3"/>
-                                    <TextBox Style="{StaticResource InputTextBox}" AutomationProperties.Name="Step"
-                                             Text="{Binding Step, UpdateSourceTrigger=PropertyChanged}"/>
-                                </StackPanel>
-                                <StackPanel Grid.Column="4" Visibility="{Binding ShowDecimals, Converter={StaticResource Visible}}">
-                                    <TextBlock Text="Decimals" Style="{StaticResource TextCaption}" Margin="0,0,0,3"/>
-                                    <TextBox Style="{StaticResource InputTextBox}" AutomationProperties.Name="Decimals"
-                                             Text="{Binding Decimals, UpdateSourceTrigger=PropertyChanged}"/>
-                                </StackPanel>
-                            </Grid>
+                            </StackPanel>
+                            <StackPanel Visibility="{Binding ShowCase, Converter={StaticResource Visible}}">
+                                <TextBlock Text="Change to" Style="{StaticResource TextLabel}" Margin="0,0,0,3"/>
+                                <ComboBox Style="{StaticResource InputComboBox}" AutomationProperties.Name="Case"
+                                          ItemsSource="{Binding Cases}" SelectedItem="{Binding Case}"/>
+                            </StackPanel>
+                            <StackPanel Visibility="{Binding ShowCalculate, Converter={StaticResource Visible}}">
+                                <TextBlock Text="Multiply by" Style="{StaticResource TextLabel}" Margin="0,0,0,3"/>
+                                <TextBox Style="{StaticResource InputTextBox}" AutomationProperties.Name="Factor"
+                                         ToolTip="Works on the value as shown, in its own units: 3000 mm × 1.1 = 3300 mm"
+                                         Text="{Binding Factor, UpdateSourceTrigger=PropertyChanged}"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2" Visibility="{Binding ShowCalculate, Converter={StaticResource Visible}}">
+                                <TextBlock Text="Then add" Style="{StaticResource TextLabel}" Margin="0,0,0,3"/>
+                                <TextBox Style="{StaticResource InputTextBox}" AutomationProperties.Name="Offset"
+                                         Text="{Binding Offset, UpdateSourceTrigger=PropertyChanged}"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2" Visibility="{Binding ShowReplacement, Converter={StaticResource Visible}}">
+                                <TextBlock Text="Replace with" Style="{StaticResource TextLabel}" Margin="0,0,0,3"/>
+                                <TextBox Style="{StaticResource InputTextBox}" AutomationProperties.Name="Replace with"
+                                         Text="{Binding Replacement, UpdateSourceTrigger=PropertyChanged}"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2" Visibility="{Binding ShowStep, Converter={StaticResource Visible}}">
+                                <TextBlock Text="Count up by" Style="{StaticResource TextLabel}" Margin="0,0,0,3"/>
+                                <TextBox Style="{StaticResource InputTextBox}" AutomationProperties.Name="Step"
+                                         Text="{Binding Step, UpdateSourceTrigger=PropertyChanged}"/>
+                            </StackPanel>
+                        </Grid>
+                        <StackPanel Margin="0,8,0,0" Orientation="Horizontal" Visibility="{Binding ShowDecimals, Converter={StaticResource Visible}}">
+                            <TextBlock Text="Decimals" Style="{StaticResource TextLabel}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <TextBox Style="{StaticResource InputTextBox}" AutomationProperties.Name="Decimals" MinWidth="60"
+                                     Text="{Binding Decimals, UpdateSourceTrigger=PropertyChanged}"/>
                         </StackPanel>
-                    </Expander>
-                </StackPanel>
+                    </StackPanel>
+                </Border>
             </bulk:BulkWorkspace.Rules>
         </bulk:BulkWorkspace>
     </ctl:ToolFrame>

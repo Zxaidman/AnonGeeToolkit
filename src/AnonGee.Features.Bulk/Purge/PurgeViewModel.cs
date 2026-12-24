@@ -1,3 +1,4 @@
+using AnonGee.Core.Settings;
 using AnonGee.Core.Bulk;
 using AnonGee.Core.Bulk.Purge;
 using AnonGee.Core.Text;
@@ -73,4 +74,18 @@ public sealed partial class PurgeViewModel : BulkToolViewModel
     }
 
     partial void OnDeepScanChanged(bool value) => LoadCommand.Execute(null);
+
+    /// <inheritdoc />
+    protected override void WriteChoices(ToolChoices choices)
+    {
+        ArgumentNullException.ThrowIfNull(choices);
+        choices.Set(nameof(DeepScan), DeepScan);
+    }
+
+    /// <inheritdoc />
+    protected override void ReadChoices(ToolChoices choices)
+    {
+        ArgumentNullException.ThrowIfNull(choices);
+        DeepScan = choices.Flag(nameof(DeepScan), fallback: false);
+    }
 }

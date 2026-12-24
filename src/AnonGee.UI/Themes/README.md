@@ -98,6 +98,15 @@ These apply to every window, now and later. The shared layer enforces what it ca
     sheets"), in reading order: left to right, top to bottom. A step that can't be used yet
     is `IsEnabled="False"` (greyed); `IsDone` turns its number green. The one red button
     comes last and names its result ("Renumber 12 sheets"), never "Apply" or "OK".
+11. **One button per job, one name per job** (2026-12-23). The same job has the same name in
+    every window: **Use Revit selection** (Revit's selection into the list, or a pick when
+    nothing is selected), **Show in Revit** (the list's rows into Revit's selection), **Read
+    again** (read the model again). Never two buttons for one job, and never a separate
+    button to start a check that can run by itself.
+12. **Windows remember choices** (2026-12-23). A tool's options come back the next time it
+    opens: Bulk tools through `WriteChoices` / `ReadChoices` (saved with `ToolChoices`),
+    other view models through `IRemembersChoices`, which `ToolWindow` calls on close. No
+    "Save settings" buttons. A ghost **Reset** first in the footer puts them back to the start.
 
 ## Window types
 

@@ -79,7 +79,7 @@ public sealed partial class ModelHealthViewModel : ObservableObject
     /// <summary>"Read 14:05 · rescan after changes".</summary>
     public string ReadText => Report is null
         ? string.Empty
-        : $"Read {Report.Scan.ReadAt.ToString("HH:mm", CultureInfo.CurrentCulture)} · Rescan after changes";
+        : $"Read {Report.Scan.ReadAt.ToString("HH:mm", CultureInfo.CurrentCulture)} · Read again after changes";
 
     /// <summary>Every check, in rule order so the list stays stable between scans.</summary>
     public ObservableCollection<HealthMetric> Metrics { get; } = [];
@@ -148,11 +148,11 @@ public sealed partial class ModelHealthViewModel : ObservableObject
             var selected = await _repository.SelectAsync(_document, ids).ConfigureAwait(true);
             Status = selected == ids.Count
                 ? StatusMessage.Success($"Selected {Plural.Of(selected, "element")} in the model")
-                : StatusMessage.Info($"Selected {Plural.Of(selected, "element")}; {ids.Count - selected} no longer exist. Rescan to refresh.");
+                : StatusMessage.Info($"Selected {Plural.Of(selected, "element")}; {ids.Count - selected} no longer exist. Press Read again to update the list.");
         }
         catch (ModelChangedException)
         {
-            Status = StatusMessage.Error("The active model changed since the scan. Rescan, then select again.");
+            Status = StatusMessage.Error("The active model changed since the scan. Read again, then show it again.");
         }
 #pragma warning disable CA1031
         catch (Exception ex)

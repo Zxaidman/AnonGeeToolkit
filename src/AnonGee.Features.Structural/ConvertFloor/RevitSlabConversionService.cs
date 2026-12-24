@@ -1,6 +1,7 @@
 using AnonGee.Core.Diagnostics;
 using AnonGee.Core.Results;
 using AnonGee.Core.Slabs;
+using AnonGee.Core.Text;
 using AnonGee.Features.Structural.Slabs;
 using AnonGee.Revit.Documents;
 using AnonGee.Revit.Failures;
@@ -195,7 +196,7 @@ public sealed class RevitSlabConversionService : ISlabConversionService
         {
             var report = new RunReport(ToolTitle)
             {
-                Headline = $"Converted {Converted} of {Attempted} slab(s){(_cancelled ? " (cancelled)" : string.Empty)}.",
+                Headline = $"Converted {Converted} of {Plural.Of(Attempted, "slab")}{(_cancelled ? " (cancelled)" : string.Empty)}.",
                 Outcome = Attempted == 0 ? RunOutcome.NothingToDo : Converted == Attempted ? RunOutcome.Success : Converted == 0 ? RunOutcome.Failed : RunOutcome.Partial,
             };
             report.Fact("Converted", Converted).Fact("Failed", Attempted - Converted);
@@ -228,7 +229,7 @@ public sealed class RevitSlabConversionService : ISlabConversionService
                 foreach (var group in _groups)
                 {
                     var rebuilt = group.Regrouped is { } id ? $"rebuilt as {id.Value}" : "NOT REBUILT";
-                    report.Detail($"  '{group.TypeName}'  {group.Members.Count} member(s)  {rebuilt}  {string.Join("; ", group.Notes)}");
+                    report.Detail($"  '{group.TypeName}'  {Plural.Of(group.Members.Count, "member")}  {rebuilt}  {string.Join("; ", group.Notes)}");
                 }
 
                 foreach (var (group, why) in _groupFailures.Where(f => f.Group.Regrouped is null))
@@ -257,7 +258,7 @@ public sealed class RevitSlabConversionService : ISlabConversionService
                 return;
             }
 
-            scope.Report(0, $"Ungrouping {_groups.Count} group(s)...");
+            scope.Report(0, $"Ungrouping {Plural.Of(_groups.Count, "group")}...");
             var failed = new HashSet<long>();
             InTransaction("Ungroup for conversion", () =>
             {
@@ -312,7 +313,7 @@ public sealed class RevitSlabConversionService : ISlabConversionService
                 return;
             }
 
-            scope.Report(0, $"Rebuilding {_groups.Count} group(s)...");
+            scope.Report(0, $"Rebuilding {Plural.Of(_groups.Count, "group")}...");
             InTransaction("Regroup after conversion", () =>
             {
                 foreach (var group in _groups)

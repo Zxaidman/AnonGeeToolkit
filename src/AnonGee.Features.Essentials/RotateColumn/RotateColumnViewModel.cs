@@ -1,3 +1,4 @@
+using AnonGee.Core.Settings;
 using System.Globalization;
 using AnonGee.Core.Bulk;
 using AnonGee.Core.Columns;
@@ -106,4 +107,20 @@ public sealed partial class RotateColumnViewModel : BulkToolViewModel
 
     private static string Degrees(double value) =>
         string.Create(CultureInfo.CurrentCulture, $"{Math.Round(value, 2):0.##}°");
+
+    /// <inheritdoc />
+    protected override void WriteChoices(ToolChoices choices)
+    {
+        ArgumentNullException.ThrowIfNull(choices);
+        choices.Set(nameof(Mode), Mode);
+        choices.Set(nameof(Angle), Angle);
+    }
+
+    /// <inheritdoc />
+    protected override void ReadChoices(ToolChoices choices)
+    {
+        ArgumentNullException.ThrowIfNull(choices);
+        Mode = choices.Choice(nameof(Mode), RotationMode.TurnBy);
+        Angle = choices.Text(nameof(Angle), "90");
+    }
 }

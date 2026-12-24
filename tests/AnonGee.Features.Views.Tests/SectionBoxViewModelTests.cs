@@ -35,7 +35,7 @@ public class SectionBoxViewModelTests
         await vm.InitialiseAsync();
 
         Assert.Empty(vm.Preview);
-        Assert.Contains("Use Selection", vm.Status.Text, StringComparison.Ordinal);
+        Assert.Contains("Use Revit selection", vm.Status.Text, StringComparison.Ordinal);
         Assert.False(vm.CreateCommand.CanExecute(null));
 
         await vm.LoadCommand.ExecuteAsync(null); // Use Selection may pick.

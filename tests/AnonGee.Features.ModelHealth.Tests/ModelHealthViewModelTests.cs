@@ -77,7 +77,7 @@ public class ModelHealthViewModelTests
         await vm.SelectCommand.ExecuteAsync(vm.Cad[0]);
 
         Assert.Equal(StatusKind.Error, vm.Status.Kind);
-        Assert.Contains("Rescan", vm.Status.Text, StringComparison.Ordinal);
+        Assert.Contains("Read again", vm.Status.Text, StringComparison.Ordinal);
     }
 
     [Fact]

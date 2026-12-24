@@ -23,6 +23,14 @@ public partial class BulkWorkspace
     public static readonly DependencyProperty SearchHintProperty =
         DependencyProperty.Register(nameof(SearchHint), typeof(string), typeof(BulkWorkspace), new PropertyMetadata("Search..."));
 
+    /// <summary>Step 1: a filter above the list, such as "Only where ..."; none by default.</summary>
+    public static readonly DependencyProperty ListFilterProperty =
+        DependencyProperty.Register(nameof(ListFilter), typeof(object), typeof(BulkWorkspace), new PropertyMetadata(null));
+
+    /// <summary>Step 1: buttons after "Use Revit selection", such as "Show in Revit"; none by default.</summary>
+    public static readonly DependencyProperty ListButtonsProperty =
+        DependencyProperty.Register(nameof(ListButtons), typeof(object), typeof(BulkWorkspace), new PropertyMetadata(null));
+
     /// <summary>Creates the control.</summary>
     public BulkWorkspace() => InitializeComponent();
 
@@ -38,6 +46,20 @@ public partial class BulkWorkspace
     {
         get => (string)GetValue(RulesHeaderProperty);
         set => SetValue(RulesHeaderProperty, value);
+    }
+
+    /// <inheritdoc cref="ListFilterProperty"/>
+    public object? ListFilter
+    {
+        get => GetValue(ListFilterProperty);
+        set => SetValue(ListFilterProperty, value);
+    }
+
+    /// <inheritdoc cref="ListButtonsProperty"/>
+    public object? ListButtons
+    {
+        get => GetValue(ListButtonsProperty);
+        set => SetValue(ListButtonsProperty, value);
     }
 
     /// <summary>Hint in the list's search box.</summary>

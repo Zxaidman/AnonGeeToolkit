@@ -111,13 +111,16 @@ public sealed partial class TagAnnotateViewModel : ObservableObject
         set => Mode = Enum.IsDefined(typeof(AnnotateMode), value) ? (AnnotateMode)value : AnnotateMode.Tag;
     }
 
-    /// <summary>The main button's text for the open tab.</summary>
+    /// <summary>The main button's text for the open tab, naming the result: "Tag 1,595 elements".</summary>
     public string RunText => Mode switch
     {
-        AnnotateMode.Arrange => "Arrange Tags",
-        AnnotateMode.Dimension => "Place Dimensions",
-        _ => "Tag Untagged",
+        AnnotateMode.Arrange => "Arrange tags",
+        AnnotateMode.Dimension => "Place dimensions",
+        _ => UntaggedToTag is var n and > 0 ? $"Tag {Plural.Of(n, "element")}" : "Tag elements",
     };
+
+    /// <summary>Untagged elements in the ticked categories that can be tagged.</summary>
+    private int UntaggedToTag => Categories.Where(r => r.IsChecked && r.CanTag).Sum(r => r.Untagged);
 
     /// <summary>The main button's tooltip.</summary>
     public string RunToolTip => Mode switch
@@ -224,7 +227,7 @@ public sealed partial class TagAnnotateViewModel : ObservableObject
             await ReloadAsync().ConfigureAwait(true);
             Status = View is { CanAnnotate: true }
                 ? StatusMessage.Info($"Read {View.ViewName}")
-                : StatusMessage.Error("Open a plan, section or elevation, then click Refresh.");
+                : StatusMessage.Error("Open a plan, section or elevation, then click Read again.");
         }
 #pragma warning disable CA1031 // Show every failure in the window; an exception escaping an async command would reach Revit.
         catch (Exception ex)
@@ -428,6 +431,7 @@ public sealed partial class TagAnnotateViewModel : ObservableObject
 
     private void UpdateSummary()
     {
+        OnPropertyChanged(nameof(RunText));
         if (Mode == AnnotateMode.Dimension && View is { } any)
         {
             Summary = DimensionSummary(any);
@@ -436,14 +440,14 @@ public sealed partial class TagAnnotateViewModel : ObservableObject
 
         if (View is not { CanAnnotate: true } view)
         {
-            Summary = "Open a plan, section or elevation, then click Refresh.";
+            Summary = "Open a plan, section or elevation, then click Read again.";
             return;
         }
 
         Summary = Mode switch
         {
             AnnotateMode.Arrange => ArrangeScope == ArrangeScope.Selected
-                ? $"{Plural.Of(view.SelectedTags, "tag")} selected · {Plural.Of(view.TagsInView, "tag")} in view. Select tags in Revit, then Refresh."
+                ? $"{Plural.Of(view.SelectedTags, "tag")} selected · {Plural.Of(view.TagsInView, "tag")} in view. Select tags in Revit, then Read again."
                 : $"All {Plural.Of(view.TagsInView, "tag")} in this view will move.",
             AnnotateMode.Dimension => DimensionSummary(view),
             _ => TagSummary(),

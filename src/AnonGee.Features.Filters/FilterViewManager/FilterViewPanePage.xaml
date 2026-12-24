@@ -20,7 +20,7 @@
         <StackPanel x:Name="Actions" DockPanel.Dock="Right" Orientation="Horizontal" Margin="6,0,0,0" VerticalAlignment="Top">
             <TextBox Width="120" Style="{DynamicResource InputTextBox}" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}"
                      ToolTip="Type to narrow the rule buttons by name"/>
-            <Button Content="Refresh" Style="{DynamicResource ButtonGhost}" Margin="6,0,0,0" Command="{Binding RefreshCommand}"
+            <Button Content="Read again" Style="{DynamicResource ButtonGhost}" Margin="6,0,0,0" Command="{Binding RefreshCommand}"
                     ToolTip="Read the rules again: press it after saving a rule in Filter View Manager"/>
             <Button Content="Clear" Style="{DynamicResource ButtonSecondary}" Margin="6,0,0,0" Command="{Binding ClearCommand}"
                     ToolTip="Put the active view back (Revit's Reset Temporary Hide/Isolate)"/>

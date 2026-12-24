@@ -1,6 +1,7 @@
 using AnonGee.Core.Geometry2D;
 using AnonGee.Core.RcAutomation;
 using AnonGee.Core.Structural;
+using AnonGee.Core.Text;
 using AnonGee.Features.Modeling.Shared.Builders;
 using Autodesk.Revit.DB;
 
@@ -163,7 +164,7 @@ public static class FootingStructureRun
             item.PositionMm ?? default, item.RotationDegrees, item.OffsetMm, item.Mark);
         if (skipped > 0)
         {
-            notes.Add($"{skipped} repeated outline point(s) were dropped");
+            notes.Add($"{Plural.Of(skipped, "repeated outline point")} were dropped");
         }
 
         var (applied, created, coverNotes) = RebarPlacer.SetHostCover(document, floor, item.CoverTopMm, item.CoverBottomMm, item.CoverSideMm, coverCache);

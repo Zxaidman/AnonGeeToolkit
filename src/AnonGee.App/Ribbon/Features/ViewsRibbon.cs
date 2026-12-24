@@ -14,7 +14,7 @@ internal static class ViewsRibbon
     public static ButtonEntry SectionBox { get; } = new(SectionBoxCommand.ToolKey, "Section\nBox", typeof(SectionBoxCommand),
         "Fits a 3D section box, a section or a callout around the selection or around rooms, with an offset.",
         "How to use\n"
-        + "  1. Select elements or rooms (or open the tool and click Use Selection to pick).\n"
+        + "  1. Select elements or rooms (or open the tool and click Use Revit selection to pick).\n"
         + "  2. Choose what to make: 3D section box, section, or callouts in the ticked plans and sections\n"
         + "     (each plan takes only the boxes its cut height passes through).\n"
         + "  3. Set the offset, one box for all or one each, and model axes or the tightest fit.\n"

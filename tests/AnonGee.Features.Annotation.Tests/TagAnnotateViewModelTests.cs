@@ -96,7 +96,7 @@ public class TagAnnotateViewModelTests
         vm.GapPaperMm = 1.5;
 
         Assert.True(vm.UsesGap);
-        Assert.Equal("Arrange Tags", vm.RunText);
+        Assert.Equal("Arrange tags", vm.RunText);
         Assert.Equal("All 20 tags in this view will move.", vm.Summary);
         await vm.RunCommand.ExecuteAsync(null);
 

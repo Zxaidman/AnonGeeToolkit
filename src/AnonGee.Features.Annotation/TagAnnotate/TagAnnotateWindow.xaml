@@ -22,7 +22,7 @@
     <ctl:ToolFrame Header="{Binding Title}" Subtitle="{Binding ViewLabel}" Status="{Binding Status}" IsBusy="{Binding IsBusy}">
         <ctl:ToolFrame.Footer>
             <StackPanel Orientation="Horizontal">
-                <Button Content="Refresh" Style="{StaticResource ButtonSecondary}" MinWidth="90" Command="{Binding LoadCommand}"
+                <Button Content="Read again" Style="{StaticResource ButtonSecondary}" MinWidth="90" Command="{Binding LoadCommand}"
                         ToolTip="Read the active view and selection again (after switching views or selecting tags or walls)"/>
                 <Button Content="Close" Style="{StaticResource ButtonGhost}" MinWidth="80" Margin="8,0,0,0" Click="OnCloseClick" IsCancel="True"/>
                 <Button Content="{Binding RunText}" Style="{StaticResource ButtonPrimary}" MinWidth="130" Margin="8,0,0,0"
@@ -180,7 +180,7 @@
                                                  IsChecked="{Binding ArrangeScope, Converter={StaticResource EnumToBool}, ConverterParameter=AllInView}"/>
                                 </WrapPanel>
                                 <TextBlock Text="{Binding Summary}" Style="{StaticResource TextBody}" TextWrapping="Wrap" Margin="0,8,0,0"/>
-                                <Button Content="Use selection" Style="{StaticResource ButtonSecondary}" MinWidth="100" HorizontalAlignment="Left"
+                                <Button Content="Use Revit selection" Style="{StaticResource ButtonSecondary}" MinWidth="100" HorizontalAlignment="Left"
                                         Margin="0,8,0,0" Command="{Binding LoadCommand}"
                                         ToolTip="Read the tags selected in Revit again (the window can stay open). Pinned tags are skipped."/>
                             </StackPanel>

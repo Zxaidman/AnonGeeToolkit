@@ -54,7 +54,7 @@ public sealed record BarRow(string Mark, string Level, string Member, int Diamet
 /// UI thread. Changing the standard re-resolves the loaded bars at once (the pyRevit tool needed
 /// a reload).
 /// </remarks>
-public sealed partial class BbsGeneratorViewModel : ObservableObject
+public sealed partial class BbsGeneratorViewModel : ObservableObject, IRemembersChoices
 {
     private readonly IBbsRebarReader _reader;
     private readonly IDialogService _dialogs;
@@ -440,12 +440,16 @@ public sealed partial class BbsGeneratorViewModel : ObservableObject
         }
     }
 
-    /// <summary>Remembers every input for next time.</summary>
+    /// <summary>Remembers every input for next time; called when the window closes.</summary>
+    public void SaveChoices() => _settings.Save(BbsSettings.Key, CurrentSettings());
+
+    /// <summary>Puts every input back to how the tool starts, and forgets the saved ones.</summary>
     [RelayCommand]
-    private void SaveSettings()
+    private void Reset()
     {
-        _settings.Save(BbsSettings.Key, CurrentSettings());
-        Status = StatusMessage.Success("Settings saved.");
+        ApplySettings(new BbsSettings());
+        _settings.Save(BbsSettings.Key, new BbsSettings());
+        Status = StatusMessage.Info("Back to the start");
     }
 
     /// <summary>Reads the rebar in scope and fills the preview.</summary>

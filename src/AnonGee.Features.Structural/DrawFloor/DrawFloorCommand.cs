@@ -4,6 +4,7 @@ using System.Windows.Input;
 using AnonGee.Core.Diagnostics;
 using AnonGee.Core.Results;
 using AnonGee.Core.Slabs;
+using AnonGee.Core.Text;
 using AnonGee.Core.Units;
 using AnonGee.Features.Structural.Slabs;
 using AnonGee.Revit.Documents;
@@ -187,7 +188,7 @@ public sealed class DrawFloorCommand : AnonGeeCommand
             var state = _reused
                 ? string.Create(CultureInfo.InvariantCulture, $"Reusing the scan from {(DateTime.Now - scan.ScannedAt).TotalSeconds:0} s ago ({scan.Map.Faces.Count} regions). Choose {Rescan} if the beams or columns moved.")
                 : string.Create(CultureInfo.InvariantCulture, $"{scan.Map.Faces.Count} regions found in {scan.Elements} beams and columns.");
-            var done = _created > 0 ? string.Create(CultureInfo.InvariantCulture, $"\n{_created} slab(s) created so far.") : string.Empty;
+            var done = _created > 0 ? string.Create(CultureInfo.InvariantCulture, $"\n{Plural.Of(_created, "slab")} created so far.") : string.Empty;
             return $"What should be created? Esc or {Finish} closes the tool.\n\n{state}{done}";
         }
 
@@ -270,7 +271,7 @@ public sealed class DrawFloorCommand : AnonGeeCommand
             }
 
             _created += made;
-            _report.Detail($"  {made} slab(s) this round.");
+            _report.Detail($"  {Plural.Of(made, "slab")} this round.");
         }
 
         /// <summary>Shows what the run did. Nothing is shown when the user closed the tool without drawing.</summary>
@@ -281,7 +282,7 @@ public sealed class DrawFloorCommand : AnonGeeCommand
                 return;
             }
 
-            _report.Headline = $"{_created} slab(s) across {_rounds} round(s).";
+            _report.Headline = $"{Plural.Of(_created, "slab")} across {Plural.Of(_rounds, "round")}.";
             _report.Outcome = _created == 0
                 ? (_report.Failures.Count > 0 ? RunOutcome.Failed : RunOutcome.NothingToDo)
                 : _report.Outcome;

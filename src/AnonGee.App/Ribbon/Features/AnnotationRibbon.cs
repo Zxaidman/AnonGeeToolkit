@@ -18,7 +18,7 @@ internal static class AnnotationRibbon
         + "  • Tags go above, below, left, right or on the centre, a set gap away on the printed sheet.\n"
         + "  • Room, space and area tags go on their element's location point.\n\n"
         + "Arrange tab\n"
-        + "  • Select tags in Revit, click Refresh, then align (left, centre, right, top, middle, bottom),\n"
+        + "  • Select tags in Revit, click Read again, then align (left, centre, right, top, middle, bottom),\n"
         + "    space them evenly, or stack them in a column or row.\n\n"
         + "Dimension tab (replaces AutoDIM)\n"
         + "  • Tick the views to dimension; the active view starts ticked.\n"

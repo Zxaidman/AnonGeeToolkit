@@ -197,7 +197,7 @@ public sealed partial class JoinPriorityViewModel : ObservableObject
         if (selection is null)
         {
             Subtitle = string.Empty;
-            Status = StatusMessage.Error("Nothing selected. Select elements in the model, then click Use Selection.");
+            Status = StatusMessage.Error("Nothing selected. Select elements in the model, then click Use Revit selection.");
             return;
         }
 
@@ -261,7 +261,7 @@ public sealed partial class JoinPriorityViewModel : ObservableObject
             Categories.Clear();
             Subtitle = string.Empty;
             ApplyCommand.NotifyCanExecuteChanged();
-            Status = StatusMessage.Error("The active model changed. Select elements in it, then click Use Selection.");
+            Status = StatusMessage.Error("The active model changed. Select elements in it, then click Use Revit selection.");
         }
 #pragma warning disable CA1031 // Show every failure in the window; an exception escaping an async command would reach Revit.
         catch (Exception ex)

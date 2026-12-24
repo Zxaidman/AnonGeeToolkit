@@ -61,7 +61,7 @@ public sealed partial class BulkKindPicker : ObservableObject
             .ToList();
         View = new ListCollectionView(Options.ToList());
         View.GroupDescriptions.Add(new PropertyGroupDescription(nameof(BulkKindOption.Group)));
-        _selected = Options[0];
+        _selected = Options.FirstOrDefault(o => string.Equals(o.Info.Key, usage.Last, StringComparison.Ordinal)) ?? Options[0];
     }
 
     /// <summary>Every kind, most used first.</summary>
@@ -91,6 +91,21 @@ public sealed partial class BulkKindPicker : ObservableObject
         usage.Record(key);
         _settings.Save(_settingsKey, usage);
     }
+
+    /// <summary>The tool's remembered choices (empty the first time, or after Reset).</summary>
+    public ToolChoices LoadChoices() => _settings.Load<ToolChoices>(ChoicesKey);
+
+    /// <summary>Remembers <paramref name="choices"/> and the kind the window is on, for the next open.</summary>
+    public void SaveChoices(ToolChoices choices)
+    {
+        ArgumentNullException.ThrowIfNull(choices);
+        _settings.Save(ChoicesKey, choices);
+        var usage = _settings.Load<BulkUsage>(_settingsKey);
+        usage.Last = Info.Key;
+        _settings.Save(_settingsKey, usage);
+    }
+
+    private string ChoicesKey => _settingsKey + ".Choices";
 
     partial void OnSelectedChanged(BulkKindOption value) => OnPropertyChanged(nameof(Info));
 }

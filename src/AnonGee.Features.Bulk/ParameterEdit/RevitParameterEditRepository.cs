@@ -43,7 +43,7 @@ public sealed class RevitParameterEditRepository(IRevitDispatcher revit, IBulkKi
     {
         ArgumentNullException.ThrowIfNull(ids);
         ArgumentNullException.ThrowIfNull(fields);
-        ArgumentException.ThrowIfNullOrWhiteSpace(parameter);
+        ArgumentNullException.ThrowIfNull(parameter); // Empty: facts only, for the list filter.
         var extra = fields.Where(f => !ElementFactsReader.BuiltInFields.Contains(f)).ToList();
         return _revit.RunAsync<IReadOnlyList<ParameterTarget>>(app =>
         {
@@ -100,7 +100,7 @@ public sealed class RevitParameterEditRepository(IRevitDispatcher revit, IBulkKi
     {
         var name = $"{ElementNames.Family(element, ElementNames.TypeOf(element))}: {element.Name}";
         var facts = ElementFactsReader.Read(element, fields);
-        if (ParameterReader.Lookup(element, parameter) is not { } p)
+        if (parameter.Length == 0 || ParameterReader.Lookup(element, parameter) is not { } p)
         {
             return new ParameterTarget(element.Id.Value, name, ParameterStorage.None, string.Empty, string.Empty, true, facts);
         }

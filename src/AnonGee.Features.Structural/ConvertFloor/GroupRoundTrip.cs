@@ -1,4 +1,5 @@
 using AnonGee.Core.Diagnostics;
+using AnonGee.Core.Text;
 using AnonGee.Features.Structural.Slabs;
 using Autodesk.Revit.DB;
 
@@ -118,7 +119,7 @@ internal sealed class GroupRecord
 
         if (dropped > 0)
         {
-            Notes.Add($"{dropped} member(s) vanished before regrouping");
+            Notes.Add($"{Plural.Of(dropped, "member")} vanished before regrouping");
         }
 
         Group group;
