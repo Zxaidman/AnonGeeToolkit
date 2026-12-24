@@ -35,6 +35,7 @@ internal static class RibbonLayout
         [
             StructuralRibbon.DrawFloor,
             StructuralRibbon.ConvertFloor,
+            StructuralRibbon.ConvertColumn,
             RebarRibbon.RebarVisibility,
             new StackEntry([EssentialsRibbon.RotateColumn, StructuralRibbon.RoundElementDist, EssentialsRibbon.Joins]),
         ]),

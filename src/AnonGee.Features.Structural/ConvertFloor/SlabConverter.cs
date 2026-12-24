@@ -1,6 +1,7 @@
 using System.Globalization;
 using AnonGee.Core.Slabs;
 using AnonGee.Features.Structural.Slabs;
+using AnonGee.Features.Structural.Swap;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.DB.Structure;
 
@@ -93,7 +94,7 @@ internal static class SlabConverter
         }
 
         SlabFactory.SetStructural(created, structural);
-        var (copied, missed) = SlabParameters.CopyInstance(source, created);
+        var (copied, missed) = ElementParameters.CopyInstance(source, created, "Convert Floor");
         notes.Add($"{copied} params copied");
         if (missed.Count > 0)
         {
@@ -177,7 +178,7 @@ internal static class SlabConverter
         document.Regenerate();
 
         // 8. Joins and pin.
-        var restored = SlabReader.RestoreJoins(created, context.Joins);
+        var restored = SwapReader.RestoreJoins(created, context.Joins, "Convert Floor");
         if (context.Joins.Count > 0)
         {
             notes.Add($"{restored}/{context.Joins.Count} joins restored");
