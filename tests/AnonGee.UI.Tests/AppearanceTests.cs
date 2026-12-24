@@ -1,7 +1,9 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using AnonGee.Core.Product;
 using AnonGee.Core.Settings;
+using AnonGee.UI.About;
 using AnonGee.UI.Appearance;
 using AnonGee.UI.Themes;
 using AnonGee.UI.Windows;
@@ -103,6 +105,23 @@ public class AppearanceTests
             Snapshots.Save((FrameworkElement)window.Content, "_Settings.Dark", 2);
         });
         Assert.Equal(ThemeVariant.Dark, AnonGeeTheme.Variant);
+    });
+
+    /// <summary>The About window as the user sees it, light and dark.</summary>
+    [Fact]
+    public void About_window_shows_the_version() => Sta.Run(() =>
+    {
+        const string build = "3.3.0-alpha.2+ff946f4c90dcd949658bd3bfb071b3ece44cd580";
+        var viewModel = new AboutViewModel(ProductVersion.Parse(build), "Autodesk Revit 2025.4 (25.4.0.32)");
+        Assert.Contains(build, viewModel.Details, StringComparison.Ordinal); // Copy gives the full string.
+        AnonGeeTheme.Variant = ThemeVariant.Light;
+        Offscreen.Show(new AboutWindow(viewModel), inspect: window =>
+        {
+            Snapshots.Save((FrameworkElement)window.Content, "_About.Light", 2);
+            AnonGeeTheme.Variant = ThemeVariant.Dark;
+            window.UpdateLayout();
+            Snapshots.Save((FrameworkElement)window.Content, "_About.Dark", 2);
+        });
     });
 
     /// <summary>Draws every shared control in every state; the pictures are for people to check.</summary>

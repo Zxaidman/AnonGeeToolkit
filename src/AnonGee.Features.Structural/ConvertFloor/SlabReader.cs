@@ -8,34 +8,6 @@ namespace AnonGee.Features.Structural.ConvertFloor;
 /// <param name="Creases">End points (x, y, dz) of every crease, ft.</param>
 internal sealed record ShapeEdits(IReadOnlyList<(double X, double Y, double Dz)> Vertices, IReadOnlyList<((double X, double Y, double Dz) A, (double X, double Y, double Dz) B)> Creases);
 
-/// <summary>What a slab's dependents are, by how a conversion treats them.</summary>
-internal sealed class SlabDependents
-{
-    /// <summary>Rebar, area/path reinforcement, fabric: re-hosted where the API allows.</summary>
-    public List<ElementId> Rebar { get; } = [];
-
-    /// <summary>Tags and other annotation: lost.</summary>
-    public List<ElementId> Tags { get; } = [];
-
-    /// <summary>Dimensions: lost.</summary>
-    public List<ElementId> Dimensions { get; } = [];
-
-    /// <summary>Opening elements: recreated.</summary>
-    public List<ElementId> Openings { get; } = [];
-
-    /// <summary>Face-hosted family instances: deleted with the source.</summary>
-    public List<ElementId> Hosted { get; } = [];
-
-    /// <summary>Parts: lost.</summary>
-    public List<ElementId> Parts { get; } = [];
-
-    /// <summary>Slab edges: lost.</summary>
-    public List<ElementId> SlabEdges { get; } = [];
-
-    /// <summary>Analytical elements: the association is lost.</summary>
-    public List<ElementId> Analytical { get; } = [];
-}
-
 /// <summary>Reads everything a conversion must replay off a source slab.</summary>
 /// <remarks>Ported from Convert Slab 1.4.1 (geometry / sketch reading, dependents, joins).</remarks>
 internal static class SlabReader
@@ -46,14 +18,6 @@ internal static class SlabReader
     /// <summary>XY distance (ft) under which two shape vertices are the same.</summary>
     private const double XyTolerance = 1e-4;
 
-    private static readonly HashSet<BuiltInCategory> RebarCategories =
-    [
-        BuiltInCategory.OST_Rebar,
-        BuiltInCategory.OST_AreaRein,
-        BuiltInCategory.OST_PathRein,
-        BuiltInCategory.OST_FabricAreas,
-        BuiltInCategory.OST_FabricReinforcement,
-    ];
 
     /// <summary>The slab's sketch, or null when it has none the API can reach.</summary>
     public static Sketch? SketchOf(Floor floor)
@@ -224,107 +188,8 @@ internal static class SlabReader
         return problems.Count == 0 ? null : string.Join("; ", problems.Take(2));
     }
 
-    /// <summary>Sorts the slab's dependents by how a conversion treats them.</summary>
-    public static SlabDependents ClassifyDependents(Floor floor)
-    {
-        var result = new SlabDependents();
-        var document = floor.Document;
-        foreach (var id in floor.GetDependentElements(null))
-        {
-            if (id == floor.Id || document.GetElement(id) is not { } dependent || dependent is Sketch or SketchPlane or CurveElement)
-            {
-                continue;
-            }
 
-            var category = dependent.Category;
-            var builtIn = category?.BuiltInCategory ?? BuiltInCategory.INVALID;
-            if (dependent is Opening)
-            {
-                result.Openings.Add(id);
-            }
-            else if (RebarCategories.Contains(builtIn))
-            {
-                result.Rebar.Add(id);
-            }
-            else if (builtIn == BuiltInCategory.OST_Parts)
-            {
-                result.Parts.Add(id);
-            }
-            else if (builtIn == BuiltInCategory.OST_EdgeSlab)
-            {
-                result.SlabEdges.Add(id);
-            }
-            else if (dependent is Dimension)
-            {
-                result.Dimensions.Add(id);
-            }
-            else if (category?.CategoryType == CategoryType.Annotation)
-            {
-                result.Tags.Add(id);
-            }
-            else if (dependent is FamilyInstance)
-            {
-                result.Hosted.Add(id);
-            }
-            else if (dependent.GetType().Name.Contains("Analytical", StringComparison.Ordinal))
-            {
-                result.Analytical.Add(id);
-            }
-        }
 
-        return result;
-    }
-
-    /// <summary>Every element joined to the slab, and whether the slab cuts it.</summary>
-    public static List<(ElementId Other, bool SlabCuts)> ReadJoins(Floor floor)
-    {
-        var document = floor.Document;
-        var joins = new List<(ElementId, bool)>();
-        foreach (var id in JoinGeometryUtils.GetJoinedElements(document, floor))
-        {
-            if (document.GetElement(id) is { } other)
-            {
-                joins.Add((id, JoinGeometryUtils.IsCuttingElementInJoin(document, floor, other)));
-            }
-        }
-
-        return joins;
-    }
-
-    /// <summary>Joins the new slab again and restores which element cuts which; returns how many joins came back.</summary>
-    public static int RestoreJoins(Floor floor, IEnumerable<(ElementId Other, bool SlabCuts)> joins)
-    {
-        var document = floor.Document;
-        var restored = 0;
-        foreach (var (otherId, slabCuts) in joins)
-        {
-            if (document.GetElement(otherId) is not { } other)
-            {
-                continue;
-            }
-
-            try
-            {
-                if (!JoinGeometryUtils.AreElementsJoined(document, floor, other))
-                {
-                    JoinGeometryUtils.JoinGeometry(document, floor, other);
-                }
-
-                if (JoinGeometryUtils.IsCuttingElementInJoin(document, floor, other) != slabCuts)
-                {
-                    JoinGeometryUtils.SwitchJoinOrder(document, floor, other);
-                }
-
-                restored++;
-            }
-            catch (Autodesk.Revit.Exceptions.ApplicationException ex)
-            {
-                FileLog.Info($"Convert Floor: join with {otherId.Value} not restored: {ex.Message}");
-            }
-        }
-
-        return restored;
-    }
 
     /// <summary>Boundary curves of the slab's Opening elements, copied so they outlive the source.</summary>
     public static List<CurveArray> ReadOpenings(Document document, IEnumerable<ElementId> ids)

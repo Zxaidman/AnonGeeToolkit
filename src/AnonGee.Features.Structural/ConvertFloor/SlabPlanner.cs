@@ -1,6 +1,7 @@
 using AnonGee.Core.Slabs;
 using AnonGee.Core.Text;
 using AnonGee.Features.Structural.Slabs;
+using AnonGee.Features.Structural.Swap;
 using Autodesk.Revit.DB;
 
 namespace AnonGee.Features.Structural.ConvertFloor;
@@ -39,10 +40,10 @@ internal sealed class SlabPlanContext
     public ShapeEdits? Shape { get; init; }
 
     /// <summary>Dependents by treatment.</summary>
-    public SlabDependents Dependents { get; init; } = new();
+    public ElementDependents Dependents { get; init; } = new();
 
     /// <summary>Joins and cut order.</summary>
-    public List<(ElementId Other, bool SlabCuts)> Joins { get; init; } = [];
+    public List<(ElementId Other, bool SourceCuts)> Joins { get; init; } = [];
 }
 
 /// <summary>
@@ -145,8 +146,8 @@ internal static class SlabPlanner
             infos.Add(resolution.Note);
         }
 
-        var dependents = SlabReader.ClassifyDependents(floor);
-        var joins = SlabReader.ReadJoins(floor);
+        var dependents = SwapReader.ClassifyDependents(floor);
+        var joins = SwapReader.ReadJoins(floor);
         AddLosses(dependents, joins.Count, warnings, infos);
 
         return new SlabPlanContext
@@ -171,7 +172,7 @@ internal static class SlabPlanner
         new(floor.Id.Value, SlabCategories.KindOf(floor) ?? SlabKind.Floor, SlabCategories.TypeName(floor.Document.GetElement(floor.GetTypeId())), "?",
             [$"analysis failed: {reason}"], [], []);
 
-    private static void AddLosses(SlabDependents d, int joins, List<string> warnings, List<string> infos)
+    private static void AddLosses(ElementDependents d, int joins, List<string> warnings, List<string> infos)
     {
         if (d.Tags.Count > 0)
         {

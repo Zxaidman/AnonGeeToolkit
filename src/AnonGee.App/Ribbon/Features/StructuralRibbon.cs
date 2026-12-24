@@ -1,3 +1,4 @@
+using AnonGee.Features.Structural.ConvertColumn;
 using AnonGee.Features.Structural.ConvertFloor;
 using AnonGee.Features.Structural.DrawFloor;
 using AnonGee.Features.Structural.Resources;
@@ -24,6 +25,21 @@ internal static class StructuralRibbon
         + "Lost by design (reported first): tags, dimensions, face-hosted instances, parts, slab edges, "
         + "analytical associations, element id.\n\n"
         + "The window stays open while you work; one Ctrl+Z undoes a whole run.",
+        Icons);
+
+    public static ButtonEntry ConvertColumn { get; } = new(ConvertColumnCommand.ToolKey, "Convert\nColumn", typeof(ConvertColumnCommand),
+        "Convert Structural Column <-> Structural Wall, both ways, keeping size, rotation, levels and data.",
+        "Columns become walls along their long side; walls up to 4 x their thickness (editable) become columns. "
+        + "Shows a pre-flight list of every element with its target type and anything that blocks it, and only "
+        + "touches the model after you confirm. A backup copy of the model file is saved first.\n\n"
+        + "Preserved: plan section and rotation, base and top levels with offsets, structural material, workset, "
+        + "phase, pin state, all writable instance/shared parameters, geometry joins and join order. The old "
+        + "UniqueId and IFC GUID go to the 'AnonGee Source' parameter when the model has it, and to the report.\n\n"
+        + "Skipped in this version (reported): L, T and round columns, slanted columns, walls with inserts or edited "
+        + "profiles, elements with rebar, tags, dimensions or hosted instances, copy/monitored elements.\n\n"
+        + "Groups: Normal skips grouped elements. 'Grouped elements only' builds the new elements over one group's "
+        + "members, opens a 3D view (old red, new green) and guides you through Edit Group; Check groups confirms it.\n\n"
+        + "One Ctrl+Z undoes a whole run.",
         Icons);
 
     public static ButtonEntry DrawFloor { get; } = new(DrawFloorCommand.ToolKey, "Draw\nFloor", typeof(DrawFloorCommand),
@@ -55,8 +71,4 @@ internal static class StructuralRibbon
         + "  • Joined elements (core walls) move together as one rigid set, or not at all.\n"
         + "  • Touching pairs and shifts beyond the maximum are reported, never moved.",
         Icons);
-
-    /// <summary>Draw Floor and Convert Slab behind one split button.</summary>
-    public static SplitEntry Floors { get; } =
-        new("Floors", "Floors", ToolIcons.AssemblyName, [DrawFloor, ConvertFloor], IconKey: "DrawFloor");
 }
