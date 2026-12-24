@@ -35,6 +35,7 @@ internal static class RibbonLayout
         [
             StructuralRibbon.DrawFloor,
             StructuralRibbon.ConvertFloor,
+            StructuralRibbon.ConvertColumn,
             RebarRibbon.RebarVisibility,
             new StackEntry([EssentialsRibbon.RotateColumn, StructuralRibbon.RoundElementDist, EssentialsRibbon.Joins]),
         ]),
@@ -56,7 +57,6 @@ internal static class RibbonLayout
             DataRibbon.ParameterSync,
             ViewsRibbon.SectionBox,
             ModelHealthRibbon.ModelHealth,
-            StructuralRibbon.ConvertColumn,
         ]),
         new PanelEntry("Add-in",
         [

@@ -250,4 +250,4 @@ statically on any OS; `tests/AnonGee.UI.Tests` loads every style and window on W
 | Core › BIM Generation, FramewinToBIM (one shared INP parser and builder) | `BimGenerationCommand`, `FramewinToBimCommand` | 3.0.0-alpha.2 |
 | Dev › Bridge Check, Bridge Listener (add-in serves the same /anongee routes) | `BridgeCheckCommand`, `BridgeListenerCommand` | 3.0.0-alpha.2 |
 | New › Labs › Section and Callout Box (no pyRevit predecessor) | `SectionBoxCommand` | unreleased |
-| New › Labs › Convert Column (no pyRevit predecessor) | `ConvertColumnCommand` | 3.3.0 (unreleased) |
+| New › Structure › Convert Column (no pyRevit predecessor) | `ConvertColumnCommand` | 3.3.0 (unreleased) |

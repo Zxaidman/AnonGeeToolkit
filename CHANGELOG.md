@@ -23,9 +23,9 @@ Some of its tools carry their own version and changelog:
 
 ## Unreleased — C# add-in, after 3.3.0-alpha.2
 
-Ships in the next 3.3.0 pre-release. A new tool, so still part of the 3.3.0 minor version.
+Ships in the next 3.3.0 pre-release; new tools and buttons, so still part of the 3.3.0 minor version.
 
-### Added (minor): Convert Column (Labs)
+### Added (minor): Convert Column
 - **Structural Column ⇄ Structural Wall, both ways**, for shear walls modelled as columns
   (or the other way round) when a client standard checks the category. Revit cannot change
   an element's category, so each element is rebuilt in the other category at the same
@@ -49,7 +49,19 @@ Ships in the next 3.3.0 pre-release. A new tool, so still part of the 3.3.0 mino
 - **Safety:** a backup copy of the saved model goes to an "AnonGee backups" folder next to
   it before anything changes (not for cloud models); the whole run is one Undo; the report
   maps every old element to its new one.
+- On the ribbon in the Structure panel, right after Convert Slab, so the two converters sit
+  side by side.
 - Not run in Revit yet: see the PR for the test list.
+
+### Added (minor): About AnonGee
+- **About** on the ribbon (Add-in panel, under Settings): the installed version and build, the
+  Revit and .NET it runs on, and buttons for release notes, GitHub, problem reports, log files
+  and the license. **Copy details** copies it all for a problem report. Hovering the button
+  already shows the version.
+
+### Changed (minor): Convert Slab has its own button
+- Convert Slab (Foundation Slab ⇄ Floor) was hidden under the Draw Floor arrow. It now sits
+  beside Draw Floor in the Structure panel.
 
 ### Changed: Convert Slab shares the swap code
 - Parameter copy, join read/restore and dependent checks moved to
@@ -80,18 +92,6 @@ The control redesign and the light/dark setting were tagged as **3.3.0-alpha.1**
 - Clicks on controls just below a window's title bar moved the window instead.
 - Filter View Manager: the "Saved rules" title was invisible.
 - Auto Level: the names in the level drawing were too small to read.
-
-## Unreleased — C# add-in, after 3.3.0-alpha.2
-
-### Added (minor): About AnonGee
-- **About** on the ribbon (Add-in panel, under Settings): the installed version and build, the
-  Revit and .NET it runs on, and buttons for release notes, GitHub, problem reports, log files
-  and the license. **Copy details** copies it all for a problem report. Hovering the button
-  already shows the version.
-
-### Changed (minor): Convert Slab has its own button
-- Convert Slab (Foundation Slab ⇄ Floor) was hidden under the Draw Floor arrow. It now sits
-  beside Draw Floor in the Structure panel.
 
 ## Unreleased — C# add-in, after 3.3.0-alpha.1
 
