@@ -71,8 +71,4 @@ internal static class StructuralRibbon
         + "  • Joined elements (core walls) move together as one rigid set, or not at all.\n"
         + "  • Touching pairs and shifts beyond the maximum are reported, never moved.",
         Icons);
-
-    /// <summary>Draw Floor and Convert Slab behind one split button.</summary>
-    public static SplitEntry Floors { get; } =
-        new("Floors", "Floors", ToolIcons.AssemblyName, [DrawFloor, ConvertFloor], IconKey: "DrawFloor");
 }

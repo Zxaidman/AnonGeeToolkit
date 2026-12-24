@@ -81,6 +81,18 @@ The control redesign and the light/dark setting were tagged as **3.3.0-alpha.1**
 - Filter View Manager: the "Saved rules" title was invisible.
 - Auto Level: the names in the level drawing were too small to read.
 
+## Unreleased — C# add-in, after 3.3.0-alpha.2
+
+### Added (minor): About AnonGee
+- **About** on the ribbon (Add-in panel, under Settings): the installed version and build, the
+  Revit and .NET it runs on, and buttons for release notes, GitHub, problem reports, log files
+  and the license. **Copy details** copies it all for a problem report. Hovering the button
+  already shows the version.
+
+### Changed (minor): Convert Slab has its own button
+- Convert Slab (Foundation Slab ⇄ Floor) was hidden under the Draw Floor arrow. It now sits
+  beside Draw Floor in the Structure panel.
+
 ## Unreleased — C# add-in, after 3.3.0-alpha.1
 
 ### Changed (minor): cards, tables and text are easier to read
