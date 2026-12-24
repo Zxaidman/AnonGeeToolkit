@@ -23,7 +23,7 @@
                 </StackPanel>
                 <TextBlock Text="{Binding CountText}" Style="{StaticResource TextSmall}" VerticalAlignment="Center" HorizontalAlignment="Right"/>
             </DockPanel>
-            <ListBox ItemsSource="{Binding Shown}" Style="{StaticResource InputListBox}" Margin="0,8,0,0">
+            <ListBox ItemsSource="{Binding Shown}" Style="{StaticResource InputListBox}" ItemContainerStyle="{StaticResource ListBoxItemLined}" Padding="1" Margin="0,8,0,0">
                 <ListBox.ItemTemplate>
                     <DataTemplate DataType="{x:Type local:ViewPickRow}">
                         <StackPanel Margin="2" IsEnabled="{Binding Entry.Usable}">

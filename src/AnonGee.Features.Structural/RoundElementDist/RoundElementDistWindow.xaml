@@ -66,38 +66,38 @@
                             <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
 
-                        <TextBlock Grid.Row="0" Text="Datum" Style="{StaticResource TextCaption}" VerticalAlignment="Center" Margin="0,0,10,6"/>
+                        <TextBlock Grid.Row="0" Text="Datum" Style="{StaticResource TextLabel}" VerticalAlignment="Center" Margin="0,0,10,6"/>
                         <ComboBox Grid.Row="0" Grid.Column="1" Style="{StaticResource InputComboBox}" Margin="0,0,0,6"
                                   ItemsSource="{Binding DatumOptions}" SelectedIndex="{Binding DatumIndex}"
                                   ToolTip="What each direction group is measured from"/>
 
-                        <TextBlock Grid.Row="1" Text="Reference" Style="{StaticResource TextCaption}" VerticalAlignment="Center" Margin="0,0,10,6"/>
+                        <TextBlock Grid.Row="1" Text="Reference" Style="{StaticResource TextLabel}" VerticalAlignment="Center" Margin="0,0,10,6"/>
                         <ComboBox Grid.Row="1" Grid.Column="1" Style="{StaticResource InputComboBox}" Margin="0,0,0,6"
                                   ItemsSource="{Binding ReferenceOptions}" SelectedIndex="{Binding ReferenceIndex}"
                                   ToolTip="Which distance is rounded"/>
 
-                        <TextBlock Grid.Row="2" Text="Rounding" Style="{StaticResource TextCaption}" VerticalAlignment="Center" Margin="0,0,10,6"/>
+                        <TextBlock Grid.Row="2" Text="Rounding" Style="{StaticResource TextLabel}" VerticalAlignment="Center" Margin="0,0,10,6"/>
                         <ComboBox Grid.Row="2" Grid.Column="1" Style="{StaticResource InputComboBox}" Margin="0,0,0,6"
                                   ItemsSource="{Binding ModeOptions}" SelectedIndex="{Binding ModeIndex}"/>
 
                         <!-- One of these two shows, for the chosen rounding. -->
-                        <TextBlock Grid.Row="3" Text="Multiple of (mm)" Visibility="{Binding IsMultiple, Converter={StaticResource BoolToVisibility}}" Style="{StaticResource TextCaption}" VerticalAlignment="Center" Margin="0,0,10,6"/>
+                        <TextBlock Grid.Row="3" Text="Multiple of (mm)" Visibility="{Binding IsMultiple, Converter={StaticResource BoolToVisibility}}" Style="{StaticResource TextLabel}" VerticalAlignment="Center" Margin="0,0,10,6"/>
                         <ComboBox Grid.Row="3" Grid.Column="1" Style="{StaticResource InputComboBox}" Margin="0,0,0,6"
                                   ItemsSource="{Binding IncrementOptions}" SelectedIndex="{Binding IncrementIndex}"
                                   Visibility="{Binding IsMultiple, Converter={StaticResource BoolToVisibility}}"/>
 
-                        <TextBlock Grid.Row="4" Text="Decimal places" Visibility="{Binding IsDecimals, Converter={StaticResource BoolToVisibility}}" Style="{StaticResource TextCaption}" VerticalAlignment="Center" Margin="0,0,10,6"/>
+                        <TextBlock Grid.Row="4" Text="Decimal places" Visibility="{Binding IsDecimals, Converter={StaticResource BoolToVisibility}}" Style="{StaticResource TextLabel}" VerticalAlignment="Center" Margin="0,0,10,6"/>
                         <ComboBox Grid.Row="4" Grid.Column="1" Style="{StaticResource InputComboBox}" Margin="0,0,0,6"
                                   ItemsSource="{Binding DecimalOptions}" SelectedIndex="{Binding DecimalsIndex}"
                                   Visibility="{Binding IsDecimals, Converter={StaticResource BoolToVisibility}}"/>
 
-                        <TextBlock Grid.Row="5" Text="Max shift (mm)" Style="{StaticResource TextCaption}" VerticalAlignment="Center" Margin="0,0,10,6"/>
+                        <TextBlock Grid.Row="5" Text="Max shift (mm)" Style="{StaticResource TextLabel}" VerticalAlignment="Center" Margin="0,0,10,6"/>
                         <TextBox Grid.Row="5" Grid.Column="1" Style="{StaticResource InputTextBox}" Margin="0,0,0,6"
                                  AutomationProperties.Name="Max shift allowed in millimetres"
                                  Text="{Binding MaxShiftText, UpdateSourceTrigger=PropertyChanged}"
                                  ToolTip="Never move an element further than this automatically; larger shifts are listed for review"/>
 
-                        <TextBlock Grid.Row="6" Text="Direction tolerance (deg)" Style="{StaticResource TextCaption}" VerticalAlignment="Center" Margin="0,0,10,6"/>
+                        <TextBlock Grid.Row="6" Text="Direction tolerance (deg)" Style="{StaticResource TextLabel}" VerticalAlignment="Center" Margin="0,0,10,6"/>
                         <TextBox Grid.Row="6" Grid.Column="1" Style="{StaticResource InputTextBox}" Margin="0,0,0,6"
                                  AutomationProperties.Name="Direction tolerance in degrees"
                                  Text="{Binding AngleToleranceText, UpdateSourceTrigger=PropertyChanged}"
@@ -133,7 +133,7 @@
                     <RowDefinition Height="2*"/>
                 </Grid.RowDefinitions>
 
-                <TextBlock Grid.Row="0" Text="Distances from datum" Style="{StaticResource TextCaption}" Margin="0,0,0,4"/>
+                <TextBlock Grid.Row="0" Text="Distances from datum" Style="{StaticResource TextLabel}" Margin="0,0,0,4"/>
                 <ItemsControl Grid.Row="1" ItemsSource="{Binding Datums}" Margin="0,0,0,6">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
@@ -156,7 +156,7 @@
                     </DataGrid.Columns>
                 </DataGrid>
 
-                <TextBlock Grid.Row="4" Text="Fixes" Style="{StaticResource TextCaption}" Margin="0,12,0,4"
+                <TextBlock Grid.Row="4" Text="Fixes" Style="{StaticResource TextLabel}" Margin="0,12,0,4"
                            ToolTip="Ticked rows are moved. SET rows move every member together. A ! means the set is joined to elements outside your selection and will shear at that boundary."/>
                 <ctl:CheckListBox Grid.Row="6" DataContext="{Binding Fixes}" SearchHint="Filter fixes..."/>
             </Grid>

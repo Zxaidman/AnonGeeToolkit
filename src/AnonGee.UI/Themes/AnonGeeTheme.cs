@@ -17,7 +17,7 @@ public enum ThemeVariant
 public static class AnonGeeTheme
 {
     /// <summary>Token version (semver). Keep in step with tools/theme/build_palette.py.</summary>
-    public const string TokensVersion = "3.1.0";
+    public const string TokensVersion = "3.2.0";
 
     private static ThemeVariant _variant = ThemeVariant.Light;
 

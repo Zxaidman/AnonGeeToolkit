@@ -1,11 +1,13 @@
 <!--
-  Typography (tokens 3.1.0).
+  Typography (tokens 3.2.0).
 
   One font: Segoe UI, the face of Revit's own dialogs. Body text is 12 DIP (9 pt); the
   window title is 15, section titles 14. Consolas only for code and fixed-width numbers.
   One-line styles end in an ellipsis when space runs out: text is never cut mid-letter.
 
-  Tool XAML uses TextFigure, TextH1..H4, TextBody, TextSmall, TextCaption, TextCode and TextError.
+  Three levels, so a window can be read at a glance: a BOLD title (TextH1..H4), NORMAL text
+  (TextBody, TextLabel for the name of a field) and a DIMMED note (TextCaption, TextSmall).
+  Also TextFigure, TextCode and TextError.
 -->
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -38,7 +40,7 @@
 
     <Style x:Key="TextH1" TargetType="TextBlock" BasedOn="{StaticResource TextBody}">
         <Setter Property="FontSize"     Value="{StaticResource FontSizeH1}"/>
-        <Setter Property="FontWeight"   Value="SemiBold"/>
+        <Setter Property="FontWeight"   Value="Bold"/>
         <Setter Property="TextWrapping" Value="NoWrap"/>
         <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
         <Setter Property="Margin"       Value="0,0,0,8"/>
@@ -46,13 +48,13 @@
 
     <Style x:Key="TextFigure" TargetType="TextBlock" BasedOn="{StaticResource TextBody}">
         <Setter Property="FontSize"     Value="{StaticResource FontSizeFigure}"/>
-        <Setter Property="FontWeight"   Value="SemiBold"/>
+        <Setter Property="FontWeight"   Value="Bold"/>
         <Setter Property="TextWrapping" Value="NoWrap"/>
     </Style>
 
     <Style x:Key="TextH2" TargetType="TextBlock" BasedOn="{StaticResource TextBody}">
         <Setter Property="FontSize"     Value="{StaticResource FontSizeH2}"/>
-        <Setter Property="FontWeight"   Value="SemiBold"/>
+        <Setter Property="FontWeight"   Value="Bold"/>
         <Setter Property="TextWrapping" Value="NoWrap"/>
         <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
         <Setter Property="Margin"       Value="0,0,0,4"/>
@@ -60,14 +62,20 @@
 
     <Style x:Key="TextH3" TargetType="TextBlock" BasedOn="{StaticResource TextBody}">
         <Setter Property="FontSize"     Value="{StaticResource FontSizeH3}"/>
-        <Setter Property="FontWeight"   Value="SemiBold"/>
+        <Setter Property="FontWeight"   Value="Bold"/>
         <Setter Property="TextWrapping" Value="NoWrap"/>
         <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
     </Style>
 
     <Style x:Key="TextH4" TargetType="TextBlock" BasedOn="{StaticResource TextH3}"/>
 
-    <!-- Secondary text: field labels, counts, list metadata. -->
+    <!-- The name of a field: normal text on one line, above or beside its input. -->
+    <Style x:Key="TextLabel" TargetType="TextBlock" BasedOn="{StaticResource TextBody}">
+        <Setter Property="TextWrapping" Value="NoWrap"/>
+        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+    </Style>
+
+    <!-- A dimmed note: counts, live results, details of a row. Never the name of a field. -->
     <Style x:Key="TextSmall" TargetType="TextBlock" BasedOn="{StaticResource TextBody}">
         <Setter Property="Foreground"   Value="{DynamicResource AG.Brush.Text.Secondary}"/>
         <Setter Property="TextWrapping" Value="NoWrap"/>

@@ -33,7 +33,7 @@ import os
 import sys
 from typing import Callable, Dict, List, Tuple
 
-TOKENS_VERSION = "3.1.0"
+TOKENS_VERSION = "3.2.0"
 SYSTEM_NAME = "AnonGee"
 
 _ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -60,24 +60,25 @@ TOKENS: Dict[str, Tuple[str, str]] = {
     "bar.hover":       ("#3A404A", "#3A4352"),   # a window button under the pointer
     "bar.text":        ("#FFFFFF", "#F1F3F6"),
     "bar.secondary":   ("#B8BFCA", "#B4BCC9"),
-    "bg.canvas":       ("#F1F2F5", "#2E3541"),   # window body, table header
+    "bg.canvas":       ("#F1F2F5", "#2E3541"),   # window body
     "bg.surface":      ("#FFFFFF", "#3B4453"),   # cards, lists, tables, inputs, footer
+    "bg.head":         ("#E7EAF0", "#434F62"),   # header band of a card or a table
     "bg.raised":       ("#F9F9FB", "#424B5A"),   # tooltips, read-only inputs
     "bg.sunken":       ("#E9EBF0", "#343C49"),   # code, disabled inputs, tags
     "control.bg":      ("#E1E4EB", "#505B6F"),   # buttons at rest
     "control.hover":   ("#D5D9E2", "#5B677D"),
     "control.pressed": ("#C7CCD8", "#606C83"),
-    "line.default":    ("#DDE0E7", "#4F596B"),
-    "line.input":      ("#C6CAD4", "#697488"),
+    "line.default":    ("#CBD0DA", "#5E6A80"),
+    "line.input":      ("#B4BAC7", "#77839A"),
     "line.strong":     ("#858B98", "#949FB1"),
     "text.primary":    ("#1A1C20", "#F1F3F6"),
-    "text.secondary":  ("#545B68", "#C5CCD6"),
+    "text.secondary":  ("#5C6371", "#B8C1CE"),
     "text.disabled":   ("#A0A6B2", "#828B9B"),
     "accent.default":  ("#D92020", "#D93636"),
     "accent.hover":    ("#C41A1A", "#CC2C2C"),
     "accent.pressed":  ("#A81515", "#B92424"),
     "accent.on":       ("#FFFFFF", "#FFFFFF"),
-    "select.bg":       ("#E6EEFD", "#435476"),
+    "select.bg":       ("#E6EEFD", "#3B4C72"),
     "select.mark":     ("#2563EB", "#8DB3F7"),
     "select.on":       ("#FFFFFF", "#1E232B"),   # the tick on select.mark
     "chip.on":         ("#D5E3FD", "#48649C"),   # the chosen chip, a step's number

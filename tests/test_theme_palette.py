@@ -213,7 +213,7 @@ class ContrastTests(unittest.TestCase):
     def test_body_text(self):
         for fg in ("AG.Color.Text.Primary", "AG.Color.Text.Secondary"):
             for bg in ("AG.Color.Bg.Canvas", "AG.Color.Bg.Surface", "AG.Color.Bg.Raised",
-                       "AG.Color.Bg.Sunken", "AG.Color.Select.Bg", "AG.Color.Row.Hover"):
+                       "AG.Color.Bg.Sunken", "AG.Color.Bg.Head", "AG.Color.Select.Bg", "AG.Color.Row.Hover"):
                 self._check(fg, bg, self.TEXT)
 
     def test_primary_button_label(self):

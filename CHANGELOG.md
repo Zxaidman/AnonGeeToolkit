@@ -21,32 +21,9 @@ Some of its tools carry their own version and changelog:
 
 ---
 
-## Unreleased — C# add-in 3.3.0
+## Unreleased — C# add-in, after 3.3.0-alpha.2
 
-The control redesign and the light/dark setting were tagged as **3.3.0-alpha.1**. Convert
-Column comes after that tag and ships in the next 3.3.0 pre-release (alpha.2), still a minor
-version because it is a new tool.
-
-### Added (minor): one light / dark setting
-- **AnonGee Settings** on the ribbon: Follow Revit (default), Light or Dark for every AnonGee
-  window and the Filter Views pane. Open windows change at once; no restart.
-
-### Changed (minor): one design for every control
-- Buttons, chips, inputs, lists, tables, tabs, cards, tags, dividers, titles and notes share
-  one design, in the style of the cad2bim dialog (theme tokens 3.1.0): charcoal title bar,
-  grey window body, white cards, lists and tables on it.
-- Option chips are round, so they no longer look like buttons. States use their own colour
-  (good, watch, conflict), and columns of numbers align right.
-- Every footer has the same order: other actions, Close, then the red main action.
-- Link Manager opens one size larger, so link names and paths can be read.
-- Hover and selection are shown by fill. A mouse click no longer leaves a blue outline.
-
-### Fixed
-- Text and inputs cut off by fixed heights, most visibly in tables. Column headers always fit,
-  and long text ends in an ellipsis.
-- Clicks on controls just below a window's title bar moved the window instead.
-- Filter View Manager: the "Saved rules" title was invisible.
-- Auto Level: the names in the level drawing were too small to read.
+Ships in the next 3.3.0 pre-release. A new tool, so still part of the 3.3.0 minor version.
 
 ### Added (minor): Convert Column (Labs)
 - **Structural Column ⇄ Structural Wall, both ways**, for shear walls modelled as columns
@@ -78,6 +55,45 @@ version because it is a new tool.
 - Parameter copy, join read/restore and dependent checks moved to
   `Features.Structural/Shared/Swap` so Convert Slab and Convert Column use one copy. No
   behaviour change.
+
+## Unreleased — C# add-in 3.3.0
+
+The control redesign and the light/dark setting were tagged as **3.3.0-alpha.1**.
+
+### Added (minor): one light / dark setting
+- **AnonGee Settings** on the ribbon: Follow Revit (default), Light or Dark for every AnonGee
+  window and the Filter Views pane. Open windows change at once; no restart.
+
+### Changed (minor): one design for every control
+- Buttons, chips, inputs, lists, tables, tabs, cards, tags, dividers, titles and notes share
+  one design, in the style of the cad2bim dialog (theme tokens 3.1.0): charcoal title bar,
+  grey window body, white cards, lists and tables on it.
+- Option chips are round, so they no longer look like buttons. States use their own colour
+  (good, watch, conflict), and columns of numbers align right.
+- Every footer has the same order: other actions, Close, then the red main action.
+- Link Manager opens one size larger, so link names and paths can be read.
+- Hover and selection are shown by fill. A mouse click no longer leaves a blue outline.
+
+### Fixed
+- Text and inputs cut off by fixed heights, most visibly in tables. Column headers always fit,
+  and long text ends in an ellipsis.
+- Clicks on controls just below a window's title bar moved the window instead.
+- Filter View Manager: the "Saved rules" title was invisible.
+- Auto Level: the names in the level drawing were too small to read.
+
+## Unreleased — C# add-in, after 3.3.0-alpha.1
+
+### Changed (minor): cards, tables and text are easier to read
+- Cards and tables start with a header band over a line, and tables have a line between
+  columns, as in the current cad2bim design. Tick lists have a line under every row.
+- Three clear text levels: bold titles, normal text, dimmed notes (theme tokens 3.2.0).
+- The tick column has the same clear space around its box in every table.
+
+### Fixed
+- A table that was short of room squeezed its narrow columns: half a check box in Auto Level,
+  a dark sliver instead of the state in Tag and Annotate, one-letter drop-downs. Columns now
+  keep a readable width and the table scrolls sideways instead.
+- The preview in the Bulk tools no longer collapses when more rules are open; the rules scroll.
 
 ## Unreleased — C# add-in 3.2.0
 

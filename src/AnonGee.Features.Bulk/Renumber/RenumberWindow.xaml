@@ -45,11 +45,11 @@
                                 <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="Auto"/>
                             </Grid.RowDefinitions>
-                            <TextBlock Text="Prefix" Style="{StaticResource TextCaption}" Margin="0,0,0,3"/>
-                            <TextBlock Grid.Column="2" Text="Start" Style="{StaticResource TextCaption}" Margin="0,0,0,3"/>
-                            <TextBlock Grid.Column="4" Text="Step" Style="{StaticResource TextCaption}" Margin="0,0,0,3"/>
-                            <TextBlock Grid.Column="6" Text="Digits" Style="{StaticResource TextCaption}" Margin="0,0,0,3"/>
-                            <TextBlock Grid.Column="8" Text="Suffix" Style="{StaticResource TextCaption}" Margin="0,0,0,3"/>
+                            <TextBlock Text="Prefix" Style="{StaticResource TextLabel}" Margin="0,0,0,3"/>
+                            <TextBlock Grid.Column="2" Text="Start" Style="{StaticResource TextLabel}" Margin="0,0,0,3"/>
+                            <TextBlock Grid.Column="4" Text="Step" Style="{StaticResource TextLabel}" Margin="0,0,0,3"/>
+                            <TextBlock Grid.Column="6" Text="Digits" Style="{StaticResource TextLabel}" Margin="0,0,0,3"/>
+                            <TextBlock Grid.Column="8" Text="Suffix" Style="{StaticResource TextLabel}" Margin="0,0,0,3"/>
                             <TextBox Grid.Row="1" Style="{StaticResource InputTextBox}" AutomationProperties.Name="Prefix"
                                      Text="{Binding Prefix, UpdateSourceTrigger=PropertyChanged}"/>
                             <TextBox Grid.Row="1" Grid.Column="2" Style="{StaticResource InputTextBox}" AutomationProperties.Name="Start"

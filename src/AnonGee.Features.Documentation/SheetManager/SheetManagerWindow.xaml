@@ -46,7 +46,7 @@
                             <StackPanel>
                                 <TextBlock Text="{Binding WorkbookName}" Style="{StaticResource TextBody}" TextTrimming="CharacterEllipsis"
                                            ToolTip="{Binding WorkbookPath}"/>
-                                <TextBlock Text="Worksheet" Style="{StaticResource TextCaption}" Margin="0,8,0,3"/>
+                                <TextBlock Text="Worksheet" Style="{StaticResource TextLabel}" Margin="0,8,0,3"/>
                                 <ComboBox Style="{StaticResource InputComboBox}" ItemsSource="{Binding Worksheets}"
                                           SelectedItem="{Binding SelectedWorksheet}" IsEnabled="{Binding HasWorkbook}"
                                           AutomationProperties.Name="Worksheet"/>
@@ -64,7 +64,7 @@
 
                         <ctl:ToolStep Number="2" Header="Options" IsEnabled="{Binding HasWorkbook}">
                             <StackPanel>
-                                <TextBlock Text="Default title block" Style="{StaticResource TextCaption}" Margin="0,0,0,3"/>
+                                <TextBlock Text="Default title block" Style="{StaticResource TextLabel}" Margin="0,0,0,3"/>
                                 <ComboBox Style="{StaticResource InputComboBox}" ItemsSource="{Binding TitleBlocks}"
                                           SelectedItem="{Binding DefaultTitleBlock}" DisplayMemberPath="Name"
                                           AutomationProperties.Name="Default title block"/>
@@ -157,11 +157,11 @@
                     <StackPanel Grid.Column="0">
                         <ctl:ToolStep Number="1" Header="Pick the reference" Margin="0,0,0,12">
                             <StackPanel>
-                                <TextBlock Text="Sheet" Style="{StaticResource TextCaption}" Margin="0,0,0,3"/>
+                                <TextBlock Text="Sheet" Style="{StaticResource TextLabel}" Margin="0,0,0,3"/>
                                 <ComboBox Style="{StaticResource InputComboBox}" ItemsSource="{Binding Sheets}"
                                           SelectedItem="{Binding ReferenceSheet}" DisplayMemberPath="Label"
                                           IsTextSearchEnabled="True" AutomationProperties.Name="Reference sheet"/>
-                                <TextBlock Text="Viewport" Style="{StaticResource TextCaption}" Margin="0,8,0,3"/>
+                                <TextBlock Text="Viewport" Style="{StaticResource TextLabel}" Margin="0,8,0,3"/>
                                 <ComboBox Style="{StaticResource InputComboBox}" ItemsSource="{Binding ReferenceViewports}"
                                           SelectedItem="{Binding ReferenceViewport}" DisplayMemberPath="Label"
                                           AutomationProperties.Name="Reference viewport"/>
