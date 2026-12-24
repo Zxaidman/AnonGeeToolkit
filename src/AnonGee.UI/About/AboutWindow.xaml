@@ -1,0 +1,72 @@
+<!-- Which AnonGee is installed and what it runs on, with links to its pages. -->
+<win:ToolWindow Kind="Panel" x:Class="AnonGee.UI.About.AboutWindow"
+                xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                xmlns:local="clr-namespace:AnonGee.UI.About"
+                xmlns:win="clr-namespace:AnonGee.UI.Windows"
+                xmlns:ctl="clr-namespace:AnonGee.UI.Controls"
+                mc:Ignorable="d"
+                d:DataContext="{d:DesignInstance Type=local:AboutViewModel}"
+                Title="About AnonGee">
+    <ctl:ToolFrame Header="About AnonGee" Status="{Binding Status}">
+        <ctl:ToolFrame.Footer>
+            <StackPanel Orientation="Horizontal">
+                <Button Content="Copy details" Style="{StaticResource ButtonSecondary}" Margin="0,0,8,0" Click="OnCopyClick"/>
+                <Button Content="Close" Style="{StaticResource ButtonSecondary}" MinWidth="84" IsCancel="True" Click="OnCloseClick"/>
+            </StackPanel>
+        </ctl:ToolFrame.Footer>
+        <Border Style="{StaticResource CardBorder}" Padding="24">
+            <DockPanel>
+                <WrapPanel DockPanel.Dock="Bottom" HorizontalAlignment="Center">
+                    <Button Content="Release notes" Style="{StaticResource ButtonSecondary}" Margin="4"
+                            Command="{Binding OpenCommand}" CommandParameter="{x:Static local:AboutLinks.Releases}"/>
+                    <Button Content="GitHub" Style="{StaticResource ButtonSecondary}" Margin="4"
+                            Command="{Binding OpenCommand}" CommandParameter="{x:Static local:AboutLinks.Project}"/>
+                    <Button Content="Report a problem" Style="{StaticResource ButtonSecondary}" Margin="4"
+                            Command="{Binding OpenCommand}" CommandParameter="{x:Static local:AboutLinks.Issues}"/>
+                    <Button Content="Log files" Style="{StaticResource ButtonSecondary}" Margin="4"
+                            Command="{Binding OpenCommand}" CommandParameter="{x:Static local:AboutLinks.Logs}"/>
+                    <Button Content="License" Style="{StaticResource ButtonSecondary}" Margin="4"
+                            Command="{Binding OpenCommand}" CommandParameter="{x:Static local:AboutLinks.License}"/>
+                </WrapPanel>
+                <Rectangle DockPanel.Dock="Bottom" Style="{StaticResource SectionDivider}" Margin="0,16,0,12"/>
+                <!-- The brand symbol (AnonGee_Brand_Assets, AnonGeeLogo.xaml). Its red and silver are
+                     fixed brand colours; the dark part follows the text, so it is white on dark. -->
+                <Viewbox DockPanel.Dock="Left" Width="128" Margin="0,0,28,0" VerticalAlignment="Center"
+                         AutomationProperties.Name="AnonGee logo">
+                    <Canvas Width="467" Height="440">
+                        <Path Fill="#E02020" Data="M322,18 L196,18 11,344 11,397 100,396 Z"/>
+                        <Path Fill="{DynamicResource AG.Brush.Text.Primary}" Data="M323,19 L264,120 318,218 435,218 Z"/>
+                        <Path Fill="#C0C8D8" Data="M456,254 L290,254 249,320 357,320 358,355 160,356 115,429 455,429 Z"/>
+                    </Canvas>
+                </Viewbox>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="AnonGee BIM Tools" Style="{StaticResource TextH2}"/>
+                    <WrapPanel Margin="0,0,0,12">
+                        <TextBlock Text="{Binding Version, Mode=OneWay}" Style="{StaticResource TextFigure}" Margin="0,0,10,0"/>
+                        <ContentControl Content="{Binding Channel, Mode=OneWay}" Style="{StaticResource TagWarning}" Margin="0,4,0,0"/>
+                    </WrapPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <TextBlock Text="Build" Style="{StaticResource TextLabel}" Margin="0,0,20,6"/>
+                        <TextBlock Grid.Column="1" Text="{Binding Build, Mode=OneWay}" Style="{StaticResource TextBody}"/>
+                        <TextBlock Grid.Row="1" Text="Revit" Style="{StaticResource TextLabel}" Margin="0,0,20,6"/>
+                        <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Revit, Mode=OneWay}" Style="{StaticResource TextBody}"/>
+                        <TextBlock Grid.Row="2" Text=".NET" Style="{StaticResource TextLabel}" Margin="0,0,20,0"/>
+                        <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Runtime, Mode=OneWay}" Style="{StaticResource TextBody}"/>
+                    </Grid>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+    </ctl:ToolFrame>
+</win:ToolWindow>
